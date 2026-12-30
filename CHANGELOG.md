@@ -16,6 +16,12 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 - **Drift alignment, what to do next:** the card has a message bar under **Azimuth** and **Altitude**, in place of the small text in its corner and the line of red text. It says what is happening or what to do, with an icon and a colour: blue while it works, yellow when it is your turn, orange when paused, red when the stage has ended, green when done. The button to press next is marked. When a stage ends, the bar says why and what to do about it, such as **Guiding was stopped in PHD2. Press Start azimuth to try again.** While a star is being found again, it says which try it is. When PHD2 cannot settle on a star, the bar also gives PHD2's own last reason for losing it, such as "low HFD". While PHD2 is being put back as it was, the bar says to wait.
 - **Drift alignment, which knob to turn:** the card now names the azimuth or the altitude knob, for the stage running, in the message bar, in the advice on which way to turn and in the tip on **Measure again**. After a stage's first result it says to turn the knob a little, either way. When the figure is as near as can be measured, it says to press **Stop** or **Measure again** and to turn nothing. The card, its tips, **Getting started** and the help all say "knob"; some said "adjuster".
 - **Drift alignment, the figure:** it is no longer green while the message bar says **done, but check it**. While PHD2 is being put back after **Stop**, it is shown as the last measured one, with no way to turn.
+- **Default park position:** Default is now first in every list of park positions, with its angles, and can be chosen for Park, the limits, the watchdog, ReSync, the setup wizard and on the phone. It is built in, worked out from the mount type and latitude, and cannot be edited, renamed or deleted. **Set park here**, or a program's own set park, with Default chosen saves a new position, Default1, then Default2 and so on, and chooses it. A position you had saved as Default is now called Default1, or the next free number, at the same angles, and whatever used it follows. The pages and the phone call it Default in every language.
+- **Default on the phone:** the phone's hand control could not go back to Default once another park position was chosen. Now it can.
+- **Watchdog and Default:** the watchdog can park at Default when no position is saved, if you choose Default in its list. Left at **The selected park position**, it stops tracking while no position is saved, as before. The setup wizard's **Finish** saves a Home position, so after it such a watchdog parks.
+- **Setup wizard:** it offers Default, and no longer changes a mount that parks there to a saved position.
+- **Imports:** a park position called Default in GSServer or in an exported file is imported as Default1, or the next free number. An import is refused if the mount's park positions have changed since its preview: read the settings again.
+- **Voice:** parking says where: "parked at Default". Setting the park position gives its name too: "park position Default1 set".
 
 ### Fixed
 
@@ -24,6 +30,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 - **Drift alignment, an unexpected error while reconnecting to PHD2:** the stage stayed paused until you stopped it, with nothing to say that it had given up. It now ends and gives the reason.
 - **Drift alignment, after a pause while you turn a knob:** when the connection to PHD2 was lost and came back, the card forgot what it had said of the last figure, and could tell you to turn a knob by a figure it had said not to act on. It now repeats that warning.
 - **Notices tour:** a step still said that a notice you click stays listed, dimmed. It now says that it moves from **Unread** to **Read**.
+- **Notice after a park:** with Default chosen it said "Parked at" with no name. It now says "Parked at Default".
 
 ## [0.1.15] - 2026-12-28
 

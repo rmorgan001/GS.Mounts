@@ -108,7 +108,7 @@
             <dt>Nom</dt>
             <dd>En haut de la première carte de la monture. Il apparaît sous le nom du Chooser.</dd>
             <dt>Type de monture</dt>
-            <dd>Le changer sur une monture qui a des positions de parking ou d’origine enregistrées demande d’abord confirmation : elles ont été faites pour l’ancien type, l’enregistrement les supprime donc, et une limite qui parquait à l’une d’elles arrête le suivi à la place.</dd>
+            <dd>Le changer sur une monture qui a des positions de parking ou d’origine enregistrées demande d’abord confirmation : elles ont été faites pour l’ancien type, l’enregistrement les supprime donc. Une limite qui parquait à l’une d’elles arrête le suivi à la place. La surveillance des clients revient à la position de parc choisie, et arrête le suivi tant qu’aucune n’est enregistrée. <strong>Default</strong> reste : elle est calculée pour le nouveau type.</dd>
             <dt>Contrôle</dt>
             <dd><strong>ASCOM uniquement</strong> (réglage d’une nouvelle monture) : les scripts utilisant l’API de
                 monture peuvent la lire mais pas la commander. <strong>API uniquement</strong> : les applications ASCOM
@@ -119,7 +119,7 @@
             <dt>Voix</dt>
             <dd>La façon dont la monture est annoncée. Avec <strong>Annonces vocales</strong> coché (décoché au départ),
                 l’ordinateur serveur dit ce que fait cette monture : parc, suivi et sa vitesse, pointages, côté du
-                pilier, synchronisation, parc défini, abandon, arrêt et erreurs. Il appelle la monture par son numéro, par exemple <strong>1, monture parquée</strong>. Chaque monture a son propre volume et sa
+                pilier, synchronisation, position de parc définie, abandon, arrêt et erreurs. Il appelle la monture par son numéro, par exemple <strong>1, monture parquée à Default</strong>. Chaque monture a son propre volume et sa
                 propre voix, choisie parmi celles installées dans Windows. <strong>Tester la voix</strong> permet de les
                 essayer avant d’enregistrer.</dd>
             <dt>Autoriser les commandes brutes</dt>
@@ -170,15 +170,15 @@
             <dt>2. Site d’observation</dt>
             <dd>Choisissez un site enregistré, saisissez-en un ou lisez-le d’un GPS. Un nouveau site rejoint la liste, sauf si <strong>Utiliser pour cette monture seulement</strong> est coché. Les longitudes ouest sont négatives.</dd>
             <dt>3. Positions d’origine et de parc</dt>
-            <dd>Placez la monture comme sur le dessin et cochez qu’elle l’est. L’assistant ne peut pas le vérifier.</dd>
+            <dd>Placez la monture comme sur le dessin et cochez qu’elle l’est. L’assistant ne peut pas le vérifier. Choisissez ensuite la <strong>Position de parc</strong>, l’endroit où <strong>Parquer</strong> envoie la monture. <strong>Default</strong> est la première de la liste. Elle est intégrée et ne peut pas être modifiée. Sur une nouvelle monture, <strong>Parquer à l’origine</strong> est choisi au départ : <strong>Terminer</strong> l’enregistre comme une position nommée Home, que vous pourrez modifier plus tard. Sur une nouvelle monture équatoriale allemande ou altazimutale, les deux sont le même endroit ; sur une fourche, Default est 5° plus bas. Une monture déjà configurée commence avec la position où elle se parque maintenant, Default comprise. Si une monture n’a aucune position enregistrée, Terminer enregistre Home même si vous choisissez Default.</dd>
             <dt>4. Limites</dt>
-            <dd>L’assistant ne détecte pas une collision avec le pied. Les limites ne se désactivent qu’en cochant l’avertissement.</dd>
+            <dd>L’assistant ne détecte pas une collision avec le pied. Les limites ne se désactivent qu’en cochant l’avertissement. Quand une limite est réglée sur <strong>Parquer</strong>, la liste <strong>Parquer à</strong> dit où. Au départ, Home ou la première position enregistrée est choisie ; vous pouvez choisir Default à la place.</dd>
             <dt>5. Récapitulatif et enregistrement</dt>
             <dd>Vérifiez les valeurs ; <strong>Modifier</strong> revient à une étape. Rien n’est écrit dans l’emplacement avant <strong>Terminer</strong>, qui propose ensuite l’inscription ASCOM si nécessaire.</dd>
             <dt>S’arrêter en route</dt>
             <dd>La saisie est gardée sept jours, à chaque <strong>Suivant</strong> : <strong>Reprendre où vous en étiez</strong> la rappelle. <strong>Annuler</strong> l’abandonne.</dd>
             <dt>Vérifications de l’assistant</dt>
-            <dd>La case de position d’origine est redemandée après un changement de pilote ou d’alignement, quand un brouillon est repris plus tard ou que la monture a été parquée. Une limite réglée sur <strong>Continuer</strong> exige la case d’avertissement. Une démultiplication personnalisée enregistrée pour l’emplacement est montrée, à supprimer s’il s’agit d’une autre monture. Un nouveau site de l’autre côté de l’équateur convertit les positions de parc enregistrées : vérifiez chacune.</dd>
+            <dd>La case de position d’origine est redemandée après un changement de pilote ou d’alignement, quand un brouillon est repris plus tard ou que la monture a été parquée. Une limite réglée sur <strong>Continuer</strong> exige la case d’avertissement. Une démultiplication personnalisée enregistrée pour l’emplacement est montrée, à supprimer s’il s’agit d’une autre monture. Un nouveau site de l’autre côté de l’équateur convertit les positions de parc enregistrées : vérifiez chacune. Un changement de pilote ou d’alignement supprime les positions de parc enregistrées, et une limite qui parquait à l’une d’elles arrête le suivi à la place. Default reste choisie là où vous l’avez choisie : pour Parquer, pour une limite et pour la surveillance des clients.</dd>
         </dl>
     </section>
 
@@ -216,7 +216,7 @@
             <dt>Limite de suivi au méridien</dt>
             <dd>Jusqu’où une monture équatoriale allemande peut continuer le suivi au-delà de l’angle de retournement, 0° sauf modification.</dd>
             <dt>À la limite du méridien, À la limite d’horizon</dt>
-            <dd>Ce que fait le suivi à cet endroit : <strong>Arrêter le suivi</strong> (le choix usuel), <strong>Ne rien faire</strong>, ou <strong>Parquer</strong> à une position enregistrée, qui devient la position de parc choisie. Un arrêt ou abandon donné avant annule ce parc ; renommer cette position conserve le choix, et elle ne peut pas être supprimée tant qu’elle est choisie ici. Le choix du méridien couvre aussi les limites d’axe des montures à fourche et altazimutales. Un déplacement manuel vers une limite est toujours arrêté.</dd>
+            <dd>Ce que fait le suivi à cet endroit : <strong>Arrêter le suivi</strong> (le choix usuel), <strong>Ne rien faire</strong>, ou <strong>Parquer</strong> à Default ou à une position que vous avez enregistrée, qui devient la position de parc choisie. Un arrêt ou abandon donné avant annule ce parc ; renommer une position enregistrée conserve le choix, et une position enregistrée ne peut pas être supprimée tant qu’elle est choisie ici. Le choix du méridien couvre aussi les limites d’axe des montures à fourche et altazimutales. Un déplacement manuel vers une limite est toujours arrêté.</dd>
             <dt>Appliquer la limite d’horizon aux pointages</dt>
             <dd>Décochée, un pointage peut finir sous la hauteur minimale ; ce que fait alors le suivi est choisi ci-dessus.</dd>
             <dt>Course des axes</dt>
@@ -234,14 +234,9 @@
                 60000 ms). Au départ elles ont les vitesses de déplacement, 1000 ms de durée espacées de 1000 ms. Elles
                 sont distinctes des vitesses de guidage ci-dessus, utilisées par les applications.</dd>
             <dt>Parc</dt>
-            <dd>La <strong>position de parc</strong> est la destination de <strong>Parquer</strong> ; elle se choisit
-                aussi sur la page de la monture. <strong>Ajouter</strong>, <strong>Modifier</strong> et
-                <strong>Supprimer</strong> gèrent les positions nommées, sous forme de deux angles d’axe en degrés ;
-                <strong>Utiliser la position actuelle</strong> les remplit depuis la monture. <strong>Définir le parc
-                ici</strong> enregistre la position présente sous le nom choisi, ou sous Default. Ces changements sont
-                enregistrés aussitôt ; le choix et « Suivre après déparquage » avec <strong>Enregistrer</strong>. La
-                position choisie d’une monture parquée ne peut être changée qu’après déparquage. Vérifiez qu’une
-                position saisie est sûre pour votre tube optique avant d’y parquer.</dd>
+            <dd>La <strong>position de parc</strong> est la destination de <strong>Parquer</strong> ; elle se choisit aussi sur la page de la monture et sur le téléphone. <strong>Default</strong>, celle qui est intégrée, est la première de la liste. <strong>Ajouter</strong>, <strong>Modifier</strong> et <strong>Supprimer</strong> gèrent vos propres positions nommées, sous forme de deux angles d’axe en degrés ; <strong>Utiliser la position actuelle</strong> les remplit depuis la monture. <strong>Définir le parc ici</strong> enregistre l’endroit où se trouve la monture. Si l’une de vos positions est choisie, elle est remplacée. Si Default est choisie, une nouvelle position nommée Default1 est enregistrée, puis Default2 et ainsi de suite, et elle est choisie ; Default elle-même ne change pas. Le bouton suit la position affichée dans la liste, même si vous n’avez pas encore enregistré ce choix. Quand un programme définit la position de parc, les mêmes règles s’appliquent au choix enregistré. Les positions sont enregistrées aussitôt ; le choix et « Suivre après déparquage » avec <strong>Enregistrer</strong>. La position choisie d’une monture parquée ne peut être changée qu’après déparquage. Vérifiez qu’une position saisie est sûre pour votre tube optique avant d’y parquer.</dd>
+            <dt>Default, la position de parc intégrée</dt>
+            <dd>Chaque monture l’a, et elle s’appelle Default dans toutes les langues. Ses angles sont calculés d’après le type de monture et la latitude. Une monture équatoriale allemande se parque contrepoids en bas, le tube optique pointé vers le pôle ; une fourche, le tube horizontal, vers l’équateur ; une monture altazimutale, le tube horizontal, pointé au nord. Vous pouvez la choisir pour Parquer, pour une limite, pour la surveillance des clients, dans Resynchroniser, dans l’assistant de configuration et sur le téléphone. Elle ne peut être ni modifiée, ni renommée, ni supprimée, et aucune autre position ne peut s’appeler Default. Si vous aviez enregistré une position à vous sous le nom Default, elle s’appelle maintenant Default1, ou porte le numéro libre suivant, avec les mêmes angles. Un choix, une limite ou la surveillance qui l’utilisait utilise maintenant le nouveau nom, et une monture parquée à cet endroit l’est toujours.</dd>
             <dt>GPS</dt>
             <dd>Lit un récepteur sur un port série de l’ordinateur serveur : choisissez le port et la vitesse, puis
                 <strong>Lire</strong>. <strong>Accepter</strong> place la latitude, la longitude et, d’après GGA,
@@ -346,7 +341,7 @@
             <dt>Au parc</dt>
             <dd>Tant que la monture est au parc, le bouton <strong>Parquer</strong> de la carte Actions porte une grande coche et un cadre. De même <strong>Chercher l’origine</strong> pendant la recherche, <strong>Origine automatique</strong> pendant celle-ci et <strong>Suivi</strong> tant qu’il est activé.</dd>
             <dt>Resynchroniser</dt>
-            <dd>Dans la carte Actions : indique à la monture qu'elle est à la position d'origine ou à l'une de ses positions de parc, sans la déplacer. Placez d'abord la monture exactement là ; sinon les positions affichées seront fausses. Refusé si la monture est au parc ou en mouvement ; le suivi est coupé un instant puis rétabli.</dd>
+            <dd>Dans la carte Actions : indique à la monture qu'elle est à la position d'origine, à Default ou à l'une de ses positions de parc enregistrées, sans la déplacer. Placez d'abord la monture exactement là ; sinon les positions affichées seront fausses. Refusé si la monture est au parc ou en mouvement ; le suivi est coupé un instant puis rétabli.</dd>
             <dt>Info monture</dt>
             <dd>Sous les boutons Actions, comme dans GSServer : ce que la monture dit d’elle-même, nom, version, pas et fonctions. Les valeurs non fournies apparaissent en --.</dd>
             <dt>Impulsion de guidage</dt>
@@ -504,7 +499,7 @@
             fichiers de GSServer sont seulement lus. Les positions de parc et le site ne peuvent pas être importés
             pendant un pointage.</p>
         <p>Le site importé est relié à un site enregistré correspondant, ou enregistré sous « Imported from GSServer ».
-            Vérifiez les positions de parc importées avant de vous y fier.</p>
+            Vérifiez les positions de parc importées avant de vous y fier. Une position qui s’y appelle Default est importée sous le nom Default1, ou avec le numéro libre suivant, car Default est intégrée ici. Si une limite y parque, ou si c’est la position choisie, cela suit. Si l’autre monture se parque à la position Default intégrée, le choix propre à cette monture reste.</p>
         <p>Choisissez et enregistrez d’abord le pilote de la monture : les positions de parc et les limites valent pour
             un type de monture et ne sont pas reprises avant, ni d’une fourche GSServer en mode polaire « Left ». Les
             positions que seule la monture possède sont conservées, comme une limite désactivée dans GSServer. L’aperçu
@@ -557,7 +552,7 @@
             <dt>Un programme qui s’est fermé</dt>
             <dd>Si <strong>Repérer un programme client qui s’est fermé</strong> est coché (par défaut), un programme qui se ferme ou plante est repéré en une seconde environ, sans attendre les délais ci-dessus : l’axe qu’il déplaçait est arrêté aussitôt, une alerte critique nomme le programme et une alerte d’information signale sa fermeture. Si la monture reste en suivi ou en mouvement, une alerte d’avertissement est aussi envoyée à votre téléphone (avec <strong>Pannes</strong> choisi), car un autre programme qui continue d’appeler empêcherait qu’elle soit jamais garée. Seul le nom du programme est lu, jamais son chemin. La monture reste connectée, et une monture laissée en suivi est toujours garée après le délai ci-dessus. Un programme qui ne peut pas être identifié, par exemple lancé en administrateur, reste couvert par les deux règles.</dd>
             <dt>Voir ce qu’elle fait</dt>
-            <dd>La barre sous le nom de la monture indique ce que la surveillance attend, ce qu’elle fait pendant qu’elle agit (« La surveillance parque la monture », ce qui peut prendre quelques minutes), ou ce qu’elle a fait et depuis combien de temps. Le parcage exige une position de parcage enregistrée : sans elle, le suivi est arrêté à la place. Elle attend aussi pendant qu’un alignement par dérive pointe ou mesure, mais pas pendant qu’il vous attend. Après avoir parqué la monture, arrêté le suivi ou un mouvement, l’état de la monture passe à l’orange jusqu’à ce que vous ayez lu l’alerte sur la page des avis ; un échec le passe au rouge. Chaque fois qu’elle s’arme, patiente, avertit ou agit, elle écrit dans le journal de session de la monture une ligne commençant par « Watchdog: », avec la raison. Tant qu’elle est active, la barre montre un bouclier ambre avec l’heure à laquelle elle agira (« parcage à 20:27 ») ou, tant qu’un programme appelle encore, la durée de silence attendue. Le même bouclier figure sur la raquette du téléphone et à côté de la monture sur la page Vue d’ensemble, et il devient rouge dans les dernières minutes.</dd>
+            <dd>La barre sous le nom de la monture indique ce que la surveillance attend, ce qu’elle fait pendant qu’elle agit (« La surveillance parque la monture », ce qui peut prendre quelques minutes), ou ce qu’elle a fait et depuis combien de temps. Le parcage va à la position choisie sous <strong>Garer à</strong>. Le premier choix, <strong>La position de stationnement choisie</strong>, est celle choisie sur la carte Parquer, mais tant qu’aucune position n’est enregistrée, le suivi est arrêté à la place. La position Home que l’assistant de configuration enregistre compte comme une position enregistrée. Choisissez <strong>Default</strong> pour que la monture s’y gare sans en enregistrer. Elle attend aussi pendant qu’un alignement par dérive pointe ou mesure, mais pas pendant qu’il vous attend. Après avoir parqué la monture, arrêté le suivi ou un mouvement, l’état de la monture passe à l’orange jusqu’à ce que vous ayez lu l’alerte sur la page des avis ; un échec le passe au rouge. Chaque fois qu’elle s’arme, patiente, avertit ou agit, elle écrit dans le journal de session de la monture une ligne commençant par « Watchdog: », avec la raison. Tant qu’elle est active, la barre montre un bouclier ambre avec l’heure à laquelle elle agira (« parcage à 20:27 ») ou, tant qu’un programme appelle encore, la durée de silence attendue. Le même bouclier figure sur la raquette du téléphone et à côté de la monture sur la page Vue d’ensemble, et il devient rouge dans les dernières minutes.</dd>
             <dt>Désactivé</dt>
             <dd>Carte désactivée ou durée vide : rien n’est surveillé. Sans la surveillance des programmes, un programme qui plante est repéré par les deux règles ci-dessus, après leurs durées, et non aussitôt.</dd>
         </dl>

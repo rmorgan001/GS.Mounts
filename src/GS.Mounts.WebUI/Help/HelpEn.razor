@@ -103,7 +103,7 @@
             <dt>Name</dt>
             <dd>At the top of the mount's first card. It shows under the mount's Chooser name.</dd>
             <dt>Mount type</dt>
-            <dd>Changing it on a mount with saved park or home positions asks first: they were made for the old type, so saving removes them, and a limit that parked at one of them stops tracking instead.</dd>
+            <dd>Changing it on a mount with saved park or home positions asks first: they were made for the old type, so saving removes them. A limit that parked at one of them stops tracking instead. The watchdog goes back to the selected park position, and stops tracking while none is saved. <strong>Default</strong> stays: it is worked out for the new type.</dd>
             <dt>Control</dt>
             <dd><strong>ASCOM only</strong> (the setting for a new mount): scripts using the mount API can read the
                 mount but not command it. <strong>API only</strong>: ASCOM applications cannot move it.
@@ -113,7 +113,7 @@
             <dt>Voice</dt>
             <dd>How the mount is announced. With <strong>Voice announcements</strong>
                 ticked (off to start with) the server's computer says what this mount does: parking, tracking and its
-                rate, slews, pier side, sync, park set, abort, stop and errors. It calls the mount by its number, such as <strong>1, parked</strong>. Each mount has
+                rate, slews, pier side, sync, park position set, abort, stop and errors. It calls the mount by its number, such as <strong>1, parked at Default</strong>. Each mount has
                 its own volume and its own voice, chosen from those installed in Windows. <strong>Test voice</strong> tries
                 them before you save.</dd>
             <dt>Allow raw commands</dt>
@@ -162,15 +162,15 @@
             <dt>2. Observing site</dt>
             <dd>Pick a saved site, type one, or read it from a GPS. A new site joins the site list unless <strong>Use for this mount only</strong> is ticked. West longitudes are negative.</dd>
             <dt>3. Home and park position</dt>
-            <dd>Set the mount as the picture shows and tick that it is so. The wizard cannot check it.</dd>
+            <dd>Set the mount as the picture shows and tick that it is so. The wizard cannot check it. Then choose the <strong>Park position</strong>, which is where <strong>Park</strong> sends the mount. <strong>Default</strong> is first in the list. It is built in and cannot be changed. On a new mount <strong>Park at home</strong> is chosen to start with: <strong>Finish</strong> saves it as a position called Home, which you can change later. On a new German equatorial or altazimuth mount the two are the same place; on a fork, Default is 5° lower. A mount already set up starts with the position it parks at now, Default included. If a mount has no saved position, Finish saves Home even when you choose Default.</dd>
             <dt>4. Limits</dt>
-            <dd>The wizard cannot detect a collision with the pier or tripod. Limits can be turned off only with the warning ticked.</dd>
+            <dd>The wizard cannot detect a collision with the pier or tripod. Limits can be turned off only with the warning ticked. When a limit is set to <strong>Park</strong>, the list <strong>Park at</strong> says where. Home or the first saved position is chosen to start with; you can choose Default instead.</dd>
             <dt>5. Summary and save</dt>
             <dd>Check the values; <strong>Edit</strong> goes back to a step. Nothing is written to the slot until <strong>Finish</strong>, which then offers ASCOM registration if it is needed.</dd>
             <dt>Leaving part way</dt>
             <dd>What you entered is kept for seven days, at each <strong>Next</strong>: <strong>Continue where you left off</strong> takes it up. <strong>Cancel</strong> throws it away.</dd>
             <dt>Checks the wizard makes</dt>
-            <dd>The home tick is asked for again after a change of driver or alignment, and when a draft is taken up later or the mount has been parked. A limit set to <strong>Carry on</strong> needs the warning ticked. Custom gearing saved for the slot is shown, to clear if this is another mount. A new site across the equator turns the saved park positions: check each before relying on it.</dd>
+            <dd>The home tick is asked for again after a change of driver or alignment, and when a draft is taken up later or the mount has been parked. A limit set to <strong>Carry on</strong> needs the warning ticked. Custom gearing saved for the slot is shown, to clear if this is another mount. A new site across the equator turns the saved park positions: check each before relying on it. A change of driver or alignment drops the saved park positions, and a limit that parked at one of them stops tracking instead. Default stays chosen where you chose it: for Park, for a limit and for the watchdog.</dd>
         </dl>
     </section>
 
@@ -206,7 +206,7 @@
             <dt>Meridian tracking limit</dt>
             <dd>How far past the flip angle a German equatorial mount may go on tracking, 0° unless changed.</dd>
             <dt>At the meridian limit, At the horizon limit</dt>
-            <dd>What tracking does there: <strong>Stop tracking</strong> (the usual choice), <strong>Do nothing</strong>, or <strong>Park</strong> at a saved position, which becomes the chosen park position. A stop or abort given first cancels that park; renaming that position keeps the choice, and it cannot be deleted while chosen here. The meridian choice also covers a fork or altazimuth mount's axis limits. Moving by hand into a limit always stops.</dd>
+            <dd>What tracking does there: <strong>Stop tracking</strong> (the usual choice), <strong>Do nothing</strong>, or <strong>Park</strong> at Default or at a position you have saved, which becomes the chosen park position. A stop or abort given first cancels that park; renaming a saved position keeps the choice, and a saved position cannot be deleted while chosen here. The meridian choice also covers a fork or altazimuth mount's axis limits. Moving by hand into a limit always stops.</dd>
             <dt>Apply the horizon limit to slews</dt>
             <dd>Unticked, a slew may end below the lowest altitude; what tracking does there is chosen above.</dd>
             <dt>Axis travel</dt>
@@ -223,13 +223,9 @@
                 move rates, 1000 ms long and 1000 ms apart. They are separate from the guide rates above, which
                 applications guide at.</dd>
             <dt>Park</dt>
-            <dd>The <strong>park position</strong> is where <strong>Park</strong> goes; it can also be chosen on the
-                mount's page. <strong>Add</strong>, <strong>Edit</strong> and <strong>Delete</strong> the mount's named
-                positions, as two axis angles in degrees; <strong>Use current position</strong> fills them in from the
-                mount. <strong>Set park here</strong> saves the present position under the chosen name, or as Default.
-                These are saved at once; the choice and Track after unpark with <strong>Save</strong>. A parked mount's
-                chosen position cannot be changed until it is unparked. Check a typed position is safe for your
-                tube assembly before parking at it.</dd>
+            <dd>The <strong>park position</strong> is where <strong>Park</strong> goes; it can also be chosen on the mount's page and on the phone. <strong>Default</strong>, the built-in one, is first in the list. <strong>Add</strong>, <strong>Edit</strong> and <strong>Delete</strong> your own named positions, as two axis angles in degrees; <strong>Use current position</strong> fills them in from the mount. <strong>Set park here</strong> saves where the mount is now. With one of your own positions chosen, it writes over that position. With Default chosen, it saves a new position called Default1, then Default2 and so on, and chooses it; Default itself does not change. The button goes by the position shown in the list, even if you have not saved that choice yet. When a program sets the park position, the same rules apply to the saved choice. Positions are saved at once; the choice and Track after unpark with <strong>Save</strong>. A parked mount's chosen position cannot be changed until it is unparked. Check a typed position is safe for your tube assembly before parking at it.</dd>
+            <dt>Default, the built-in park position</dt>
+            <dd>Every mount has it, and it is called Default in every language. Its angles are worked out from the mount type and latitude. A German equatorial mount parks with its counterweights down and the tube assembly pointing at the pole; a fork with the tube level, looking toward the equator; an altazimuth mount with the tube level, pointing north. You can choose it for Park, for a limit, for the watchdog, in ReSync, in the setup wizard and on the phone. It cannot be edited, renamed or deleted, and no other position can be called Default. If you had saved a position of your own under the name Default, it is now called Default1, or the next free number, at the same angles. A choice, a limit or the watchdog that used it now uses the new name, and a mount parked there is still parked.</dd>
             <dt>GPS</dt>
             <dd>Reads a receiver on a serial port of the server's computer: choose the port and speed, then
                 <strong>Retrieve</strong>. <strong>Accept</strong> puts latitude, longitude and, from GGA, elevation into
@@ -327,7 +323,7 @@
             <dt>Parked</dt>
             <dd>While the mount is parked, the <strong>Park</strong> button on the Actions card has a big tick and a frame. So do <strong>Find home</strong> while the mount looks for home, <strong>Auto home</strong> while an auto home runs, and <strong>Tracking</strong> while it is on.</dd>
             <dt>ReSync</dt>
-            <dd>On the Actions card: tells the mount it is at Home or at one of its park positions, without moving it. Put the mount exactly there first; if it is not, the positions shown will be wrong. It is refused while the mount is parked or moving; tracking is switched off for the moment and comes back.</dd>
+            <dd>On the Actions card: tells the mount it is at Home, at Default or at one of its saved park positions, without moving it. Put the mount exactly there first; if it is not, the positions shown will be wrong. It is refused while the mount is parked or moving; tracking is switched off for the moment and comes back.</dd>
             <dt>Mount info</dt>
             <dd>Under the Actions buttons, as GSServer’s dialog: what the mount says of itself, such as its name, version, steps and supported features. Values it does not report show as --.</dd>
             <dt>Guide pulse</dt>
@@ -483,7 +479,7 @@
             until you press <strong>Apply selected</strong>. GSServer's files are only read. Park positions and the
             site cannot be imported while the mount is slewing.</p>
         <p>The imported site is linked to a matching saved site, or saved as “Imported from GSServer”. Check imported
-            park positions before relying on them.</p>
+            park positions before relying on them. A position called Default there is imported as Default1, or the next free number, because Default is built in here. If a limit parks at it, or it is the chosen one, that follows. If the other mount parks at the built-in Default, this mount's own choice stays.</p>
         <p>Choose and save the mount's driver first: park positions and limits are for one kind of mount, and are not
             taken before then, nor from a GSServer fork in Left polar mode. Positions the mount already has and GSServer
             does not are kept, as is a limit GSServer has switched off. The preview lists the values that cannot be used
@@ -532,7 +528,7 @@
             <dt>A program that has exited</dt>
             <dd>When <strong>Notice a client program that has exited</strong> is ticked (it is by default), a program that closes or crashes is noticed within about a second instead of after the times above: the axis it was moving is stopped at once, a Critical alert names the program, and an Info alert says it exited. If the mount is left tracking or moving, a Warning alert also goes to your phone (with <strong>Faults</strong> chosen), because another program that keeps calling would stop it ever being parked. Only the program’s name is read, never its path. The mount stays connected, and a mount left tracking is still parked after the time above. A program that cannot be identified, such as one running as administrator, is left to the two rules.</dd>
             <dt>Seeing what it is doing</dt>
-            <dd>The bar under the mount’s name says what the watchdog is waiting for, what it is doing while it acts (“Watchdog is parking the mount”, which can take some minutes), or what it did and how long ago. Park needs a saved park position: without one, tracking is stopped instead. It also waits while a drift alignment is slewing or measuring, but not while one waits for you. After it has parked, stopped tracking or stopped a move, the mount’s health turns amber until you have read the alert on the Notices page; a failure turns it red. Each time it arms, holds off, warns or acts, and why, it writes a line starting “Watchdog:” to the mount’s session log. While it is armed the bar shows an amber shield with the time it will act (“parks at 20:27”), or, while a program is still calling, how long a quiet it waits for. The same shield is on the phone’s hand control and beside the mount on the Overview page, and it turns red for the last minutes.</dd>
+            <dd>The bar under the mount’s name says what the watchdog is waiting for, what it is doing while it acts (“Watchdog is parking the mount”, which can take some minutes), or what it did and how long ago. Park goes to the position chosen under <strong>Park at</strong>. The first choice, <strong>The selected park position</strong>, is the one chosen on the Park card, but while no position is saved it stops tracking instead. The Home that the setup wizard saves counts as a saved position. Choose <strong>Default</strong> to have the mount park there without saving one. It also waits while a drift alignment is slewing or measuring, but not while one waits for you. After it has parked, stopped tracking or stopped a move, the mount’s health turns amber until you have read the alert on the Notices page; a failure turns it red. Each time it arms, holds off, warns or acts, and why, it writes a line starting “Watchdog:” to the mount’s session log. While it is armed the bar shows an amber shield with the time it will act (“parks at 20:27”), or, while a program is still calling, how long a quiet it waits for. The same shield is on the phone’s hand control and beside the mount on the Overview page, and it turns red for the last minutes.</dd>
             <dt>Off</dt>
             <dd>With the card off, or the time left empty, nothing is watched. With the program check unticked, a program that crashes is caught by the two rules above, after their times, not at once.</dd>
         </dl>
