@@ -383,17 +383,24 @@ internal sealed class MountConnection : IDisposable
         // The position a limit parks at becomes the chosen one, so that what is saved says where the mount stands.
         // Saved first, and whatever becomes of the telling: the next connection goes by it. Saved as not parked, which
         // the mount is not yet: a slot still marked parked refuses another position.
-        layer.ParkingAtLimit += (_, parking) =>
+        string? chosenBefore = null;
+        layer.ParkingAtLimit += (_, parking) => Save(slot =>
         {
-            Save(slot => slot with
-            {
-                Park = slot.Park with { Name = DefaultPark.Stored(parking.Name), AtPark = false }
-            });
+            chosenBefore = slot.Park.Name;
+            return slot with { Park = slot.Park with { Name = DefaultPark.Stored(parking.Name), AtPark = false } };
+        });
+        layer.LimitParkBegun += (_, parking) =>
+        {
             Attempt("telling of a park at a limit", () => Alert(AlertCatalog.Fault(_slot, "Park"),
                 AlertSeverity.Critical, "Safety", LimitWords.Parking(parking.Limit, parking.Name)));
             Attempt("announcing a park at a limit",
                 () => _services.Voice?.Say(_slot, MountAnnouncement.LimitReached));
         };
+        // Stopped before it began: the choice is as it was, unless another has been made since.
+        layer.LimitParkDropped += (_, parking) => Save(slot =>
+            slot.Park.Name == DefaultPark.Stored(parking.Name)
+                ? slot with { Park = slot.Park with { Name = chosenBefore } }
+                : slot);
         // The same for a park the watchdog makes at another position: the next connection must not take the mount
         // to be where the old choice is.
         layer.ParkingAtNamed += (_, name) =>

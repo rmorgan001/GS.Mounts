@@ -57,6 +57,43 @@ public sealed class LimitParkNoticeTests : IDisposable
         SessionHarness.Until(() => _h.Settings.GetSlot(1).Park.Name == "Safe", "the park position to be saved");
     }
 
+    // The limit's position is saved as chosen before its park begins. A stop may come in between.
+    [Fact]
+    public void A_limit_park_stopped_before_it_begins_is_not_announced_and_the_chosen_position_is_put_back()
+    {
+        var chosen = new AxisPosition(90, 60);
+        _h.Configure(1, s => s with
+        {
+            LimitActions = new LimitActionSettings { Meridian = LimitAction.Park, MeridianPark = "Safe" },
+            Park = new ParkSettings
+            {
+                Positions = [new ParkPosition("Old", chosen), new ParkPosition("Safe", new AxisPosition(195, 155))],
+                Name = "Old"
+            }
+        });
+        _h.Session().Connect(1);
+        var layer = _h.Session().Mount.Layer;
+        layer.ReSyncToPark(new AxisPosition(200.5, 160));
+        string? savedAsItStopped = null;
+        using var stopped = new ManualResetEventSlim();
+        // Heard after the server's own listener, which has saved the name by then.
+        layer.ParkingAtLimit += (_, _) =>
+        {
+            savedAsItStopped = _h.Settings.GetSlot(1).Park.Name;
+            layer.EmergencyStop();
+            stopped.Set();
+        };
+
+        layer.Tracking = true;
+
+        stopped.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue("the limit did not ask for its park");
+        savedAsItStopped.ShouldBe("Safe");
+        SessionHarness.Until(() => _h.Settings.GetSlot(1).Park.Name == "Old", "the chosen position to be put back");
+        SessionHarness.Until(() => layer.ParkPosition == chosen, "the layer to park there again");
+        _h.Alerts!.All().ShouldNotContain(a => a.Message.Contains("parking at"));
+        layer.AtPark.ShouldBeFalse();
+    }
+
     // The next connection takes the mount to be at the position of the saved name.
     [Fact]
     public void The_park_s_name_is_saved_though_its_notice_fails()
