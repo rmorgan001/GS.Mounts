@@ -210,8 +210,7 @@ public sealed class NoticeTests : IDisposable
     [Fact]
     public void The_strip_of_messages_at_the_foot_is_solid_and_ends_beside_the_messages_in_the_corner()
     {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var root = Repository.Root;
         var css = File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "wwwroot", "app.css"));
 
         var strip = Regex.Match(css, @"^\.page-notices \{([^}]*)\}", RegexOptions.Multiline);

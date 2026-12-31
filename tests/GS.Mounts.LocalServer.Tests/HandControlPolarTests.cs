@@ -99,7 +99,7 @@ public sealed class HandControlPolarTests : IDisposable
     [Fact]
     public void The_3d_overlay_is_for_looking_only_and_keeps_stop_and_the_confirm_sheet()
     {
-        var root = Root();
+        var root = Repository.Root;
         var page = File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "Pages", "HcMount.razor"));
         var overlay = page[page.IndexOf("<section class=\"hc-3d\"", StringComparison.Ordinal)..];
         overlay = overlay[..overlay.IndexOf("</section>", StringComparison.Ordinal)];
@@ -129,7 +129,7 @@ public sealed class HandControlPolarTests : IDisposable
     [Fact]
     public void On_an_altitude_azimuth_mount_the_clock_says_it_is_for_equatorial_mounts()
     {
-        var page = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "HcMount.razor"));
+        var page = File.ReadAllText(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "Pages", "HcMount.razor"));
         var overlay = page[page.IndexOf("<section class=\"hc-polar\"", StringComparison.Ordinal)..];
         overlay = overlay[..overlay.IndexOf("</section>", StringComparison.Ordinal)];
 
@@ -141,7 +141,7 @@ public sealed class HandControlPolarTests : IDisposable
     [Fact]
     public void The_overlay_hides_the_pad_but_keeps_stop_and_the_confirm_sheet()
     {
-        var css = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "wwwroot", "handcontrol.css"));
+        var css = File.ReadAllText(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "wwwroot", "handcontrol.css"));
         var rule = css.Split('\n').Single(l => l.StartsWith(".hc-page.hc-polar-on >", StringComparison.Ordinal));
 
         rule.ShouldContain(":not(.hc-polar)");
@@ -155,7 +155,7 @@ public sealed class HandControlPolarTests : IDisposable
     [Fact]
     public void The_overlay_has_no_settings_of_its_own_and_uses_the_pages_colours()
     {
-        var page = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "HcMount.razor"));
+        var page = File.ReadAllText(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "Pages", "HcMount.razor"));
         var overlay = page[page.IndexOf("<section class=\"hc-polar\"", StringComparison.Ordinal)..];
         overlay = overlay[..overlay.IndexOf("</section>", StringComparison.Ordinal)];
 
@@ -166,14 +166,7 @@ public sealed class HandControlPolarTests : IDisposable
         overlay.ShouldNotContain("ClosePolar");
         overlay.ShouldContain("<HcViewMenu");
         overlay.ShouldNotContain("FlipCard");
-        File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "wwwroot", "handcontrol.css"))
+        File.ReadAllText(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "wwwroot", "handcontrol.css"))
             .ShouldContain(".hc-polar .pole-reticle .star { fill:var(--bad)");
-    }
-
-    private static string Root()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "GS.Mounts.sln"))) dir = dir.Parent;
-        return dir?.FullName ?? throw new InvalidOperationException("The solution folder was not found");
     }
 }

@@ -31,8 +31,7 @@ public sealed class SectionContentTests
     [Fact]
     public void The_web_server_says_it_is_closing_before_it_stops()
     {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var root = Repository.Root;
         var host = File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.LocalServer", "Web", "WebUiHost.cs"));
 
         var closing = host.IndexOf("_log.Closing();", StringComparison.Ordinal);
@@ -43,8 +42,7 @@ public sealed class SectionContentTests
     [Fact]
     public void Nothing_placed_in_a_section_asks_for_a_service()
     {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var root = Repository.Root;
         var ui = typeof(TimeItems).Assembly;
 
         var placed = Directory.EnumerateFiles(Path.Combine(root, "src", "GS.Mounts.WebUI"), "*.razor", SearchOption.AllDirectories)

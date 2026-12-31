@@ -218,8 +218,7 @@ public sealed class DriftCardTests
         }
         keys.AddRange(Enum.GetValues<DriftStatus>().Select(DriftCardView.StatusKey));
         keys.AddRange(Enum.GetValues<DriftPhdLink>().Select(DriftCardView.LinkKey));
-        var folder = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(folder, "GS.Mounts.sln"))) folder = Path.GetDirectoryName(folder)!;
+        var folder = Repository.Root;
         foreach (var language in new[] { "", ".de-DE", ".fr-FR", ".it-IT", ".zh-CN" })
         {
             var words = File.ReadAllText(Path.Combine(folder, "src", "GS.Mounts.Localization", $"Strings{language}.resx"));
@@ -230,8 +229,7 @@ public sealed class DriftCardTests
     [Fact]
     public void The_polar_topic_also_lights_what_the_drift_card_draws()
     {
-        var folder = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(folder, "GS.Mounts.sln"))) folder = Path.GetDirectoryName(folder)!;
+        var folder = Repository.Root;
         var pages = Path.Combine(folder, "src", "GS.Mounts.WebUI", "Pages");
         var tab = File.ReadAllText(Path.Combine(pages, "PolarTab.razor"));
         var front = File.ReadAllText(Path.Combine(pages, "DriftFront.razor"));

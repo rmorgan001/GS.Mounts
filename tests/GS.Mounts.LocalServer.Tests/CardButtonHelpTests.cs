@@ -93,13 +93,6 @@ public sealed class CardButtonHelpTests : IDisposable
         WithHelp(tab, "Cancel").ShouldBeGreaterThanOrEqualTo(2, tab);
     }
 
-    private sealed class NoScript : IJSRuntime
-    {
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) => default;
-
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args) => default;
-    }
-
     [Fact]
     public async Task The_button_that_turns_RA_home_has_help()
     {

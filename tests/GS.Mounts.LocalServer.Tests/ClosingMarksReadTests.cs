@@ -41,13 +41,6 @@ public sealed class ClosingMarksReadTests : IDisposable
         public override DateTimeOffset GetUtcNow() => Now;
     }
 
-    // The page a message is on.
-    private sealed class At : NavigationManager
-    {
-        public At(string address) => Initialize("http://localhost:5050/", "http://localhost:5050/" + address);
-        protected override void NavigateToCore(string uri, NavigationOptions options) { }
-    }
-
     private readonly SessionHarness _h = new();
     private readonly Time _time = new();
     private readonly AlertService _alerts;
@@ -69,7 +62,7 @@ public sealed class ClosingMarksReadTests : IDisposable
     private ServiceProvider Services(bool? marks, string where = "mount/1/pec")
     {
         var services = new ServiceCollection().AddLogging().AddLocalization()
-            .AddSingleton<NavigationManager>(new At(where)).AddSingleton<IAlertService>(_alerts);
+            .AddSingleton<NavigationManager>(new FixedPage(where)).AddSingleton<IAlertService>(_alerts);
         if (marks is { } chosen) services.AddSingleton(new AlertPreferences(() => false, null, () => chosen));
         return services.BuildServiceProvider();
     }
@@ -480,8 +473,7 @@ public sealed class ClosingMarksReadTests : IDisposable
     [Fact]
     public void A_read_notice_is_not_dimmed_and_an_ended_one_is()
     {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var root = Repository.Root;
         var css = File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "wwwroot", "app.css"));
 
         css.ShouldContain(".alert-row.resolved { opacity: .65; }");
@@ -514,8 +506,7 @@ public sealed class ClosingMarksReadTests : IDisposable
     [Fact]
     public void The_server_hands_the_pages_the_setting_as_it_stands_each_time_they_ask()
     {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var root = Repository.Root;
         var server = File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.LocalServer", "Hosting", "Server.cs"));
 
         Regex.IsMatch(server, """new AlertPreferences\(\s*\(\) => settings\.Server\.ToastWarnings, """
@@ -608,8 +599,7 @@ public sealed class ClosingMarksReadTests : IDisposable
     [Fact]
     public void Each_press_of_the_test_button_adds_a_message_to_those_still_open_on_the_page()
     {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var root = Repository.Root;
         var page = File.ReadAllText(
             Path.Combine(root, "src", "GS.Mounts.WebUI", "Pages", "ServerSettings.razor"));
 

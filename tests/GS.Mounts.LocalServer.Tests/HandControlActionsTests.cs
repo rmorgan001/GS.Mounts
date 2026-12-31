@@ -74,7 +74,7 @@ public sealed class HandControlActionsTests : IDisposable
     [Fact]
     public void Every_page_of_the_phone_has_the_view_button()
     {
-        var pages = Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages");
+        var pages = Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "Pages");
         var mount = File.ReadAllText(Path.Combine(pages, "HcMount.razor"));
         // The hand control itself, its 3D model and its pole-star clock; the Actions page is the fourth.
         mount.Split("<HcViewMenu", StringSplitOptions.None).Length.ShouldBe(4);
@@ -99,7 +99,7 @@ public sealed class HandControlActionsTests : IDisposable
     [Fact]
     public void Every_page_of_the_phone_takes_its_menu_s_addresses_from_one_place()
     {
-        var pages = Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages");
+        var pages = Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "Pages");
         foreach (var name in new[] { "HcMount", "HcActions", "HcGauges", "HcSettings" })
         {
             var page = File.ReadAllText(Path.Combine(pages, name + ".razor"));
@@ -130,7 +130,7 @@ public sealed class HandControlActionsTests : IDisposable
     [Fact]
     public void Every_command_that_moves_the_mount_or_changes_its_position_is_asked_about_first()
     {
-        var page = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "HcActions.razor"));
+        var page = File.ReadAllText(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "Pages", "HcActions.razor"));
         var code = page[page.IndexOf("@code", StringComparison.Ordinal)..];
 
         foreach (var command in new[]
@@ -191,9 +191,9 @@ public sealed class HandControlActionsTests : IDisposable
     [Fact]
     public void The_list_of_mounts_has_a_view_menu_with_only_settings()
     {
-        var list = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "HcSlots.razor"));
+        var list = File.ReadAllText(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "Pages", "HcSlots.razor"));
         list.ShouldContain("SettingsOnly=\"true\"");
-        var menu = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "HcViewMenu.razor"));
+        var menu = File.ReadAllText(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "Pages", "HcViewMenu.razor"));
         menu.ShouldContain("@if (!SettingsOnly)");
     }
 
@@ -243,7 +243,7 @@ public sealed class HandControlActionsTests : IDisposable
 
         // A button for each of the ten, all lit to start with.
         System.Text.RegularExpressions.Regex.Matches(page, "class=\"hc-show\" aria-pressed=\"true\"").Count.ShouldBe(10);
-        var home = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "HcMount.razor"));
+        var home = File.ReadAllText(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "Pages", "HcMount.razor"));
         foreach (var reading in new[] { "PierSide", "Axis1", "Axis2", "Clients", "Headroom", "Tracking" })
         {
             home.ShouldContain($"Shown(\"{reading}\")");
@@ -257,7 +257,7 @@ public sealed class HandControlActionsTests : IDisposable
     [Fact]
     public void The_home_page_shows_both_axes_in_degrees_with_the_coordinates()
     {
-        var page = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "HcMount.razor"));
+        var page = File.ReadAllText(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "Pages", "HcMount.razor"));
 
         page.ShouldContain("Text[\"Axis1\"]");
         page.ShouldContain("Text[\"Axis2\"]");
@@ -268,7 +268,7 @@ public sealed class HandControlActionsTests : IDisposable
     [Fact]
     public void The_status_bar_stays_over_the_3d_model_and_the_pole_clock()
     {
-        var css = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "wwwroot", "handcontrol.css"));
+        var css = File.ReadAllText(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "wwwroot", "handcontrol.css"));
 
         css.Split('\n').Single(l => l.StartsWith(".hc-page.hc-polar-on >", StringComparison.Ordinal)).ShouldContain(":not(.hc-statusbar)");
     }
@@ -276,16 +276,9 @@ public sealed class HandControlActionsTests : IDisposable
     [Fact]
     public void The_actions_page_scrolls_and_lets_a_box_take_typing()
     {
-        var css = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "wwwroot", "handcontrol.css"));
+        var css = File.ReadAllText(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "wwwroot", "handcontrol.css"));
 
         css.ShouldContain(".hc-page.hc-actions { display:flex; flex-direction:column; overflow-y:auto; touch-action:pan-y; }");
         css.ShouldContain("user-select:text");
-    }
-
-    private static string Root()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "GS.Mounts.sln"))) dir = dir.Parent;
-        return dir?.FullName ?? throw new InvalidOperationException("The solution folder was not found");
     }
 }

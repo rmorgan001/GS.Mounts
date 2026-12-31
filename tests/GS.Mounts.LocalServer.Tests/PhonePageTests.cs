@@ -83,20 +83,6 @@ public sealed class PhonePageTests : IDisposable
         (await Page()).ShouldContain("phone-limit-off");
     }
 
-    private sealed class At : NavigationManager
-    {
-        public At() => Initialize("http://localhost:5050/", "http://localhost:5050/settings");
-        protected override void NavigateToCore(string uri, NavigationOptions options) { }
-    }
-
-    private sealed class NoScript : IJSRuntime
-    {
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) => default;
-
-        public ValueTask<TValue> InvokeAsync<TValue>(
-            string identifier, CancellationToken cancellationToken, object?[]? args) => default;
-    }
-
     // Reported by the owner on 0.1.20: the page's Save refused the value, and the card did not say so.
     [Fact]
     public async Task A_value_refused_by_the_pages_Save_is_told_in_the_card_until_it_is_put_right()
@@ -106,7 +92,7 @@ public sealed class PhonePageTests : IDisposable
             .AddSingleton<ISlotDirectory>(new SlotDirectory(_h.Slots, _h.Settings))
             .AddSingleton<IServerSetup>(new ServerSetup(_h.Settings, _h.Clock, listeningPort: 5050))
             .AddSingleton<IPhoneSetup>(new PhoneSetup(_h.Settings, _secrets, [], _ => new PhoneStatus(null, null)))
-            .AddSingleton<NavigationManager>(new At()).AddSingleton<IJSRuntime>(new NoScript())
+            .AddSingleton<NavigationManager>(new FixedPage("settings")).AddSingleton<IJSRuntime>(new NoScript())
             .BuildServiceProvider();
         using var page = new TestRenderer(services);
         await page.Show(builder =>

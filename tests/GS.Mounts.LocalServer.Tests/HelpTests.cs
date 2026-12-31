@@ -166,14 +166,7 @@ public sealed class HelpTests : IDisposable
         return Regex.Replace(section.Value, "\\s+", " ");
     }
 
-    private static string Root()
-    {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
-        return root;
-    }
-
-    private static string Source(params string[] path) => File.ReadAllText(Path.Combine([Root(), "src", .. path]));
+    private static string Source(params string[] path) => File.ReadAllText(Path.Combine([Repository.Root, "src", .. path]));
 
     private static Dictionary<string, string> Words(string language)
     {

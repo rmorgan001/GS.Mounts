@@ -311,8 +311,7 @@ public sealed class PointingModelBackTests
     [Fact]
     public void Every_tick_box_on_the_points_card_stands_beside_its_words()
     {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var root = Repository.Root;
         var all = string.Concat(Directory.EnumerateFiles(Path.Combine(root, "src", "GS.Mounts.WebUI", "Pages"), "Pointing*.razor")
             .Select(File.ReadAllText));
 
@@ -347,8 +346,7 @@ public sealed class PointingModelBackTests
 
     private static string Source(string page)
     {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var root = Repository.Root;
         return File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "Pages", page));
     }
 
@@ -412,8 +410,7 @@ public sealed class PointingModelBackTests
     [Fact]
     public void Every_button_that_changes_the_models_asks_first()
     {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var root = Repository.Root;
         var markup = File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "Pages", "PointingModelList.razor"));
 
         foreach (var question in new[] { "ConfirmPmModelNew", "ConfirmPmModelCopy", "ConfirmPmModelReset", "ConfirmPmModelDelete", "ConfirmPmModelUndo" })
@@ -435,8 +432,7 @@ public sealed class PointingModelBackTests
     [Fact]
     public void The_settings_end_in_a_reset_that_asks_first_and_has_its_help()
     {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var root = Repository.Root;
         var markup = File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "Pages", "PointingModelBack.razor"));
 
         var reset = markup[markup.IndexOf("pm-settings-reset", StringComparison.Ordinal)..];

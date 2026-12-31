@@ -40,13 +40,6 @@ public sealed class GuidedTourTests : IDisposable
 
     public void Dispose() => _h.Dispose();
 
-    private static string Root()
-    {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
-        return root;
-    }
-
     private async Task<string> Page(string address, bool on)
     {
         _h.Settings.UpdateServer(_h.Settings.Server with { GuidedTours = on });
@@ -101,7 +94,7 @@ public sealed class GuidedTourTests : IDisposable
     [Fact]
     public void The_guide_has_a_card_for_each_step_the_wizard_has_and_a_part_to_ring()
     {
-        var pages = Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "Wizard");
+        var pages = Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "Pages", "Wizard");
         var wizard = File.ReadAllText(Path.Combine(pages, "SetupWizard.razor"));
         var names = Regex.Match(wizard, @"Names = \[(.*?)\]").Groups[1].Value;
 
@@ -215,7 +208,7 @@ public sealed class GuidedTourTests : IDisposable
     [InlineData("Strings.zh-CN.resx")]
     public void Every_step_and_button_has_its_words_in_every_language(string file)
     {
-        var words = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.Localization", file));
+        var words = File.ReadAllText(Path.Combine(Repository.Root, "src", "GS.Mounts.Localization", file));
         string[] wanted =
         [
             "Tour", "HintTour", "TourNext", "TourBack", "TourSkip", "TourFinish", "TourStepOf", "TourReadAloud",
@@ -232,10 +225,10 @@ public sealed class GuidedTourTests : IDisposable
     [Fact]
     public void Every_step_names_a_part_that_the_pages_still_have()
     {
-        var sources = string.Join("\n", Directory.EnumerateFiles(Path.Combine(Root(), "src", "GS.Mounts.WebUI"), "*.razor",
+        var sources = string.Join("\n", Directory.EnumerateFiles(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI"), "*.razor",
             SearchOption.AllDirectories).Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
             .Select(File.ReadAllText));
-        var css = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "wwwroot", "app.css"));
+        var css = File.ReadAllText(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "wwwroot", "app.css"));
         var missing = new List<string>();
 
         foreach (var step in TourSteps.All)
@@ -279,7 +272,7 @@ public sealed class GuidedTourTests : IDisposable
 
         topic.Steps.ShouldAllBe(s => s.Selector.Length == 0 && s.Page == null);
         foreach (var picture in topic.Steps.Select(s => s.Image).OfType<string>())
-            File.Exists(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "wwwroot",
+            File.Exists(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "wwwroot",
                     picture.StartsWith(TourSteps.Assets, StringComparison.Ordinal) ? picture[TourSteps.Assets.Length..] : "missing"))
                 .ShouldBeTrue(picture);
     }
@@ -299,7 +292,7 @@ public sealed class GuidedTourTests : IDisposable
     [Fact]
     public void The_chart_and_stats_topics_light_what_those_tabs_draw()
     {
-        var root = Root();
+        var root = Repository.Root;
         var charts = File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "Pages", "ChartsCard.razor"));
         var stats = File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "Pages", "MountDashboard.razor"))
             + File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "Pages", "LinkHealthCard.razor"));
@@ -314,7 +307,7 @@ public sealed class GuidedTourTests : IDisposable
     [Fact]
     public void The_snap_topic_lights_what_the_snap_card_draws()
     {
-        var card = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "SnapCard.razor"));
+        var card = File.ReadAllText(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "Pages", "SnapCard.razor"));
         foreach (var word in new[] { "snap-card", "snap-port", "<progress", "class=\"turn\"", "class=\"row button-help\"" })
             card.ShouldContain(word);
         TourSteps.Topics.Single(t => t.Name == "SnapTab").Steps.ShouldAllBe(s => s.Page == "mount/{slot}?tab=snap");
@@ -323,7 +316,7 @@ public sealed class GuidedTourTests : IDisposable
     [Fact]
     public void The_model_topic_lights_what_the_model_card_draws()
     {
-        var card = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "Model3DCard.razor"));
+        var card = File.ReadAllText(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "Pages", "Model3DCard.razor"));
         foreach (var word in new[] { "model3d-card", "model3d-canvas", "coord-grid", "class=\"coords\"", "mount-state", "grid-state", "class=\"heading", "class=\"turn\"" })
             card.ShouldContain(word);
         TourSteps.Topics.Single(t => t.Name == "ModelTab").Steps.ShouldAllBe(s => s.Page == "mount/{slot}?tab=model");
@@ -339,14 +332,14 @@ public sealed class GuidedTourTests : IDisposable
             "PointsSky", "PointsNumbers", "PointsChecks", "PointsSeries", "PointsBack"]);
         TourSteps.NeedsMount(topic).ShouldBeTrue();
         // Each of the folded sections has a class of its own to be found by.
-        var pages = Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages");
+        var pages = Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "Pages");
         File.ReadAllText(Path.Combine(pages, "PointingHistory.razor")).ShouldContain("class=\"pm-history pm-series\"");
     }
 
     [Fact]
     public void The_polar_topic_lights_what_the_pole_star_clock_draws()
     {
-        var pages = Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages");
+        var pages = Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "Pages");
         var tab = File.ReadAllText(Path.Combine(pages, "PolarTab.razor"));
         var front = File.ReadAllText(Path.Combine(pages, "PoleClockFront.razor"));
         var flip = File.ReadAllText(Path.Combine(pages, "FlipCard.razor"));
@@ -359,7 +352,7 @@ public sealed class GuidedTourTests : IDisposable
     [Fact]
     public void The_setup_topic_goes_through_every_card_of_a_mounts_setup_page_and_its_save_row()
     {
-        var page = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "SlotSetup.razor"));
+        var page = File.ReadAllText(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "Pages", "SlotSetup.razor"));
         var topic = TourSteps.Topics.Single(t => t.Name == "SetupPage");
 
         topic.Steps.ShouldAllBe(s => s.Page == "mount/{slot}/setup");
@@ -375,7 +368,7 @@ public sealed class GuidedTourTests : IDisposable
     [Fact]
     public void The_sites_topic_lights_the_list_and_the_parts_of_the_form()
     {
-        var page = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "Sites.razor"));
+        var page = File.ReadAllText(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "Pages", "Sites.razor"));
         var topic = TourSteps.Topics.Single(t => t.Name == "SitesPage");
 
         foreach (var word in new[] { "class=\"sites\"", "sites-add", "site-gps", "site-save", "horizon-rows", "button file" }) page.ShouldContain(word);
@@ -387,7 +380,7 @@ public sealed class GuidedTourTests : IDisposable
     [Fact]
     public void The_pec_topic_lights_what_the_pec_card_draws()
     {
-        var card = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "PecCard.razor"));
+        var card = File.ReadAllText(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "Pages", "PecCard.razor"));
         foreach (var word in new[] { "pec-card", "pec-warning", "pec-capture", "pec-curve-part", "pec-resync", "pec-playback", "pec-models-part", "class=\"turn\"", "pec-help" })
             card.ShouldContain(word);
         TourSteps.Topics.Single(t => t.Name == "PecTab").Steps.ShouldAllBe(s => s.Page == "mount/{slot}?tab=pec");
@@ -403,7 +396,7 @@ public sealed class GuidedTourTests : IDisposable
     [Fact]
     public void The_settings_topic_lights_cards_and_buttons_that_the_page_has()
     {
-        var pages = Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages");
+        var pages = Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "Pages");
         var source = string.Join("\n", new[] { "ServerSettings", "PhoneAlertsCard", "SettingsFileCard" }
             .Select(name => File.ReadAllText(Path.Combine(pages, name + ".razor"))));
         var topic = TourSteps.Topics.Single(t => t.Name == "SettingsPage");
@@ -444,7 +437,7 @@ public sealed class GuidedTourTests : IDisposable
     [Fact]
     public void Every_page_a_topic_goes_to_is_one_that_the_site_has()
     {
-        var routes = string.Join("\n", Directory.EnumerateFiles(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages"), "*.razor")
+        var routes = string.Join("\n", Directory.EnumerateFiles(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "Pages"), "*.razor")
             .Select(File.ReadAllText).SelectMany(t => Regex.Matches(t, "^@page \"([^\"]+)\"", RegexOptions.Multiline).Select(m => m.Groups[1].Value)));
         var missing = TourSteps.Topics.SelectMany(t => t.Steps).Where(s => s.Page is not null)
             .Select(s => "/" + s.Page!.Split('?')[0].Replace("{slot}", "{Slot:int}")).Distinct()
@@ -466,7 +459,7 @@ public sealed class GuidedTourTests : IDisposable
         steps.Select(s => s.Key).ShouldBe(["SetupGotoSide", "SetupKeepSideMove", "SetupTrackingMargin"]);
         steps.Select(s => s.Selector)
             .ShouldBe(["[name=\"GotoSide\"]", "[name=\"KeepSideMove\"]", "[name=\"TrackingMargin\"]"]);
-        var page = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "SlotSetup.razor"));
+        var page = File.ReadAllText(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "Pages", "SlotSetup.razor"));
         foreach (var name in new[] { "GotoSide", "KeepSideMove", "TrackingMargin" })
             page.ShouldContain($"name=\"{name}\"");
     }
@@ -491,7 +484,7 @@ public sealed class GuidedTourTests : IDisposable
         ]);
         var picture = MeridianFlips.Steps[0].Image.ShouldNotBeNull();
         picture.ShouldBe(TourSteps.Assets + "images/pier-sides.svg");
-        File.Exists(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "wwwroot", picture[TourSteps.Assets.Length..]))
+        File.Exists(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "wwwroot", picture[TourSteps.Assets.Length..]))
             .ShouldBeTrue();
     }
 
@@ -538,7 +531,7 @@ public sealed class GuidedTourTests : IDisposable
     [Fact]
     public void The_tour_opens_a_folded_card_that_holds_the_part_it_is_about_to_show()
     {
-        var scripts = Path.Combine(Root(), "src", "GS.Mounts.WebUI", "wwwroot");
+        var scripts = Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "wwwroot");
         var tour = File.ReadAllText(Path.Combine(scripts, "tour.js")).ReplaceLineEndings("\n");
         string Function(string name) =>
             Regex.Match(tour, $@"\n    function {name}\(.*?\n    }}\n", RegexOptions.Singleline).Value;
@@ -768,7 +761,7 @@ public sealed class GuidedTourTests : IDisposable
     [Fact]
     public void The_script_and_style_are_served_by_the_pages()
     {
-        var shell = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "App.razor"));
+        var shell = File.ReadAllText(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "App.razor"));
 
         shell.ShouldContain("tour.js");
         shell.ShouldContain("tour.css");

@@ -55,8 +55,7 @@ public sealed class AlertCatalogTests : IDisposable
     [Fact]
     public void No_caller_writes_a_key_of_its_own()
     {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var root = Repository.Root;
         // What begins server.phoneAlerts. is the place of a setting.
         var written = new Regex(
             """\.(Raise|Note)\(\s*\$?"|"(slot\{|(server|support)\.(?!json|phoneAlerts\.)|voice\.|"""

@@ -455,8 +455,7 @@ public sealed class WizardPageTests : IDisposable
     [Fact]
     public void The_wizard_leaves_other_progress_bars_alone()
     {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var root = Repository.Root;
 
         File.ReadAllLines(Path.Combine(root, "src", "GS.Mounts.WebUI", "wwwroot", "app.css"))
             .ShouldNotContain(line => line.StartsWith("progress"));

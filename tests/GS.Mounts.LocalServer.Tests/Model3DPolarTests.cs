@@ -113,8 +113,7 @@ public sealed class Model3DPolarTests
     [Fact]
     public void Every_text_of_the_lines_is_in_every_language()
     {
-        var folder = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(folder, "GS.Mounts.sln"))) folder = Path.GetDirectoryName(folder)!;
+        var folder = Repository.Root;
         foreach (var file in Directory.GetFiles(Path.Combine(folder, "src", "GS.Mounts.Localization"), "Strings*.resx"))
         {
             var text = File.ReadAllText(file);
@@ -126,8 +125,7 @@ public sealed class Model3DPolarTests
     [Fact]
     public void The_viewer_has_the_function_the_page_calls()
     {
-        var folder = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(folder, "GS.Mounts.sln"))) folder = Path.GetDirectoryName(folder)!;
+        var folder = Repository.Root;
         var script = File.ReadAllText(Path.Combine(folder, "src", "GS.Mounts.WebUI", "wwwroot", "model3d", "model3d.js"));
 
         script.ShouldContain("export function setPolarError(viewer, data)");

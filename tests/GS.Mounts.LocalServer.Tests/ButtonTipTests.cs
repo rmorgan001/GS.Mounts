@@ -9,8 +9,7 @@ public sealed class ButtonTipTests
 {
     private static string Source(string folder)
     {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var root = Repository.Root;
         return Path.Combine(root, "src", folder);
     }
 

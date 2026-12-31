@@ -43,20 +43,6 @@ public sealed class HiddenMenuTests : IDisposable
         "support", "donation"
     ];
 
-    private sealed class At : NavigationManager
-    {
-        public At() => Initialize("http://localhost:5050/", "http://localhost:5050/");
-        protected override void NavigateToCore(string uri, NavigationOptions options) { }
-    }
-
-    private sealed class NoScript : IJSRuntime
-    {
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) => default;
-
-        public ValueTask<TValue> InvokeAsync<TValue>(
-            string identifier, CancellationToken cancellationToken, object?[]? args) => default;
-    }
-
     // The settings, counting who listens for a save.
     private sealed class Counted(ISettingsService inner) : ISettingsService
     {
@@ -294,7 +280,7 @@ public sealed class HiddenMenuTests : IDisposable
     private ServiceProvider ForWindow(ISettingsService settings) =>
         new ServiceCollection().AddLogging().AddLocalization()
             .AddSingleton<ISlotDirectory>(Directory).AddSingleton(settings)
-            .AddSingleton<NavigationManager>(new At()).AddSingleton<IJSRuntime>(new NoScript())
+            .AddSingleton<NavigationManager>(new FixedPage()).AddSingleton<IJSRuntime>(new NoScript())
             .BuildServiceProvider();
 
     // This renderer never calls OnAfterRender, so the layout's two-second redraw is not running: only what the settings

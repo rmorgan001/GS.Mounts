@@ -71,14 +71,6 @@ public sealed class PecMeridianRoomTests : PecEngineTestBase
         return state with { Meridian = state.Meridian! with { SecondsLeft = secondsLeft } };
     }
 
-    private sealed class NoScript : IJSRuntime
-    {
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) => default;
-
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken,
-            object?[]? args) => default;
-    }
-
     private static ServiceProvider Provider() => new ServiceCollection().AddLogging().AddLocalization()
         .AddSingleton<IJSRuntime>(new NoScript()).BuildServiceProvider();
 
