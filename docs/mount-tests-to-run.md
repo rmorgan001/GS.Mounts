@@ -10,8 +10,8 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-31: 40 tests left, 29 run in part and 11 not run. Test with release 0.1.17 or later. Tests that passed were
-taken out on 2026-12-30 (26) and 2026-12-31 (67). So were two tests of updating from 0.1.15 with a park position of your
+On 2026-12-31: 36 tests left, 26 run in part and 10 not run. Test with release 0.1.17 or later. Tests that passed were
+taken out on 2026-12-30 (26) and 2026-12-31 (71). So were two tests of updating from 0.1.15 with a park position of your
 own called Default, which the automatic tests cover, and on 2026-12-30 six that repeated another test here or an
 automatic one; three pairs were joined.
 
@@ -27,8 +27,8 @@ support skill, and needs 0.1.19. These steps start with what could move a mount 
    NINA tells the mount to change side for its flip, which works with every option tried (all but **Shortest move**).
 3. **At the mount, by day** (section 5): the check that the telescope clears the pier passed on Mount 6 on
    2026-12-31, with flip angles of 15°. Next, with a hand on the power switch, the other entries there marked "new in
-   0.1.16". `mount-day-plan.md` puts the 20 tests that Mount 6 can do by day in one order; 13 are done, 7 are left
-   (imports and PEC). Its stage 4, the park tests, passed on Mount 6 on 2026-12-31 and left two things to ask about. After the
+   0.1.16". `mount-day-plan.md` puts the 20 tests that Mount 6 can do by day in one order; 17 are done, 3 are left
+   (PEC). The imports passed on Mount 6 on 2026-12-31 too. Its stage 4, the park tests, passed on Mount 6 on 2026-12-31 and left two things to ask about. After the
    site crossed the equator, **Unpark** turned the saved park position from 135°/60° to 45°/120° while the mount stood where it
    was, so **Park** would have swung it 90° and 60°; the notice says to check the positions first, and Park was not pressed. That is
    as designed: the positions are turned for a mount set up on that side of the equator, and this one had not been. And a
@@ -320,24 +320,6 @@ off, what it warned and did, and why.
   next connected, from -56.39° at latitude 28.6° to -40° at 45° and -50.8° at -34.2°, and was exact again after going
   back. Parked there, the mount was shown at home. One saved away from home kept its angles, but for axis 1 changing sign
   across the equator. Still to do: a real fork, for where a parked one is taken to stand; a simulator starts at home.*
-
-**Imports**
-
-Do these with the clutches loose enough to stop the mount by hand, or be ready at the power switch.
-
-- [ ] Import from GSServer on the real mount's slot and read the preview before applying: latitude, park positions and
-  the selected park position.
-  *Run in part on the Simulator (Mount 1), 2026-12-30: the preview gave the latitude, the four park positions and the
-  selected one as they stand in GSServer's settings file. Still to do: the real mount's slot.*
-- [ ] Apply, then park at each imported position in turn: the mount points where GS Server parked it.
-  *Run in part on the Simulator (Mount 1), 2026-12-30, with two positions put into GSServer's settings file for a
-  moment: it parked at exactly 0°/90° and 120°/60°, and at Home, 90°/90°. Still to do: the real mount.*
-- [ ] With "Park at horizon" on in GS Server, the imported horizon limit parks there and does not just stop.
-  *Run in part on the Simulator (Mount 1), 2026-12-30: with "Park at horizon" at the position Home and a limit of
-  10°, set in GSServer's settings file for a moment, the import gave "Park at Home" and 10°. Tracking down in the west, the
-  mount stopped at 9.998° and then parked at Home. Still to do: the real mount.*
-- [ ] Copy Park from the simulator (or another mount) onto the real mount, then park at each imported position with a
-  hand on Stop: each must be where its name says, with no cable or pier strike.
 
 **PEC and PPEC**
 
