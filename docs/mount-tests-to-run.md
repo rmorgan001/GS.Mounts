@@ -57,6 +57,14 @@ folder of reports `12-31-26-1`. The two failures are open:
 | `bug-minutes-before-a-repeat-no-message.md` | A wrong value on the **Phone alerts** card is refused, but the card is not drawn again, so the reason does not show |
 | `bug-sites-page-too-wide.md` | In a window 375 wide the table of sites is 116 pixels too wide: **Edit** and **Delete** are off the edge |
 
+The first whole run with `run-all.ps1`, 16:02 to 16:17 the same day (`run-20261231-1602.txt`): 173 passed, 4 failed and 1 was
+skipped. Two failures are those above. The other two passed when the scripts were run one by one, and are open:
+
+| Test | What is known |
+| --- | --- |
+| Health: red at a limit, and no longer red 45 s after tracking goes on | A check was still red after 45 seconds. The script does not say which, and the cause is not known: the log of Mount 2 is needed |
+| Tour: This page, at 768 x 1024 | The menu of tours was not there after the press, once; the other 67 tours passed. Probably the script pressed **Tour** before the page was ready, with four browsers side by side; not shown |
+
 ### The reports checked on 0.1.19 (2026-12-31)
 
 On the Simulator, Mount 1 and Mount 2, in the browser pane on the server's computer. Then on Mount 6,
