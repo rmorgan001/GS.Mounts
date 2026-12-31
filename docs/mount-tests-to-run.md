@@ -10,8 +10,8 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-31: 53 tests left, 45 run in part and 8 not run. Test with release 0.1.17 or later. Tests that passed were
-taken out on 2026-12-30 (26) and 2026-12-31 (49). So were two tests of updating from 0.1.15 with a park position of your
+On 2026-12-31: 52 tests left, 44 run in part and 8 not run. Test with release 0.1.17 or later. Tests that passed were
+taken out on 2026-12-30 (26) and 2026-12-31 (50). So were two tests of updating from 0.1.15 with a park position of your
 own called Default, which the automatic tests cover, and on 2026-12-30 six that repeated another test here or an
 automatic one; three pairs were joined.
 
@@ -28,7 +28,7 @@ need the version after 0.1.18, which comes with it. These steps start with what 
    after 0.1.18: run the "Check after the fix" steps of those three.
 2. **At the desk** (section 1): nearly done. These are open: a restart on a mount that keeps its
    position, the GoTo line typed on another computer, listening to the flips tour, a
-   program of your own that uses the mount API, what is left of the two tests marked "new after 0.1.16" and the two marked "new after
+   program of your own that uses the mount API, the messages at the foot ("new after 0.1.16") and the two marked "new after
    0.1.17". NINA tells the mount to change side for its flip, which works with every option tried (all but **Shortest
    move**).
 3. **At the mount, by day** (section 5): "Does my telescope clear the pier?", with a hand on the power switch, then
@@ -168,19 +168,6 @@ meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**.
   it goes, unless the page is scrolled to its foot. The second **Save** here was pressed by a script. With 0 set, they stay
   covered until the message is closed. See `bug-message-covers-save.md`. Still to do: again with the
   version after 0.1.18, which has the fix.*
-- [ ] **The badge counts what you are looking at (new after 0.1.16).** With two simulator mounts, cause a critical
-  notice or an error on each, for example by setting a limit close to where the mount stands and nudging past it. On
-  mount 1's page the badge at the top counts mount 1's unread notices only, the same number as on its tab of the
-  Notices page; press it: the Notices page opens on that tab. Choose mount 2's tab: the badge follows. On the Overview
-  page it counts both, as the menu does. Open mount 2's **Hand control** in its own window: its badge counts mount 2
-  only, and pressing it opens mount 2's tab in the main window. Stay on mount 1's page and cause a new critical notice
-  on mount 2: it pops up in the corner there, and mount 1's badge does not count it. Mount 1's **Setup** has no tick
-  for Information.
-  *Run in part on two Simulators (Mount 1 and Mount 2) with 0.1.18, 2026-12-31, and all as described: Mount 1's badge showed
-  16, as on its tab, and stayed so when a critical notice came on Mount 2, which popped up in the corner. Pressing it opened
-  Mount 1's tab; on Mount 2's tab the badge showed 3; on the Overview page 21, as in the menu, with the server's own 2 in it.
-  The hand control's page counts Mount 2 only and pressing its badge opens Mount 2's tab. That page opened in the same browser
-  tab here. Still to do: the hand control in a window of its own, to see that the tab opens in the main window.*
 - [ ] **The support skill in Claude (new after 0.1.17).** Add `gs-mounts-support.zip` to Claude as the help under
   **Support skill for Claude** says. Each in a new chat: ask how to connect a mount, naming neither the model nor the cable (it
   asks for both before giving steps). Ask the same for an EQ6 Pro on USB (a short list with the names as they are on
@@ -188,13 +175,16 @@ meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**.
   and gives the fix). Attach a screenshot of a mount's **Setup** page (it names the cards and settings rightly). Ask how
   to set a dew heater (it says that is not covered and what to send the forum, without asking for logs). Claude should
   use the skill without being told to.
+  *Could not be run with 0.1.18, 2026-12-31: that release has no `gs-mounts-support.zip`. The version after it brings the
+  zip in the program's folder.*
 - [ ] **The help on the support skill (new after 0.1.17).** Open **Help**: **Support skill for Claude** is the last line
   of the contents, and pressing it goes to the section, which has four numbered steps. The first gives a path: the zip is
   there on the computer that runs the server. Change the language: the section is there in each. Look at it in **Day** and **Night**.
   *Run in part in the browser pane with 0.1.18, 2026-12-31, and all as described in English, German, French, Italian and
   Chinese: the last of 24 lines, it goes to the section, four numbered steps, nothing over the edge. It reads well in Day
-  (German, French, Chinese) and Night (English). Still to do: the path in the
-  first step, which took the place of a link after 0.1.18.*
+  (German, French, Chinese) and Night (English). Step 1 told of a
+  download that release 0.1.18 does not have. Still to do: step 1 with the version after 0.1.18, where it gives the
+  zip's path in place of the link.*
 
 ## 2. At the desk, with PHD2 and the simulator
 
