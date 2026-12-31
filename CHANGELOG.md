@@ -26,6 +26,10 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ### Fixed
 
+- **Phone alerts that repeat:** a one-off warning sent again said "still happening" though nothing was, and gave the
+  time of the first without its day. It now says how many times and since when, with the date if that was another day.
+  The warning that a program has ended and left the mount going is also no longer held for the minutes before a repeat,
+  which kept a second program's warning from the phone: it is sent at once, up to three times within those minutes.
 - **Help and tab names:** the start of the help said that the Simulator was the only mount driver; it now names
   SkyWatcher too. Some texts called the **Polar**, **Points** and **Snap** tabs by another name than the page does,
   mostly in German.

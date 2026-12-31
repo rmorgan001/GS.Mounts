@@ -98,9 +98,10 @@ public sealed class PhoneRules(
             }
             if (news) state.Held = true;
             if (!state.Held) continue;
-            // A Critical alert that is new, or has just become one, does not wait.
-            var urgent = alert.Severity == AlertSeverity.Critical && (!known || worse)
-                         && Recent(alert.Key, now, nowUtc) < Immediate;
+            // A Critical alert that is new, or has just become one, does not wait; nor does another program gone and
+            // the mount left going. Only so many in a cooldown.
+            var atOnce = alert.Severity == AlertSeverity.Critical ? !known || worse : news && ProgramGone(alert);
+            var urgent = atOnce && Recent(alert.Key, now, nowUtc) < Immediate;
             if (!urgent && _sent.TryGetValue(alert.Key, out var last)
                 && nowUtc - last < TimeSpan.FromMinutes(now.CooldownMinutes)) continue;
             var before = sends.Count;
@@ -149,13 +150,23 @@ public sealed class PhoneRules(
         var what = !before ? PhoneEvent.Raised
             : alert.Severity > state.SentSeverity ? PhoneEvent.Worse
             : PhoneEvent.Repeated;
-        var message = what == PhoneEvent.Repeated
-            ? string.Create(CultureInfo.CurrentCulture,
-                $"{alert.Message} (still happening, {alert.Count} times since {alert.FirstUtc.ToLocalTime():HH:mm})")
-            : alert.Message;
+        var message = what == PhoneEvent.Repeated ? Counted(alert, nowUtc) : alert.Message;
         sends.Add(new PhoneSend(to, Message(what, alert, group, message)));
         (state.SentTo, state.SentSeverity, state.Cleared) = (to, alert.Severity, false);
         _sent[alert.Key] = nowUtc;
+    }
+
+    private static bool ProgramGone(Alert alert) =>
+        alert.Slot is { } slot && alert.Key == AlertCatalog.WatchdogExitedTracking(slot);
+
+    // Only what lasts can still be happening: an event was over as it happened.
+    private static string Counted(Alert alert, DateTime nowUtc)
+    {
+        var first = alert.FirstUtc.ToLocalTime();
+        var since = first.ToString(
+            first.Date == nowUtc.ToLocalTime().Date ? "HH:mm" : "MM-dd HH:mm", CultureInfo.CurrentCulture);
+        var going = alert.Lasting ? "still happening, " : "";
+        return $"{alert.Message} ({going}{alert.Count} times since {since})";
     }
 
     private void Clear(List<PhoneSend> sends, PhoneAlertSettings now, Alert alert, AlertGroup group, State state)

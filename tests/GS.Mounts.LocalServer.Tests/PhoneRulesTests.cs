@@ -67,6 +67,49 @@ public sealed class PhoneRulesTests
         Pass(Alert(count: 14)).ShouldBeEmpty();
     }
 
+    // An event is over as it happens: a second one is not the first still going on.
+    [Fact]
+    public void An_event_that_repeats_is_counted_and_not_said_to_be_still_happening()
+    {
+        Alert Slew(int count) => Alert(11, "slot1.slew", count: count, lasting: false);
+        Pass(Slew(1));
+        Later(11);
+
+        var again = Pass(Slew(2)).ShouldHaveSingleItem().Alert;
+
+        again.Message.ShouldBe($"The link is down (2 times since {Start.ToLocalTime():HH:mm})");
+    }
+
+    [Fact]
+    public void A_first_time_on_another_day_is_given_with_its_date()
+    {
+        Pass(Alert());
+        _now = Start.AddDays(2);
+
+        var again = Pass(Alert(count: 2)).ShouldHaveSingleItem().Alert;
+
+        again.Message.ShouldContain($"2 times since {Start.ToLocalTime():MM-dd HH:mm})");
+    }
+
+    // Each is another program gone, not the same trouble going on; three in a cooldown, so that one that keeps
+    // crashing does not fill the phone.
+    [Fact]
+    public void A_program_that_ends_is_told_at_once_three_times_in_a_cooldown()
+    {
+        Alert Exited(int count) => Alert(
+            11, AlertCatalog.WatchdogExitedTracking(1), AlertSeverity.Warning, count, lasting: false);
+        var told = new List<int>();
+        for (var count = 1; count <= 4; count++)
+        {
+            told.AddRange(Pass(Exited(count)).Select(s => s.Alert.Count));
+            Later(1);
+        }
+        told.ShouldBe([1, 2, 3]);
+        Later(10);
+
+        Pass(Exited(4)).ShouldHaveSingleItem().Alert.Count.ShouldBe(4);
+    }
+
     [Fact]
     public void A_critical_new_alert_ignores_the_cooldown()
     {
