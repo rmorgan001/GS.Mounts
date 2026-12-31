@@ -10,8 +10,8 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-31: 45 tests left, 36 run in part and 9 not run. Test with release 0.1.17 or later. Tests that passed were
-taken out on 2026-12-30 (26) and 2026-12-31 (58). So were two tests of updating from 0.1.15 with a park position of your
+On 2026-12-31: 44 tests left, 35 run in part and 9 not run. Test with release 0.1.17 or later. Tests that passed were
+taken out on 2026-12-30 (26) and 2026-12-31 (59). So were two tests of updating from 0.1.15 with a park position of your
 own called Default, which the automatic tests cover, and on 2026-12-30 six that repeated another test here or an
 automatic one; three pairs were joined.
 
@@ -33,7 +33,7 @@ need the version after 0.1.18, which comes with it. These steps start with what 
    move**).
 3. **At the mount, by day** (section 5): the check that the telescope clears the pier passed on Mount 6 on
    2026-12-31, with flip angles of 15°. Next, with a hand on the power switch, the other entries there marked "new in
-   0.1.16". `mount-day-plan.md` puts the 20 tests that Mount 6 can do by day in one order; 5 are done, 15 are left.
+   0.1.16". `mount-day-plan.md` puts the 20 tests that Mount 6 can do by day in one order; 6 are done, 14 are left.
 4. **Under the sky** (section 6): "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
    The drift alignment entries there marked "new in 0.1.16" can be done the same night.
 5. **Last, the phone** (section 4), and the test in section 5 that ends NINA with phone alerts on.
@@ -298,12 +298,6 @@ No sky is needed. Keep a hand near the power switch for anything that parks or m
   had passed (2 minutes in this run). See `bug-phone-alert-still-happening.md`. With 0.1.18, 2026-12-31, a second
   program ended 12 seconds after the first was reported within a second, and the message ends "(5 times since 05:49)". Still
   to do: a real phone.*
-- [ ] With a large rate offset set, so that the mount tracks well off the sidereal rate, start a move from NINA and
-  end NINA in Task Manager: the axis stops and the mount goes on tracking. There is no notice that the mount "has not
-  confirmed that it stopped".
-  *Run in part on the Simulator (Mount 1), 2026-12-30, with a PowerShell script in place of NINA and a rate offset of 0.5
-  seconds of right ascension a second: the axis stopped, tracking went on, and no such notice came. With NINA (3.2), ended
-  while its **W** was held at 4°/s, the same. Still to do: a real mount.*
 - [ ] **The watchdog parks at Default** (new in 0.1.16). Keep a hand on the power switch. Before anything else, press
   **Export settings** on the mount's Setup page, and note how the watchdog is set. On that page tick **Watch the
   clients of this mount**, set **Then** to **Park the mount** and pick **Default** in the list under it, with the gone
