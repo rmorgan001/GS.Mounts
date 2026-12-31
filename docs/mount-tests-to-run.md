@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-31: 99 tests, 47 passed, 43 run in part, 9 not run. The 26 that had passed earlier were taken out of the
+On 2026-12-31: 101 tests, 47 passed, 43 run in part, 11 not run. The 26 that had passed earlier were taken out of the
 list on 2026-12-30; they and their notes are in this file's history. So are the two tests of updating from 0.1.15 with a
 park position of your own called Default: the automatic tests cover the renaming. The same day six more were taken out
 that repeated another test here or an automatic one, and three pairs were joined. Test with release 0.1.17 or later.
@@ -21,15 +21,17 @@ On 2026-12-31 the list has 59 tests marked "new in 0.1.16": 34 in section 1, 11 
 section 4, 4 in section 5 and 4 in section 6. Forty-three have passed: 28 in section 1, all of section 2, the one in
 section 3 and three in section 4. Sixteen are run in part: six in section 1, two in section 4, four in section 5 and
 four in section 6. Two more, in section 1, are marked "new after 0.1.16": that work, on messages and the notice badge,
-is in 0.1.17. These steps start with what could move a mount wrongly, not at the head of the list.
+is in 0.1.17. Two more, also in section 1, are marked "new after 0.1.17": the support skill for Claude and its help,
+which need a build later than 0.1.17. These steps start with what could move a mount wrongly, not at the head of the
+list.
 
 1. **Install 0.1.17.** Run the check at the end of each fault report, and then the four tests in section 1 that
    waited on a fix: the page in the Day theme (two), a tour card over the field it speaks of, and the mount API from
    Windows PowerShell.
 2. **At the desk** (section 1): nearly done. Besides those four, these are open: a restart on a mount that keeps its
-   position, the GoTo line typed on another computer, listening to the flips tour, and the two tests marked "new after
-   0.1.16". NINA tells the mount to change side for its flip, which works with every option tried (all but **Shortest
-   move**).
+   position, the GoTo line typed on another computer, listening to the flips tour, the two tests marked "new after
+   0.1.16" and the two marked "new after 0.1.17". NINA tells the mount to change side for its flip, which works with
+   every option tried (all but **Shortest move**).
 3. **At the mount, by day** (section 5): "Does my telescope clear the pier?", with a hand on the power switch, then
    the other entries there marked "new in 0.1.16".
 4. **Under the sky** (section 6): "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
@@ -386,6 +388,18 @@ only with **Show developer options** ticked under **Settings**.
   only, and pressing it opens mount 2's tab in the main window. Stay on mount 1's page and cause a new critical notice
   on mount 2: it pops up in the corner there, and mount 1's badge does not count it. Mount 1's **Setup** has no tick
   for Information.
+- [ ] **The support skill in Claude (new after 0.1.17).** Add `gs-mounts-support.zip` to Claude as the help under
+  **Support skill for Claude** says. Until a release has it, make the zip by compressing the folder
+  `skills\gs-mounts-support`. Each in a new chat: ask how to connect a mount, naming neither the model nor the cable (it
+  asks for both before giving steps). Ask the same for an EQ6 Pro on USB (a short list with the names as they are on
+  screen, none from EQMOD or SynScan). Paste the lines of a session log where a limit stopped a mount (it quotes them
+  and gives the fix). Attach a screenshot of a mount's **Setup** page (it names the cards and settings rightly). Ask how
+  to set a dew heater (it says that is not covered and what to send the forum, without asking for logs). Claude should
+  use the skill without being told to.
+- [ ] **The help on the support skill (new after 0.1.17).** Open **Help**: **Support skill for Claude** is the last line
+  of the contents, and pressing it goes to the section, which has four numbered steps. In a browser, **releases page**
+  opens the releases on GitHub in a new tab; in the desktop window it opens in your web browser and the window stays on
+  the help. Change the language: the section is there in each. Look at it in **Day** and **Night**.
 
 ## 2. At the desk, with PHD2 and the simulator
 
