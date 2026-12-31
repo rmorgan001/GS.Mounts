@@ -1,6 +1,6 @@
 # GreenSwamp Mounts support reference
 
-**Applies to:** GreenSwamp Mounts 0.1.19
+**Applies to:** GreenSwamp Mounts 0.1.20
 
 The version is at the top of every page of the program, after a `v`. If the user runs another version, say so:
 names and behaviour here may not match theirs.
@@ -161,9 +161,10 @@ A mount cannot connect without an observing site.
   on mounts that have them.
 - A parked mount's chosen park position cannot be changed until it is unparked.
 - When a site is changed to the other side of the equator, the saved park positions are turned to suit a mount set up
-  there. **Park** can then be a long move for a mount that was not moved: check that the right site is chosen. After
-  0.1.19 the question before parking says how far each axis moves, until the mount has been parked.
-- A park position that a limit or the watchdog parks at cannot be deleted: choose another position there first.
+  there. **Park** can then be a long move for a mount that was not moved: check that the right site is chosen. From
+  0.1.20 the question before parking says how far each axis moves, until the mount has been parked.
+- A park position that a limit or the watchdog parks at cannot be deleted: choose another position there first. One
+  that they no longer park at can be, and they forget it (before 0.1.20 a limit kept its name).
 - Changing the driver, mount type or connection of a parked mount means it is no longer marked parked: check where it
   stands before moving it.
 
@@ -274,11 +275,13 @@ In the examples below the time, ID and thread numbers are made up; the rest is a
 ```
 
 The serial fault's line is written as the recovery begins: it does not say that the mount has stopped.
-`Restored:True` means the line came back; after 0.1.19 a notice says so too, `The connection to GS Mount 1 is open again,
+`Restored:True` means the line came back; from 0.1.20 a notice says so too, `The connection to GS Mount 1 is open again,
 and the mount was stopped`. A serial fault ends any slew and switches tracking off, and the server
 starts neither again, even when the line comes back: check the position, then switch **Tracking** on. (A connected
 program may switch it on itself.) `Link Disconnected` means the connection was given up and the mount disconnected;
 pressing **Disconnect** does not write it.
+From 0.1.20 a `Gave up the connection:` line that ends `The mount has answered since and confirmed that it has stopped`
+gives the first failure and how long ago it was: the cable may be back by then, so read it as past, not present.
 
 After 3 failed requests in a row the mount is **Amber** (link degraded);
 after 10 it is **Red**, the server stops the mount, reopens the connection and confirms the stop. If that fails, or

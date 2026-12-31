@@ -8,6 +8,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+## [0.1.20] - 2026-12-31
+
 ### Added
 
 - **A recovered connection says so:** when the server gets the connection back after a serial fault, a message says that
