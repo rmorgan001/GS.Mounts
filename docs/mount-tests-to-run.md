@@ -183,7 +183,7 @@ meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**.
   *Run in part in the browser pane with 0.1.18, 2026-12-31, and all as described in English, German, French, Italian and
   Chinese: the last of 24 lines, it goes to the section, four numbered steps, nothing over the edge. It reads well in Day
   (German, French, Chinese) and Night (English). Step 1 told of a
-  download that release 0.1.18 does not have. Still to do: step 1 with the version after 0.1.18, where it gives the
+  download that release 0.1.18 does not have, see `bug-help-skill-download-missing.md`. Still to do: step 1 with the version after 0.1.18, where it gives the
   zip's path in place of the link.*
 
 ## 2. At the desk, with PHD2 and the simulator
