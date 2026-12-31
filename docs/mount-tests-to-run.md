@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-30: 99 tests, 43 passed, 33 run in part, 23 not run. The 26 that had passed earlier were taken out of the
+On 2026-12-30: 99 tests, 43 passed, 38 run in part, 18 not run. The 26 that had passed earlier were taken out of the
 list that day; they and their notes are in this file's history. So are the two tests of updating from 0.1.15 with a
 park position of your own called Default: the automatic tests cover the renaming. The same day six more were taken out
 that repeated another test here or an automatic one, and three pairs were joined. Test with release 0.1.16 or later.
@@ -18,8 +18,8 @@ that repeated another test here or an automatic one, and three pairs were joined
 
 Release 0.1.16 holds all the work since 0.1.15. On 2026-12-30 it has 59 tests of its own, marked "new in 0.1.16": 34
 in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Thirty-nine have
-passed: 25 in section 1, all of section 2, the one in section 3 and two in section 4. Sixteen are run in part: nine
-in section 1, three in section 4 and four in section 5. Two more, in section 1, are marked "new after
+passed: 25 in section 1, all of section 2, the one in section 3 and two in section 4. Seventeen are run in part: nine
+in section 1, three in section 4, four in section 5 and one in section 6. Two more, in section 1, are marked "new after
 0.1.16": that work, on messages and the notice badge, is on `main` and not yet released, so rebuild from the current
 code for them. These steps start with what could move a mount wrongly, not at the head of the list.
 
@@ -830,7 +830,15 @@ Do these with the clutches loose enough to stop the mount by hand, or be ready a
 - [ ] Untick **Reverse PHD2's right ascension** if it is ticked, and capture a new curve. With it playing, the RA
   error should get smaller, not larger. *The direction has not been checked on a mount.*
 - [ ] Change gain while playing, then **Reset to defaults**: the RA error follows both.
+  *Run in part on the Simulator (Mount 1), 2026-12-30, with **Simulator's own error**: at
+  gain 0 the error ran off by about 10″ in 50 s on the steep part of the curve. **Reset to defaults**, on the card's back,
+  asks first, puts gain back to 1.00 on the playing curve, and the error is flat again. Still to do: on a mount.*
 - [ ] **Resync curve** keeps the curve as it was, named "… before resync", and playing that one is worse.
+  *Run in part on the Simulator (Mount 1), 2026-12-30, with **Simulator's own error** and half
+  a worm turn: it took 3 min 36 s, said "Moved +0.3° along the worm; explains 97 % of the error", played the curve, and kept
+  the old one as "… before resync" (a second time, "before resync 2"). After a **ReSync** the page warned that the curve
+  is probably out of step and asked before playing it. Still to do: that the old one plays worse. The simulator's error
+  goes by its step count, so a curve made on it stays in step there.*
 
 **Drift alignment, with PHD2**
 
@@ -840,15 +848,23 @@ Do these with the clutches loose enough to stop the mount by hand, or be ready a
   reason in small print. Send the log if it happens.
 - [ ] After a turn that throws the star out of PHD2's box, **Measure again** should find a new one.
 - [ ] **Stop** mid-measurement: PHD2's Dec guide mode is back as it was.
+  *Run in part on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: PHD2's Dec guide mode went to Off
+  for the stage and came back to Auto within a second of **Stop**. Set to North first, it came back to North, both after
+  **Stop** and after a stage that ended in red.*
 - [ ] Altitude: note the refraction figure the card gives, and compare with a drift run or plate solve from another
   program.
 - [ ] Watch each stage as its slew ends: the stage should go on to measure. It should not end saying the mount has
   moved. *The card takes where the mount is when the slew ends; a position that lagged the end of the slew by over 1°
   would end the stage wrongly.*
+  *Run in part on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: four azimuth stages went on
+  to measure or to look for a star, one of them after a slew of 25 s across 90°. None said the mount had moved.*
 - [ ] **No star (new in 0.1.16).** Leave the cap on the guide camera and run azimuth: after several exposures the bar
   is red and says "PHD2 found no star. Check for a cap, cloud or dew, focus the guide camera or lengthen the exposure
   in PHD2, then press Start azimuth to try again." If PHD2 takes a hot pixel for a star, it ends as a star that would
   not settle instead. Take the cap off and press **Start azimuth**: the stage runs.
+  *Run in part on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30, with the camera simulator's
+  Cloud % at 100 for the cap: PHD2 looked for a star five times in 9 s, then the bar was red with these words exactly.
+  With Cloud % back at 0, **Start azimuth** ran and measured. The hot pixel was not tried.*
 
 **Meridian flips, with an imaging program**
 
