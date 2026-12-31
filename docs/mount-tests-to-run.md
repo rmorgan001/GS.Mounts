@@ -697,7 +697,8 @@ No sky is needed. Keep a hand near the power switch for anything that parks or m
   On 2026-12-31 with NINA 3.2, ended while it was taking images, and a PowerShell script as the other program: the same
   warning came 1.4 seconds later, naming NINA, and the mount went on tracking. Seen beside it: the message ended "(still
   happening, 2 times since 18:13)", though the time before was another program, 7 hours earlier, with the mount parked in
-  between. See `bug-phone-alert-still-happening.md`. Still to do: a real phone.*
+  between. With a second program ended 30 seconds after the first, its warning was held back until the time before a repeat
+  had passed (2 minutes in this run). See `bug-phone-alert-still-happening.md`. Still to do: a real phone.*
 - [x] With only the phone's hand control open, leave the mount tracking: a countdown and **Keep going** appear on the
   phone before it parks.
   *Passed on the Simulator (Mount 1), 2026-12-30, gone time 5 minutes and warning 4: "Parking in" with
