@@ -100,6 +100,51 @@ public class AxisSpeedMeterTests
         dec.Motion.ShouldBe(axis2 == 0 ? AxisMotion.Stopped : AxisMotion.Unexpected);
     }
 
+    // An arrow let go of at a speed in degrees a second: the mount says at once that it is not slewing, and the axis
+    // runs down over some seconds, to rest or to its tracking. The owner's EQ6 raised an alert so on 2026-12-31.
+    private static List<AxisMotion> LetGo(
+        double speed, double rampSeconds, double left, bool tracking, double poll, double until = 15)
+    {
+        const double stop = 3;
+        var end = (tracking ? Sidereal / 3600 : 0) + left;
+        double Degrees(double t)
+        {
+            if (t <= stop) return speed * t;
+            var ramp = Math.Min(t - stop, rampSeconds);
+            return speed * stop + speed * ramp + (end - speed) * ramp * ramp / (2 * rampSeconds)
+                   + end * Math.Max(t - stop - rampSeconds, 0);
+        }
+        var meter = new AxisSpeedMeter();
+        var seen = new List<AxisMotion>();
+        for (var t = 0.0; t <= until; t += poll)
+        {
+            meter.Add(Snapshot(Start.AddSeconds(t), Degrees(t), 0, tracking,
+                t < stop ? SlewState.RaDec : SlewState.None, pulsing: false), Sidereal, altAz: false);
+            seen.Add(meter.Latest.Axis1.Motion);
+        }
+        return seen;
+    }
+
+    [Theory]
+    [InlineData(3, 1.2, false, .25)]
+    [InlineData(3, 2, false, .25)]
+    [InlineData(3, 2, true, .25)]
+    [InlineData(3, 4, false, .25)]
+    [InlineData(3, 4, true, .05)]
+    [InlineData(.5, 2, false, .5)]
+    public void An_axis_running_down_after_a_stop_is_not_wrong(double speed, double ramp, bool tracking, double poll) =>
+        LetGo(speed, ramp, left: 0, tracking, poll)
+            .ShouldAllBe(m => m != AxisMotion.Unexpected && m != AxisMotion.OffRate);
+
+    [Theory]
+    [InlineData(3, 0.5, false, AxisMotion.Unexpected)]
+    [InlineData(3, 0.01, false, AxisMotion.Unexpected)]
+    [InlineData(3, 0.01, true, AxisMotion.OffRate)]
+    [InlineData(3, 3, false, AxisMotion.Unexpected)] // it does not slow at all
+    public void An_axis_that_slows_but_goes_on_moving_is_wrong(
+        double speed, double left, bool tracking, AxisMotion expected) =>
+        LetGo(speed, rampSeconds: 2, left, tracking, poll: .25)[^1].ShouldBe(expected);
+
     [Fact]
     public void A_slew_and_a_pulse_are_not_wrong()
     {

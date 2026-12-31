@@ -10,7 +10,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-31: 47 tests left, 39 run in part and 8 not run. Test with release 0.1.17 or later. Tests that passed were
+On 2026-12-31: 48 tests left, 39 run in part and 9 not run. Test with release 0.1.17 or later. Tests that passed were
 taken out on 2026-12-30 (26) and 2026-12-31 (55). So were two tests of updating from 0.1.15 with a park position of your
 own called Default, which the automatic tests cover, and on 2026-12-30 six that repeated another test here or an
 automatic one; three pairs were joined.
@@ -346,6 +346,12 @@ page also connected the mount stayed connected and tracking, and the watchdog st
 
 For any of these that goes wrong, the lines of the session log starting `Watchdog:` say when it armed, what held it
 off, what it warned and did, and why.
+
+**Stopping from a fast rate**
+
+- [ ] **No false alert after a fast stop (new after 0.1.18).** Hold an arrow at 3°/s for a few seconds, clear of the pier,
+  and let go. Do it on both axes, with tracking off and with it on. The Notices page has no "axis is moving although the
+  mount reports it should be still", which came on Mount 6 on 2026-12-31 half a second after the axis was at rest.
 
 **Parked, and the site**
 

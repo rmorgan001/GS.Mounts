@@ -27,6 +27,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
   buttons beside it. They stand above it.
 - **Sync on a Sky-Watcher mount:** on a busy computer a sync could now and then be refused with "The mount did not report
   its position", though the mount had answered. It no longer is.
+- **False alert after a fast stop:** letting go of an arrow at a fast rate no longer raises "axis is moving although the
+  mount reports it should be still" while the axis slows down. One that goes on moving still raises it.
 - **Guided tours in a low, wide window:** the tour's card no longer hangs off the left edge.
 - **Setup wizard:** the mount model chosen is saved, so that AZ-EQ6, AZ-GTi and Star Adventurer GTi no longer show as
   EQ6-R when the wizard is run again. For a mount set up before this, choose the model once more.

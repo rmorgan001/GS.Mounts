@@ -42,7 +42,7 @@ public sealed class AxisSpeedMeter
 {
     // Speeds are averaged over this long.
     private static readonly TimeSpan Window = TimeSpan.FromSeconds(1);
-    // A wrong speed must last this long: deceleration, a sync and a pulse's edges are over sooner.
+    // A wrong speed must last this long: a sync and a pulse's edges are over sooner.
     private static readonly TimeSpan Lasting = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan PulseHold = TimeSpan.FromSeconds(3);
     // Readings further apart than this say nothing of what happened between.
@@ -54,6 +54,8 @@ public sealed class AxisSpeedMeter
     private const double Still = 1.5;
     // A tracking speed may be this much of itself out.
     private const double Tolerance = .1;
+    // An axis whose speed is this much less wrong than it was is running down or up to what is asked of it.
+    private const double Nearing = .1;
 
     private readonly Lock _gate = new();
     private readonly Queue<(DateTime At, double Axis1, double Axis2)> _readings = new();
@@ -64,6 +66,8 @@ public sealed class AxisSpeedMeter
     private sealed class Judge
     {
         public DateTime? WrongSince;
+        // How far out the speed was then, in arcseconds a second.
+        public double WrongBy;
         public DateTime PulsedAt = DateTime.MinValue;
         // The speed last asked of the axis, in arcseconds a second: null before any, or where none can be named.
         public (bool Known, double? Speed) Asked;
@@ -172,7 +176,13 @@ public sealed class AxisSpeedMeter
             : AxisMotion.OffRate;
         if (wrong is not { } what) return Right(meant);
 
-        judge.WrongSince ??= at;
+        // A mount says it is not slewing as soon as it is told to stop. From three degrees a second the axis takes a
+        // second or two to run down, and the window spans that for one more: longer than a wrong speed has to last.
+        // So the time is counted from when the speed is no longer coming nearer to what is asked. One that has lasted
+        // is a fault until it is right.
+        var by = Math.Abs(measured - (s.Tracking ? expected ?? 0 : 0));
+        if (judge.WrongSince is not { } since || (at - since < Lasting && by <= judge.WrongBy * (1 - Nearing)))
+            (judge.WrongSince, judge.WrongBy) = (at, by);
         return new AxisReading(speed, at - judge.WrongSince >= Lasting ? what : meant);
 
         AxisReading Right(AxisMotion motion)
