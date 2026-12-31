@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-30: 99 tests, 45 passed, 42 run in part, 12 not run. The 26 that had passed earlier were taken out of the
+On 2026-12-30: 99 tests, 45 passed, 45 run in part, 9 not run. The 26 that had passed earlier were taken out of the
 list that day; they and their notes are in this file's history. So are the two tests of updating from 0.1.15 with a
 park position of your own called Default: the automatic tests cover the renaming. The same day six more were taken out
 that repeated another test here or an automatic one, and three pairs were joined. Test with release 0.1.16 or later.
@@ -18,8 +18,8 @@ that repeated another test here or an automatic one, and three pairs were joined
 
 Release 0.1.16 holds all the work since 0.1.15. On 2026-12-30 it has 59 tests of its own, marked "new in 0.1.16": 34
 in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Forty-one have
-passed: 26 in section 1, all of section 2, the one in section 3 and three in section 4. Fifteen are run in part: eight
-in section 1, two in section 4, four in section 5 and one in section 6. Two more, in section 1, are marked "new after
+passed: 26 in section 1, all of section 2, the one in section 3 and three in section 4. Eighteen are run in part: eight
+in section 1, two in section 4, four in section 5 and four in section 6. Two more, in section 1, are marked "new after
 0.1.16": that work, on messages and the notice badge, is on `main` and not yet released, so rebuild from the current
 code for them. These steps start with what could move a mount wrongly, not at the head of the list.
 
@@ -898,15 +898,24 @@ Do these with the clutches loose enough to stop the mount by hand, or be ready a
 - [ ] **How does my program flip? (new in 0.1.16).** Do this after the pier check in section 5. Follow "How do I know
   how my program flips?" in the help with your imaging program. Does one of its three outcomes fit what you saw, and
   does the option it names then work?
+  *Run in part on the Simulator (Mount 1) with NINA 3.2, 2026-12-30, by the help's steps, with a target
+  that crossed three minutes after the start: the first outcome fits. NINA told the mount to change side 2 min 41 s after
+  the crossing, with 0:57:15 on the dial, and the page went from "Pier side: West" to "East". The help says to leave the
+  setting then, at **Normal side, keep for small moves**, and it worked. Still to do: on a mount, after the pier check.*
 - [ ] **A NINA flip under Keep current side (new in 0.1.16).** With **GoTo side near the meridian** at **Keep current
   side** and a hand on the power switch, let NINA image a target through the meridian and do its meridian flip. Note
   whether the mount turns over once, ends with the counterweight down and NINA goes on with the target, or whether
   NINA says that no flip is needed. Send the session log: it shows how NINA asked for the flip.
-  *Seen at the desk, on the simulator, 2026-12-30: NINA asked for the other side of the pier, and the mount turned over
-  once. No camera was used. This test is still to do.*
+  *Run in part on the Simulator (Mount 1) with NINA 3.2, 2026-12-30, its simulated camera, and in place of
+  a plate solver a small program that reports a pointing error of 6′ at each centring. NINA set the side of pier; the mount
+  turned over once, in 48 s, and ended with the counterweight down. NINA centred again, on the same side, and went on taking
+  images. Eight GoTos between the crossing and the flip did not turn it over. Still to do: on a mount.*
 - [ ] **A NINA flip under Normal side, keep for small moves (new in 0.1.16).** The same with that option. When NINA
   centres the target, before and after the flip, the mount does not turn over for a small correction. Send the session
   log.
+  *Run in part on the Simulator (Mount 1) with NINA 3.2, 2026-12-30, set up as in the test above: seven
+  GoTos between the crossing and the flip, four of them corrections of 6′ after a sync, did not turn the mount over. It
+  turned over once, at NINA's flip, and the centring after it did not turn it back. Still to do: on a mount.*
 
 **After any night with guiding**
 
