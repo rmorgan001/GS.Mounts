@@ -103,7 +103,8 @@ No mount is needed. A simulator slot will do.
 Use a simulator slot set to German equatorial, connected and unparked. Unless a test says otherwise, on its Setup page
 under **Limits**: both flip angles 15°, **Limits On** ticked, **Meridian tracking limit** 0°, **Keep clear of the
 meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**. After a test with **Meridian test**
-press **Find home**: the test moves the mount without slewing it.
+press **Find home**: the test moves the mount without slewing it. From the release after 0.1.16 the button shows
+only with **Show developer options** ticked under **Settings**.
 
 - [x] **The help and the tours, read as a new user (new in 0.1.16).** Do this one first, before you try the setting.
   Read the help's section "GoTo side near the meridian" from its start, then take the tours "How the Setup page works"

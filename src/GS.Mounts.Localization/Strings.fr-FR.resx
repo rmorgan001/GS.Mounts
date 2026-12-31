@@ -983,7 +983,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="SupportPackageMade" xml:space="preserve"><value>Paquet d’assistance écrit dans {0}</value></data>
   <data name="SupportUnavailable" xml:space="preserve"><value>Indisponible avec des données d’assistance ou quand toutes les montures sont simulées.</value></data>
   <data name="ShowDeveloperOptions" xml:space="preserve"><value>Afficher les options développeur</value></data>
-  <data name="HintDeveloperOptions" xml:space="preserve"><value>Affiche sur cette carte les outils du développeur : notifications d’essai, fonctionnement sur une copie des données d’un utilisateur et simulation de toutes les montures. Rien ne change tant qu’aucun n’est utilisé.</value></data>
+  <data name="HintDeveloperOptions" xml:space="preserve"><value>Affiche les outils du développeur : sur cette carte, les notifications d’essai, le fonctionnement sur une copie des données d’un utilisateur et la simulation de toutes les montures ; sur la page d’une monture simulée, le bouton Test du méridien. Rien ne change tant qu’aucun n’est utilisé.</value></data>
   <data name="TestNotices" xml:space="preserve"><value>Créer des notifications d’essai</value></data>
   <data name="HintTestNotices" xml:space="preserve"><value>Crée une notification critique, une erreur, un avertissement et un message sur cette page, tous du serveur, pour essayer comment les notifications s’affichent et se ferment. Chaque appui ajoute un message de plus au pied de la page. Rien ne s’est mal passé quand elles apparaissent.</value></data>
   <data name="Developer" xml:space="preserve"><value>Développeur</value></data>

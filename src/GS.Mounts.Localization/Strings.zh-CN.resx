@@ -983,7 +983,7 @@
   <data name="SupportPackageMade" xml:space="preserve"><value>支持包已写入 {0}</value></data>
   <data name="SupportUnavailable" xml:space="preserve"><value>使用支持数据或模拟全部赤道仪时不可用。</value></data>
   <data name="ShowDeveloperOptions" xml:space="preserve"><value>显示开发者选项</value></data>
-  <data name="HintDeveloperOptions" xml:space="preserve"><value>在此卡片上显示开发者工具：测试通知、使用用户数据的副本运行，以及模拟全部赤道仪。在使用其中任何一项之前，不会有任何改变。</value></data>
+  <data name="HintDeveloperOptions" xml:space="preserve"><value>显示开发者工具：此卡片上的测试通知、使用用户数据的副本运行和模拟全部赤道仪，以及模拟赤道仪页面上的“中天测试”按钮。在使用其中任何一项之前，不会有任何改变。</value></data>
   <data name="TestNotices" xml:space="preserve"><value>生成测试通知</value></data>
   <data name="HintTestNotices" xml:space="preserve"><value>生成一条严重通知、一条错误、一条警告和本页上的一条消息，均属于服务器，用来试验通知如何显示和关闭。每按一次，页面底部就多一条消息。它们出现并不表示出了问题。</value></data>
   <data name="Developer" xml:space="preserve"><value>开发者</value></data>

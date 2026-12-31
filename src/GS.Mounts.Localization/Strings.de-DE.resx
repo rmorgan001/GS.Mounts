@@ -983,7 +983,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="SupportPackageMade" xml:space="preserve"><value>Supportpaket gespeichert in {0}</value></data>
   <data name="SupportUnavailable" xml:space="preserve"><value>Nicht verfügbar, solange Supportdaten verwendet oder alle Montierungen simuliert werden.</value></data>
   <data name="ShowDeveloperOptions" xml:space="preserve"><value>Entwickleroptionen anzeigen</value></data>
-  <data name="HintDeveloperOptions" xml:space="preserve"><value>Zeigt auf dieser Karte die Werkzeuge für Entwickler: Testmeldungen, den Betrieb mit einer Kopie der Daten eines Benutzers und das Simulieren aller Montierungen. Es ändert sich nichts, bis eines davon benutzt wird.</value></data>
+  <data name="HintDeveloperOptions" xml:space="preserve"><value>Zeigt die Werkzeuge für Entwickler: auf dieser Karte Testmeldungen, den Betrieb mit einer Kopie der Daten eines Benutzers und das Simulieren aller Montierungen, auf der Seite einer simulierten Montierung die Schaltfläche Meridiantest. Es ändert sich nichts, bis eines davon benutzt wird.</value></data>
   <data name="TestNotices" xml:space="preserve"><value>Testmeldungen erzeugen</value></data>
   <data name="HintTestNotices" xml:space="preserve"><value>Erzeugt eine kritische Meldung, einen Fehler, eine Warnung und eine Meldung auf dieser Seite, alle für den Server, um auszuprobieren, wie Meldungen erscheinen und sich schließen lassen. Jeder Druck fügt eine weitere Meldung am Fuß der Seite hinzu. Es ist nichts schiefgegangen, wenn sie erscheinen.</value></data>
   <data name="Developer" xml:space="preserve"><value>Entwickler</value></data>
