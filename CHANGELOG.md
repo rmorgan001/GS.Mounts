@@ -53,6 +53,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 - **GoTo dialog:** a right ascension or declination out of range, or not a number, gave a programmer's message in English. The dialog now says in your language which box is wrong and what it takes, as you type, and **Slew**, **Sync** and **Cancel** stay put while the line above them changes. A notice of a refused command no longer begins with the program's own name for the fault.
 - **A pop-up opening at an unlucky moment:** if **GoTo** was pressed just after something on the page had changed, the page's buttons could stop working until it was loaded again. The same could happen as an auto home ended.
 - **Setup wizard, run again on a mount already set up:** **Finish** set both guide rates to 0.5×, whatever they were; it now keeps them, and a rate of 0.5× shows as 50 %, not 49.9991 %. The first step showed **Another model** although one had been chosen; it now names the model of the mount's 3D drawing, as the summary does.
+- **The mount API from PowerShell:** `GS.Mount1.MountApi` to `GS.Mount6.MountApi` could be created, but every call failed with **Type library is not registered**. Properties and methods now work from PowerShell, as they already did from VBScript, and so does the telescope's **SupportedActions**. Nothing new is registered: a file, `GS.Mounts.Api.tlb`, is installed beside the program.
 
 ## [0.1.16] - 2026-12-30
 

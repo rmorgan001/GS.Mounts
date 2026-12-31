@@ -3,4 +3,8 @@
     <TargetFramework>netstandard2.0</TargetFramework>
     <ImplicitUsings>disable</ImplicitUsings>
   </PropertyGroup>
+  <!-- What the API's members are called, for clients that ask. It goes beside every program that serves them. -->
+  <ItemGroup>
+    <None Include="TypeLibrary\GS.Mounts.Api.tlb" Link="GS.Mounts.Api.tlb" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

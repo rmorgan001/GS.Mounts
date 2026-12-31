@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.Globalization;
+using GS.Mounts.Abstractions.Com;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Core.Pointing;
 using GS.Mounts.LocalServer.Sessions;
@@ -24,7 +25,7 @@ namespace GS.Mounts.LocalServer.Com;
 /// The base of every served object (ported from GSServer ObjectBase): counted while alive, identified by an
 /// instance id, and released from its slot when COM and the collector have finished with it.
 /// </summary>
-public abstract class ComObjectBase
+public abstract class ComObjectBase : DescribedObject
 {
     private readonly ComContext _context;
     // By which the log knows who asked: the kind of client and its number.
