@@ -10,8 +10,8 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-31: 36 tests left, 26 run in part and 10 not run. Test with release 0.1.17 or later. Tests that passed were
-taken out on 2026-12-30 (26) and 2026-12-31 (71). So were two tests of updating from 0.1.15 with a park position of your
+On 2026-12-31: 35 tests left, 25 run in part and 10 not run. Test with release 0.1.17 or later. Tests that passed were
+taken out on 2026-12-30 (26) and 2026-12-31 (72). So were two tests of updating from 0.1.15 with a park position of your
 own called Default, which the automatic tests cover, and on 2026-12-30 six that repeated another test here or an
 automatic one; three pairs were joined.
 
@@ -27,8 +27,8 @@ support skill, and needs 0.1.19. These steps start with what could move a mount 
    NINA tells the mount to change side for its flip, which works with every option tried (all but **Shortest move**).
 3. **At the mount, by day** (section 5): the check that the telescope clears the pier passed on Mount 6 on
    2026-12-31, with flip angles of 15°. Next, with a hand on the power switch, the other entries there marked "new in
-   0.1.16". `mount-day-plan.md` puts the 20 tests that Mount 6 can do by day in one order; 17 are done, 3 are left
-   (PEC). The imports passed on Mount 6 on 2026-12-31 too. Its stage 4, the park tests, passed on Mount 6 on 2026-12-31 and left two things to ask about. After the
+   0.1.16". `mount-day-plan.md` puts the 20 tests that Mount 6 can do by day in one order; 18 are done, 2 are left
+   (PEC: one needs a mount with PPEC, one the mount's own hand control). The imports passed on Mount 6 on 2026-12-31 too. Its stage 4, the park tests, passed on Mount 6 on 2026-12-31 and left two things to ask about. After the
    site crossed the equator, **Unpark** turned the saved park position from 135°/60° to 45°/120° while the mount stood where it
    was, so **Park** would have swung it 90° and 60°; the notice says to check the positions first, and Park was not pressed. That is
    as designed: the positions are turned for a mount set up on that side of the equator, and this one had not been. And a
@@ -324,15 +324,14 @@ off, what it warned and did, and why.
 **PEC and PPEC**
 
 - [ ] With the mount's PPEC on, **Start playback** is refused, and the other way round.
+  *Not possible on Mount 6, 2026-12-31: its controller has no PPEC and the buttons are grey, with "Needs a connected mount that
+  has PPEC". It needs a mount that has it.*
 - [ ] A PEC curve that is out of step says why (new in 0.1.11). Connect with the mount not parked and a saved curve
   chosen: the note under the curve on the PEC tab begins "The mount was not parked when it connected." If the mount
   has a hand control of its own, connect parked with a curve that is in step and slew fast from that hand control:
   playback stops, and the note says the mount's step count jumped during this connection.
-  *Run in part on the Simulator (Mount 1), 2026-12-30: the first note is as given. Still to do: the hand control.*
-- [ ] The reason is still given at the next connection (new in 0.1.12). After the test above, park, disconnect and
-  connect again: the note now says "during an earlier connection" (or "when an earlier connection was made").
-  *Run in part on the Simulator (Mount 1), 2026-12-30: it said "when an earlier connection was made". Still to do: a
-  mount that is still parked when it connects again; a simulator is not.*
+  *Run in part on the Simulator (Mount 1), 2026-12-30: the first note is as given. The same on Mount 6,
+  2026-12-31, with a curve made on it. Still to do: the hand control.*
 
 ## 6. At the mount, under the sky
 
