@@ -878,7 +878,7 @@ Stop the mounts and exit?</value></data>
   <data name="TipAltAzInterval" xml:space="preserve"><value>How often an altazimuth mount is told where to go while it tracks, in milliseconds, 100 to 10000. Shorter follows the sky more closely and sends more commands.</value></data>
   <data name="ParkAsk" xml:space="preserve"><value>Park the mount?</value></data>
   <data name="FindHomeAsk" xml:space="preserve"><value>Move the mount to its home position?</value></data>
-  <data name="ConnectAsk" xml:space="preserve"><value>Is the mount at its home position? The server takes the mount’s position from where it stands now.</value></data>
+  <data name="ConnectAsk" xml:space="preserve"><value>Is the mount in its home position? If it was switched off or moved by hand, it needs to be, or its position will be wrong. If it stayed on and wasn’t moved, you can connect where it is.</value></data>
   <data name="MinPulseRa" xml:space="preserve"><value>Least RA pulse (ms)</value></data>
   <data name="MinPulseDec" xml:space="preserve"><value>Least Dec pulse (ms)</value></data>
   <data name="RaTrackingOffset" xml:space="preserve"><value>RA tracking offset</value></data>

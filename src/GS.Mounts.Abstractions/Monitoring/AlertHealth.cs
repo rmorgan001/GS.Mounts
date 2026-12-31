@@ -29,8 +29,11 @@ public static class AlertHealth
         var read = alert.Acknowledged
                    && (alert.AcknowledgedUtc is null || alert.LastUtc <= alert.AcknowledgedUtc);
         var present = alert.Kind == AlertKind.Condition && !alert.Resolved;
-        if (alert.Severity == AlertSeverity.Critical) return !read || present;
-        if (alert.Kind == AlertKind.Condition) return present;
+        // One nobody saw the end of, as the server closed first, may not be over: a critical one then waits to be read.
+        if (alert.Kind == AlertKind.Condition)
+            return present || (alert.EndUnseen && alert.Severity == AlertSeverity.Critical && !read);
+        // What has happened has no end to be seen.
+        if (alert.Severity == AlertSeverity.Critical) return !read;
         if (read) return false;
         // What has been undone or put right since is nothing to colour for, read or not.
         if (AlertCatalog.Find(alert.Key)?.UntilAcknowledged == true) return !alert.Resolved;

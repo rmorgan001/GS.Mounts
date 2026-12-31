@@ -53,11 +53,12 @@ public enum AlertSeverity
 /// <param name="Quiet">Makes no message, notification or tray colour: its owner has already seen it.</param>
 /// <param name="HealthImpact">How it colours its mount's health, as the catalogue has it.</param>
 /// <param name="AcknowledgedUtc">When it was last marked read.</param>
+/// <param name="EndUnseen">Resolved only because the server closed: nobody saw it end.</param>
 public sealed record Alert(
     long Id, string Key, AlertSeverity Severity, int? Slot, string Category, string Message, string? Details,
     DateTime FirstUtc, DateTime LastUtc, int Count = 1, bool Acknowledged = false, bool Resolved = false,
     DateTime? ResolvedUtc = null, bool Lasting = true, bool Quiet = false,
-    HealthImpact HealthImpact = HealthImpact.None, DateTime? AcknowledgedUtc = null)
+    HealthImpact HealthImpact = HealthImpact.None, DateTime? AcknowledgedUtc = null, bool EndUnseen = false)
 {
     /// <summary>
     /// Read, but it has happened since and colours its mount: still listed as unread, and to be read again, though not

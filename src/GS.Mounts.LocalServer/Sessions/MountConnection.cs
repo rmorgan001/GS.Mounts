@@ -438,7 +438,8 @@ internal sealed class MountConnection : IDisposable
                         now == LinkState.Connected ? MonitorType.Information : MonitorType.Warning);
                 }
                 if (now == LinkState.SerialFault)
-                    layer.ReportFault("Serial fault: the mount was stopped and the connection reopened",
+                    // Said as the recovery begins: until it is over nobody knows whether the mount has stopped.
+                    layer.ReportFault("Serial fault: the connection failed. Stopping the mount and reopening the connection",
                         FaultKind.Link);
                 else if (now == LinkState.Degraded)
                     _services.Alerts?.Raise(AlertCatalog.LinkDegraded(_slot), AlertSeverity.Warning, _slot, "Link",
@@ -463,6 +464,8 @@ internal sealed class MountConnection : IDisposable
         layer.Start();
         if (!state.PollOnce())
             throw new MountException("The mount did not report its position", ReplyStatus.NoReply);
+        // Both axes have just been stopped and found at rest. The last connection may have been closed before that.
+        _services.Alerts?.Resolve(AlertCatalog.StopUnconfirmed(_slot));
         state.Start();
         SnapSequencer? snap = null;
         if (driver is ISnapPorts ports)

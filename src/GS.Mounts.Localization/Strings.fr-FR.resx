@@ -878,7 +878,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="TipAltAzInterval" xml:space="preserve"><value>La fréquence à laquelle une monture altazimutale reçoit sa destination pendant le suivi, en millisecondes, de 100 à 10000. Plus court suit mieux le ciel et envoie plus de commandes.</value></data>
   <data name="ParkAsk" xml:space="preserve"><value>Parquer la monture ?</value></data>
   <data name="FindHomeAsk" xml:space="preserve"><value>Déplacer la monture vers sa position d’origine ?</value></data>
-  <data name="ConnectAsk" xml:space="preserve"><value>La monture est-elle à sa position d’origine ? Le serveur prend sa position de l’endroit où elle se trouve.</value></data>
+  <data name="ConnectAsk" xml:space="preserve"><value>La monture est-elle à sa position d’origine ? Si elle a été éteinte ou déplacée à la main, elle doit y être, sinon sa position sera fausse. Si elle est restée allumée et n’a pas été déplacée, vous pouvez la connecter là où elle est.</value></data>
   <data name="MinPulseRa" xml:space="preserve"><value>Impulsion AD minimale (ms)</value></data>
   <data name="MinPulseDec" xml:space="preserve"><value>Impulsion Déc minimale (ms)</value></data>
   <data name="RaTrackingOffset" xml:space="preserve"><value>Décalage du suivi en AD</value></data>

@@ -405,7 +405,7 @@ public sealed partial class AlertService : IAlertService, IDisposable
             _alerts.AddRange(carried.OrderBy(a => a.Id).Select(Catalogued).Select(a => a switch
             {
                 { Lasting: false } => a with { Quiet = true },
-                { Resolved: false } => a with { Resolved = true, ResolvedUtc = now },
+                { Resolved: false } => a with { Resolved = true, ResolvedUtc = now, EndUnseen = true },
                 _ => a
             }));
             LastSaved = _id = saved.Select(a => a.Id).DefaultIfEmpty(0).Max();

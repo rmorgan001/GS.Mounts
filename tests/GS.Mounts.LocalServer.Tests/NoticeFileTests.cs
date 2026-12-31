@@ -120,6 +120,21 @@ public sealed class NoticeFileTests : IDisposable
         Raise(next, "link").Id.ShouldNotBe(old);
     }
 
+    // Nobody saw it end: the mount may still be as it was left, however many times the server has started since.
+    [Fact]
+    public void A_safety_stop_the_server_closed_on_colours_until_read()
+    {
+        using (var first = Service()) Raise(first, AlertCatalog.Fault(1, "Limit"), AlertSeverity.Critical);
+        using (Service()) { }
+
+        using var next = Service();
+
+        HealthImpact Impact() => AlertHealth.Of(next.All(), 1, _time.GetUtcNow().UtcDateTime).Impact;
+        Impact().ShouldBe(HealthImpact.Red);
+        next.AcknowledgeAll();
+        Impact().ShouldBe(HealthImpact.None);
+    }
+
     [Fact]
     public void An_earlier_run_s_errors_are_unread_but_colour_nothing()
     {

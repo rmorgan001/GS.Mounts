@@ -199,10 +199,23 @@ public sealed class AlertHealthTests : IDisposable
     }
 
     [Fact]
-    public void A_critical_alert_stays_red_after_resolving_until_read()
+    public void A_critical_condition_is_red_until_it_is_over_and_its_notice_stays_unread()
     {
         Raise(AlertCatalog.Fault(1, "Limit"), severity: AlertSeverity.Critical);
+        Later(TimeSpan.FromDays(1));
+        Impact().ShouldBe(HealthImpact.Red);
+
         _alerts.Resolve(AlertCatalog.Fault(1, "Limit"));
+
+        Impact().ShouldBe(HealthImpact.None);
+        _alerts.All().ShouldHaveSingleItem().Unread.ShouldBeTrue();
+    }
+
+    // A watchdog's park that failed is not seen to end.
+    [Fact]
+    public void A_critical_event_is_red_until_read()
+    {
+        _alerts.Raise("slot1.watchdog.failed", AlertSeverity.Critical, 1, "Safety", "It did not park", lasting: false);
         Later(TimeSpan.FromDays(1));
 
         Impact().ShouldBe(HealthImpact.Red);

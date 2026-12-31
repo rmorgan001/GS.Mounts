@@ -115,8 +115,11 @@ Rules (owner):
 
 1. Slot alerts only. Server-wide alerts never colour a mount.
 2. Alerts for what another check measures have no impact.
-3. A Condition colours until resolved; an Event for 1 minute after it last happened (owner, 2026-12-21; it was 10 minutes); a Critical one stays Red until
-   acknowledged, even once resolved.
+3. A Condition colours until resolved; an Event for 1 minute after it last happened (owner, 2026-12-21; it was 10 minutes); a Critical event
+   until acknowledged. A Critical condition is no exception to the first rule (owner, 2026-12-31; it stayed Red until
+   acknowledged, even once resolved), but one the server closed on before its end was seen stays Red until acknowledged.
+   Disconnecting ends nothing, but a stop that was not confirmed is over once the mount has been connected again, as
+   connecting stops both axes and waits until they are at rest.
 4. Acknowledging removes an Event's colour, not an unresolved Condition's.
 5. **(call, 2026-12-30)** A client's change of the site colours for as long as it stands and is unread, not for 1 minute;
    once it has ended it colours no more, and stays in the list as unread as it was. It ends only within the same run of
@@ -244,7 +247,7 @@ migration from 2. An older server will treat the file as newer than it understan
 - Driver checks included and sorted worst first.
 - Health never raises alerts.
 - Overview: reason text in every state; `⚠` count matches; Poll colour matches its check.
-- Alerts: server-wide and None ignored; Condition until resolved; 1 minute window; Critical until acknowledged;
+- Alerts: server-wide and None ignored; Condition until resolved; 1 minute window; Critical events until acknowledged;
   acknowledging clears an Event, not an unresolved Condition; every raised key is in the catalog.
 - Episodes: Green throughout is empty; Amber then Green is one Amber episode; Amber then Red then Green is one Red
   episode; two runs are two episodes; Grey ends a run; a flicker that returns inside the 30 s wait is one episode, not two, and a short blip counts for the whole wait;

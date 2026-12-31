@@ -878,7 +878,7 @@
   <data name="TipAltAzInterval" xml:space="preserve"><value>地平式赤道仪跟踪时多久收到一次目标位置，单位毫秒，100 到 10000。越短越贴近天空，发送的命令越多。</value></data>
   <data name="ParkAsk" xml:space="preserve"><value>停靠赤道仪？</value></data>
   <data name="FindHomeAsk" xml:space="preserve"><value>将赤道仪移到原点位置？</value></data>
-  <data name="ConnectAsk" xml:space="preserve"><value>赤道仪是否在原点位置？服务器以它当前所在位置为准。</value></data>
+  <data name="ConnectAsk" xml:space="preserve"><value>赤道仪是否在原点位置？如果它关过机或被手动移动过，就必须在原点位置，否则位置会不正确。如果它一直开着且没有被移动，可以在当前位置直接连接。</value></data>
   <data name="MinPulseRa" xml:space="preserve"><value>赤经最短脉冲（ms）</value></data>
   <data name="MinPulseDec" xml:space="preserve"><value>赤纬最短脉冲（ms）</value></data>
   <data name="RaTrackingOffset" xml:space="preserve"><value>赤经跟踪偏移</value></data>

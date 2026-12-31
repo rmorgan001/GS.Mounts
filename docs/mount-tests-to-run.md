@@ -10,7 +10,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-31: 42 tests left, 33 run in part and 9 not run. Test with release 0.1.17 or later. Tests that passed were
+On 2026-12-31: 43 tests left, 33 run in part and 10 not run. Test with release 0.1.17 or later. Tests that passed were
 taken out on 2026-12-30 (26) and 2026-12-31 (61). So were two tests of updating from 0.1.15 with a park position of your
 own called Default, which the automatic tests cover, and on 2026-12-30 six that repeated another test here or an
 automatic one; three pairs were joined.
@@ -19,13 +19,13 @@ automatic one; three pairs were joined.
 
 Release 0.1.17 holds the fixes for what was found in testing 0.1.16, with the messages and notice badge merged since:
 the tests marked "new after 0.1.16" check those two. The two marked "new after 0.1.17" are for the support skill and
-need the version after 0.1.18, which comes with it. These steps start with what could move a mount wrongly, not at the head of the list.
+need 0.1.19, which comes with it. These steps start with what could move a mount wrongly, not at the head of the list.
 
-1. **Install the version after 0.1.18.** Release 0.1.18 was installed on 2026-12-31 and the "Check after the fix"
+1. **Install 0.1.19.** Release 0.1.18 was installed on 2026-12-31 and the "Check after the fix"
    steps of all 15 reports of 2026-12-30 were run on simulators, but for what the table below lists as not tried. Thirteen
    faults were gone. What was left of the wizard's model (`bug-wizard-model-shown-as-eq6r.md`), the tour card off the
    screen (`bug-tour-card-off-screen.md`) and the message over **Save settings** (`bug-message-covers-save.md`) are fixed
-   after 0.1.18: run the "Check after the fix" steps of those three.
+   in 0.1.19: run the "Check after the fix" steps of those three.
 2. **At the desk** (section 1): nearly done. These are open: a restart on a mount that keeps its
    position, the GoTo line typed on another computer, listening to the flips tour, a
    program of your own that uses the mount API, the messages at the foot ("new after 0.1.16") and the two marked "new after
@@ -138,7 +138,7 @@ meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**.
   *Again with 0.1.18 on the Simulator (Mount 1), 2026-12-31. At 375 x 740 the card covers a third of "Limits" and 17 % of
   "Observing site", and nothing in the flips tour. At 1000 x 400 it covers nothing in either tour, but at seven Setup
   steps it hangs 147 pixels off the left edge, and at 900 x 500 its **Skip tour** button is out of sight. See
-  `bug-tour-card-off-screen.md`. Still to do: again with the version after 0.1.18, which has the fix.*
+  `bug-tour-card-off-screen.md`. Still to do: again with 0.1.19, which has the fix.*
 - [ ] **GetGotoSide from a script (new in 0.1.16).** With GS Mounts installed and the simulator connected and tracking,
   run in PowerShell `$m = New-Object -ComObject GS.Mount1.MountApi` (with the simulator's number), `$m.Connect()` and
   `$m.GetGotoSide(5.5, 20)`. The script has to connect for itself, though the page has the mount connected: the number
@@ -170,8 +170,8 @@ meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**.
   closed with its ✕. With 5 set, the support package's place was still there after 12 seconds and the site question after 9.
   The fault: on **Setup** the message lies over **Save settings** and the buttons beside it, so they cannot be pressed until
   it goes, unless the page is scrolled to its foot. The second **Save** here was pressed by a script. With 0 set, they stay
-  covered until the message is closed. See `bug-message-covers-save.md`. Still to do: again with the
-  version after 0.1.18, which has the fix, and a time for each
+  covered until the message is closed. See `bug-message-covers-save.md`. Still to do: again with
+  0.1.19, which has the fix, and a time for each
   level in place of the one on each mount's **Setup** page.*
 - [ ] **The support skill in Claude (new after 0.1.17).** Add `gs-mounts-support.zip` to Claude as the help under
   **Support skill for Claude** says. Each in a new chat: ask how to connect a mount, naming neither the model nor the cable (it
@@ -188,7 +188,7 @@ meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**.
   *Run in part in the browser pane with 0.1.18, 2026-12-31, and all as described in English, German, French, Italian and
   Chinese: the last of 24 lines, it goes to the section, four numbered steps, nothing over the edge. It reads well in Day
   (German, French, Chinese) and Night (English). Step 1 told of a
-  download that release 0.1.18 does not have, see `bug-help-skill-download-missing.md`. Still to do: step 1 with the version after 0.1.18, where it gives the
+  download that release 0.1.18 does not have, see `bug-help-skill-download-missing.md`. Still to do: step 1 with 0.1.19, where it gives the
   zip's path in place of the link.*
 
 ## 2. At the desk, with PHD2 and the simulator
@@ -295,9 +295,16 @@ page also connected the mount stayed connected and tracking, and the watchdog st
 For any of these that goes wrong, the lines of the session log starting `Watchdog:` say when it armed, what held it
 off, what it warned and did, and why.
 
+**The USB cable, again (new in 0.1.19)**
+
+- [ ] While tracking, pull the USB cable for a full minute. The first message says "Serial fault: the connection failed.
+  Stopping the mount and reopening the connection". Put the cable back and press **Connect**: the question says that a
+  mount that stayed on can be connected where it is. Switch tracking on. The health on the **Overview** page turns green
+  within about a minute, without the critical notice being read, and the notice is still unread on the **Notices** page.
+
 **Stopping from a fast rate**
 
-- [ ] **No false alert after a fast stop (new after 0.1.18).** Hold an arrow at 3°/s for a few seconds, clear of the pier,
+- [ ] **No false alert after a fast stop (new in 0.1.19).** Hold an arrow at 3°/s for a few seconds, clear of the pier,
   and let go. Do it on both axes, with tracking off and with it on. The Notices page has no "axis is moving although the
   mount reports it should be still", which came on Mount 6 on 2026-12-31 half a second after the axis was at rest.
 

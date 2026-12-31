@@ -8,6 +8,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+## [0.1.19] - 2026-12-31
+
 ### Changed
 
 - **The support skill comes with the program:** `gs-mounts-support.zip` is in the program's folder, and
@@ -20,9 +22,16 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
   you had set under **Settings** is kept.
   Questions, the place of a file, a change of version and anything still wrong used to stay whatever was set; now they
   go by their level too. Every notice is still on the **Notices** page.
+- **A mount's health is red only while a safety stop lasts:** it turned green only once the critical notice was read, even
+  hours after the problem was over. Now it does so once the mount is tracking again or parked. The
+  notice stays unread until you read it.
+- **The question before connecting** says when the mount has to be in its home position, and when you can connect it where
+  it is.
 
 ### Fixed
 
+- **Serial fault message:** it said "the mount was stopped and the connection reopened" before either had happened. It now
+  says that the connection failed, and that the mount is being stopped and the connection reopened.
 - **Messages on Setup and Settings:** a message at the foot of the page no longer covers **Save settings** and the
   buttons beside it. They stand above it.
 - **Sync on a Sky-Watcher mount:** on a busy computer a sync could now and then be refused with "The mount did not report

@@ -878,7 +878,7 @@ Fermare le montature e uscire?</value></data>
   <data name="TipAltAzInterval" xml:space="preserve"><value>Ogni quanto una montatura altazimutale riceve la destinazione durante l’inseguimento, in millisecondi, da 100 a 10000. Più breve segue meglio il cielo e invia più comandi.</value></data>
   <data name="ParkAsk" xml:space="preserve"><value>Parcheggiare la montatura?</value></data>
   <data name="FindHomeAsk" xml:space="preserve"><value>Spostare la montatura alla posizione iniziale?</value></data>
-  <data name="ConnectAsk" xml:space="preserve"><value>La montatura è nella posizione iniziale? Il server prende la posizione da dove si trova ora.</value></data>
+  <data name="ConnectAsk" xml:space="preserve"><value>La montatura è nella posizione iniziale? Se è stata spenta o spostata a mano, deve esserlo, altrimenti la sua posizione sarà errata. Se è rimasta accesa e non è stata spostata, può collegarla dove si trova.</value></data>
   <data name="MinPulseRa" xml:space="preserve"><value>Impulso AR minimo (ms)</value></data>
   <data name="MinPulseDec" xml:space="preserve"><value>Impulso Dec minimo (ms)</value></data>
   <data name="RaTrackingOffset" xml:space="preserve"><value>Scarto di inseguimento AR</value></data>
