@@ -421,6 +421,9 @@ class TelescopeViewer {
         for (const type of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown']) {
             canvas.addEventListener(type, this.onInteract, { passive: true });
         }
+        // The wheel zooms the model; the page, longer than a narrow window, is not to scroll with it.
+        this.onWheel = e => e.preventDefault();
+        canvas.addEventListener('wheel', this.onWheel, { passive: false });
 
         // The compass readout (setHeadingElement): the element, and the bearing it shows now.
         this.headingElement = null;
@@ -1639,6 +1642,7 @@ class TelescopeViewer {
         for (const type of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown']) {
             this.canvas.removeEventListener(type, this.onInteract);
         }
+        this.canvas.removeEventListener('wheel', this.onWheel);
         this.engine.stopRenderLoop();
         this.scene.dispose();
         this.engine.dispose();

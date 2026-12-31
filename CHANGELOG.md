@@ -20,6 +20,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 - **"COM5 is not there" after the cable is back:** when the mount confirmed its stop only later, the log gave the first
   failure as if it were still so. It now says how long ago that was, and that the mount has answered since.
+- **Zooming the 3D model in a narrow window:** the mouse wheel over the model scrolled the page as well. It now only zooms.
 - **Deleting a park position:** a limit or the watchdog that no longer parks there forgets it too. Before, a limit kept
   the name and took up a later position of the same name unasked. If one does park there, the message now says to choose
   another position there first.
