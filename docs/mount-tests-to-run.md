@@ -10,8 +10,8 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-31: 49 tests left, 41 run in part and 8 not run. Test with release 0.1.17 or later. Tests that passed were
-taken out on 2026-12-30 (26) and 2026-12-31 (53). So were two tests of updating from 0.1.15 with a park position of your
+On 2026-12-31: 47 tests left, 39 run in part and 8 not run. Test with release 0.1.17 or later. Tests that passed were
+taken out on 2026-12-30 (26) and 2026-12-31 (55). So were two tests of updating from 0.1.15 with a park position of your
 own called Default, which the automatic tests cover, and on 2026-12-30 six that repeated another test here or an
 automatic one; three pairs were joined.
 
@@ -31,9 +31,9 @@ need the version after 0.1.18, which comes with it. These steps start with what 
    program of your own that uses the mount API, the messages at the foot ("new after 0.1.16") and the two marked "new after
    0.1.17". NINA tells the mount to change side for its flip, which works with every option tried (all but **Shortest
    move**).
-3. **At the mount, by day** (section 5): "Does my telescope clear the pier?", with a hand on the power switch, then
-   the other entries there marked "new in 0.1.16". `mount-day-plan.md`, beside the reports of that day, puts
-   the 20 tests that Mount 6 can do by day in one order.
+3. **At the mount, by day** (section 5): the check that the telescope clears the pier passed on Mount 6 on
+   2026-12-31, with flip angles of 15°. Next, with a hand on the power switch, the other entries there marked "new in
+   0.1.16". `mount-day-plan.md` puts the 20 tests that Mount 6 can do by day in one order; 2 are done, 18 are left.
 4. **Under the sky** (section 6): "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
    The drift alignment entries there marked "new in 0.1.16" can be done the same night.
 5. **Last, the phone** (section 4), and the test in section 5 that ends NINA with phone alerts on.
@@ -377,12 +377,6 @@ off, what it warned and did, and why.
   next connected, from -56.39° at latitude 28.6° to -40° at 45° and -50.8° at -34.2°, and was exact again after going
   back. Parked there, the mount was shown at home. One saved away from home kept its angles, but for axis 1 changing sign
   across the equator. Still to do: a real fork, for where a parked one is taken to stand; a simulator starts at home.*
-- [ ] **Default on the real mount** (new in 0.1.16). With a hand on the power switch, choose Default in the list beside
-  **Park** on the mount's page and press **Park**: a German equatorial mount goes to counterweights down, the
-  telescope looking at the pole. The Notices page, on the mount's own tab (such as **Mount 1**), says "Parked at
-  Default".
-  *Run in part on the Simulator (Mount 1), 2026-12-30: from 4° off home it parked at 90°/90°, and the notice says
-  "Parked at Default". Still to do: the real mount.*
 - [ ] **Set park here with Default chosen** (new in 0.1.16). Connect and move the mount a little. On the mount's Setup
   page, choose Default and press **Set park here**: the list has a new position, Default1 (or the next free number),
   and it is chosen; Default is still there. With a hand on the power switch, press **Park** on the mount's page: the
@@ -392,17 +386,6 @@ off, what it warned and did, and why.
   *Run in part on the Simulator (Mount 1), 2026-12-30, where Default1 was taken: Default2 was made at the
   mount's angles and chosen, Default stayed, and Park ended with "Parked at Default2". Still to do: a real mount, and
   closing the server.*
-
-**The meridian**
-
-- [ ] **Does my telescope clear the pier? (new in 0.1.16).** With a hand on the power switch, and the telescope and
-  camera you use, follow "Does my telescope clear the pier?" in the help, under "GoTo side near the meridian". Does
-  the mount stop in step 2 with the counterweight bar about 15° above level, and does everything clear the pier and
-  the tripod? Are the steps easy to follow at the mount? Note any that is not.
-  *Run in part on the Simulator (Mount 1), 2026-12-30, at 4°/s: with the arrow still held the mount stopped by
-  itself 15.1° above level with **◀** and 15.2° with **▶**, each time with the notice
-  that a limit was passed. The up and down arrows swung the telescope to both sides of the pole, with nothing to stop them,
-  as the help says. The steps could be followed as written. Still to do: the real mount and telescope, which is the point.*
 
 **Imports**
 
@@ -519,13 +502,13 @@ Do these with the clutches loose enough to stop the mount by hand, or be ready a
 
 **Meridian flips, with an imaging program**
 
-- [ ] **How does my program flip? (new in 0.1.16).** Do this after the pier check in section 5. Follow "How do I know
+- [ ] **How does my program flip? (new in 0.1.16).** The pier check passed on Mount 6 on 2026-12-31. Follow "How do I know
   how my program flips?" in the help with your imaging program. Does one of its three outcomes fit what you saw, and
   does the option it names then work?
   *Run in part on the Simulator (Mount 1) with NINA 3.2, 2026-12-30, by the help's steps, with a target
   that crossed three minutes after the start: the first outcome fits. NINA told the mount to change side 2 min 41 s after
   the crossing, with 0:57:15 on the dial, and the page went from "Pier side: West" to "East". The help says to leave the
-  setting then, at **Normal side, keep for small moves**, and it worked. Still to do: on a mount, after the pier check.*
+  setting then, at **Normal side, keep for small moves**, and it worked. Still to do: on a mount.*
 - [ ] **A NINA flip under Keep current side (new in 0.1.16).** With **GoTo side near the meridian** at **Keep current
   side** and a hand on the power switch, let NINA image a target through the meridian and do its meridian flip. Note
   whether the mount turns over once, ends with the counterweight down and NINA goes on with the target, or whether
