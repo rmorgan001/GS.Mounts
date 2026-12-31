@@ -14,7 +14,7 @@ list on 2026-12-30; they and their notes are in this file's history. So are the 
 park position of your own called Default: the automatic tests cover the renaming. The same day six more were taken out
 that repeated another test here or an automatic one, and three pairs were joined. Test with release 0.1.16 or later.
 
-## What to do next (2026-12-30)
+## What to do next (2026-12-31)
 
 Release 0.1.16 holds all the work since 0.1.15. On 2026-12-31 it has 59 tests of its own, marked "new in 0.1.16": 34
 in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Forty-three have
@@ -23,15 +23,18 @@ in section 1, two in section 4, four in section 5 and four in section 6. Two mor
 0.1.16": that work, on messages and the notice badge, is on `main` and not yet released, so rebuild from the current
 code for them. These steps start with what could move a mount wrongly, not at the head of the list.
 
-1. **Install 0.1.16,** or rebuild in Visual Studio from the same code.
-2. **At the desk, on the simulator** (section 1): "A program's flip, and the log" with NINA, then what is left under
-   "GoTo side near the meridian". How NINA asks for a flip was seen on 2026-12-30: it tells the mount to change side,
-   which works with every option tried (all but **Shortest move**).
+1. **Fix what was found,** then install the new version. Four tests in section 1 wait on three faults found in
+   testing: the page in the Day theme (two), a tour card over the field it speaks of, and the mount API from Windows
+   PowerShell.
+2. **At the desk** (section 1): nearly done. Besides those four, these are open: a restart on a mount that keeps its
+   position, the GoTo line typed on another computer, listening to the flips tour, and the two tests marked "new after
+   0.1.16". NINA tells the mount to change side for its flip, which works with every option tried (all but **Shortest
+   move**).
 3. **At the mount, by day** (section 5): "Does my telescope clear the pier?", with a hand on the power switch, then
    the other entries there marked "new in 0.1.16".
 4. **Under the sky** (section 6): "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
    The new drift alignment entry there can be done the same night.
-5. **Last, the other new entries:** the phone (section 4), and Menu Items and the rest of section 1.
+5. **Last, the phone** (section 4), and the test in section 5 that ends NINA with phone alerts on.
 6. **Report what you see as you go.** Each result is recorded here with its date. Fixes are released together when you
    ask; a fault that could drive a mount into the pier or the tripod is worth releasing at once.
 
@@ -330,7 +333,8 @@ press **Find home**: the test moves the mount without slewing it.
   *Run in part on the Simulator (Mount 1), 2026-12-30. The PowerShell lines above fail in Windows PowerShell 5.1:
   `Connect()` and `GetGotoSide()` both give "Type library is not registered" (0x80131165). The same calls from VBScript,
   64- and 32-bit, work: for four targets the side and reason agreed with the GoTo dialog, nothing moved, and the number
-  went up by one and down again. Still to do: the PowerShell lines once that is fixed, and a program of your own.*
+  went up by one and down again. See `bug-mountapi-powershell.md`. Still to do: the PowerShell lines once that is fixed,
+  and a program of your own.*
 
 **A site changed by a program (new in 0.1.16)**
 
