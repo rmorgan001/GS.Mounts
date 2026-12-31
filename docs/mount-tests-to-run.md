@@ -693,8 +693,11 @@ No sky is needed. Keep a hand near the power switch for anything that parks or m
   warning reaches the phone.
   *Run in part on the Simulator (Mount 1), 2026-12-30, with two PowerShell scripts in place of NINA and the other
   program, and a webhook to a listener on this computer in place of a phone: half a second after one was ended the warning
-  came, "powershell exited and the mount is still tracking; it is not parked while another program keeps calling". Still
-  to do: NINA, and a real phone.*
+  came, "powershell exited and the mount is still tracking; it is not parked while another program keeps calling".
+  On 2026-12-31 with NINA 3.2, ended while it was taking images, and a PowerShell script as the other program: the same
+  warning came 1.4 seconds later, naming NINA, and the mount went on tracking. Seen beside it: the message ended "(still
+  happening, 2 times since 18:13)", though the time before was another program, 7 hours earlier, with the mount parked in
+  between. Still to do: a real phone.*
 - [x] With only the phone's hand control open, leave the mount tracking: a countdown and **Keep going** appear on the
   phone before it parks.
   *Passed on the Simulator (Mount 1), 2026-12-30, gone time 5 minutes and warning 4: "Parking in" with
