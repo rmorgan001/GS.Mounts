@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-30: 99 tests, 43 passed, 32 run in part, 24 not run. The 26 that had passed earlier were taken out of the
+On 2026-12-30: 99 tests, 43 passed, 33 run in part, 23 not run. The 26 that had passed earlier were taken out of the
 list that day; they and their notes are in this file's history. So are the two tests of updating from 0.1.15 with a
 park position of your own called Default: the automatic tests cover the renaming. The same day six more were taken out
 that repeated another test here or an automatic one, and three pairs were joined. Test with release 0.1.16 or later.
@@ -732,7 +732,10 @@ off, what it warned and did, and why.
   *Not run: a simulator has no COM port. Seen on the Simulator (Mount 1), 2026-12-30, without saving: another **Mount
   type** asks first, names the park positions it will remove, and says that the mount is no longer marked parked. Another
   **Driver** asks nothing: the saved park positions and the site go from the page, and no text there names the positions.
-  **Discard changes** brought all back. What **Save settings** says then was not tried.*
+  **Discard changes** brought all back.*
+  *Then saved, on Mount 2 (Simulator, a fork, parked), with **Driver** changed to SkyWatcher: the alert came, "GS Mount 2 is
+  no longer marked parked, as its driver has changed. Check where it stands before moving it". But **Save settings** asked
+  nothing either: both saved park positions and the site were gone for good, and only the parked mark was spoken of.*
 - [ ] With the mount parked, save a site on the other side of the equator and connect: the mount is taken to stand
   where it was parked, not in the mirror image of it. Unpark: the park and home positions are turned then.
   *Run in part on the Simulator (Mount 1), 2026-12-30, parked away from home. A simulator starts unparked
@@ -742,7 +745,10 @@ off, what it warned and did, and why.
   home, and a parked fork is taken to stand where it was parked.
   *Known and left: a fork whose site crossed the equator before 0.1.8 has no latitude recorded and is still guessed
   at.*
-  *Not run on Mount 1: making it a fork removes its saved park positions. It needs a slot of its own.*
+  *Run in part on the Simulator (Mount 2, a fork), 2026-12-30: the park position saved at home followed home when the mount
+  next connected, from -56.39° at latitude 28.6° to -40° at 45° and -50.8° at -34.2°, and was exact again after going
+  back. Parked there, the mount was shown at home. One saved away from home kept its angles, but for axis 1 changing sign
+  across the equator. Still to do: a real fork, for where a parked one is taken to stand; a simulator starts at home.*
 - [ ] **Default on the real mount** (new in 0.1.16). With a hand on the power switch, choose Default in the list beside
   **Park** on the mount's page and press **Park**: a German equatorial mount goes to counterweights down, the
   telescope looking at the pole. The Notices page, on the mount's own tab (such as **Mount 1**), says "Parked at
