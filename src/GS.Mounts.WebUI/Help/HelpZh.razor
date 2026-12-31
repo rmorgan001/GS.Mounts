@@ -28,6 +28,7 @@
         <li><a href="help#safety">安全</a></li>
         <li><a href="help#files">数据存放位置</a></li>
         <li><a href="help#trouble">故障排除</a></li>
+        <li><a href="help#skill">Claude 支持技能</a></li>
     </ol>
 </nav>
 
@@ -866,5 +867,17 @@
             <dt>页面提示已断开连接</dt>
             <dd>服务器已结束、网络中断，或页面本身出错。提示栏会盖住页面，因为下面显示的内容是旧的，按钮（包括<strong>停止</strong>）不起任何作用。页面能自行重新连接时会自动连接；否则请按<strong>重新加载</strong>。页面断开不会使赤道仪停下：转动、停放或跟踪会继续。要停止它，请重新加载页面、改用其他页面，或关闭赤道仪电源。手机手控器在尝试重新连接时会显示它自己的红色横幅。</dd>
         </dl>
+    </section>
+
+    <section id="skill">
+        <h2>Claude 支持技能</h2>
+        <p>如果您使用 Anthropic 的助手 Claude，可以为它添加一个 GS Mounts 技能。添加后，Claude 依据本程序当前版本的参考资料来回答：如何连接和使用赤道仪，日志文件说明了什么，以及出现问题时该怎么办。</p>
+        <ol>
+            <li>在本程序的<a href="https://github.com/rmorgan001/GS.Mounts/releases" target="_blank" rel="noopener noreferrer">发布页面</a>中，从与您版本对应的发布项下载 <code>gs-mounts-support.zip</code>。不要解压。</li>
+            <li>在 Claude 中，打开 <strong>Settings</strong> 下 <strong>Capabilities</strong> 里的 <strong>Code execution and file creation</strong>。</li>
+            <li>选择 <strong>Customize</strong>，再选 <strong>Skills</strong>，按 <strong>+</strong>，然后依次选 <strong>Create skill</strong> 和 <strong>Upload a skill</strong>，选中该 zip 文件。</li>
+            <li>在新的对话中提问。您可以粘贴日志中的内容，或附上日志文件或屏幕截图。</li>
+        </ol>
+        <p>更新 GS Mounts 之后，请下载新版本的技能并替换旧的。日志和支持包中含有您的观测地点位置：发送前请检查附件内容。Claude 本身的菜单可能会变化；其帮助页面会说明技能现在在哪里。</p>
     </section>
 </article>

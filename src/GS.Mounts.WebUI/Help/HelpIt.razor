@@ -28,6 +28,7 @@
         <li><a href="help#safety">Sicurezza</a></li>
         <li><a href="help#files">Dove sono conservati i dati</a></li>
         <li><a href="help#trouble">Risoluzione dei problemi</a></li>
+        <li><a href="help#skill">Skill di assistenza per Claude</a></li>
     </ol>
 </nav>
 
@@ -961,5 +962,17 @@
             <dt>Una pagina dice di non essere più connessa</dt>
             <dd>Il server si è chiuso, la rete è caduta o la pagina stessa si è guastata. La barra copre la pagina perché ciò che sta sotto è vecchio e i pulsanti non fanno nulla, <strong>Ferma</strong> compreso. La pagina si ricollega da sola quando può; altrimenti premi <strong>Ricarica</strong>. La perdita di una pagina non ferma la montatura: un puntamento, un parcheggio o l’inseguimento continuano. Per fermarla, ricarica la pagina, usane un’altra o spegni la montatura. La pulsantiera di un telefono mostra una propria fascia rossa mentre tenta di ricollegarsi.</dd>
         </dl>
+    </section>
+
+    <section id="skill">
+        <h2>Skill di assistenza per Claude</h2>
+        <p>Se usa Claude, l’assistente di Anthropic, può dargli una skill per GS Mounts. Con questa, Claude risponde in base a un riferimento per questa versione del programma: come collegare e usare una montatura, che cosa dicono i file di registro e che cosa fare quando qualcosa va storto.</p>
+        <ol>
+            <li>Scarichi <code>gs-mounts-support.zip</code> dalla release della sua versione, nella <a href="https://github.com/rmorgan001/GS.Mounts/releases" target="_blank" rel="noopener noreferrer">pagina delle release</a> del programma. Non lo decomprima.</li>
+            <li>In Claude, attivi <strong>Code execution and file creation</strong> in <strong>Settings</strong>, alla voce <strong>Capabilities</strong>.</li>
+            <li>Scelga <strong>Customize</strong>, poi <strong>Skills</strong>, prema <strong>+</strong>, poi <strong>Create skill</strong> e <strong>Upload a skill</strong>, e selezioni il file zip.</li>
+            <li>Faccia la sua domanda in una nuova chat. Può incollare righe di un registro, oppure allegare un file di registro o una schermata.</li>
+        </ol>
+        <p>Dopo aver aggiornato GS Mounts, scarichi la skill della nuova versione e la carichi al posto della vecchia. I registri e i pacchetti di assistenza contengono la posizione del sito: controlli ciò che allega. I menu di Claude possono cambiare; le sue pagine di aiuto dicono dove si trovano ora le skill.</p>
     </section>
 </article>

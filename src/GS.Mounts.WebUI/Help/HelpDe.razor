@@ -28,6 +28,7 @@
         <li><a href="help#safety">Sicherheit</a></li>
         <li><a href="help#files">Wo alles gespeichert wird</a></li>
         <li><a href="help#trouble">Fehlerbehebung</a></li>
+        <li><a href="help#skill">Support-Skill für Claude</a></li>
     </ol>
 </nav>
 
@@ -967,5 +968,17 @@
             <dt>Eine Seite meldet, dass sie nicht mehr verbunden ist</dt>
             <dd>Der Server wurde beendet, das Netz ist unterbrochen oder die Seite selbst ist ausgefallen. Die Leiste deckt die Seite ab, weil das Darunterliegende veraltet ist und die Tasten nichts bewirken, auch <strong>Stoppen</strong> nicht. Die Seite verbindet sich von selbst wieder, wo sie kann; sonst <strong>Neu laden</strong> drücken. Der Verlust einer Seite stoppt die Montierung nicht: Ein Schwenk, ein Parken oder die Nachführung laufen weiter. Zum Stoppen die Seite neu laden, eine andere Seite benutzen oder die Montierung ausschalten. Die Handsteuerung eines Telefons zeigt ein eigenes rotes Band, während sie neu verbindet.</dd>
         </dl>
+    </section>
+
+    <section id="skill">
+        <h2>Support-Skill für Claude</h2>
+        <p>Wenn Sie Claude, den Assistenten von Anthropic, benutzen, können Sie ihm einen Skill für GS Mounts geben. Damit antwortet Claude anhand einer Referenz für diese Programmversion: wie man eine Montierung verbindet und benutzt, was die Protokolldateien bedeuten und was zu tun ist, wenn etwas schiefgeht.</p>
+        <ol>
+            <li>Laden Sie <code>gs-mounts-support.zip</code> aus dem Release Ihrer Version von der <a href="https://github.com/rmorgan001/GS.Mounts/releases" target="_blank" rel="noopener noreferrer">Release-Seite</a> des Programms herunter. Entpacken Sie die Datei nicht.</li>
+            <li>Schalten Sie in Claude unter <strong>Settings</strong>, <strong>Capabilities</strong>, die Option <strong>Code execution and file creation</strong> ein.</li>
+            <li>Wählen Sie <strong>Customize</strong>, dann <strong>Skills</strong>, drücken Sie <strong>+</strong>, dann <strong>Create skill</strong> und <strong>Upload a skill</strong>, und wählen Sie die Zip-Datei.</li>
+            <li>Stellen Sie Ihre Frage in einem neuen Chat. Sie können Protokollzeilen einfügen oder eine Protokolldatei oder ein Bildschirmfoto anhängen.</li>
+        </ol>
+        <p>Laden Sie nach einer Aktualisierung von GS Mounts den Skill der neuen Version herunter und ersetzen Sie damit den alten. Protokolle und Supportpakete enthalten Ihren Standort: Prüfen Sie, was Sie anhängen. Die Menüs von Claude selbst können sich ändern; seine Hilfeseiten sagen, wo die Skills jetzt zu finden sind.</p>
     </section>
 </article>

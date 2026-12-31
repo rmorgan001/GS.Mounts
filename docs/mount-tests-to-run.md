@@ -4,82 +4,42 @@ Saved 2026-12-22. Made into one checklist on 2026-12-25, for release 0.1.9, from
 on screen or on a mount" that was in `OPEN-ITEMS.md`. Kept up to date as changes are made. The automatic tests cannot
 cover any of these.
 
-- `[x]` is passed, with the date and the mount. `[ ]` is not run, or run only in part: the note under it says which.
+- A test that passes is taken out of the list; its notes stay in this file's history. `[ ]` is not run, or run only in
+  part: the note under it says which.
 - The sections are in the order of what you need to hand: a browser, PHD2, the N100, a phone, the mount by day, the
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-31: 99 tests, 47 passed, 43 run in part, 9 not run. The 26 that had passed earlier were taken out of the
-list on 2026-12-30; they and their notes are in this file's history. So are the two tests of updating from 0.1.15 with a
-park position of your own called Default: the automatic tests cover the renaming. The same day six more were taken out
-that repeated another test here or an automatic one, and three pairs were joined. Test with release 0.1.17 or later.
+On 2026-12-31: 55 tests left, 44 run in part and 11 not run. Test with release 0.1.17 or later. Tests that passed were
+taken out on 2026-12-30 (26) and 2026-12-31 (47). So were two tests of updating from 0.1.15 with a park position of your
+own called Default, which the automatic tests cover, and on 2026-12-30 six that repeated another test here or an
+automatic one; three pairs were joined.
 
 ## What to do next (2026-12-31)
 
-Release 0.1.17 holds the fixes for what was found in testing 0.1.16, with the messages and notice badge merged since.
-On 2026-12-31 the list has 59 tests marked "new in 0.1.16": 34 in section 1, 11 in section 2, 1 in section 3, 5 in
-section 4, 4 in section 5 and 4 in section 6. Forty-three have passed: 28 in section 1, all of section 2, the one in
-section 3 and three in section 4. Sixteen are run in part: six in section 1, two in section 4, four in section 5 and
-four in section 6. Two more, in section 1, are marked "new after 0.1.16": that work, on messages and the notice badge,
-is in 0.1.17. These steps start with what could move a mount wrongly, not at the head of the list.
+Release 0.1.17 holds the fixes for what was found in testing 0.1.16, with the messages and notice badge merged since:
+the tests marked "new after 0.1.16" check those two. The two marked "new after 0.1.17" are for the support skill and
+need release 0.1.18. These steps start with what could move a mount wrongly, not at the head of the list.
 
-1. **Install 0.1.17.** Run the check at the end of each fault report, and then the four tests in section 1 that
-   waited on a fix: the page in the Day theme (two), a tour card over the field it speaks of, and the mount API from
-   Windows PowerShell.
+1. **Install 0.1.18.** Run the four tests in section 1 that waited on a fix: the page in the Day theme (two), a tour
+   card over the field it speaks of, and the mount API from Windows PowerShell.
 2. **At the desk** (section 1): nearly done. Besides those four, these are open: a restart on a mount that keeps its
-   position, the GoTo line typed on another computer, listening to the flips tour, and the two tests marked "new after
-   0.1.16". NINA tells the mount to change side for its flip, which works with every option tried (all but **Shortest
-   move**).
+   position, the GoTo line typed on another computer, listening to the flips tour, the two tests marked "new after
+   0.1.16" and the two marked "new after 0.1.17". NINA tells the mount to change side for its flip, which works with
+   every option tried (all but **Shortest move**).
 3. **At the mount, by day** (section 5): "Does my telescope clear the pier?", with a hand on the power switch, then
    the other entries there marked "new in 0.1.16".
 4. **Under the sky** (section 6): "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
-   The new drift alignment entry there can be done the same night.
+   The drift alignment entries there marked "new in 0.1.16" can be done the same night.
 5. **Last, the phone** (section 4), and the test in section 5 that ends NINA with phone alerts on.
-6. **Report what you see as you go.** Each result is recorded here with its date. Fixes are released together when you
-   ask; a fault that could drive a mount into the pier or the tripod is worth releasing at once.
+6. **Report what you see as you go.** Each result is recorded here with its date, and a test that passes is taken out.
+   Fixes are released together when you ask; a fault that could drive a mount into the pier or the tripod is worth
+   releasing at once.
 
 ## 1. At the desk: the browser and the desktop window
 
 No mount is needed. A simulator slot will do.
 
-- [x] **Menu Items (new in 0.1.16).** Open two windows, a browser and the desktop window. In Server Settings, under
-  **Menu Items**, untick **Logs** and **GS Mount 3** and press **Save settings**. Both go from the menu in both
-  windows without a reload, with the menu folded and open. Type `/logs` after the address in the browser: the page
-  opens. Tick them again and save: both are back in both windows.
-  *Passed, 2026-12-30, first in two browser tabs, with **GS Mount 1** in place of GS Mount 3, which was already unticked:
-  both entries went from both tabs within a second and came back the same way, and `/logs` opened by its address. Then
-  in the desktop window: both went and came back without a reload, with the menu folded and open.*
-- [x] **A hidden mount that is connected (new in 0.1.16).** Under **Menu Items** untick a simulator mount and save. Open
-  a second window and leave it on another page. Connect the mount from its page, which its name on the Overview page
-  opens: it comes into the menu of both windows within a few seconds, without a reload. **STOP ALL MOUNTS** stops it
-  while it moves. Disconnect it: it goes from both menus within a few seconds, and its row on the Overview page stays.
-  Tick it again and save.
-  *Passed on the Simulator (Mount 1), 2026-12-30, in two browser tabs: it came into both menus within about 3 seconds
-  of connecting and went about 2 seconds after disconnecting; its row on the Overview page stayed. On 2026-12-31,
-  with the mount hidden and slewing at about 4°/s, and mount 6 not connected, **STOP ALL MOUNTS** on the Overview page
-  asked "Stop all mounts?"; it was at rest within 0.3 second of **Stop**, and tracking was off.*
-- [x] **Tours with items hidden (new in 0.1.16).** Under **Menu Items** untick **Logs** and save. Start the tour of the
-  Logs page from the **Tour** button: it still opens the page and runs to its end. Tick it again and save.
-  *Passed, 2026-12-30, started from the Sites page: all nine cards. Seen beside it: the Logs page says "newest first", but
-  a saved log is listed oldest first, as the tour's last card says ("The newest are last").*
-- [x] **The Menu Items card on a narrow page (new in 0.1.16).** Open Server Settings in a browser window made as narrow
-  as a phone, then in a wide one with the left menu folded. In both, the card's twelve boxes and their words are whole,
-  nothing overlaps, and the **?** opens its note where it can be read. Do it in French too, which has the longest words.
-  *Passed 2026-12-30, in English and French, 375 pixels wide and 1024 wide with the menu folded.*
-- [x] **The help and the menu's tour (new in 0.1.16).** In the help, "Server settings and logs" has **Menu Items**,
-  "Finding your way" lists the menu's entries as they are in the menu, and "Setup wizard" says what to do when Overview
-  is not in the menu. In the desktop window untick **Overview** and save. The tour of the window still runs, and its
-  step on the menu is true of what you see. As the help says, the window has no address line and nothing in it but the
-  setup wizard's **Cancel** leads to the Overview page; tick **Overview** again and save, and its menu entry opens it.
-  If you read German, French, Italian or Chinese, look at one of them too.
-  *Passed 2026-12-30: the three help topics say what they should, in English. In the desktop window without
-  **Overview** the tour ran to its end, its step on the menu true ("To start with, the menu has Overview"); the wizard's
-  **Cancel**, then **Discard**, led to the Overview page; ticked again, the entry opened it. Seen beside it: the wizard's
-  guide card lies in front of the question "Discard what the wizard has so far?" and covers its buttons in a narrow window.
-  See `bug-wizard-card-covers-question.md`. In German, in a browser: the three topics and the tour's step on the menu
-  say the same and name the entries as the menu does. In both languages the help begins by saying that the Simulator is
-  the only mount driver, though SkyWatcher can be chosen. The German tours say "Polar" for the tab "Polausrichtung".
-  See `bug-help-driver-and-tab-names.md`.*
 - [ ] **A limit parks the mount where it already stands (new in 0.1.16).** On a simulator slot with a German mount and
   tracking off, on the Setup page untick **Limits On**, see that **Meridian tracking limit** is 0° (or move the mount
   that much further) and press **Save settings**. Move the mount by hand past the west limit with the counterweight up,
@@ -93,59 +53,13 @@ No mount is needed. A simulator slot will do.
   given, and a second one, "The west hour angle limit was passed; the mount was stopped". A Setup page that was already
   open went on showing Default as the park position until it was loaded again. Still to do: the restart, on a mount that
   keeps its position.*
-- [x] **Default on the Setup page** (new in 0.1.16). Connect a simulator mount and open its Setup page. Set both limits
-  to **Park** and the watchdog's **Then** to **Park the mount**. Default is first in the Park card's list. In the
-  limits' **Park at** lists it comes right after "Choose a position", and in the watchdog's right after "The selected
-  park position". Each shows its degrees, and Default's row has no Edit or Delete. Choose Default in both limits' lists.
-  Add a position called Roof with angles unlike where the mount stands, choose it in the Park card and press **Save
-  settings**. Then choose Default in the Park card without pressing **Save settings**, and press **Set park here**:
-  Default1 appears and is chosen, and Roof has the angles it had.
-  *Passed on the Simulator (Mount 1), 2026-12-30. A Default1 was there already, so the new position was Default2.*
-- [x] **Default on the mount's page** (new in 0.1.16). Use a simulator set to German equatorial, with one saved park
-  position well away from 90° / 90°, and connect. The list beside **Park** has "Default (90° / 90°)" first. Choose the
-  saved position and press **Park** (answer the question if one is asked): the mount goes there. **Unpark**, choose
-  Default and press **Park**: the mount moves to 90° / 90°. **Unpark** and press **ReSync**: "Sync to park position:
-  Default" is right after "Sync to Home position", with X 90° and Y 90°. Press **Cancel**. Change the pages' language to
-  Deutsch: the list and the ReSync dialog (**Neu abgleichen**) still say "Default".
-  *Passed on the Simulator (Mount 1), 2026-12-30, in English and Deutsch.*
-- [x] **Watchdog with only Default** (new in 0.1.16). On a simulator mount's Setup page, set any limit that parks to
-  another action and press **Save settings**. Look at the saved park positions and delete any that are listed. Set the
-  watchdog's **Then** to **Park the mount**. With "The selected park position" chosen, the card says "No park position
-  is saved, so tracking is stopped instead. To have the mount parked, choose Default here or save a position." Choose
-  Default: that note goes.
-  *Passed on the Simulator (Mount 2, a fork), 2026-12-30. The note comes back with "The selected park position".*
-- [x] **The setup wizard offers Default** (new in 0.1.16). Run the wizard on a mount that is not set up, as a simulator
-  and a German equatorial. In step 3 the "Park position" list has "Default (90° / 90°)" first, and "Park at home" is
-  chosen. Choose Default, tick "My mount is in this position" and go on. In step 4 set "At the horizon limit" to "Park":
-  a list "Park at" shows, with Home chosen and Default first. Choose Default. The summary reads "Park position: Default"
-  and "At the horizon limit: Park: Default". Press **Finish**. The mount's Setup page shows Default as the park position
-  and for the horizon limit, and Home among the saved positions.
-  *Passed on the Simulator (Mount 2, not set up before), 2026-12-30. Seen when clearing the mount afterwards: with **Driver** at
-  Not configured and saved, the Setup page shows Simulator there again once it is loaded anew, though the mount is not set
-  up.*
-- [x] **The setup wizard leaves a mount at Default alone** (new in 0.1.16). On a simulator mount with a saved position,
-  choose Default on the Setup page and press **Save settings**. Disconnect the mount: the wizard refuses a connected
-  one. Go through the wizard, change nothing but the tick "My mount is in this position", and press **Finish**: the
-  Setup page still has Default chosen and the saved position is still there. Start the wizard again, choose another
-  "Alignment" in step 1 and go on to step 3: Default is chosen there too. Press **Cancel** and then **Discard**:
-  finishing with another alignment would delete the saved positions.
-  *Passed on the Simulator (Mount 1), 2026-12-30. The limits warning in step 4 had to be ticked too.*
 
 **GoTo side near the meridian (new in 0.1.16)**
 
 Use a simulator slot set to German equatorial, connected and unparked. Unless a test says otherwise, on its Setup page
 under **Limits**: both flip angles 15°, **Limits On** ticked, **Meridian tracking limit** 0°, **Keep clear of the
-meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**. After a test with **Meridian test**
-press **Find home**: the test moves the mount without slewing it. From release 0.1.17 the button shows
-only with **Show developer options** ticked under **Settings**.
+meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**.
 
-- [x] **The help and the tours, read as a new user (new in 0.1.16).** Do this one first, before you try the setting.
-  Read the help's section "GoTo side near the meridian" from its start, then take the tours "How the Setup page works"
-  and "How meridian flips work" from the **Tour** button. For each of these users, say which option they should pick:
-  one who only observes by eye; one whose program flips the mount; one whose program sends the same GoTo again; one
-  who does not know. You should be able to answer after each of the three on its own, with the same answers. Note
-  every word or sentence you had to read twice.
-  *Passed, 2026-12-30.*
 - [ ] **The help section on the screen (new in 0.1.16).** In a mount's Setup press the "?" beside **GoTo side near the
   meridian**, then **More in the help**: the help opens at that section. Look at it in each theme, and in a window as
   narrow as a phone: both pictures are whole and their numbers can be read and match the lists under them, and no list
@@ -156,42 +70,6 @@ only with **Show developer options** ticked under **Settings**.
   A background of your own is not used either: dark colours of your own read well on the black, light ones have the
   same fault as Day. See `bug-day-theme-background.md`. Still to do: Day and light colours of your own once it is fixed,
   and the second picture in full in your own colours.*
-- [x] **The Setup fields (new in 0.1.16).** Under **Limits** choose each option of **GoTo side near the meridian** in
-  turn: the sentence under the list changes with it. **Keep the side for moves under (°)** shows only with **Normal
-  side, keep for small moves**. Set it to 3: the sentence names 3°. Set both flip angles to 0: the list and that box
-  are greyed, and a line says the setting has no effect. Put 15 back, save and load the page again: what you chose is
-  there. Change the mount type to a fork: the setting and **Keep clear of the meridian limit by (min)** are gone. Do
-  not save that. Look at the card in one other language too.
-  *Passed on the Simulator (Mount 1), 2026-12-30: all as described, the fork and German too.*
-- [x] **Meridian test: which side each option takes (new in 0.1.16).** If your site is nearer the equator than about
-  40°, first set **Lowest altitude (°)** to **No limit**. For each option: choose it on the Setup page and save, press
-  **Meridian test** on the Actions card (the last button), choose the park and the target, and press **Set up the
-  test**. The position jumps, tracking is on, nothing slews, and the GoTo dialog is open and filled in. Read its line,
-  press **Slew** within a minute, and compare where the mount ends with this:
-
-  | Start, target | Keep current side | Normal side; and keep for small moves | Shortest move |
-  | --- | --- | --- | --- |
-  | West, 10 min east | Down, West | Down, West | Up, East, turns over |
-  | East, 10 min east | Up, East | Down, West, turns over | Down, West, turns over |
-
-  "Down" and "Up" are the counterweight, "West" and "East" are **Pier side**. The dialog's line said the same
-  before the slew.
-  *Passed on the Simulator (Mount 1), 2026-12-30: all 8 cases, and the dialog's line was right each time. Find home was
-  not pressed between them.*
-- [x] **Meridian test: crossing the meridian (new in 0.1.16).** With **Keep current side**, choose the park on the west
-  side and **Target 2 minutes east: it crosses while you watch**, and press **Slew**. The mount ends with the
-  counterweight down. Watch for about three minutes: the counterweight passes level and goes up, and **Pier side**
-  stays West. The session log has a `MeridianTest` line and a `GotoSideDecision` line.
-  *Passed on the Simulator (Mount 1), 2026-12-30, with Flip Angle West at 3°, not 15°: it was run together with the
-  warning that no flip has come.*
-- [x] **Meridian test: when it is not offered (new in 0.1.16).** The button is greyed while the mount is parked or
-  slewing. It is not there on a fork or altazimuth simulator, nor on a real mount's page. With **Lowest altitude (°)**
-  at 0 and a site nearer the equator than about 40°, the park on the east side is refused with a message that says to
-  start at the west one or lower that limit, and the mount has not moved.
-  *Passed. On the Simulator (Mount 1), 2026-12-30: greyed while slewing and while parked, and the east park refused
-  in the dialog without moving. The pop-up for that shows a raw error name, "InvalidOperationException". On a connected
-  fork (Mount 2, Simulator) the button is not there. On mount 6, a real Sky-Watcher,
-  connected at home on 2026-12-31, it is not there either: the other buttons of the Actions card are. Nothing was moved.*
 - [ ] **The line in the GoTo dialog (new in 0.1.16).** With the mount tracking, open **GoTo** and type a target a
   little west of the meridian: the line says whether the counterweight will be down or up, and why. With the mount
   pointing half an hour east of the meridian, type a target two hours west: the line says the mount will turn over.
@@ -215,45 +93,6 @@ only with **Show developer options** ticked under **Settings**.
   French in that window the line fits, in two rows, or four when the mount will turn over; two hours west was typed from
   half an hour east. The buttons move about 9 pixels down for four rows and, in French, about 9 sideways when the
   line first appears. Still to do: typing on another computer.*
-- [x] **A GoTo keeps clear of the limit (new in 0.1.16).** Set **Flip Angle West of meridian (°)** to 1 and the option
-  **Keep current side**, and save. Set up **Meridian test** with the west park and the target 2 minutes east: the line
-  in the dialog says the GoTo will end with the counterweight up, and that the mount will turn over, because the other
-  side would reach the meridian limit too soon. Press **Cancel**, set **Keep clear of the meridian limit by (min)** to
-  0, save and set the test up again: now it says the counterweight will be down.
-  *Passed on the Simulator (Mount 1), 2026-12-30.*
-- [x] **A flip just past the west limit (new in 0.1.16).** Set **Flip Angle West of meridian (°)** to 0, **Meridian
-  tracking limit** to 1°, **Keep clear of the meridian limit by (min)** to 0 and the option **Keep current side**, and
-  save. Set up **Meridian test** with the west park and the target 2 minutes east, and press **Slew**. About three
-  minutes later, when the counterweight is just above level, **Flip SoP** has its thumbs-up: press it and confirm, and
-  the mount turns over onto the same target, counterweight down. Do it again without flipping: about six minutes after
-  the target was set the limit stops the mount, and **Flip SoP** is then refused in words.
-  *Passed on the Simulator (Mount 1), 2026-12-30: flipped at 180.17°; without a flip, stopped at 181.00°. The pop-up for
-  the refused flip shows a raw error name, "InvalidOperationException", and Flip SoP asks "Accept to flip mount" before
-  it refuses.*
-- [x] **PEC: too little time before the limit (new in 0.1.16).** On the Setup page, under **Visible tabs**, tick
-  **PEC** and save: the tab is off to start with. Set **Flip Angle West of meridian (°)** to 3 and the option **Keep
-  current side**, save, set up **Meridian test** with the west park and the target 2 minutes east, and press **Slew**.
-  When the counterweight is up, open the PEC tab, choose **Simulator's own error** with **Worm turns** at 3 (set on the
-  back of the card), and press **Start capture**: the question gives the minutes to the meridian limit and the minutes
-  needed, and has three buttons. Look at it in a narrow window too. Press **Counterweight down first**: the mount turns over onto the same
-  target and no capture starts. Press **Start capture** again: the meridian is not spoken of. Do it once more with
-  **Limits On** unticked: no word of the meridian and no third button. Last, tick it again, set **Worm turns to
-  capture** to 1 and set the mount up once more. As soon as the counterweight is above level press **Start capture**:
-  the meridian is not spoken of. Leave the question open for five minutes: nothing in it moves or appears. Press
-  **Cancel** and **Start capture** again: the warning and the third button are there.
-  *Passed on the Simulator (Mount 1), 2026-12-30: 11 min to the limit and 23 needed with three worm turns; 6 and 9 with
-  one, after the five minutes. No capture was run.*
-- [x] **A flip stopped half way (new in 0.1.16).** For each option: set up **Meridian test** with the west park (the
-  east one for **Shortest move**) and the target 2 minutes east, press **Slew**, wait until the counterweight is above
-  level, press **Flip SoP** and confirm, and in mid-swing press **Abort**, the middle button of the hand control. Then
-  **Find home**, turn tracking on, and send the GoTo to the same target again: the mount ends with the counterweight
-  down under every option.
-  *Passed on the Simulator (Mount 1), 2026-12-30, under all four options.*
-- [x] **The Setup tour with every card folded (new in 0.1.16).** Fold every card of the Setup page and start "How the
-  Setup page works": at the step on the GoTo side the card **Limits** opens and the field is lit. Load the page again:
-  the card is still open. With **Normal side, keep for small moves** saved there is a step on the small move; with
-  another option it is passed over.
-  *Passed on the Simulator (Mount 1), 2026-12-30: 20 steps with that option, 19 with **Keep current side**.*
 - [ ] **The tour "How meridian flips work" (new in 0.1.16).** Fold every card of the Setup page, and **Gauges** on the
   mount's page, and start the tour with the mount connected: it has ten cards, on the Setup page, the mount's page and
   the Notices page. **Limits** opens with the first flip angle lit, and **Gauges** opens at the dial. Look at the
@@ -277,53 +116,6 @@ only with **Show developer options** ticked under **Settings**.
   is 12 pixels too wide to stand beside them), two thirds of "Health thresholds", half of "Open and close the cards" and
   a third of "Limits" and "Saving"; flips tour: none. See `bug-tour-card-covers-field.md`. Still to do: again once it is
   fixed.*
-- [x] **The wizard's question on meridian flips (new in 0.1.16).** Disconnect the simulator and run the setup wizard on
-  it, with the option at **Keep current side**. On the Limits step **No** is marked, with a sentence under it. Press
-  **Yes**: the sentence changes and names 5°. The "?" leads to the help's section. The summary says "Normal side, keep
-  for small moves"; press **Finish**, and the Setup page says the same. There choose **Normal side** and save, and run
-  the wizard again without touching the question: neither answer is marked, a sentence says that “Normal side” is set
-  and stays unless you press Yes or No, and it is still set after **Finish**. With the alignment set to a fork the
-  question and the summary's line are gone. Look at the step in Italian, in Chinese and in a window as narrow as a
-  phone. In a low window the guide card scrolls and its buttons can be reached.
-  *Passed on the Simulator (Mount 1), 2026-12-30, in English, Italian and Chinese, 375 pixels wide too, and 300 high in
-  English. The fork was looked at and discarded, not finished. Noticed on the way: step 1
-  shows the mount model as "Another model" while the summary says EQ6-R, which is what is saved. **Finish** stores the
-  guide rates rounded (0.002089), so the Setup page then shows "49.9991 %" in place of 50 %.
-  See `bug-wizard-model-guide-rates.md`.*
-- [x] **The tracking limit imported from GSServer (new in 0.1.16).** In GSServer's **Limit Options** set **Tracking
-  Limit (deg)** to 15, the highest its list offers, and tick **Turn off tracking** or **Park** for the same limit;
-  with both off GSServer does nothing there and no tracking limit is imported. On a simulator's Setup page press
-  **Import settings**, then **Import from GSServer**. Under **Limits** the preview has a line "Tracking past the
-  limit" that ends in 15, and a line "At the meridian limit" that ends in "Stop tracking" or in "Park at" and the
-  position's name. No note says that the tracking limit is more than GS.Mounts allows. With only **Park** and
-  **Limits** ticked press **Apply selected**: **Meridian tracking limit** is 15°, and **At the meridian limit** and its
-  park position are those of GSServer (a position called Default there is Default1 here, or the next free number). A
-  value over 15 cannot be chosen on GSServer's page; a settings file that holds one is imported as 15°, with a note, and
-  an automatic test covers that.
-  *Passed on the Simulator (Mount 1), 2026-12-30: the preview read this computer's GSServer 1.2.3.5. With both of
-  GSServer's meridian options off it offers no tracking limit, and says that GSServer does nothing at its meridian limit
-  and that this mount's own choice is left as it is. Then with 15, set in GSServer's settings file for a moment, not on
-  its page: both lines were right, "Stop tracking" with **Turn off tracking** and "Park at Default1" with **Park**, and
-  no note about the tracking limit. **Park** was applied: 15°, and park at Default1.*
-  *Seen beside it: **Undo import** works straight after an import, but not once the mount has parked: "GS Mount 1's
-  settings have been changed since this import, so it is not undone". Nothing but parking had happened, and the help
-  says the undo is there until the panel is closed. After an unpark it works again. See `bug-undo-import-after-park.md`.*
-- [x] **A program's flip, and the log (new in 0.1.16).** Connect your imaging program to the simulator and choose
-  **Normal side, keep for small moves**. Set up **Meridian test** with the west park and the target 2 minutes east,
-  and press **Slew**. After the crossing have the program do its flip, and note what happens. If it tells the mount to
-  change side, the mount turns over once, and in the session log `SideOfPierRequest`, `SideOfPierChanged` and
-  `SideOfPierResult` follow each other with the same number, the last saying that the flip was completed. If nothing
-  turns and there is no `SideOfPierRequest`, though the program says that it did its flip, it sends the GoTo again:
-  that is not a fault. Choose **Normal side** and try again: the mount turns over at the GoTo. Make a support package:
-  it holds `GotoSide.txt`, with the settings line and the latest choices of side.
-  *On the Simulator (Mount 1), 2026-12-30, with a PowerShell script as the program. Asked to change side after
-  the crossing, the mount turned over once; the three log lines came in order with the same number, the last "completed".
-  With **Normal side** the same GoTo sent again turned it over. The package holds `GotoSide.txt` as described.*
-  *Passed with NINA (3.2) the same day, by a sequence with its Meridian Flip trigger and no camera, so without centring. NINA
-  tells the mount to change side: about a minute after the crossing, as set, it turned tracking off, turned it on again
-  a few seconds later, and set the side of pier. The three log lines came with the same number, "completed" after 48 seconds,
-  and the mount turned over once. NINA then sent the GoTo to the target, and the mount stayed on the new side. It went
-  the same way with **Normal side** and with **Keep current side**.*
 - [ ] **GetGotoSide from a script (new in 0.1.16).** With GS Mounts installed and the simulator connected and tracking,
   run in PowerShell `$m = New-Object -ComObject GS.Mount1.MountApi` (with the simulator's number), `$m.Connect()` and
   `$m.GetGotoSide(5.5, 20)`. The script has to connect for itself, though the page has the mount connected: the number
@@ -339,39 +131,17 @@ only with **Show developer options** ticked under **Settings**.
 
 **A site changed by a program (new in 0.1.16)**
 
-- [x] **A site pushed by a program (new in 0.1.16).** With the simulator on a saved site, send a site more than 50 km
-  away from a planetarium or imaging program. The mount's page says at once "Site changed by ASCOM client …; now Site
-  (date time)" and the mount turns amber. About 5 seconds later the notice also says how many km it is from the site
-  before. Press **Go back**: Setup shows the saved site again, the notice is gone and stays gone, and this no longer
-  makes the mount amber.
-  *Passed on the Simulator (Mount 1), 2026-12-30, with a script as the program and a site 141 km away. The amber shows
-  on the Overview page, and went about 30 seconds after **Go back**.*
-- [x] **A pushed site that is a saved one (new in 0.1.16).** Send the values of another saved site, its elevation too,
-  or use two saved sites of the same elevation. About 5 seconds later the notice says that the mount uses that site,
-  Setup shows it chosen, and the mount is no longer amber because of it.
-  *Passed on the Simulator (Mount 1), 2026-12-30: from a pushed site, a script sent the values of Launch Complex 39.*
-- [x] **The notice comes back with a warning (new in 0.1.16).** Send a site more than 50 km away and close the notice
-  at once: it comes back with the distance. Close it again: it stays closed.
-  *Passed on the Simulator (Mount 1), 2026-12-30.*
-- [x] **Save as new site, a taken name (new in 0.1.16).** First save a pushed site as a new site. Then in a mount's
-  Setup choose Custom, type the name of a saved site of the form "Site (12-29 16-42-05)" and press **Save as new
-  site**: the new site has " (2)" after its name.
-  *Passed on the Simulator (Mount 1), 2026-12-30.*
-- [x] **The notice in a low window and in each language (new in 0.1.16).** Send 0, 0, so that there are several
-  warnings, and make the window low: the button is last and can be reached and pressed. In German, French, Italian and
-  Chinese it fits, and the setting is named as Setup names it.
-  *Passed on the Simulator (Mount 1), 2026-12-30, in a window 300 pixels high in English and 400 in French, and in all
-  five languages at full height. Noticed on the way: in Chinese, when a new notice arrives, the menu's word for Notices
-  turns into the English "Notices" until the page is loaded again. It did so both times.
-  See `bug-menu-notices-language.md`.*
 - [ ] **The help on a changed site (new in 0.1.16).** In a mount's Setup press the "?" beside **Let applications change
-  the site**, then **More in the help**: the help opens at "Observing sites". Its list under that setting says what
-  you saw in the tests above. The list of six stands indented under the setting's bullet, and reads well in each
-  theme.
+  the site**, then **More in the help**: the help opens at "Observing sites". The list of six under that setting
+  (what is checked, **Go back**, choosing the right site, **Save as new site** and how to stop it) stands indented
+  under the setting's bullet, and reads well in each theme.
   *Run in part on the Simulator (Mount 1), 2026-12-30: it opens at the right place, the six are indented and agree with
-  the tests above. It reads well in Dusk and Night, but not in **Day**: the same fault as under "The help section on
-  the screen". It reads well in Dark and in dark colours of your own; light ones have the same fault as Day. Still to do:
-  Day and light colours of your own once it is fixed.*
+  the site tests passed the same day. It reads well in Dusk and Night, but not in **Day**: the same fault as under
+  "The help section on the screen". It reads well in Dark and in dark colours of your own; light ones have the same
+  fault as Day. Still to do: Day and light colours of your own once it is fixed.*
+
+**Messages, notices and the support skill**
+
 - [ ] **Messages at the foot close by themselves (new after 0.1.16).** On a simulator mount's **Setup** page press
   **Save**: "Saved" goes from the foot by itself after 15 seconds. Press **Save**, and again 10 seconds later: it then
   has its whole 15 seconds. Under **Notices**, set **Close messages after (seconds)** to 0 and save: it stays until you
@@ -386,131 +156,21 @@ only with **Show developer options** ticked under **Settings**.
   only, and pressing it opens mount 2's tab in the main window. Stay on mount 1's page and cause a new critical notice
   on mount 2: it pops up in the corner there, and mount 1's badge does not count it. Mount 1's **Setup** has no tick
   for Information.
+- [ ] **The support skill in Claude (new after 0.1.17).** Add `gs-mounts-support.zip` from release 0.1.18 to Claude as
+  the help under **Support skill for Claude** says. Each in a new chat: ask how to connect a mount, naming neither the model nor the cable (it
+  asks for both before giving steps). Ask the same for an EQ6 Pro on USB (a short list with the names as they are on
+  screen, none from EQMOD or SynScan). Paste the lines of a session log where a limit stopped a mount (it quotes them
+  and gives the fix). Attach a screenshot of a mount's **Setup** page (it names the cards and settings rightly). Ask how
+  to set a dew heater (it says that is not covered and what to send the forum, without asking for logs). Claude should
+  use the skill without being told to.
+- [ ] **The help on the support skill (new after 0.1.17).** Open **Help**: **Support skill for Claude** is the last line
+  of the contents, and pressing it goes to the section, which has four numbered steps. In a browser, **releases page**
+  opens the releases on GitHub in a new tab; in the desktop window it opens in your web browser and the window stays on
+  the help. Change the language: the section is there in each. Look at it in **Day** and **Night**.
 
 ## 2. At the desk, with PHD2 and the simulator
 
-The tests below use one setup. PHD2's simulator has no polar error setting, so its Dec drift stands in for one. In
-PHD2 choose the camera Simulator, the mount On-camera and the GS Mount as aux mount; fill in the focal length and the
-pixel size; turn on the server (Tools, Enable Server). In the camera simulator's settings set Stars 1 and Dec drift
-2.62. In PHD2's settings set Minimum star HFD 1.0. Calibrate near Dec 0. If PHD2 will not let you change Dec drift
-while it guides, press Stop in PHD2 first. Put Dec drift back to 2.62 after each test that changes it.
-
-- [x] **The message bar says what to do next, and names the knob (new in 0.1.16).** With no stage run, the bar under
-  **Azimuth** and **Altitude** is yellow with an arrow and says "Press Start azimuth to begin", and **Start azimuth**
-  has a heavy edge and a small arrow head. Press it: "Press Slew if nothing is in the way", and **Slew** is marked.
-  Press that: the bar is blue with an hourglass, no button is marked, and it says in turn "Slewing to the star", "PHD2
-  is taking a new picture and finding a star", "PHD2 is settling on the star" and "Measuring the drift". With the
-  result it is yellow, **Measure again** is marked, and it says "Turn the azimuth knob a little, either way, then
-  measure again". Set Dec drift to 1.3, which stands in for turning the knob, and press **Measure again**: about 5′,
-  and "keep turning the azimuth knob this way". Set it to 3.5 and measure again: about 13′, and "turn the azimuth knob
-  the other way". In the altitude stage it is the altitude knob. Look once in the Night theme: all is red, and the
-  icon and the words still tell the kinds apart.
-  *Passed on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: every message, colour and marked button as
-  described. Dec drift 2.62 gave 10.1′, 1.12 gave 4.3′ and "keep turning the azimuth knob this way", 3.62 gave 13.8′ and
-  "turn the azimuth knob the other way". (PHD2 was worked from another program, which moves Dec drift in steps of 0.5.)
-  The altitude stage names the altitude knob. In Night all is red and the icons still differ. Above about 10′ the bar
-  also says "Large error: use the pole-star clock first."*
-- [x] **Guiding stopped in PHD2 (new in 0.1.16).** Start azimuth and slew, and while the bar says "PHD2 is settling on
-  the star" press Stop in PHD2: the bar is red with a cross and says "Azimuth: the stage has stopped" and "Guiding was
-  stopped in PHD2. Press Start azimuth to try again." No other star is tried. In the altitude stage it names **Start
-  altitude**. Run azimuth again and press Stop in PHD2 during the measurement: now the bar is orange, with "Paused:
-  nothing will move" and "Guiding was stopped in PHD2. Start it again to carry on." Start guiding in PHD2: the
-  measurement starts again from the beginning.
-  *Passed on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: red in both stages, each naming its own button, and
-  no other star tried; orange during the measurement, which started again from 0 of 180 s.*
-- [x] **A star that will not settle is given three tries (new in 0.1.16).** On the back of the card set **Settle:
-  within (px)** to 0.1 and **Settle: timeout (s)** to 15, and save. Start azimuth and slew. When the time is up the
-  bar says "Finding a star again" and "PHD2 has not settled on a star yet. This is try 2 of 3.", and then the same
-  with try 3 of 3. After that it is red: "PHD2 tried 3 times and could not hold a star steady. Focus the guide camera
-  or lengthen the exposure in PHD2, then press Start azimuth to try again." Under it, in small print, is PHD2's own
-  reason. Start once more and press **Stop** during the second try: the stage ends at once. Put both settings back
-  (1.5 and 60).
-  *Passed on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: tries 2 and 3 about 20 s apart, then red, with
-  "PHD2 did not settle: timed-out waiting for guider to settle; Star lost - low HFD" in small print. **Stop** in the
-  second try ended the stage in half a second.*
-- [x] **The star is found in a picture from after the slew (new in 0.1.16).** Set PHD2's exposure to 10 s and leave it
-  looping. Start azimuth and slew: the bar says "PHD2 is taking a new picture and finding a star" for about two
-  exposures before PHD2 settles. In the mount's session log, "the picture came after" stands between the end of the
-  slew and "to PHD2: find_star". Press **Stop**, start again, and press Stop in PHD2 as soon as the bar says that it
-  is taking a new picture: within a minute the bar is red and says "PHD2 took no new picture. Check that its camera is
-  connected, and do not press Stop in PHD2 while a star is being looked for. Then press Start azimuth to try again."
-  If the stage goes on instead, look in the mount's session log for "PHD2 refused to loop": PHD2 was then still ending
-  its own stop, and the stage asked it once more after the wait, as it is meant to; press Stop in PHD2 again during
-  the second wait to see the red message.
-  Put the exposure back.
-  *Passed on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: 20 s for the two exposures, and the log's lines are
-  in that order. With Stop pressed in PHD2 the red message came after 45 s. "PHD2 refused to loop" was not met.*
-- [x] **As near as can be measured (new in 0.1.16).** Set Dec drift to 0 and run azimuth: "Azimuth is done", and "Press
-  Start altitude next." If it is not done at once the figure is noisy: press **Measure again**. Run altitude, with
-  **Altitude target height (°)** at 20 and no horizon profile: the bar says "As near as this can measure: press Stop
-  or Measure again", with neither button marked and no way to turn (if the refraction figure is under 2′ the stage
-  says Done instead). Press **Stop**: the box says "As near as can be measured", and the bar is green with "Azimuth
-  and altitude are done" and "Turning the altitude knob can move azimuth a little. Press Start azimuth once more to
-  check it." Run altitude to the same place again, and this time slew the mount away instead of pressing **Stop**: the
-  box says the same, with no red message.
-  *Passed on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30, with Dec drift 0.12 in place of 0: azimuth 0.5′, done
-  at once; altitude 0.6′ and 0.4′, with refraction given as 3.3′. **Stop**, and slewing away with **Find home**,
-  both ended green.*
-  *Its altitude half again, on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: with azimuth done and an altitude
-  error of 3.0′, under the 3.3′ for refraction, the bar, the box after **Stop** and the request for one more azimuth run
-  were as described. Still to be seen on a mount.*
-- [x] **A stage leaves PHD2's calibration alone (new in 0.1.16).** Make PHD2 calibrate again (if it is guiding, press
-  Stop in PHD2, loop and choose a star first; then hold Shift and click Guide), and while it does press **Start
-  azimuth**: the bar is red and says "PHD2 is not calibrated yet, and GS.Mounts never asks it to calibrate. Calibrate
-  it in PHD2, or let it finish, then press Start azimuth to try again." PHD2 finishes. Calibrate again the same way at
-  three more moments: when the card asks about the slew, then press **Slew** (the same words, and the mount does not
-  move); with a result showing, then press **Measure again** (the same words); with a result showing, then press
-  **Stop** (the stage ends). Each time PHD2 finishes its calibration. Calibrate once more at the end, with no stage
-  running: PHD2's Dec guiding was off for the last two.
-  *Passed on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: at all four moments the words are right, the mount
-  stayed where it was and PHD2 finished its calibration. Calibrated once more at the end. PHD2 was told to calibrate
-  through its server, not with Shift and Guide.*
-- [x] **PHD2 back without a calibration (new in 0.1.16).** First untick **Auto restore calibration** in PHD2's
-  Advanced Settings: with it on, PHD2 loads its last calibration again when its equipment connects, even one that was
-  cleared, and the stage goes on without the message below. Run azimuth to a result. In PHD2 press Stop, clear its
-  calibration (Tools, Modify Calibration, Clear Calibration Data), close it, start it and connect its equipment. The
-  bar is orange, "Paused: nothing will move", and once PHD2 is back it says "PHD2 is back, but it is not calibrated
-  yet. Calibrate it in PHD2 with the mount left where it points: slewing it ends the stage. The stage goes on by
-  itself when PHD2 is calibrated." PHD2 does not loop or guide by itself, and its Dec guide mode is your own, not Off.
-  Calibrate it: when PHD2 is guiding, **Measure again** can be pressed. Put **Auto restore calibration** back.
-  *Passed on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: the orange text, PHD2 left still, its Dec guide mode
-  Auto, and the stage went on by itself once PHD2 was calibrated. Run before the step
-  about **Auto restore calibration** was added: instead, the calibration was cleared again right after connecting. With
-  that setting unticked the test has not been run.*
-- [x] **Park during a stage's slew (new in 0.1.16).** Have **Park** at hand on the mount's page in a second window, and
-  the mount well away from the star, so that the slew takes a while. Press **Start azimuth**, then **Slew**, and while
-  the bar says "Slewing to the star" press **Park**: the mount goes on to its park position and is parked. The bar is
-  red and says "Azimuth: the stage has stopped" and "The mount slewed, flipped, moved or stopped tracking, so the
-  measurement was ended. Check that it is tracking and that nothing else moves it, then press Start azimuth to try
-  again." Before, the mount stopped, was not parked and went on tracking.
-  *Passed on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: parked at Park Home, tracking off, and the red text.*
-- [x] **PHD2 already looping at Measure again (new in 0.1.16).** Run azimuth to a result. In PHD2 press Stop and then
-  Loop, and press **Measure again**: the bar says "PHD2 is taking a new picture and finding a star", "PHD2 is settling
-  on the star" and "Measuring the drift", and a new result comes. It has gone wrong if the bar is red and says
-  "Azimuth: the stage has stopped" with either "PHD2 could not do what it was asked: …", where PHD2's own words may
-  be that it could not start looping, or "PHD2 took no new picture. …". Do it once more with only Stop pressed in
-  PHD2, not Loop: it measures again too.
-  *Passed on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: a new measurement began both times, after Stop and
-  Loop and after Stop alone. The second ran to its result; the first was used for the test of stopping PHD2.*
-- [x] **The session log tells a stage's story (new in 0.1.16).** After the tests above open the mount's session log for
-  the day. Each stage has its settings, each phase, the slew with where the mount was before and after, what PHD2 was
-  asked and answered ("to PHD2:", "PHD2 answered"), a line about every 10 seconds of a measurement, and why the stage
-  ended. It does not name the computer PHD2 is on.
-  *Passed on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: all of it is there, and the computer's name is not in
-  any of the drift lines ("on this computer").*
-- [x] **A drift stage with too little time before the limit (new in 0.1.16).** This is seldom met. Set **Coordinates**
-  on the Setup page to **J2000**, both **Flip Angle West of meridian (°)** and **Meridian tracking limit** to 0, and
-  save. J2000 counts only from the next time the mount connects: disconnect PHD2's equipment, then the mount, and
-  connect both again. The mount must start on pier side **West**: turn tracking on, press **Start altitude** and
-  **Slew**, and press **Stop** when it has arrived in the east. With PHD2 guiding press **Start azimuth**, and **Slew**
-  if it asks. If the star comes out just short of the
-  meridian, the bar is red and says "The star reaches the meridian limit in … min, before the measurement would end",
-  with what to do; the mount does not move and PHD2 goes on guiding. If the stage goes on to measure instead, its star
-  had time enough: nothing is wrong. Put the three settings back, and
-  disconnect and connect once more.
-  *Passed on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: "The star reaches the meridian limit in 1 min, before
-  the measurement would end: the stage can take 4 min", the mount still and PHD2 guiding on. From pier side East, and
-  before J2000 counted, it went on to measure.*
+Nothing left to run here: its eleven tests passed on 2026-12-30.
 
 ## 3. On the N100: the load test
 
@@ -529,20 +189,11 @@ the repository and the .NET SDK on the N100.
   go to `out\load`: send that folder.
 - [ ] **The same, with the actions called ten times a second.** Set `$env:GS_LOAD_ACTIONS = '1'` as well and run it
   again: the pulse figures should be much as they were without it. Send that folder too.
-- [x] **ConformU with every GoTo side option (new in 0.1.16).** This one is not the load test, and it registers the
-  server: use a computer where GS Mounts is not installed and `C:\ProgramData\GreenSwampMounts` does not exist, with
-  ASCOM Platform 7 and Conform Universal on it. From the top of the repository run `pwsh tools\verify.ps1
-  -ConformSides`. It builds and runs the whole test suite first, the slow tests too, and then ConformU eight times:
-  each option at latitude 44 and at -44. That takes over three hours. It passes if all eight runs say OK in the table
-  at the end. The reports are in `out\conform\GermanPolar-<option>-<N or S>`: copy any you want to keep, as the next
-  run empties the folder. ConformU's default tests do not track through the meridian: this shows that nothing is
-  broken, not that flips are right.
-  *Passed on the simulator, 2026-12-30: the eight runs, each with no errors and no issues, against a copy of the server
-  on throwaway settings. They were not run through `verify.ps1`, so the test suite was not part of them.*
 
 ## 4. With a phone
 
-A simulator slot will do, unless the test names the mount.
+A simulator slot will do, unless the test names the mount. First set up phone access: **Network access** and the PIN in
+Server Settings, a restart, and the mount's **Phone access** box.
 
 *The notes of 2026-12-30 are from the phone's own pages (`/hc/1`) in a browser on the server's computer, at the size of
 a phone, with touches made by a program. No phone was used, so no PIN was asked for. What needs a real finger, keyboard
@@ -560,41 +211,12 @@ See `bug-phone-directions.md`.*
   *Run in part on the Simulator (Mount 1), 2026-12-30: in a slew at 4°/s the stop was ordered as the
   touch went down, on each of the three pages and on the hand control, and the mount was at rest about 2 seconds later
   with the touch still down. Still to do: a finger on a phone.*
-- [x] **The View menu from every page (fixed in 0.1.13).** From each of the hand control, Actions, Gauges and
-  Settings pages, open the View menu and choose each of the other pages, the 3D model and the pole-star clock: each
-  opens. *In 0.1.12, Gauges and Settings chosen from the Actions page went to the hand control: found by the owner
-  on a phone, 2026-12-25.*
-  *Passed on the Simulator (Mount 1), 2026-12-30: all 20 ways, each to the right page.*
-- [x] On the main page, open the park position list, then a question, then the offer to turn tracking on: a Stop
-  button stays on top of each.
-  *Passed on the Simulator (Mount 1), 2026-12-30: Stop is on top of the list, of "Park the mount at
-  Default?" and of "Turn tracking on?".*
-- [x] With the site south of the equator, hold a direction into an hour angle limit: the button that would go further
-  is the one greyed, and the way back still works.
-  *Passed on the Simulator (Mount 1), 2026-12-30, at latitude -34.2°: W was greyed at one limit and E
-  at the other, more presses on it moved nothing, and the way back worked. W led to the east limit and E to the west
-  one: see the note at the head of this section.*
-- [x] **The notice names the side, and the log tells of it (new in 0.1.16).** Hold a direction into the east limit and
-  read the notice on the Notices page, then do the same into the west. They say “The east hour angle limit was passed;
-  the mount was stopped” and “The west hour angle limit was passed; the mount was stopped”: the side whose Flip Angle
-  on the Setup page was passed. Read each as it comes: while the first is unread, the second takes its place, with a
-  count of 2. After that, the session log has two `Limit:` lines for each stop, with Asked `Phone` in the first of the
-  two.
-  *On the Simulator (Mount 1), 2026-12-30, from the hand control on the mount's page at 4°/s. It stopped at
-  195.09° in the west and -15.22° in the east, each side was named rightly, and the second notice took the first one's
-  place and went on counting. But the page does not grey the arrow, and each new press outward moved the mount further:
-  one more in the west added 0.8°, and five more in the east took it from 0.2° to 2.1° past the limit. Slower rates, the
-  horizon limit and a program's `MoveAxis` do the same. See `bug-arrows-creep-past-limit.md`.*
-  *Passed on the phone's page, 2026-12-30: stopped at 195.14° and -15.19°, both sides named rightly, count 2. The phone
-  greys the button, and three more presses on it moved nothing.*
-  *On the Simulator (Mount 1), 2026-12-30, from the hand control on the mount's page: two lines for each stop,
-  "LimitStop" and "LimitRest", with Asked `Page` in the first.*
-  *Passed from the phone's page, 2026-12-30: the same two lines, with Asked `Phone` in the first.*
 - [ ] **The warning that no flip has come, on the screen and the phone (new in 0.1.16).** With phone alerts on and
   **Limit hit** among them, use a German simulator slot, connected and unparked: **Flip Angle West of meridian (°)** 3,
   **Meridian tracking limit** 0°, **Limits On** ticked, **Keep clear of the meridian limit by (min)** 10, **GoTo side
   near the meridian** at **Keep current side**. Set up **Meridian test** with the west park and the target 2 minutes
-  east, and press **Slew**. About four minutes later the Notices page, on the mount's tab, has one warning, "Meridian
+  east (the button shows with **Show developer options** ticked under **Settings**), and press **Slew**. About four
+  minutes later the Notices page, on the mount's tab, has one warning, "Meridian
   limit in 10 min — no flip requested", and one message of it comes to the phone. With the usual settings no pop-up
   comes for it on the pages. Nudge the mount with ▲ or ▼ of the hand control: there is no second warning. (◀ and ▶ move
   it along its way to the limit: one that takes it back by more than half a minute of tracking ends the warning, and a
@@ -636,30 +258,6 @@ See `bug-phone-directions.md`.*
   the banner was on top of the list and of a question too, and cleared by itself within 0.1 second of the network's
   return, on the same page. Still to do: a phone's Wi-Fi.*
 - [ ] With network access on, change the PIN on the computer: the phone goes back to the keypad.
-
-**Park positions**
-
-- [x] **Default on the phone** (new in 0.1.16). First set up phone access: network access and the PIN in Server Settings,
-  a restart, and the mount's **Phone access** box. Use a simulator with one saved park position, chosen and well away
-  from Default, and connect it on the phone. Move the mount well away first: a German simulator starts at Default's
-  angles. On the phone's hand control, tap **Park**: "Default" is first in the list, with its degrees, and the saved
-  position is marked. Pick Default: under **Park** the button says "Default · Hold to park". Hold **Park** for a second:
-  it asks "Park the mount at Default?". Answer **Park**: the button says "Parking to Default…" and the mount parks
-  there. **Unpark**, delete the saved position on the Setup page at the desk (set a limit that parks at it to another
-  action first) and tap **Park** again: the list has only Default, and says "More park positions can be added on the
-  full pages."
-  *Passed on the Simulator, 2026-12-30, in a browser the size of a phone. Mount 1, with three saved positions: list, button,
-  question, "Parking to Default…" and the park are as described. Mount 2, its one saved position deleted: only Default and
-  the sentence on more positions, also in a list that was open at the time; it parked at 90° / 90°.*
-- [x] **Set park here while only the phone has the mount** (new in 0.1.16). With phone access set up as in the test
-  above. On a simulator mount's Setup page at the desk, save a position called Roof (or use the one there) with angles
-  unlike where the mount stands, choose it and press **Save settings**. Then disconnect at the desk and connect the
-  mount from the phone only. On the Setup page at the desk choose Default without pressing **Save settings**, and
-  press **Set park here**: the page refuses with "The mount is not connected", no new position appears, and Roof has
-  the angles it had.
-  *Passed on the Simulator (Mount 1), 2026-12-30: "The mount is not connected", no new position, and Roof
-  as it was. The phone's Settings page went on saying "Desktop: Connected" with the desk disconnected; it says "not
-  connected" only once the phone has disconnected too.*
 
 ## 5. At the mount, by day
 
@@ -706,11 +304,6 @@ No sky is needed. Keep a hand near the power switch for anything that parks or m
   happening, 2 times since 18:13)", though the time before was another program, 7 hours earlier, with the mount parked in
   between. With a second program ended 30 seconds after the first, its warning was held back until the time before a repeat
   had passed (2 minutes in this run). See `bug-phone-alert-still-happening.md`. Still to do: a real phone.*
-- [x] With only the phone's hand control open, leave the mount tracking: a countdown and **Keep going** appear on the
-  phone before it parks.
-  *Passed on the Simulator (Mount 1), 2026-12-30, gone time 5 minutes and warning 4: "Parking in" with
-  the time left and **Keep going** came one minute after the last call, and at 5 minutes it parked. The watchdog arms only once
-  a program has connected and called, so a program must first connect and disconnect. **Keep going** was not pressed.*
 - [ ] With a large rate offset set, so that the mount tracks well off the sidereal rate, start a move from NINA and
   end NINA in Task Manager: the axis stops and the mount goes on tracking. There is no notice that the mount "has not
   confirmed that it stopped".
@@ -903,6 +496,13 @@ Do these with the clutches loose enough to stop the mount by hand, or be ready a
   Cloud % at 100 for the cap: PHD2 looked for a star five times in 9 s, then the bar was red with these words exactly.
   With Cloud % back at 0, **Start azimuth** ran and measured. With 8 hot pixels under the cap, PHD2 took them for
   stars, and after three tries the card said that PHD2 could not hold a star steady.*
+
+- [ ] **As near as can be measured, on a mount (new in 0.1.16).** Run both stages until the altitude error is under the
+  refraction figure the card gives: the bar says "As near as this can measure: press Stop or Measure again", with
+  neither button marked and no way to turn (if the refraction figure is under 2′ the stage says Done instead). Press
+  **Stop**: the box says "As near as can be measured", the bar is green with "Azimuth and altitude are done", and it
+  asks for one more azimuth run.
+  *Passed on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30. Still to be seen on a mount.*
 
 **Meridian flips, with an imaging program**
 

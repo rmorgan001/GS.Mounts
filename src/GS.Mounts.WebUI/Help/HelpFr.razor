@@ -28,6 +28,7 @@
         <li><a href="help#safety">Sécurité</a></li>
         <li><a href="help#files">Où sont rangées les données</a></li>
         <li><a href="help#trouble">Dépannage</a></li>
+        <li><a href="help#skill">Compétence d’assistance pour Claude</a></li>
     </ol>
 </nav>
 
@@ -963,5 +964,17 @@
             <dt>Une page indique qu’elle n’est plus connectée</dt>
             <dd>Le serveur s’est arrêté, le réseau est coupé ou la page elle-même a échoué. La barre recouvre la page parce que ce qui se trouve dessous est ancien et que ses boutons ne font rien, <strong>Arrêter</strong> compris. La page rejoint d’elle-même le serveur quand elle le peut ; sinon appuyez sur <strong>Recharger</strong>. La perte d’une page n’arrête pas la monture : un pointage, un parcage ou le suivi continuent. Pour l’arrêter, rechargez la page, utilisez-en une autre ou éteignez la monture. La raquette d’un téléphone affiche son propre bandeau rouge pendant qu’elle tente de se reconnecter.</dd>
         </dl>
+    </section>
+
+    <section id="skill">
+        <h2>Compétence d’assistance pour Claude</h2>
+        <p>Si vous utilisez Claude, l’assistant d’Anthropic, vous pouvez lui donner une compétence pour GS Mounts. Claude répond alors à partir d’une référence pour cette version du programme : comment connecter et utiliser une monture, ce que disent les journaux et que faire en cas de problème.</p>
+        <ol>
+            <li>Téléchargez <code>gs-mounts-support.zip</code> dans la version correspondant à la vôtre, sur la <a href="https://github.com/rmorgan001/GS.Mounts/releases" target="_blank" rel="noopener noreferrer">page des versions</a> du programme. Ne le décompressez pas.</li>
+            <li>Dans Claude, activez <strong>Code execution and file creation</strong> dans <strong>Settings</strong>, sous <strong>Capabilities</strong>.</li>
+            <li>Choisissez <strong>Customize</strong>, puis <strong>Skills</strong>, appuyez sur <strong>+</strong>, puis <strong>Create skill</strong> et <strong>Upload a skill</strong>, et prenez le fichier zip.</li>
+            <li>Posez votre question dans une nouvelle conversation. Vous pouvez coller des lignes d’un journal, ou joindre un journal ou une capture d’écran.</li>
+        </ol>
+        <p>Après une mise à jour de GS Mounts, téléchargez la compétence de la nouvelle version et remplacez l’ancienne. Les journaux et les paquets d’assistance contiennent l’emplacement de votre site : vérifiez ce que vous joignez. Les menus de Claude peuvent changer ; ses pages d’aide indiquent où se trouvent les compétences.</p>
     </section>
 </article>

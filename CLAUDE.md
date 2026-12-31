@@ -38,3 +38,15 @@ From 2026-12-30 on, nothing committed, merged or published here names Claude as 
 - Do not write to the repository through a tool that commits under Claude's own name.
 - This is from now on only: earlier commits stay as they are. No rewrite of history and no force push for it.
 - When handing work that commits to a subagent, put these requirements in its brief.
+
+## Each release updates the support skill
+
+`skills/gs-mounts-support/reference.md` is what Claude answers this program's users from, and each release attaches it
+to the download. In the release pull request:
+
+- Read the version's `CHANGELOG.md` section against it and change what that changes: names of menus and settings,
+  messages, log lines, how things are done, faults and their fixes.
+- Set its **Applies to** line to the version. `SupportSkillTests` fails until it is, and also when a name it gives in
+  bold is one the program no longer shows.
+- Take names and messages from the code or the help, never from memory or from another mount program.
+
