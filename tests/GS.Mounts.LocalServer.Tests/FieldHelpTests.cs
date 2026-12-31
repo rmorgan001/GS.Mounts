@@ -96,8 +96,7 @@ public sealed class FieldHelpTests : IDisposable
         var keys = Server.Drivers().SelectMany(d => d.Settings.Fields).Where(f => f.Advanced)
             .Select(f => "Tip" + f.LabelResourceKey).ToList();
         keys.ShouldNotBeEmpty();
-        var folder = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(folder, "GS.Mounts.sln"))) folder = Path.GetDirectoryName(folder)!;
+        var folder = Repository.Root;
         foreach (var language in new[] { "", ".de-DE", ".fr-FR", ".it-IT", ".zh-CN" })
         {
             var words = File.ReadAllText(Path.Combine(folder, "src", "GS.Mounts.Localization", $"Strings{language}.resx"));

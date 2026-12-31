@@ -238,13 +238,6 @@ public sealed class HandControlInstallTests : IDisposable
             .ShouldBe(["https://this:5443/hc/1", "http://this:5050/ca.crt", "http://this:5050/hc/1"]);
     }
 
-    private static string Root()
-    {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
-        return root;
-    }
-
     // A mount let in with nothing a phone could reach it by showed nothing at all where its code would be, and
     // the owner was left to guess that the server had to be restarted. Now a pop-up says what is missing as Phone
     // access is ticked. The owner asked for the pop-up and nothing on the page beside it (2026-12-25).
@@ -290,7 +283,7 @@ public sealed class HandControlInstallTests : IDisposable
     public void The_setup_page_asks_what_is_missing_as_the_box_is_ticked_and_says_it_in_a_pop_up()
     {
         var page = File.ReadAllText(Path.Combine(
-            Root(), "src", "GS.Mounts.WebUI", "Pages", "SlotSetup.razor"));
+            Repository.Root, "src", "GS.Mounts.WebUI", "Pages", "SlotSetup.razor"));
 
         page.ShouldContain("name=\"PhoneAccess\" checked=\"@_view.PhoneAccess\" "
                            + "@onchange=\"e => _view.TickPhoneAccess(e.Value is true, PhoneMissing())\"");

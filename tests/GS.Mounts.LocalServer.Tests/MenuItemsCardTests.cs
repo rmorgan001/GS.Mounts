@@ -153,20 +153,6 @@ public sealed class MenuItemsCardTests : IDisposable
         cards.Take(4).ShouldBe(["server", "alerts", "menu", "updates"]);
     }
 
-    private sealed class At : NavigationManager
-    {
-        public At() => Initialize("http://localhost:5050/", "http://localhost:5050/settings");
-        protected override void NavigateToCore(string uri, NavigationOptions options) { }
-    }
-
-    private sealed class NoScript : IJSRuntime
-    {
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) => default;
-
-        public ValueTask<TValue> InvokeAsync<TValue>(
-            string identifier, CancellationToken cancellationToken, object?[]? args) => default;
-    }
-
     // The page itself, with its boxes and its buttons pressed.
     [Fact]
     public async Task A_box_unticked_on_the_page_hides_its_item_once_Save_is_pressed_and_Discard_ticks_it_again()
@@ -174,7 +160,7 @@ public sealed class MenuItemsCardTests : IDisposable
         await using var services = new ServiceCollection().AddLogging().AddLocalization()
             .AddSingleton<ISlotDirectory>(new SlotDirectory(_h.Slots, _h.Settings))
             .AddSingleton<IServerSetup>(new ServerSetup(_h.Settings, _h.Clock, listeningPort: 5050))
-            .AddSingleton<NavigationManager>(new At()).AddSingleton<IJSRuntime>(new NoScript())
+            .AddSingleton<NavigationManager>(new FixedPage("settings")).AddSingleton<IJSRuntime>(new NoScript())
             .BuildServiceProvider();
         using var page = new TestRenderer(services);
         await page.Show(builder =>
@@ -356,8 +342,7 @@ public sealed class MenuItemsCardTests : IDisposable
 
     private static Dictionary<string, string> Words(string file)
     {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var root = Repository.Root;
         return XDocument.Load(Path.Combine(root, "src", "GS.Mounts.Localization", file)).Root!.Elements("data")
             .ToDictionary(entry => entry.Attribute("name")!.Value, entry => entry.Element("value")!.Value);
     }

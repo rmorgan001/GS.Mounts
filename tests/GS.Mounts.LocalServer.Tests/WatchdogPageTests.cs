@@ -533,7 +533,7 @@ public sealed class WatchdogPageTests : IDisposable
     [InlineData("HcSettings.razor")]
     public void The_timer_of_a_phone_page_does_only_what_is_known_not_to_count(string page)
     {
-        var source = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", page));
+        var source = File.ReadAllText(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "Pages", page));
         var timers = System.Text.RegularExpressions.Regex.Matches(source, "new PeriodicTimer\\(");
         timers.Count.ShouldBe(1, "a second timer is not looked at here");
         var from = source.IndexOf("WaitForNextTickAsync(closed))", timers[0].Index, StringComparison.Ordinal);
@@ -585,13 +585,6 @@ public sealed class WatchdogPageTests : IDisposable
         protected override object? Invoke(MethodInfo? method, object?[]? args) =>
             method?.Name == nameof(IMountPanel.Read) ? State
             : method?.ReturnType is { IsValueType: true } type && type != typeof(void) ? Activator.CreateInstance(type) : null;
-    }
-
-    private static string Root()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "GS.Mounts.sln"))) dir = dir.Parent;
-        return dir.ShouldNotBeNull().FullName;
     }
 
     [Fact]

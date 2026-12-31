@@ -40,15 +40,8 @@ public sealed class NoticeColourTests : IDisposable
 
     public void Dispose() => _h.Dispose();
 
-    private static string Root()
-    {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
-        return root;
-    }
-
     private static string Css() =>
-        File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "wwwroot", "app.css")).Replace("\r\n", "\n");
+        File.ReadAllText(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "wwwroot", "app.css")).Replace("\r\n", "\n");
 
     // ---- The themes ----------------------------------------------------------------------------------------------
 
@@ -172,11 +165,6 @@ public sealed class NoticeColourTests : IDisposable
         .AddSingleton<NavigationManager>(new FixedPage("mount/1/pec"))
         .BuildServiceProvider();
 
-    private sealed class FixedPage : NavigationManager
-    {
-        public FixedPage(string path) => Initialize("http://localhost/", "http://localhost/" + path);
-    }
-
     // The level classes of the box of these words, as drawn; then, with close, its X pressed.
     private async Task<string> Box(
         string words, AlertSeverity? level = null, string? role = null, string kind = "message", bool close = false)
@@ -243,7 +231,7 @@ public sealed class NoticeColourTests : IDisposable
     [Fact]
     public void Every_box_of_a_mount_s_fault_failure_or_stale_position_says_its_level()
     {
-        var pages = Directory.GetFiles(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages"), "*.razor");
+        var pages = Directory.GetFiles(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "Pages"), "*.razor");
         var boxes = pages
             .SelectMany(p => Regex.Matches(File.ReadAllText(p), "<Notice[^\n]*\\.(failure|fault|stale)\"\\)\"[^\n]*"))
             .ToList();

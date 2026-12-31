@@ -180,14 +180,6 @@ public sealed class PecOutOfStepWordsTests : IDisposable
         return said.Success ? said.Groups[1].Value : null;
     }
 
-    private sealed class NoScript : IJSRuntime
-    {
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) => default;
-
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken,
-            object?[]? args) => default;
-    }
-
     [Fact]
     public async Task A_curve_out_of_step_because_the_mount_connected_unparked_is_told_so()
     {
@@ -526,8 +518,7 @@ public sealed class PecOutOfStepWordsTests : IDisposable
 
     private static string Source(params string[] path)
     {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var root = Repository.Root;
         return Path.Combine([root, "src", .. path]);
     }
 }

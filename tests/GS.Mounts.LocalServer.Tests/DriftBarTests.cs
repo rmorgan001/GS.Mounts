@@ -300,7 +300,7 @@ public sealed class DriftBarTests
     [Fact]
     public void The_bar_and_the_mark_take_their_colours_from_the_theme()
     {
-        var css = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "wwwroot", "app.css"));
+        var css = File.ReadAllText(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "wwwroot", "app.css"));
 
         // Whole rules, which may run over several lines.
         var rules = Regex.Matches(css, @"^[^\r\n{}]*(\.drift-bar|\.drift-alignment button\.next)[^{}]*\{[^}]*\}",
@@ -697,7 +697,7 @@ public sealed class DriftBarTests
         said["DriftHelpStages"].ShouldContain(marked);
         said["DriftStep6"].ShouldContain(marked);
         var section = heading is null
-            ? File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Help", $"Help{help}.razor"))
+            ? File.ReadAllText(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "Help", $"Help{help}.razor"))
             : HelpSection(help, heading);
         Regex.Matches(section, $"<strong>{Regex.Escape(status)}</strong>").Count.ShouldBe(2, "each stage's step");
     }
@@ -729,7 +729,7 @@ public sealed class DriftBarTests
 
     private static string HelpSection(string language, string heading)
     {
-        var help = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Help", $"Help{language}.razor"));
+        var help = File.ReadAllText(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "Help", $"Help{language}.razor"));
         return Regex.Match(help, $"<h3>{heading}</h3>(.*?)</ol>", RegexOptions.Singleline).Groups[1].Value;
     }
 
@@ -933,20 +933,5 @@ public sealed class DriftBarTests
         });
         return System.Net.WebUtility.HtmlDecode(await renderer.Dispatcher.InvokeAsync(async () =>
             (await renderer.RenderComponentAsync<DriftFront>(with)).ToHtmlString()));
-    }
-
-    private static string Root()
-    {
-        var folder = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(folder, "GS.Mounts.sln"))) folder = Path.GetDirectoryName(folder)!;
-        return folder;
-    }
-
-    private sealed class NoScript : IJSRuntime
-    {
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) => default;
-
-        public ValueTask<TValue> InvokeAsync<TValue>(
-            string identifier, CancellationToken cancellationToken, object?[]? args) => default;
     }
 }

@@ -385,8 +385,7 @@ public sealed class PecReviewTests : IDisposable
 
     private static string Source(params string[] path)
     {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var root = Repository.Root;
         return File.ReadAllText(Path.Combine([root, "src", .. path]));
     }
 }

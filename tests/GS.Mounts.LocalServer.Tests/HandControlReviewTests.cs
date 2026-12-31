@@ -199,8 +199,7 @@ public sealed class HandControlReviewTests
 
     private static string Text(params string[] path)
     {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var root = Repository.Root;
         return File.ReadAllText(Path.Combine([root, "src", .. path])).Replace("\r\n", "\n");
     }
 

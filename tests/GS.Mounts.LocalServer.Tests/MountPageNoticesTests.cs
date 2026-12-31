@@ -153,15 +153,6 @@ public sealed class MountPageNoticesTests : IDisposable
         drawn.Failures.ShouldBeEmpty();
     }
 
-    // The browser's scripts, none of which the pages need here.
-    private sealed class NoScript : IJSRuntime
-    {
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) => default;
-
-        public ValueTask<TValue> InvokeAsync<TValue>(
-            string identifier, CancellationToken cancellationToken, object?[]? args) => default;
-    }
-
     [Theory]
     [InlineData("/")]
     [InlineData("/help")]
@@ -263,8 +254,7 @@ public sealed class MountPageNoticesTests : IDisposable
     public void The_notes_promise_the_menus_count_only_while_Notices_is_in_the_menu(
         string file, string keptEnding, string criticalEnding)
     {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var root = Repository.Root;
         var words = XDocument.Load(Path.Combine(root, "src", "GS.Mounts.Localization", file)).Root!.Elements("data")
             .ToDictionary(entry => entry.Attribute("name")!.Value, entry => entry.Element("value")!.Value);
 

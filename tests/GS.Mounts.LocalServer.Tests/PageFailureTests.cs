@@ -156,19 +156,12 @@ public sealed class PageFailureTests : IDisposable
     [Fact]
     public void No_card_sets_its_error_without_reporting_it()
     {
-        var pages = Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages");
+        var pages = Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "Pages");
         foreach (var card in new[] { "SnapCard", "ChartsCard", "Model3DCard", "ServerSettings" })
         {
             var text = File.ReadAllText(Path.Combine(pages, card + ".razor"));
             text.ShouldNotContain("_error = e.Message", customMessage: card);
             text.ShouldContain("FailuresOf(", customMessage: card);
         }
-    }
-
-    private static string Root()
-    {
-        var at = new DirectoryInfo(AppContext.BaseDirectory);
-        while (!File.Exists(Path.Combine(at.FullName, "GS.Mounts.sln"))) at = at.Parent!;
-        return at.FullName;
     }
 }

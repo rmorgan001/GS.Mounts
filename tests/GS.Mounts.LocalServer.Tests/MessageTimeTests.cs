@@ -43,11 +43,6 @@ public sealed class MessageTimeTests : IDisposable
 
     public void Dispose() => _h.Dispose();
 
-    private sealed class FixedPage : NavigationManager
-    {
-        public FixedPage(string path) => Initialize("http://localhost/", "http://localhost/" + path);
-    }
-
     private sealed record Drawn(
         ServiceProvider Services, TestRenderer Pages, Func<string, Task> Say, Func<bool> Gone) : IAsyncDisposable
     {

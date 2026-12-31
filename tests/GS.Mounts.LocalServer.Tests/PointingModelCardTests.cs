@@ -363,8 +363,7 @@ public sealed class PointingModelCardTests : IDisposable
     [Fact]
     public void The_phones_pole_star_clock_has_the_pointing_line_under_it_and_only_when_the_model_is_on()
     {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var root = Repository.Root;
         var page = File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "Pages", "HcMount.razor"));
         var polar = page[page.IndexOf("<section class=\"hc-polar\"", StringComparison.Ordinal)..];
         polar = polar[..polar.IndexOf("</section>", StringComparison.Ordinal)];
@@ -380,8 +379,7 @@ public sealed class PointingModelCardTests : IDisposable
     [Fact]
     public void The_back_of_the_points_card_has_a_help_button_of_its_own()
     {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var root = Repository.Root;
         var models = File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "Pages", "PointingModelList.razor"));
         models.ShouldContain("<PageHelp About=\"@(Text[\"PmModels\"])\" Note=\"@Text[\"PmHelpBack\"]\" />");
 
@@ -609,8 +607,7 @@ public sealed class PointingModelCardTests : IDisposable
     [Fact]
     public void Every_outlier_reason_and_button_has_text_in_every_language()
     {
-        var folder = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(folder, "GS.Mounts.sln"))) folder = Path.GetDirectoryName(folder)!;
+        var folder = Repository.Root;
         string[] reasons = ["Gross", "Outlier", "User", "Kept"];
         string[] others = ["PmPattern", "PmPatternDetail", "PmPatternWest", "PmPatternNorth", "PmPatternHourAngle", "PmPatternDeclination", "PmNextSpan", "PmNextEquator", "PmNextDeclination", "PmNextGap", "PmNextNone", "PmLoTitle", "PmLoHourAngle", "PmLoDeclination", "PmLoWest", "PmLoNorth", "PmLoTrend", "PmLoNone", "PmLoHelp", "PmHistTitle", "PmHistTerms", "PmHistChart", "PmHistNoSteps", "PmHistNote", "PmHistFrames", "PmHistFrame", "PmHistFrameRow", "PmHistCount",
             "PmHistRms", "PmHistCurrent", "PmHistCompare", "PmHistOneFrame", "PmHistFromFrame", "PmHistToFrame", "PmHistDifference", "PmHistSigmas", "PmHistChanged",
@@ -626,8 +623,7 @@ public sealed class PointingModelCardTests : IDisposable
     [Fact]
     public void Every_setting_on_the_back_of_the_card_has_a_label_and_a_tip_in_every_language()
     {
-        var folder = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(folder, "GS.Mounts.sln"))) folder = Path.GetDirectoryName(folder)!;
+        var folder = Repository.Root;
         string[] labels =
         [
             "PmSetRecord", "PmSetSigma", "PmSetFloor", "PmSetPrior", "PmSetGross", "PmSetOutlier", "PmSetPolarHeading", "PmSetPolarCount", "PmSetPolarSpan",
@@ -647,8 +643,7 @@ public sealed class PointingModelCardTests : IDisposable
     [Fact]
     public void Every_move_prompt_text_is_in_every_language()
     {
-        var folder = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(folder, "GS.Mounts.sln"))) folder = Path.GetDirectoryName(folder)!;
+        var folder = Repository.Root;
         string[] names = ["PmMovePrompt", "PmMoveMoved", "PmMoveTelescope", "HintPmMoveMoved", "HintPmMoveTelescope", "PmMoveUnavailable"];
         foreach (var file in Directory.GetFiles(Path.Combine(folder, "src", "GS.Mounts.Localization"), "Strings*.resx"))
         {
@@ -667,8 +662,7 @@ public sealed class PointingModelCardTests : IDisposable
     [Fact]
     public void Every_suspect_reason_and_the_word_have_text_in_every_language()
     {
-        var folder = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(folder, "GS.Mounts.sln"))) folder = Path.GetDirectoryName(folder)!;
+        var folder = Repository.Root;
         foreach (var file in Directory.GetFiles(Path.Combine(folder, "src", "GS.Mounts.Localization"), "Strings*.resx"))
         {
             var text = File.ReadAllText(file);
@@ -698,8 +692,7 @@ public sealed class PointingModelCardTests : IDisposable
     [Fact]
     public void Every_measurement_trusted_condition_has_words_in_every_language()
     {
-        var folder = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(folder, "GS.Mounts.sln"))) folder = Path.GetDirectoryName(folder)!;
+        var folder = Repository.Root;
         foreach (var file in Directory.GetFiles(Path.Combine(folder, "src", "GS.Mounts.Localization"), "Strings*.resx"))
         {
             var text = File.ReadAllText(file);
@@ -721,8 +714,7 @@ public sealed class PointingModelCardTests : IDisposable
     [Fact]
     public void Every_condition_has_words_in_every_language()
     {
-        var folder = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(folder, "GS.Mounts.sln"))) folder = Path.GetDirectoryName(folder)!;
+        var folder = Repository.Root;
         foreach (var file in Directory.GetFiles(Path.Combine(folder, "src", "GS.Mounts.Localization"), "Strings*.resx"))
         {
             var text = File.ReadAllText(file);

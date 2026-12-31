@@ -461,8 +461,7 @@ public sealed class PointingModelTodoTests
 
     private static string Source(string folder, string file)
     {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var root = Repository.Root;
         return File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", folder, file));
     }
 
@@ -473,12 +472,6 @@ public sealed class PointingModelTodoTests
         services.AddLocalization();
         services.AddSingleton<IJSRuntime>(new NoScript());
         return services.BuildServiceProvider();
-    }
-
-    private sealed class NoScript : IJSRuntime
-    {
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) => default;
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args) => default;
     }
 
     // 12 of the pointing review: a failure to work out refraction was only in the log.
