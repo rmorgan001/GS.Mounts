@@ -38,7 +38,7 @@ public sealed class GotoSidePreviewTests : IDisposable
     private readonly SessionHarness _h = new();
     private readonly CultureInfo _culture = CultureInfo.CurrentCulture;
     private readonly ServiceProvider _services = new ServiceCollection().AddLogging().AddLocalization()
-        .AddSingleton<IJSRuntime>(new NoScript()).BuildServiceProvider();
+        .AddSingleton<IJSRuntime, NoScript>().BuildServiceProvider();
     private readonly TestRenderer _page;
 
     public GotoSidePreviewTests()
@@ -57,10 +57,17 @@ public sealed class GotoSidePreviewTests : IDisposable
 
     private sealed class NoScript : IJSRuntime
     {
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) => default;
+        // What the page asked of the browser.
+        public List<string> Asked { get; } = [];
+
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
+        {
+            Asked.Add(identifier);
+            return default;
+        }
 
         public ValueTask<TValue> InvokeAsync<TValue>(
-            string identifier, CancellationToken cancellationToken, object?[]? args) => default;
+            string identifier, CancellationToken cancellationToken, object?[]? args) => InvokeAsync<TValue>(identifier, args);
     }
 
     private PointingLayer Layer => _h.Session().Mount.Layer;
@@ -114,6 +121,52 @@ public sealed class GotoSidePreviewTests : IDisposable
             turnsOver ? text["GoToTurnsOver", text[reason].Value].Value : text[reason].Value];
     }
 
+    // What cannot be used is said in a sentence that names its box, not in an exception's words.
+    [Theory]
+    [InlineData(0, "25", "GoToRaRange")]
+    [InlineData(0, "abc", "GoToRaRange")]
+    [InlineData(1, "95", "GoToDecRange")]
+    public async Task The_dialog_says_what_is_wrong_with_a_box_as_it_is_typed_and_when_it_is_used(
+        int box, string typed, string key)
+    {
+        var view = Open();
+        await Show(view);
+        await TypeRightAscension(0.5);
+        await Type(1, "40");
+        await Type(box, typed);
+        var words = _services.GetRequiredService<IStringLocalizer<Strings>>()[key].Value;
+        await LineBecomes(words);
+
+        await _page.Press(elements => elements.Single(element => element.Is("go")));
+
+        WebUtility.HtmlDecode((await _page.Read()).Html).ShouldContain(words);
+        // The pop-up takes this.
+        view.ErrorMessage.ShouldNotBeNull().ShouldNotContain("Parameter");
+    }
+
+    // A browser says a drawing has arrived some time after it was sent. With GoTo pressed in between, the dialog is
+    // wanted and not yet drawn, and taking the keyboard then ended the page.
+    [Fact]
+    public async Task GoTo_pressed_before_the_last_drawing_arrived_leaves_the_page_alive()
+    {
+        var view = Open();
+        view.CloseGoTo();
+        var arrives = new TaskCompletionSource();
+        _page.Arrives = arrives.Task;
+        await Show(view);
+        _page.Arrives = Task.CompletedTask;
+
+        await _page.Dispatcher.InvokeAsync(view.OpenGoTo);
+        await _page.Dispatcher.InvokeAsync(arrives.SetResult);
+        await _page.Dispatcher.InvokeAsync(() => { });   // behind what the arrival set going
+        await Show(view);
+
+        _page.Failures.ShouldBeEmpty();
+        // And the first box has the keyboard, once it is there.
+        ((NoScript)_services.GetRequiredService<IJSRuntime>()).Asked.Count(a => a.EndsWith("focus", StringComparison.Ordinal))
+            .ShouldBe(1);
+    }
+
     [Fact]
     public async Task The_dialog_says_where_the_GoTo_will_end_as_the_coordinates_are_typed()
     {
@@ -154,7 +207,7 @@ public sealed class GotoSidePreviewTests : IDisposable
     }
 
     [Fact]
-    public async Task With_coordinates_that_cannot_be_read_the_dialog_says_nothing()
+    public async Task With_a_box_still_empty_the_dialog_says_nothing()
     {
         var view = Open();
         await Show(view);
@@ -162,7 +215,7 @@ public sealed class GotoSidePreviewTests : IDisposable
         await Type(1, "40");
         await LineBecomes(Words(Layer.SideOfPier, "GoToCounterweightDown", "GoToReasonKeepCurrent"));
 
-        await Type(1, "north");
+        await Type(1, "");
 
         await LineBecomes("");
         view.PreviewGoTo(view.TargetRightAscension, view.TargetDeclination).ShouldBeNull();

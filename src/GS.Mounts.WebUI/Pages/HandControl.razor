@@ -28,13 +28,15 @@
     <div class="pad">
         @foreach (var (label, place, moves) in Pad)
         {
-            <button type="button" class="@(View.IsLatched(moves) ? place + " on" : place)"
+            @* Greyed, not disabled: a disabled button hears nothing of being let go. *@
+            var past = View.GoesPastLimit(moves);
+            <button type="button" class="@(View.IsLatched(moves) ? place + " on" : place)" aria-disabled="@(past ? "true" : null)"
                     disabled="@(View.KeysDisabled || !moves.All(m => m.Axis == Axis.Axis1 ? Can.CanMoveAxis1 : Can.CanMoveAxis2))"
-                    @onpointerdown="e => { if (e.Button == 0) _ = View.Press(moves); }"
+                    @onpointerdown="e => { if (e.Button == 0) _ = View.GoesPastLimit(moves) ? View.PressGreyed() : View.Press(moves); }"
                     @onpointerup="() => View.Release(moves)"
                     @onpointerleave="() => View.Release(moves)"
                     @onpointercancel="() => View.Release(moves)"
-                    title="@Text[View.OneClick ? "PadClickTip" : "PadHoldTip", Text["Pad-" + place].Value]">@label</button>
+                    title="@(past ? Text["PadPastLimit"] : Text[View.OneClick ? "PadClickTip" : "PadHoldTip", Text["Pad-" + place].Value])">@label</button>
         }
         @* In the middle, where the hand already is. It acts at once, and is never disabled. *@
         <button type="button" class="stop abort" title="@Text["AbortTip"]" @onclick="() => Off(() => View.AbortCommand.Execute(null))">@Text["AbortShort"]</button>

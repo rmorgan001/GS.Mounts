@@ -605,6 +605,26 @@ public sealed class PointingLayer : IDisposable
         return new LimitHeadroom(kind, degrees, _options.LimitsOn && action != LimitAction.Nothing, into);
     }
 
+    // A step small enough to show which way a move goes, and large enough to tell in the altitude.
+    private const double ProbeDegrees = 0.01;
+
+    /// <summary>
+    /// The limit already passed that a move of this axis, this way, would go further past; null where the move may
+    /// start. A move that has started is stopped once it is further out than where it began, so that without this each
+    /// new one would get a little further.
+    /// </summary>
+    /// <param name="axis">The axis to move.</param>
+    /// <param name="degreesPerSecond">The rate asked for; only its sign counts.</param>
+    /// <param name="measured">A position already measured: the mount is asked nothing.</param>
+    public LimitKind? FurtherPast(Axis axis, double degreesPerSecond, AxisPosition measured)
+    {
+        if (!_options.LimitsOn || degreesPerSecond == 0) return null;
+        var degrees = axis == Axis.Axis1 ? measured.Axis1Degrees : measured.Axis2Degrees;
+        var onward = With(measured, axis, degrees + Math.Sign(degreesPerSecond) * ProbeDegrees);
+        // As a move by command is judged, with no allowance: what tracking is let past, a move is not.
+        return Measure(measured, tracking: false).PassedFurther(Measure(onward, tracking: false));
+    }
+
     /// <summary>Where home is, in mount angles.</summary>
     public AxisPosition HomePosition => _options.HomePosition;
 
@@ -1909,7 +1929,8 @@ public sealed class PointingLayer : IDisposable
     /// <summary>
     /// Moves an axis at a rate until set to zero, replacing tracking on that axis. A rate other than zero ends a slew
     /// in progress. Zero stops only a motion this started on the axis, which then goes back to tracking as before, with
-    /// any rate offsets; on an axis not moved this way it does nothing.
+    /// any rate offsets; on an axis not moved this way it does nothing. Refused, with nothing changed, if it would go
+    /// further past a limit already passed.
     /// </summary>
     public void MoveAxis(Axis axis, double degreesPerSecond)
     {
@@ -1922,6 +1943,10 @@ public sealed class PointingLayer : IDisposable
             RequireIdle(nameof(MoveAxis));
             var index = (int)axis;
             if (degreesPerSecond == _moveRates[index]) return;
+            // Before anything is cleared or ended: a refused move changes nothing.
+            if (degreesPerSecond != 0 && _options.LimitsOn
+                && FurtherPast(axis, degreesPerSecond, _position()) is { } passed)
+                throw new InvalidOperationException(LimitWords.MoveRefused(passed));
             ClearFault();
             if (EndMotion()) Halt(BothAxes, () => _tracker = null);
             lock (_apply) CancelPulses();
@@ -2650,14 +2675,23 @@ public sealed class PointingLayer : IDisposable
     /// </summary>
     public event Action<UntimedPulse>? PulseUntimed;
 
-    // Which way an equatorial axis turns to go north or east (as GSServer PulseGuide).
-    private int AxisSign(Axis axis, bool positive)
+    // Axis 1 asks nothing of the mount: its way does not change with the side.
+    private int AxisSign(Axis axis, bool positive) =>
+        SignOnTheSky(axis, positive, axis == Axis.Axis1 ? PierSide.Unknown : SideOfPier);
+
+    /// <summary>
+    /// Which way an equatorial axis turns, by its sign for <see cref="MoveAxis"/>, to go north or east (as GSServer
+    /// PulseGuide).
+    /// </summary>
+    /// <param name="axis">The axis: axis 1 goes east and west, axis 2 north and south.</param>
+    /// <param name="positive">North or east; otherwise south or west.</param>
+    /// <param name="side">The side of the pier the telescope is on, which axis 2 goes by.</param>
+    public int SignOnTheSky(Axis axis, bool positive, PierSide side)
     {
         var south = _options.Geometry.LatitudeDegrees < 0;
         // Right ascension increases as the hour angle falls.
         if (axis == Axis.Axis1) return positive != south ? -1 : 1;
-        var eastSide = SideOfPier == PierSide.East;
-        var north = eastSide != south != _geometry.DeclinationMirrored ? 1 : -1;
+        var north = (side == PierSide.East) != south != _geometry.DeclinationMirrored ? 1 : -1;
         return positive ? north : -north;
     }
 

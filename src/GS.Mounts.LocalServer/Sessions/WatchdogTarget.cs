@@ -54,6 +54,10 @@ public sealed class WatchdogTarget(
     public bool Moving => mount.Layer.Slewing;
 
     /// <inheritdoc/>
+    public bool Finishing =>
+        mount.Layer.Slewing && mount.Layer.MoveRate(Axis.Axis1) == 0 && mount.Layer.MoveRate(Axis.Axis2) == 0;
+
+    /// <inheritdoc/>
     public WatchdogHold Hold =>
         mount.Layer.Motions.AutoHome ? WatchdogHold.AutoHome
         : session.PecCapturing ? WatchdogHold.PecCapture
@@ -75,6 +79,9 @@ public sealed class WatchdogTarget(
 
     /// <inheritdoc/>
     public Task CloseIfUnusedAsync() => session.CloseIfUnusedAsync(mount);
+
+    /// <inheritdoc/>
+    public void Release(long client) => session.Release(client);
 
     /// <inheritdoc/>
     public Task<bool> StopAxisAsync(Axis axis) => Task.Run(async () =>

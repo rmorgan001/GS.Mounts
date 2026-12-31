@@ -46,6 +46,12 @@ public interface IWatchdogTarget
     /// <summary>The mount is slewing or moving on an axis.</summary>
     bool Moving { get; }
 
+    /// <summary>
+    /// A move that ends by itself is under way: a park, a GoTo, a find home or the settling after one. Not a move at a
+    /// rate, which lasts until it is stopped.
+    /// </summary>
+    bool Finishing { get; }
+
     /// <summary>What has the mount in hand now, which is not for the watchdog to end.</summary>
     WatchdogHold Hold { get; }
 
@@ -65,6 +71,11 @@ public interface IWatchdogTarget
 
     /// <summary>Switches tracking off.</summary>
     void StopTracking();
+
+    /// <summary>
+    /// The client's program has ended: the client is dropped, as one whose object Windows has given up. Does not wait.
+    /// </summary>
+    void Release(long client);
 
     /// <summary>
     /// Closes the mount if no client is connected to it, as the last client's disconnect would have. Does nothing

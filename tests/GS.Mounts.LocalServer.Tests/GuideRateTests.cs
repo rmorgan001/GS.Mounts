@@ -43,6 +43,15 @@ public sealed class GuideRateTests : IDisposable
     private void Saved(double ra, double dec) =>
         _h.Configure(1, s => s with { GuideRates = new GuideRateSettings(ra, dec) });
 
+    // The setup wizard once saved half the sidereal rate rounded, which is 49.9991 % of it.
+    [Fact]
+    public void A_rate_saved_rounded_shows_as_the_percentage_it_was()
+    {
+        Saved(0.002089, 0.002089);
+
+        View().GuideRateRa.ShouldBe("50");
+    }
+
     [Fact]
     public void Saved_rates_show_as_percentages_with_matching_degrees()
     {

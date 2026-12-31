@@ -303,7 +303,7 @@ park position with it (`GsServerImport`, `GsServerSettingsMap.MeridianAction`).
 
 ### Simulator meridian test preset
 
-- A Simulator-only button, “Meridian test”, that sets up the cases from a user’s reports: a target 10 minutes east of
+- A Simulator-only button, “Meridian test”, shown with the developer options on (2026-12-30), that sets up the cases from a user’s reports: a target 10 minutes east of
   the meridian, starting from a park on the west side of the pier, or one on the east side.
 - A second target, two minutes east, crosses the meridian while you watch. A faster Simulator clock would not help: the
   meridian comes by the server’s clock, not the Simulator’s.

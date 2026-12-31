@@ -148,7 +148,7 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
         get => Get(nameof(Connected), () => Session.IsConnected(InstanceId));
         set => Set(nameof(Connected), value, () =>
         {
-            if (value) Session.Connect(InstanceId);
+            if (value) Session.Connect(InstanceId, CallingProgram());
             else Session.Disconnect(InstanceId);
         });
     }
@@ -165,7 +165,7 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
     });
 
     public void Connect() => Invoke(nameof(Connect), "true",
-        () => Volatile.Write(ref _transition, Session.ConnectAsync(InstanceId)));
+        () => Volatile.Write(ref _transition, Session.ConnectAsync(InstanceId, CallingProgram())));
 
     public void Disconnect() => Invoke(nameof(Disconnect), "false",
         () => Volatile.Write(ref _transition, Session.DisconnectAsync(InstanceId)));

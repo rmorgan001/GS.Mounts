@@ -15,6 +15,7 @@
  */
 using System.Collections;
 using System.Runtime.InteropServices;
+using GS.Mounts.Abstractions.Com;
 
 namespace GS.Mounts.LocalServer.Com;
 
@@ -29,7 +30,7 @@ public interface IActionList
 
 [ComVisible(true), Guid(ComIds.ActionList)]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(IActionList))]
-public sealed class ActionList(params string[] actions) : IActionList
+public sealed class ActionList(params string[] actions) : DescribedObject, IActionList
 {
     public int Count => actions.Length;
     public string this[int index] => actions[index];
@@ -52,7 +53,6 @@ public sealed class DispatchArrayList : ArrayList, ICustomQueryInterface
     {
         ppv = IntPtr.Zero;
         if (iid != DispatchId) return CustomQueryInterfaceResult.NotHandled;
-        ppv = Marshal.GetComInterfaceForObject<ActionList, IActionList>(_dispatch);
-        return CustomQueryInterfaceResult.Handled;
+        return _dispatch.GetInterface(ref iid, out ppv);
     }
 }

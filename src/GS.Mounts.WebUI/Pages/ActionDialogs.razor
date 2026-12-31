@@ -6,6 +6,7 @@
 @* The dialogs of the Actions card. *@
 @if (View.GoToOpen && View.State.Capabilities is { } may)
 {
+    _goToDrawn = true;
     <div class="confirm-backdrop" @onkeydown="GoToKey">
         <div class="confirm goto-dialog" role="dialog" aria-modal="true" aria-label="@Text["GoTo"]">
             <h3>@Text["GoTo"] <small>@Text["Mount", Slot]</small></h3>
@@ -22,7 +23,8 @@
             }
             @if (View.ErrorMessage is { } refused)
             {
-                <Notice Role="alert" Dismissed="@(View.ClearError)" About="@(refused)" Here="true">@refused</Notice>
+                var fault = MountDashboardViewModel.TargetFault(View.TargetRightAscension, View.TargetDeclination);
+                <Notice Role="alert" Dismissed="@(View.ClearError)" About="@(refused)" Here="true">@(fault is null ? refused : Text[fault])</Notice>
             }
             <div class="row">
                 <button type="button" class="go" disabled="@(!may.CanSlewAsync)" @onclick="() => Off(View.ConfirmSlew)" title="@Text["HintSlew"]">@Text["Slew"]</button>
@@ -31,6 +33,10 @@
             </div>
         </div>
     </div>
+}
+else
+{
+    _goToDrawn = _goToFocused = false;
 }
 
 @if (View.AutoHomeOpen && View.State.Capabilities is not null)
@@ -64,7 +70,7 @@
 
 @code {
     private ElementReference _goToFirst;
-    private bool _wasOpen;
+    private bool _goToDrawn, _goToFocused;
 
     [Parameter, EditorRequired]
     public MountDashboardViewModel View { get; set; } = default!;
@@ -86,13 +92,12 @@
         if (e.Key == "Escape") View.CloseGoTo();
     }
 
-    // The first box has the keyboard as the dialog opens.
+    // The first box has the keyboard as the dialog opens. What was last drawn says whether there is a box to take it,
+    // not what the view says by now: word that a drawing has arrived comes later, perhaps just after GoTo was pressed.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        // Only a dialog that was drawn has a box to take the keyboard.
-        var drawn = View.GoToOpen && View.State.Capabilities is not null;
-        var opened = drawn && !_wasOpen;
-        _wasOpen = drawn;
-        if (opened) await _goToFirst.FocusAsync();
+        if (!_goToDrawn || _goToFocused) return;
+        _goToFocused = true;
+        await _goToFirst.FocusAsync();
     }
 }

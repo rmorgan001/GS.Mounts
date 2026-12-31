@@ -365,7 +365,51 @@ public sealed class SlotSetupViewModel : ObservableObject
     /// <summary>The mount type chosen and waiting to be agreed to, or null.</summary>
     public string? AskedType { get; private set; }
 
-    /// <summary>The park positions the asked type would remove.</summary>
+    /// <summary>
+    /// Takes a driver chosen on the page. One that would remove things from the mount is held in
+    /// <see cref="AskedDriver"/> until agreed to.
+    /// </summary>
+    public void ChooseDriver(string value)
+    {
+        if (WouldLose(value))
+        {
+            AskedDriver = value;
+            return;
+        }
+
+        DriverId = value;
+    }
+
+    /// <summary>The driver chosen and waiting to be agreed to, or null.</summary>
+    public string? AskedDriver { get; private set; }
+
+    /// <summary>The asked driver would remove park and home positions and axis travel, not only the parked mark.</summary>
+    public bool AskedDriverDropsPositions => AskedDriver is { } driver && DropsPositions(_setup.Get(Slot), driver);
+
+    /// <summary>Uses the asked driver.</summary>
+    public void AcceptDriver()
+    {
+        if (AskedDriver is not { } driver) return;
+        AskedDriver = null;
+        DriverId = driver;
+    }
+
+    /// <summary>Leaves the driver as it was.</summary>
+    public void CancelDriver() => AskedDriver = null;
+
+    // What this choice would newly remove is asked about. A parked mount is no longer marked parked under any other
+    // driver: asked on the step away from the saved one. The positions go with the first driver that cannot take them
+    // over, by whatever steps it is reached.
+    private bool WouldLose(string driver)
+    {
+        var saved = _setup.Get(Slot);
+        if (_positionsSetAside || saved.DriverId is null || driver == saved.DriverId) return false;
+        return saved.Park.AtPark && _driver == saved.DriverId
+               || DropsPositions(saved, driver) && !DropsPositions(saved, _driver)
+               && (saved.Park.Positions.Count > 0 || saved.HomePosition is not null || saved.AxisTravel is not null);
+    }
+
+    /// <summary>The park positions the asked type or driver would remove.</summary>
     public IReadOnlyList<string> PositionsAtStake => [.. _setup.Get(Slot).Park.Positions.Select(p => p.Name)];
 
     /// <summary>A home position of the mount's own would go too.</summary>
@@ -423,9 +467,9 @@ public sealed class SlotSetupViewModel : ObservableObject
     // Park and home positions are axis angles, and those saved for one kind of mount point elsewhere on another: a
     // real mount does not take over the simulator's, nor one type of mount another's. Axis travel is in axis angles
     // too. The wizard has the same rule.
-    private bool DropsPositions(SlotSettings saved) =>
-        saved.DriverId is not null && _driver.Length > 0
-        && (saved.DriverId == ExampleSite.SimulatorDriver && ExampleSite.IsReal(_driver)
+    private bool DropsPositions(SlotSettings saved, string driver) =>
+        saved.DriverId is not null && driver.Length > 0
+        && (saved.DriverId == ExampleSite.SimulatorDriver && ExampleSite.IsReal(driver)
             || ShownMode != HemisphereTurn.ModeOf(saved));
 
     // What names Default stays, as Default is worked out for the mount there will be.
@@ -455,7 +499,7 @@ public sealed class SlotSetupViewModel : ObservableObject
     private void FollowPositions()
     {
         var saved = _setup.Get(Slot);
-        var aside = DropsPositions(saved);
+        var aside = DropsPositions(saved, _driver);
         if (aside == _positionsSetAside) return;
         _positionsSetAside = aside;
         _positionsLost = aside && (saved.Park.Positions.Count > 0 || saved.HomePosition is not null);
@@ -991,7 +1035,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         _driver = s.DriverId ?? (Drivers.Any(d => d.DriverId == NewSlotDriver) ? NewSlotDriver : "");
         _exampleRemoved = false;
         _positionsSetAside = _positionsLost = false;
-        AskedType = null;
+        AskedType = AskedDriver = null;
         DisplayName = SlotLabel.OwnName(Slot, s.DisplayName) ?? "";
         ActiveIntervalMs = Text(s.PollIntervalActiveMs);
         IdleIntervalMs = Text(s.PollIntervalIdleMs);
@@ -1265,7 +1309,7 @@ public sealed class SlotSetupViewModel : ObservableObject
     // The boxes laid over the settings as they are now: the mount may have parked since the page was opened.
     private SlotSettings Edited(SlotSettings latest)
     {
-        if (DropsPositions(latest)) latest = WithoutPositions(latest);
+        if (DropsPositions(latest, _driver)) latest = WithoutPositions(latest);
         SlotSite? site = IsLinked
             ? SlotSite.LinkedTo(int.Parse(_choice, CultureInfo.InvariantCulture))
             : OwnSite() is { } own ? SlotSite.Of(own.WithHorizonOf(_sites?.OwnCopy(latest.Site))) : null;
@@ -1547,8 +1591,14 @@ public sealed class SlotSetupViewModel : ObservableObject
 
     private static double? FromPercent(double? percent) => percent / 100 * Sidereal;
 
-    private static string Percent(double? degreesPerSecond) =>
-        degreesPerSecond is { } rate ? (rate / Sidereal * 100).ToString("0.####", CultureInfo.CurrentCulture) : "";
+    private static string Percent(double? degreesPerSecond)
+    {
+        if (degreesPerSecond is not { } rate) return "";
+        // A whole percentage that was saved rounded, as the setup wizard once saved half the rate, is shown whole.
+        var percent = rate / Sidereal * 100;
+        if (Math.Abs(percent - Math.Round(percent)) < 0.002) percent = Math.Round(percent);
+        return percent.ToString("0.####", CultureInfo.CurrentCulture);
+    }
 
     private static string Degrees(string percent) =>
         double.TryParse(percent, NumberStyles.Float, CultureInfo.CurrentCulture, out var value) && double.IsFinite(value)

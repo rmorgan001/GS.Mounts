@@ -113,7 +113,30 @@ public sealed class MountPanel(
                 ? null
                 : mount.Layer.Headroom(new AxisPosition(snapshot.Axis1.Degrees, snapshot.Axis2.Degrees)),
             Health(mount, snapshot, stale), Watching(session.Watchdog?.Status(), mount is not null),
-            MayTestMeridian(slot, mount));
+            MayTestMeridian(slot, mount),
+            mount is null || snapshot is null || stale
+                ? default
+                : PastLimit(mount, new AxisPosition(snapshot.Axis1.Degrees, snapshot.Axis2.Degrees)),
+            mount is null || snapshot is null ? default : Sky(mount, snapshot.SideOfPier));
+    }
+
+    // By the signs of MoveAxis here, as below. W and N are the pad's positive buttons. An altazimuth mount's axes go
+    // round and up, not west and north, so its buttons stay as they are.
+    private static SkyTurns Sky(ActiveMount mount, PierSide side)
+    {
+        if (mount.Options.Geometry.Mode == AlignmentMode.AltAz) return default;
+        var second = mount.Layer.DeclinationMirrored ? -1 : 1;
+        return new(mount.Layer.SignOnTheSky(Axis.Axis1, false, side) < 0,
+            mount.Layer.SignOnTheSky(Axis.Axis2, true, side) * second < 0);
+    }
+
+    // By the signs of MoveAxis here, which counts axis 2 as the model and the sky have it.
+    private static PastLimitMoves PastLimit(ActiveMount mount, AxisPosition at)
+    {
+        var second = mount.Layer.DeclinationMirrored ? -1 : 1;
+        bool Refused(Axis axis, int sign) => mount.Layer.FurtherPast(axis, sign, at) is not null;
+        return new(Refused(Axis.Axis1, 1), Refused(Axis.Axis1, -1), Refused(Axis.Axis2, second),
+            Refused(Axis.Axis2, -second));
     }
 
     // By the driver saved for the slot, which cannot be changed while the mount is connected, and by the one that is

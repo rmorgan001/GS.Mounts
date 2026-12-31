@@ -15,6 +15,7 @@
  */
 using System.Net;
 using System.Net.Sockets;
+using System.Globalization;
 using System.Text.RegularExpressions;
 using GS.Mounts.LocalServer.Web;
 using Shouldly;
@@ -103,6 +104,41 @@ public sealed class ThemeTests : IAsyncLifetime
         // Each a hex colour with no green or blue in it, however it is written: a name or an rgb() would be refused.
         set.Where(d => !Regex.IsMatch(d, @"^--[\w-]+:\s*#([0-9a-f]00|[0-9a-f]{2}0000)$", RegexOptions.IgnoreCase))
             .ShouldBeEmpty();
+    }
+
+    // app.css paints the page in the theme's colour. A later sheet that paints html or body on every page takes that
+    // away, as the hand control's did: in Day the help was dark text on a black page.
+    [Fact]
+    public async Task Only_the_themes_stylesheet_paints_every_page()
+    {
+        var sheets = Regex.Matches(await _client.GetStringAsync("/"), "_content/GS\\.Mounts\\.WebUI/([^\"]+\\.css)")
+            .Select(m => m.Groups[1].Value).Where(name => name != "app.css").ToList();
+        sheets.ShouldContain("handcontrol.css");
+
+        foreach (var sheet in sheets)
+        {
+            var css = Regex.Replace(await Asset(sheet), @"/\*.*?\*/", "", RegexOptions.Singleline);
+            Regex.Matches(css, @"([^{}]+)\{([^{}]*)\}")
+                .Where(rule => rule.Groups[1].Value.Split(',').Any(one => one.Trim() is "html" or "body" or ":root")
+                    && Regex.IsMatch(rule.Groups[2].Value, @"(^|;)\s*background(-color)?\s*:"))
+                .Select(rule => rule.Value.Trim())
+                .ShouldBeEmpty(sheet);
+        }
+    }
+
+    // The wizard's guide card and the offer of a tour are put on the page beside everything else, so only their layer
+    // keeps them out of the way of a question: above the header, below what a question dims the page with.
+    [Fact]
+    public async Task A_question_is_in_front_of_the_tour_s_small_cards()
+    {
+        async Task<int> Layer(string sheet, string rule) => int.Parse(
+            Regex.Match(await Asset(sheet), @"(?m)^" + Regex.Escape(rule) + @"\s*\{[^}]*z-index:\s*(\d+)").Groups[1].Value,
+            CultureInfo.InvariantCulture);
+        var question = await Layer("app.css", ".confirm-backdrop");
+        var header = await Layer("app.css", "header");
+
+        foreach (var card in new[] { ".tour-coach", ".tour-offer" })
+            (await Layer("tour.css", card)).ShouldBeInRange(header + 1, question - 1, card);
     }
 
     [Fact]

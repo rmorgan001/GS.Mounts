@@ -5,6 +5,7 @@
 @* How an auto home ended, shown where its dialog was until dismissed. *@
 @if (View.AutoHomeEnded is { } ended)
 {
+    _drawn = true;
     <div class="confirm-backdrop" @onkeydown="Key">
         <div class="confirm auto-home-result @(ended.End == AutoHomeEnd.Succeeded ? "" : "failed")" role="alertdialog"
              aria-modal="true" aria-label="@Text["AutoHome"]">
@@ -20,10 +21,14 @@
         </div>
     </div>
 }
+else
+{
+    _drawn = _focused = false;
+}
 
 @code {
     private ElementReference _ok;
-    private bool _wasShown;
+    private bool _drawn, _focused;
 
     [Parameter, EditorRequired]
     public MountDashboardViewModel View { get; set; } = default!;
@@ -36,12 +41,12 @@
         if (e.Key == "Escape") View.CloseAutoHomeEnded();
     }
 
-    // OK has the keyboard as the result appears.
+    // OK has the keyboard as the result appears: once it is drawn, not once the view has it, for word that a drawing
+    // has arrived comes later and the search may have ended in between.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        var shown = View.AutoHomeEnded is not null;
-        var appeared = shown && !_wasShown;
-        _wasShown = shown;
-        if (appeared) await _ok.FocusAsync();
+        if (!_drawn || _focused) return;
+        _focused = true;
+        await _ok.FocusAsync();
     }
 }

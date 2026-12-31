@@ -71,6 +71,7 @@
     private static readonly TimeSpan Every = TimeSpan.FromMilliseconds(500);
 
     private readonly CancellationTokenSource _closed = new();
+    private readonly PageLanguage _page = new();
     private IAlertService? _alerts;
     private AlertsViewModel? _view;
     private ToastsViewModel? _toasts;
@@ -109,7 +110,7 @@
         _ = KeepCurrent();
     }
 
-    private void OnChanged(object? sender, EventArgs e) => _ = InvokeAsync(Look);
+    private void OnChanged(object? sender, EventArgs e) => _ = InvokeAsync(_page.Keeping(Look));
 
     private void OnMoved(object? sender, LocationChangedEventArgs e) => _ = InvokeAsync(Look);
 

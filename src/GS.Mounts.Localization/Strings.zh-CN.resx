@@ -287,12 +287,18 @@
   <data name="SetupPositionsDropped" xml:space="preserve"><value>保存后将删除此赤道仪的停放位置和原点位置：它们是按之前的赤道仪设置记录的。改回原来的设置即可保留。</value></data>
   <data name="ConfirmMountType" xml:space="preserve"><value>要更改赤道仪类型吗？其他设置会随之自动更改：</value></data>
   <data name="MountTypePositions" xml:space="preserve"><value>停放位置和原点位置将被删除：它们是按原来的类型记录的。</value></data>
-  <data name="MountTypeLimits" xml:space="preserve"><value>原来停放到这些位置的限位改为停止跟踪。看门狗恢复为所选停放位置，在没有已保存的位置时停止跟踪。Default 保留：它按新类型计算。</value></data>
+  <data name="MountTypeLimits" xml:space="preserve"><value>原来停放到这些位置的限位改为停止跟踪。看门狗恢复为所选停放位置，在没有已保存的位置时停止跟踪。Default 保留：它按新的设置计算。</value></data>
   <data name="MountTypeTravel" xml:space="preserve"><value>轴行程将被删除：其数值是按原来的类型设置的。</value></data>
   <data name="MountTypeParked" xml:space="preserve"><value>赤道仪不再标记为已停放。</value></data>
   <data name="MountTypeNotSaved" xml:space="preserve"><value>按“保存”之前不会保存任何内容。改回原来的类型即可恢复。</value></data>
   <data name="ChangeMountType" xml:space="preserve"><value>更改类型</value></data>
   <data name="HintChangeMountType" xml:space="preserve"><value>使用新的赤道仪类型并应用这些更改</value></data>
+  <data name="ConfirmDriver" xml:space="preserve"><value>要更改驱动吗？其他设置会随之自动更改：</value></data>
+  <data name="DriverPositions" xml:space="preserve"><value>停放位置和原点位置将被删除：它们是按原来的驱动记录的。</value></data>
+  <data name="DriverTravel" xml:space="preserve"><value>轴行程将被删除：其数值是按原来的驱动设置的。</value></data>
+  <data name="DriverNotSaved" xml:space="preserve"><value>按“保存”之前不会保存任何内容。改回原来的驱动即可恢复。</value></data>
+  <data name="ChangeDriver" xml:space="preserve"><value>更改驱动</value></data>
+  <data name="HintChangeDriver" xml:space="preserve"><value>使用新的驱动并应用这些更改</value></data>
   <data name="AllowClientSite" xml:space="preserve"><value>允许应用程序更改地点</value></data>
   <data name="SiteChangedBy" xml:space="preserve"><value>地点已由 {0} 更改，现为 {1}</value></data>
   <data name="SitePushMatched" xml:space="preserve"><value>地点已由 {0} 更改；与已保存地点 {1} 相符，赤道仪现使用该地点</value></data>
@@ -718,6 +724,10 @@
   <data name="FlipRunning" xml:space="preserve"><value>正在翻转</value></data>
   <data name="PadHoldTip" xml:space="preserve"><value>按住以向{0}移动</value></data>
   <data name="PadClickTip" xml:space="preserve"><value>单击向{0}移动；再次单击停止</value></data>
+  <data name="PadPastLimit" xml:space="preserve"><value>已超出限位：这样会让赤道仪越出更远</value></data>
+  <data name="PageLost" xml:space="preserve"><value>此页面已断开连接。显示的内容是旧的，按钮（包括“停止”）不起任何作用。</value></data>
+  <data name="PageReload" xml:space="preserve"><value>重新加载</value></data>
+  <data name="HintPageReload" xml:space="preserve"><value>从服务器重新加载此页面</value></data>
   <data name="GuideHoldTip" xml:space="preserve"><value>按住发送导星脉冲：{0}</value></data>
   <data name="AbortTip" xml:space="preserve"><value>立即结束运动，不询问</value></data>
   <data name="Pad-up" xml:space="preserve"><value>上</value></data>
@@ -973,7 +983,7 @@
   <data name="SupportPackageMade" xml:space="preserve"><value>支持包已写入 {0}</value></data>
   <data name="SupportUnavailable" xml:space="preserve"><value>使用支持数据或模拟全部赤道仪时不可用。</value></data>
   <data name="ShowDeveloperOptions" xml:space="preserve"><value>显示开发者选项</value></data>
-  <data name="HintDeveloperOptions" xml:space="preserve"><value>在此卡片上显示开发者工具：测试通知、使用用户数据的副本运行，以及模拟全部赤道仪。在使用其中任何一项之前，不会有任何改变。</value></data>
+  <data name="HintDeveloperOptions" xml:space="preserve"><value>在此卡片上显示开发者工具：测试通知、使用用户数据的副本运行，以及模拟全部赤道仪。还会在模拟赤道仪的页面上显示“中天测试”按钮。在使用其中任何一项之前，不会有任何改变。</value></data>
   <data name="TestNotices" xml:space="preserve"><value>生成测试通知</value></data>
   <data name="HintTestNotices" xml:space="preserve"><value>生成一条严重通知、一条错误、一条警告和本页上的一条消息，均属于服务器，用来试验通知如何显示和关闭。每按一次，页面底部就多一条消息。它们出现并不表示出了问题。</value></data>
   <data name="Developer" xml:space="preserve"><value>开发者</value></data>
@@ -1978,7 +1988,7 @@
     <value>无数据</value>
   </data>
   <data name="HcMountLink" xml:space="preserve">
-    <value>电脑</value>
+    <value>赤道仪链路</value>
   </data>
   <data name="HcPhoneLink" xml:space="preserve">
     <value>手机</value>
@@ -2264,11 +2274,11 @@
   <data name="TourVoice" xml:space="preserve"><value>导览语音</value></data>
   <data name="HintTourVoice" xml:space="preserve"><value>朗读导览所用的已安装语音。“朗读”在这台电脑上使用它；“默认”是电脑的常用语音</value></data>
   <data name="TourPhoneHandStatusTitle" xml:space="preserve"><value>手机上显示的内容</value></data>
-  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>这是手机自己的页面。左上角是赤道仪的编号：点按可在 1 到 6 的列表中切换赤道仪。“连接 / 断开”按钮会先询问。三条横线的按钮是菜单：主页、3D 模型、极轴页面、仪表、操作和设置，其中有手机和电脑的连接状态以及夜间使用的红色模式。消息（例如赤道仪未连接）有时会显示在底部的栏中。</value></data>
+  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>这是手机自己的页面。左上角是赤道仪的编号：点按可在 1 到 6 的列表中切换赤道仪。“连接 / 断开”按钮会先询问。三条横线的按钮是菜单：主页、3D 模型、极轴页面、仪表、操作和设置，其中有“手机”和“赤道仪链路”两个状态灯以及夜间使用的红色模式。消息（例如赤道仪未连接）有时会显示在底部的栏中。</value></data>
   <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>速率</value></data>
   <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>使用方向键之前，先选择赤道仪的移动速度。这些是为这台赤道仪设置的速率。</value></data>
   <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>手控器</value></data>
-  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>按住某个方向即可移动赤道仪，松开即停止。用上方的“连接”按钮连接赤道仪后才能使用。</value></data>
+  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>按住 N、S、E 或 W，赤道仪便向天空中的该方向移动，松开即停止。用上方的“连接”按钮连接赤道仪后才能使用。</value></data>
   <data name="TourPhoneHandParkTitle" xml:space="preserve"><value>停放 / 跟踪</value></data>
   <data name="TourPhoneHandParkBody" xml:space="preserve"><value>停放、解除停放和跟踪都会先请你确认。按住“停放”一秒，或点按它来选择停放位置；停放后按钮变为“解除停放”。</value></data>
   <data name="TourPhoneHandStopTitle" xml:space="preserve"><value>停止</value></data>
@@ -2820,7 +2830,7 @@
   <data name="HcActionAsk" xml:space="preserve"><value>{0}：{1}？</value></data>
   <data name="HintHcActions" xml:space="preserve"><value>打开操作：GoTo、螺旋搜索、翻转、回零、ReSync、赤道仪信息和 PEC</value></data>
   <data name="HcHome" xml:space="preserve"><value>主页</value></data>
-  <data name="HintHcSettings" xml:space="preserve"><value>设置：手机和电脑与赤道仪的连接，以及红色模式</value></data>
+  <data name="HintHcSettings" xml:space="preserve"><value>设置：手机连接、赤道仪链路和红色模式</value></data>
   <data name="PPecOn" xml:space="preserve"><value>PPEC 开</value></data>
   <data name="PPecOff" xml:space="preserve"><value>PPEC 关</value></data>
   <data name="HcShowOnHome" xml:space="preserve"><value>在主页上显示</value></data>
@@ -2855,7 +2865,7 @@
   <data name="TourSetupPromptsTitle" xml:space="preserve"><value>提示和按键</value></data>
   <data name="TourSetupPromptsBody" xml:space="preserve"><value>停放或寻找原点之前是否询问、连接时是否询问原点位置、转到目标期间是否禁用方向键，以及地平坐标位置的更新间隔。</value></data>
   <data name="TourSetupTabsTitle" xml:space="preserve"><value>可见标签页</value></data>
-  <data name="TourSetupTabsBody" xml:space="preserve"><value>选择这台赤道仪的页面显示哪些标签页：曲线图、Snap、3D、统计、PEC、极轴和指向点。同一张卡片还可允许手机和平板使用这台赤道仪。</value></data>
+  <data name="TourSetupTabsBody" xml:space="preserve"><value>选择这台赤道仪的页面显示哪些标签页：曲线图、快门、3D、统计、PEC、极轴和指向点。同一张卡片还可允许手机和平板使用这台赤道仪。</value></data>
   <data name="TourSetupNoticesTitle" xml:space="preserve"><value>通知</value></data>
   <data name="TourSetupNoticesBody" xml:space="preserve"><value>勾选本赤道仪页面上要弹出的通知级别。初始勾选“严重”和“错误”。顶部角标统计本赤道仪自己的通知，“通知”页面保留全部通知。</value></data>
   <data name="TourSetupVoiceTitle" xml:space="preserve"><value>语音</value></data>
@@ -3052,7 +3062,7 @@
   <data name="PmHelpNeedsSpan" xml:space="preserve"><value>时角表示目标在子午线以东或以西多远。请在偏东和偏西处都做同步。</value></data>
   <data name="PmHelpNeedsMeasurements" xml:space="preserve"><value>再对一些目标居中并同步。被剔除的同步不计入。</value></data>
   <data name="PmHelpNeedsPredictions" xml:space="preserve"><value>每次新的同步都会先与模型的预测比较。请仔细居中，并在新的天区同步。若偏差一直很大，检查离合器是否松动或线缆是否拖拽。</value></data>
-  <data name="PmHelpNeedsDrift" xml:space="preserve"><value>调整极轴之后，在“Polar”页做一次漂移对极。其结果必须与模型一致。</value></data>
+  <data name="PmHelpNeedsDrift" xml:space="preserve"><value>调整极轴之后，在“极轴”页做一次漂移对极。其结果必须与模型一致。</value></data>
   <data name="PmHelpNeedsSuspect" xml:space="preserve"><value>有些数据不再吻合，卡片上会说明原因。请在不同位置居中并同步两次。若赤道仪移动过，请按“新同步系列”。</value></data>
   <data name="PmHelpNeedsPierSides" xml:space="preserve"><value>赤道仪在立柱两侧的表现不同。请对子午线以东和以西的目标都做同步。</value></data>
   <data name="PmHelpNeedsDeclination" xml:space="preserve"><value>赤纬表示目标偏北或偏南多远。请在赤道附近和远离赤道处都做同步。</value></data>
@@ -3258,8 +3268,8 @@
   <data name="PmNeedsSmallAngles" xml:space="preserve"><value>极轴误差超过 30′——数值仅为近似；请先用极轴星钟或漂移对准</value></data>
   <data name="PmHelpNeedsSmallAngles" xml:space="preserve"><value>模型的方程只适用于几十角分以内的误差。先用极轴星钟或漂移对准把极轴调近，按“极轴已调整”，然后重新同步。</value></data>
   <data name="PmRefractionMissing" xml:space="preserve"><value>有 {0} 次同步无法计算大气折射，按未修正使用。原因见会话日志。</value></data>
-  <data name="PmTurnPhoneOne" xml:space="preserve"><value>要修正，请将极轴向{0}移动。然后在 Points 页按“{1}”。</value></data>
-  <data name="PmTurnPhoneTwo" xml:space="preserve"><value>要修正，请将极轴向{0}和{1}移动。然后在 Points 页按“{2}”。</value></data>
+  <data name="PmTurnPhoneOne" xml:space="preserve"><value>要修正，请将极轴向{0}移动。然后在“指向点”页按“{1}”。</value></data>
+  <data name="PmTurnPhoneTwo" xml:space="preserve"><value>要修正，请将极轴向{0}和{1}移动。然后在“指向点”页按“{2}”。</value></data>
   <data name="PmHelpCrossCheck" xml:space="preserve"><value>该检查只比较恒星漂移的快慢，不比较方向；只用一颗星时只检验部分误差。一致是好迹象，但不是证明。</value></data>
   <data name="DriftAdviceOvershotAzimuth" xml:space="preserve"><value>已经转过头了：把方位角调节螺丝往回转一点</value></data>
   <data name="DriftAdviceOvershotAltitude" xml:space="preserve"><value>已经转过头了：把高度调节螺丝往回转一点</value></data>
@@ -3396,6 +3406,8 @@
   <data name="GoToReasonShortest" xml:space="preserve"><value>走较短的路径，如设置页中所选</value></data>
   <data name="GoToReasonGuard" xml:space="preserve"><value>另一侧会过早到达中天限制</value></data>
   <data name="GoToTurnsOver" xml:space="preserve"><value>望远镜将转到赤道仪的另一侧（中天翻转）：{0}</value></data>
+  <data name="GoToRaRange" xml:space="preserve"><value>赤经必须是 0 到 24 小时之间的数</value></data>
+  <data name="GoToDecRange" xml:space="preserve"><value>赤纬必须是 -90 到 90 度之间的数</value></data>
   <data name="MeridianTest" xml:space="preserve"><value>中天测试</value></data>
   <data name="HintMeridianTest" xml:space="preserve"><value>告知模拟器它位于一个测试停靠位置，因此其位置会立即跳到那里；开启跟踪；并在 GoTo 对话框中填入子午线以东不远的目标，由您自己按下“转向”。</value></data>
   <data name="MeridianTestParkWest" xml:space="preserve"><value>从立柱西侧的停靠位置开始，配重接近水平</value></data>

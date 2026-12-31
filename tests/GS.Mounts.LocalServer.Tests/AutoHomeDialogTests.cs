@@ -20,8 +20,14 @@ using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.LocalServer.Web;
+using GS.Mounts.WebUI.Pages;
 using GS.Mounts.WebUI.ViewModels;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
 using Shouldly;
+
+#pragma warning disable BL0006 // The test renderer is a renderer.
 
 namespace GS.Mounts.LocalServer.Tests;
 
@@ -144,6 +150,56 @@ public sealed class AutoHomeDialogTests : IDisposable
         Ended(view);
 
         view.AutoHomeEnded.ShouldBe(new AutoHomeOutcome(AutoHomeEnd.Disconnected));
+    }
+
+    private sealed class Asked : IJSRuntime
+    {
+        // What the page asked of the browser.
+        public List<string> Calls { get; } = [];
+
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
+        {
+            Calls.Add(identifier);
+            return default;
+        }
+
+        public ValueTask<TValue> InvokeAsync<TValue>(
+            string identifier, CancellationToken cancellationToken, object?[]? args) => InvokeAsync<TValue>(identifier, args);
+    }
+
+    // A browser says a drawing has arrived some time after it was sent. With the search over in between, the result is
+    // wanted and not yet drawn, and taking the keyboard then ended the page.
+    [Fact]
+    public async Task A_search_ending_before_the_last_drawing_arrived_leaves_the_page_alive()
+    {
+        var view = Connected();
+        view.OpenAutoHome();
+        view.AutoHomeCommand.Execute(null);
+        var browser = new Asked();
+        using var services = new ServiceCollection().AddLogging().AddLocalization()
+            .AddSingleton<IJSRuntime>(browser).BuildServiceProvider();
+        using var page = new TestRenderer(services);
+        RenderFragment result = builder =>
+        {
+            builder.OpenComponent<AutoHomeResultDialog>(0);
+            builder.AddAttribute(1, nameof(AutoHomeResultDialog.View), view);
+            builder.AddAttribute(2, nameof(AutoHomeResultDialog.Slot), 1);
+            builder.CloseComponent();
+        };
+        var arrives = new TaskCompletionSource();
+        page.Arrives = arrives.Task;
+        await page.Show(result);
+        page.Arrives = Task.CompletedTask;
+
+        _h.Slots[1].Disconnect(MountPanel.Client);
+        Ended(view);
+        await page.Dispatcher.InvokeAsync(arrives.SetResult);
+        await page.Dispatcher.InvokeAsync(() => { });   // behind what the arrival set going
+        await page.Show(result);
+
+        page.Failures.ShouldBeEmpty();
+        // And OK has the keyboard, once it is there.
+        browser.Calls.Count(c => c.EndsWith("focus", StringComparison.Ordinal)).ShouldBe(1);
     }
 
     [Fact]

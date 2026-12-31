@@ -34,6 +34,10 @@ public sealed class ConnectionRegistry
 {
     private readonly HashSet<long> _clients = [];
 
+    // The program behind each client, where it could be told as it connected. Kept apart from the calls, which are the
+    // watchdog's and are forgotten with it: a program that has ended is dropped whatever the watchdog is set to.
+    private readonly ConcurrentDictionary<long, ProcessIdentity> _programs = new();
+
     // What each COM client last did. Written on every call, so read and written without a lock.
     private readonly ConcurrentDictionary<long, Entry> _calls = new();
     private long _newest;
@@ -182,20 +186,27 @@ public sealed class ConnectionRegistry
         lock (_clients) return _clients.Contains(client);
     }
 
-    public void Add(long client)
+    public void Add(long client, ProcessIdentity? program = null)
     {
+        if (program is not null) _programs[client] = program;
         lock (_clients) _clients.Add(client);
     }
+
+    /// <summary>The connected clients whose program is known.</summary>
+    public IReadOnlyList<(long Client, ProcessIdentity Program)> Programs() =>
+        [.. _programs.Where(p => Contains(p.Key)).Select(p => (p.Key, p.Value))];
 
     public void Remove(long client)
     {
         lock (_clients) _clients.Remove(client);
         _calls.TryRemove(client, out _);
+        _programs.TryRemove(client, out _);
     }
 
     public void Clear()
     {
         lock (_clients) _clients.Clear();
+        _programs.Clear();
         Reset();
     }
 }

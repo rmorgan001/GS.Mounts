@@ -34,8 +34,9 @@
 <article class="help-text" lang="fr-FR">
     <p class="lead">
         GS Mounts pilote jusqu’à six montures de télescope à la fois. Chacune dispose d’un pilote de télescope ASCOM,
-        d’une interface de script et d’une page dans cette fenêtre. Pour l’instant, le seul pilote de monture est le
-        <strong>Simulator</strong> intégré.
+        d’une interface de script et d’une page dans cette fenêtre. Le pilote d’une monture se choisit sur sa page
+        « Configuration » : le <strong>Simulator</strong> intégré, pour essayer sans monture, ou
+        <strong>SkyWatcher</strong> pour une monture Sky-Watcher.
     </p>
 
     <section id="start">
@@ -110,6 +111,10 @@
                 d’<strong>Enregistrer les réglages</strong>, remet l’ordre habituel.</dd>
             <dt>Nom</dt>
             <dd>En haut de la première carte de la monture. Il apparaît sous le nom du Chooser.</dd>
+            <dt>Pilote</dt>
+            <dd>En choisir un autre demande d’abord confirmation quand l’enregistrement supprimerait les positions de
+                parking et d’origine, comme en passant du simulateur à une vraie monture, ou quand la monture est
+                parquée : elle n’est alors plus marquée comme parquée.</dd>
             <dt>Type de monture</dt>
             <dd>Le changer sur une monture qui a des positions de parking ou d’origine enregistrées demande d’abord confirmation : elles ont été faites pour l’ancien type, l’enregistrement les supprime donc. Une limite qui parquait à l’une d’elles arrête le suivi à la place. La surveillance des clients revient à la position de parc choisie, et arrête le suivi tant qu’aucune n’est enregistrée. <strong>Default</strong> reste : elle est calculée pour le nouveau type.</dd>
             <dt>Contrôle</dt>
@@ -167,7 +172,7 @@
         <p>Le bouton <strong>Assistant de configuration</strong> de la page Vue d’ensemble configure une monture en cinq étapes. Il n’écrit que des réglages : il ne se connecte pas à la monture et ne la déplace pas. Si Vue d’ensemble n’est pas dans le menu, cochez-la dans les paramètres du serveur, sous <strong>Éléments du menu</strong>.</p>
         <dl>
             <dt>Avant de commencer</dt>
-            <dd>La monture doit être déconnectée. Le bouton demande d’abord quelle monture. Pour une monture déjà configurée, un avertissement précède la reprise ; l’assistant part alors de ses réglages actuels et garde ceux qu’il ne montre pas. Les vitesses de guidage sont mises à 0,5×.</dd>
+            <dd>La monture doit être déconnectée. Le bouton demande d’abord quelle monture. Pour une monture déjà configurée, un avertissement précède la reprise ; l’assistant part alors de ses réglages actuels et garde ceux qu’il ne montre pas, dont les vitesses de guidage. Une monture qui n’en a pas reçoit 0,5×.</dd>
             <dt>1. Monture et liaison</dt>
             <dd>Nom, pilote, type de monture, modèle, et port série ou adresse réseau. <strong>Importer de GSServer</strong> remplit le brouillon depuis GSServer ou une autre monture ; rien n’est encore enregistré.</dd>
             <dt>2. Site d’observation</dt>
@@ -229,7 +234,7 @@
             <dt>Côté du GoTo près du méridien, Garder le côté pour un déplacement de moins de, Rester à distance de la limite du méridien</dt>
             <dd>Pour une monture équatoriale allemande : de quel côté de la monture un GoTo pointe une cible proche de son point le plus haut dans le ciel. <a href="help#goto-side">Côté du GoTo près du méridien</a> dit que choisir.</dd>
             <dt>À la limite du méridien, À la limite d’horizon</dt>
-            <dd>Ce que fait le suivi à cet endroit : <strong>Arrêter le suivi</strong> (le choix usuel), <strong>Ne rien faire</strong>, ou <strong>Parquer</strong> à Default ou à une position que vous avez enregistrée, qui devient la position de parc choisie. Un arrêt ou abandon donné avant annule ce parc ; renommer une position enregistrée conserve le choix, et une position enregistrée ne peut pas être supprimée tant qu’elle est choisie ici. Le choix du méridien couvre aussi les limites d’axe des montures à fourche et altazimutales. Un déplacement manuel vers une limite est toujours arrêté. Quand une limite arrête ou parque la monture, le journal de session contient deux lignes qui commencent par <samp>Limit:</samp> et disent où elle était, ce qui la déplaçait et, si elle n’a pas été déplacée de nouveau avant, où elle s’est immobilisée.</dd>
+            <dd>Ce que fait le suivi à cet endroit : <strong>Arrêter le suivi</strong> (le choix usuel), <strong>Ne rien faire</strong>, ou <strong>Parquer</strong> à Default ou à une position que vous avez enregistrée, qui devient la position de parc choisie. Un arrêt ou abandon donné avant annule ce parc ; renommer une position enregistrée conserve le choix, et une position enregistrée ne peut pas être supprimée tant qu’elle est choisie ici. Le choix du méridien couvre aussi les limites d’axe des montures à fourche et altazimutales. Un déplacement manuel vers une limite est toujours arrêté. Une limite dépassée, un déplacement qui irait encore plus loin est ensuite refusé, qu’il vienne d’une raquette ou d’un programme, et sa flèche est grisée. Seuls les déplacements qui iraient plus loin au-delà d’une limite sont refusés ; si les deux flèches d’un axe sont grisées, déplacez d’abord l’autre axe. Quand une limite arrête ou parque la monture, le journal de session contient deux lignes qui commencent par <samp>Limit:</samp> et disent où elle était, ce qui la déplaçait et, si elle n’a pas été déplacée de nouveau avant, où elle s’est immobilisée.</dd>
             <dt>Appliquer la limite d’horizon aux pointages</dt>
             <dd>Décochée, un pointage peut finir sous la hauteur minimale ; ce que fait alors le suivi est choisi ci-dessus.</dd>
             <dt>Course des axes</dt>
@@ -456,7 +461,7 @@
         <p><strong>Elle s’est arrêtée.</strong> Appuyez sur « Chercher l’origine », sur la carte « Commandes ». Le contrepoids est en haut et le télescope peut être près du pilier : surveillez-le donc. La monture revient en arrière, loin de la limite, et le contrepoids descend ; « Stop », au milieu de la raquette de commande à l’écran, l’arrête. Quand la monture est à sa position d’origine, activez « Suivi » et envoyez de nouveau le GoTo. Il se termine avec le contrepoids en bas, et vous pouvez continuer. Si vous activez seulement « Suivi », la monture s’arrête de nouveau.</p>
         <p><strong>Elle s’est parquée.</strong> Appuyez sur « Déparquer », vérifiez que « Suivi » est activé, et envoyez de nouveau le GoTo. Surveillez le télescope pendant qu’il bouge. Il se termine avec le contrepoids en bas. « Déparquer » active le suivi de lui-même, sauf si vous avez décoché « Suivre après déparquage » sur la page « Configuration ».</p>
         <h3>Essayez avec le simulateur</h3>
-        <p>Vous pouvez voir ce que fait chaque option à votre bureau, avant une nuit dehors. Il vous faut une monture configurée comme monture équatoriale allemande avec « Simulator » comme pilote, connectée et non parquée. <a href="help#start">Premiers pas</a> dit comment en configurer une. Une vraie monture n’a pas le bouton utilisé ici.</p>
+        <p>Vous pouvez voir ce que fait chaque option à votre bureau, avant une nuit dehors. Il vous faut une monture configurée comme monture équatoriale allemande avec « Simulator » comme pilote, connectée et non parquée. <a href="help#start">Premiers pas</a> dit comment en configurer une. Une vraie monture n’a pas le bouton utilisé ici. Le bouton « Test du méridien » n’apparaît que tant que « Afficher les options développeur » est coché sur la carte « Développeur » de la page « Paramètres ».</p>
         <ol>
             <li>Sur la page « Configuration », choisissez une option, et enregistrez.</li>
             <li>Sur la page de la monture, appuyez sur « Test du méridien », le dernier bouton de la carte « Commandes ».</li>
@@ -623,7 +628,7 @@
             <dt>Retournement</dt>
             <dd>Sur la carte Commandes, comme dans GSServer : après confirmation, pointe la même position depuis l’autre côté du pilier, dans les limites. Une monture à fourche affiche <strong>Passer par le pôle</strong>, une altazimutale <strong>Inverser l’azimut</strong>. Indisponible au parc ou pendant un pointage. Un pouce levé à gauche du bouton, encadré, indique que la monture peut être retournée maintenant. Pendant le retournement, le bouton porte à la place une grande coche. Sinon il est sans marque.</dd>
             <dt>Au parc</dt>
-            <dd>Tant que la monture est au parc, le bouton <strong>Parquer</strong> de la carte Commandes porte une grande coche et un cadre. De même <strong>Chercher l’origine</strong> pendant la recherche, <strong>Origine automatique</strong> pendant celle-ci et <strong>Suivi</strong> tant qu’il est activé.</dd>
+            <dd>Tant que la monture est au parc, le bouton <strong>Parquer</strong> de la carte Commandes affiche <strong>Au parc</strong>, avec une grande coche et un cadre. De même <strong>Chercher l’origine</strong> pendant la recherche, <strong>Origine automatique</strong> pendant celle-ci et <strong>Suivi</strong> tant qu’il est activé.</dd>
             <dt>Resynchroniser</dt>
             <dd>Dans la carte Commandes : indique à la monture qu'elle est à la position d'origine, à Default ou à l'une de ses positions de parc enregistrées, sans la déplacer. Placez d'abord la monture exactement là ; sinon les positions affichées seront fausses. Refusé si la monture est au parc ou en mouvement ; le suivi est coupé un instant puis rétabli.</dd>
             <dt>Info monture</dt>
@@ -793,7 +798,8 @@
             de cette monture, et l’aperçu le signale : vérifiez chacune avant de laisser la monture s’y parquer. Les
             positions propres à la monture sont conservées. Ce que la source ne définit pas reste inchangé. Après
             <strong>Appliquer la sélection</strong>, <strong>Annuler l’importation</strong> rétablit l’état précédent,
-            tant que le panneau reste ouvert.</p>
+            tant que le panneau reste ouvert. Si cela changeait la position de parc d’une monture parquée, appuyez
+            d’abord sur « Déparquer ».</p>
     </section>
 
     <section id="settings">
@@ -835,11 +841,11 @@
             <dt>Une monture laissée en marche sans personne</dt>
             <dd>Quand un programme s’est connecté et a appelé, et que la monture n’est pas garée et suit ou bouge, elle est garée (ou son suivi arrêté, ou seulement une alerte levée, à votre choix) si aucun programme n’a appelé et ces pages n’ont pas servi depuis <strong>Agir quand rien n’a servi depuis</strong> minutes (30 par défaut). Une alerte d’avertissement vient <strong>Avertir si longtemps avant</strong> minutes plus tôt (5 par défaut) ; tout appel d’un programme, toute commande ici ou <strong>Continuer</strong> dans la barre sous le nom de la monture relance l’attente. Une page simplement laissée ouverte ne compte pas, même sur un téléphone ; la raquette du téléphone affiche l’avertissement avec son propre <strong>Continuer</strong>. <strong>Continuer</strong> compte même si l’usage des pages web ne compte pas. L’avertissement entier est toujours donné avant toute action, aussi juste après la fin d’une capture PEC ou d’une recherche de l’origine, ou après un raccourcissement du délai. Si le stationnement échoue, le suivi et les deux axes sont arrêtés et une alerte critique est levée. Arrêter vous-même le stationnement n’est pas un échec : un avertissement signale que la monture n’est pas garée, et l’attente recommence. Rien n’est fait pour une monture garée, pendant une recherche de l’origine ou une capture PEC, ni après le réveil de l’ordinateur tant que l’attente n’est pas de nouveau écoulée.</dd>
             <dt>Un programme qui s’est fermé</dt>
-            <dd>Si <strong>Repérer un programme client qui s’est fermé</strong> est coché (par défaut), un programme qui se ferme ou plante est repéré en une seconde environ, sans attendre les délais ci-dessus : l’axe qu’il déplaçait est arrêté aussitôt, une alerte critique nomme le programme et une alerte d’information signale sa fermeture. Si la monture reste en suivi ou en mouvement, une alerte d’avertissement est aussi envoyée à votre téléphone (avec <strong>Pannes</strong> choisi), car un autre programme qui continue d’appeler empêcherait qu’elle soit jamais garée. Seul le nom du programme est lu, jamais son chemin. La monture reste connectée, et une monture laissée en suivi est toujours garée après le délai ci-dessus. Un programme qui ne peut pas être identifié, par exemple lancé en administrateur, reste couvert par les deux règles.</dd>
+            <dd>Si <strong>Repérer un programme client qui s’est fermé</strong> est coché (par défaut), un programme qui se ferme ou plante est repéré en une seconde environ, sans attendre les délais ci-dessus : l’axe qu’il déplaçait est arrêté aussitôt, une alerte critique nomme le programme et une alerte d’information signale sa fermeture. Si la monture reste en suivi ou en mouvement, une alerte d’avertissement est aussi envoyée à votre téléphone (avec <strong>Pannes</strong> choisi), car un autre programme qui continue d’appeler empêcherait qu’elle soit jamais garée. Seul le nom du programme est lu, jamais son chemin. Le programme n’est alors plus compté à côté de <strong>Déconnecter</strong>, une fois terminé l’arrêt de son axe. Si d’autres sont connectés, la monture reste connectée pour eux. S’il était le dernier, une monture laissée en suivi est conservée et toujours garée après le délai ci-dessus ; s’il n’y a plus rien à attendre, elle est fermée, comme après une déconnexion. Un parcage, un pointage ou une recherche de l’origine en cours se termine avant que le dernier programme ne quitte le compte. Un programme qui ne peut pas être identifié, par exemple lancé en administrateur, reste couvert par les deux règles.</dd>
             <dt>Voir ce qu’elle fait</dt>
             <dd>La barre sous le nom de la monture indique ce que la surveillance attend, ce qu’elle fait pendant qu’elle agit (« La surveillance parque la monture », ce qui peut prendre quelques minutes), ou ce qu’elle a fait et depuis combien de temps. Le parcage va à la position choisie sous <strong>Garer à</strong>. Le premier choix, <strong>La position de stationnement choisie</strong>, est celle choisie sur la carte Parquer, mais tant qu’aucune position n’est enregistrée, le suivi est arrêté à la place. La position Home que l’assistant de configuration enregistre compte comme une position enregistrée. Choisissez <strong>Default</strong> pour que la monture s’y gare sans en enregistrer. Elle attend aussi pendant qu’un alignement par dérive pointe ou mesure, mais pas pendant qu’il vous attend. Après avoir parqué la monture, arrêté le suivi ou un mouvement, l’état de la monture passe à l’orange jusqu’à ce que vous ayez lu l’alerte sur la page des avis ; un échec le passe au rouge. Chaque fois qu’elle s’arme, patiente, avertit ou agit, elle écrit dans le journal de session de la monture une ligne commençant par « Watchdog: », avec la raison. Tant qu’elle est active, la barre montre un bouclier ambre avec l’heure à laquelle elle agira (« parcage à 20:27 ») ou, tant qu’un programme appelle encore, la durée de silence attendue. Le même bouclier figure sur la raquette du téléphone et à côté de la monture sur la page Vue d’ensemble, et il devient rouge dans les dernières minutes.</dd>
             <dt>Désactivé</dt>
-            <dd>Carte désactivée ou durée vide : rien n’est surveillé. Sans la surveillance des programmes, un programme qui plante est repéré par les deux règles ci-dessus, après leurs durées, et non aussitôt.</dd>
+            <dd>Carte désactivée ou durée vide : rien n’est surveillé. Sans la surveillance des programmes, un programme qui plante est repéré par les deux règles ci-dessus, après leurs durées, et non aussitôt, et il reste compté jusqu’à ce que Windows l’abandonne, ce qui prend quelques minutes. Carte désactivée, un programme fermé quitte tout de même le compte aussitôt.</dd>
         </dl>
     </section>
 
@@ -861,6 +867,8 @@
             <dd>Cinq PIN erronés depuis un téléphone le bloquent cinq minutes, et vingt en une journée pendant une journée. La page Paramètres indique qui est bloqué ; saisissez-y de nouveau le PIN et enregistrez pour les laisser entrer.</dd>
             <dt>L’adresse</dt>
             <dd>Un téléphone joint le serveur par son adresse, comme dans le code, par le nom de cet ordinateur ou par son nom en <code>.local</code>. Un nom donné par le routeur est refusé.</dd>
+            <dt>N, S, E et W</dt>
+            <dd>Maintenez-en une pour déplacer le télescope vers le nord, le sud, l’est ou l’ouest sur le ciel. C’est vrai des deux côtés du pilier et dans les deux hémisphères, et une touche garde son sens jusqu’à ce que vous relâchiez. <strong>Inverser N/S</strong> et <strong>Inverser E/O</strong> retournent une paire, pour un oculaire qui montre l’image à l’envers ou en miroir. Sur une monture altazimutale, les touches tournent les axes : N et S lèvent et abaissent le télescope, E et W le font pivoter.</dd>
         </dl>
     </section>
 
@@ -875,7 +883,7 @@
             <dt>Webhook</dt>
             <dd>Envoie du JSON à votre adresse : Home Assistant, Discord, Slack ou votre programme. Avec un secret de signature, chaque message porte <code>X-GSMounts-Signature</code>.</dd>
             <dt>Ce qui est envoyé</dt>
-            <dd>Choisissez les groupes de chaque canal. Une limite atteinte est envoyée sur chaque canal tant que vous ne la décochez pas (un avertissement s'affiche tant qu'elle est désactivée), et toute autre alerte critique part sur tous les canaux actifs. Une répétition est retenue le temps choisi puis envoyée une fois avec son nombre. <strong>Envoyer un test</strong> enregistre et essaie un canal.</dd>
+            <dd>Choisissez les groupes de chaque canal. Une limite atteinte est envoyée sur chaque canal tant que vous ne la décochez pas (un avertissement s'affiche tant qu'elle est désactivée), et toute autre alerte critique part sur tous les canaux actifs. Une répétition est retenue le temps choisi puis envoyée une fois avec son nombre. L'avertissement indiquant qu'un programme s'est terminé en laissant la monture en marche n'est pas retenu : il part aussitôt, jusqu'à trois fois pendant ce temps. <strong>Envoyer un test</strong> enregistre et essaie un canal.</dd>
         </dl>
         <p>Les mots de passe, jetons et l’adresse du webhook sont chiffrés pour votre compte Windows et ne figurent ni dans les paramètres exportés ni dans les paquets d’assistance ; saisissez-les à nouveau sur un autre ordinateur. Les messages en attente sont perdus au redémarrage du serveur. Un canal qui ne peut pas envoyer affiche un avertissement dans les Notifications. Tant que le réseau est coupé, une alerte encore ouverte est retentée jusqu’à ce qu’elle passe, et indique alors son heure. Le sujet ntfy figure dans les réglages exportés, mais pas dans les paquets d’assistance ni dans le journal.</p>
     </section>
@@ -952,6 +960,8 @@
             <dt>Les pages ne s’ouvrent pas</dt>
             <dd>Un autre programme utilise peut-être le port web. Changez <code>kestrelPort</code> dans
                 <code>settings.json</code> pendant que le serveur est fermé.</dd>
+            <dt>Une page indique qu’elle n’est plus connectée</dt>
+            <dd>Le serveur s’est arrêté, le réseau est coupé ou la page elle-même a échoué. La barre recouvre la page parce que ce qui se trouve dessous est ancien et que ses boutons ne font rien, <strong>Arrêter</strong> compris. La page rejoint d’elle-même le serveur quand elle le peut ; sinon appuyez sur <strong>Recharger</strong>. La perte d’une page n’arrête pas la monture : un pointage, un parcage ou le suivi continuent. Pour l’arrêter, rechargez la page, utilisez-en une autre ou éteignez la monture. La raquette d’un téléphone affiche son propre bandeau rouge pendant qu’elle tente de se reconnecter.</dd>
         </dl>
     </section>
 </article>

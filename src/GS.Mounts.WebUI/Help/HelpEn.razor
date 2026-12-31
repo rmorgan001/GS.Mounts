@@ -36,7 +36,9 @@
 <article class="help-text" lang="en">
     <p class="lead">
         GS Mounts drives up to six telescope mounts at once. Each has an ASCOM telescope driver, a scripting
-        interface and a page in this window. At present the one mount driver is the built-in <strong>Simulator</strong>.
+        interface and a page in this window. On a mount’s “Setup” page you choose its driver: the
+        built-in <strong>Simulator</strong>, to try things without a mount, or <strong>SkyWatcher</strong> for a
+        Sky-Watcher mount.
     </p>
 
     <section id="start">
@@ -106,6 +108,10 @@
                 order</strong>, beside <strong>Save settings</strong>, puts the usual order back.</dd>
             <dt>Name</dt>
             <dd>At the top of the mount's first card. It shows under the mount's Chooser name.</dd>
+            <dt>Driver</dt>
+            <dd>Choosing another one asks first where saving would remove the park and home positions, as when the
+                simulator is changed for a real mount, or where the mount is parked: it is then no longer marked
+                parked.</dd>
             <dt>Mount type</dt>
             <dd>Changing it on a mount with saved park or home positions asks first: they were made for the old type, so saving removes them. A limit that parked at one of them stops tracking instead. The watchdog goes back to the selected park position, and stops tracking while none is saved. <strong>Default</strong> stays: it is worked out for the new type.</dd>
             <dt>Control</dt>
@@ -160,7 +166,7 @@
         <p>The <strong>Setup wizard</strong> button on the Overview page sets a mount up in five steps. It only writes settings: it does not connect to the mount or move it. If Overview is not in the menu, tick it in Server Settings, <strong>Menu Items</strong>.</p>
         <dl>
             <dt>Before you start</dt>
-            <dd>The mount must be disconnected. The button first asks which mount. One already set up is warned about before you start over; the wizard then begins with its present settings and keeps those it does not show. Guide rates are set to 0.5×.</dd>
+            <dd>The mount must be disconnected. The button first asks which mount. One already set up is warned about before you start over; the wizard then begins with its present settings and keeps those it does not show, the guide rates among them. A mount with none is given 0.5×.</dd>
             <dt>1. Mount and connection</dt>
             <dd>Name, driver, alignment, model, and the serial port or network address. <strong>Import from GSServer</strong> fills the draft from GSServer or from another mount; nothing is saved yet.</dd>
             <dt>2. Observing site</dt>
@@ -220,7 +226,7 @@
             <dt>GoTo side near the meridian, Keep the side for moves under, Keep clear of the meridian limit by</dt>
             <dd>For a German equatorial mount: from which side of the mount a GoTo points at a target near its highest place in the sky. <a href="help#goto-side">GoTo side near the meridian</a> says which to choose.</dd>
             <dt>At the meridian limit, At the horizon limit</dt>
-            <dd>What tracking does there: <strong>Stop tracking</strong> (the usual choice), <strong>Do nothing</strong>, or <strong>Park</strong> at Default or at a position you have saved, which becomes the chosen park position. A stop or abort given first cancels that park; renaming a saved position keeps the choice, and a saved position cannot be deleted while chosen here. The meridian choice also covers a fork or altazimuth mount's axis limits. Moving by hand into a limit always stops. When a limit stops or parks the mount, the session log has two lines that begin <samp>Limit:</samp>, saying where it was, what was moving it and, unless it was moved again first, where it came to rest.</dd>
+            <dd>What tracking does there: <strong>Stop tracking</strong> (the usual choice), <strong>Do nothing</strong>, or <strong>Park</strong> at Default or at a position you have saved, which becomes the chosen park position. A stop or abort given first cancels that park; renaming a saved position keeps the choice, and a saved position cannot be deleted while chosen here. The meridian choice also covers a fork or altazimuth mount's axis limits. Moving by hand into a limit always stops. Past a limit, a move that would go further past it is then refused, whether from a hand control or from a program, and the arrow for it is greyed. Only moves that go further past a limit are refused; where both arrows of one axis are greyed, move the other axis first. When a limit stops or parks the mount, the session log has two lines that begin <samp>Limit:</samp>, saying where it was, what was moving it and, unless it was moved again first, where it came to rest.</dd>
             <dt>Apply the horizon limit to slews</dt>
             <dd>Unticked, a slew may end below the lowest altitude; what tracking does there is chosen above.</dd>
             <dt>Axis travel</dt>
@@ -445,7 +451,7 @@
         <p><strong>It has stopped.</strong> Press “Find home” on the “Actions” card. The counterweight is up and the telescope may be near the pier, so watch it. The mount turns back, away from the limit, and the counterweight comes down; “Abort” on the hand control stops it. When the mount is home, switch “Tracking” on, and send the GoTo again. It ends with the counterweight down, and you can go on. If you only switch “Tracking” on, the mount stops again.</p>
         <p><strong>It has parked.</strong> Press “Unpark”, see that “Tracking” is on, and send the GoTo again. Watch the telescope as it moves. It ends with the counterweight down. “Unpark” switches tracking on by itself, unless you have unticked “Track after unpark” on the “Setup” page.</p>
         <h3>Try it on the Simulator</h3>
-        <p>You can see what each option does at your desk, before a night out. You need a mount that is set up as a German equatorial mount with “Simulator” as its driver, connected and not parked. <a href="help#start">Getting started</a> says how to set one up. A real mount does not have the button used here.</p>
+        <p>You can see what each option does at your desk, before a night out. You need a mount that is set up as a German equatorial mount with “Simulator” as its driver, connected and not parked. <a href="help#start">Getting started</a> says how to set one up. A real mount does not have the button used here. The “Meridian test” button shows only while “Show developer options” is ticked on the “Developer” card of the “Settings” page.</p>
         <ol>
             <li>On the “Setup” page, choose an option, and save.</li>
             <li>On the mount’s page, press “Meridian test”, the last button on the “Actions” card.</li>
@@ -606,7 +612,7 @@
             <dt>Flip SoP</dt>
             <dd>On the Actions card, as GSServer: after asking, slews to the same position from the other side of the pier, within the limits. A fork mount shows <strong>Flip Polar</strong> and an altazimuth one <strong>Flip Az</strong>. Not offered while parked or slewing. A thumbs up on the left of the button, in a frame, shows that the mount stands where it can be flipped now. While the flip is under way the button has a big tick instead. Otherwise it is plain.</dd>
             <dt>Parked</dt>
-            <dd>While the mount is parked, the <strong>Park</strong> button on the Actions card has a big tick and a frame. So do <strong>Find home</strong> while the mount looks for home, <strong>Auto home</strong> while an auto home runs, and <strong>Tracking</strong> while it is on.</dd>
+            <dd>While the mount is parked, the <strong>Park</strong> button on the Actions card reads <strong>Parked</strong>, with a big tick and a frame. So do <strong>Find home</strong> while the mount looks for home, <strong>Auto home</strong> while an auto home runs, and <strong>Tracking</strong> while it is on.</dd>
             <dt>ReSync</dt>
             <dd>On the Actions card: tells the mount it is at Home, at Default or at one of its saved park positions, without moving it. Put the mount exactly there first; if it is not, the positions shown will be wrong. It is refused while the mount is parked or moving; tracking is switched off for the moment and comes back.</dd>
             <dt>Mount info</dt>
@@ -773,7 +779,8 @@
         <p>From another mount or a file, park positions are turned for this mount's hemisphere and driver, and the
             preview says so: check each before leaving the mount to park there. The mount's own positions are kept.
             What the source leaves unset stays as it is here. After <strong>Apply selected</strong>,
-            <strong>Undo import</strong> puts it back, until the panel is closed.</p>
+            <strong>Undo import</strong> puts it back, until the panel is closed. If that would change a parked mount’s
+            park position, unpark the mount first.</p>
     </section>
 
     <section id="settings">
@@ -812,11 +819,11 @@
             <dt>A mount left going with nobody there</dt>
             <dd>Once a program has connected and called, and the mount is unparked and tracking or moving, it is parked (or its tracking stopped, or only an alert raised: your choice) when no program has called and these pages have not been used for <strong>Act when nothing has been used for</strong> minutes (30 by default). A warning alert comes <strong>Warn this long before</strong> minutes ahead (5 by default); any program call, any command here, or <strong>Keep going</strong> on the bar under the mount’s name starts the wait again. A page that is only left open does not count, on a phone either; the phone’s hand control shows the warning with its own <strong>Keep going</strong>. <strong>Keep going</strong> counts even when using the web pages does not. The whole warning is always given before anything is done, also just after a PEC capture or auto home ends, or after the time is shortened. If the park fails, tracking and both axes are stopped and a Critical alert is raised. Stopping the park yourself is not a failure: a Warning says the mount is not parked, and the wait starts again. It does nothing to a parked mount, while auto home or a PEC capture runs, or after the computer wakes until the wait has passed again.</dd>
             <dt>A program that has exited</dt>
-            <dd>When <strong>Notice a client program that has exited</strong> is ticked (it is by default), a program that closes or crashes is noticed within about a second instead of after the times above: the axis it was moving is stopped at once, a Critical alert names the program, and an Info alert says it exited. If the mount is left tracking or moving, a Warning alert also goes to your phone (with <strong>Faults</strong> chosen), because another program that keeps calling would stop it ever being parked. Only the program’s name is read, never its path. The mount stays connected, and a mount left tracking is still parked after the time above. A program that cannot be identified, such as one running as administrator, is left to the two rules.</dd>
+            <dd>When <strong>Notice a client program that has exited</strong> is ticked (it is by default), a program that closes or crashes is noticed within about a second instead of after the times above: the axis it was moving is stopped at once, a Critical alert names the program, and an Info alert says it exited. If the mount is left tracking or moving, a Warning alert also goes to your phone (with <strong>Faults</strong> chosen), because another program that keeps calling would stop it ever being parked. Only the program’s name is read, never its path. The program then leaves the count beside <strong>Disconnect</strong>, once a stop of its axis is done. Where others are connected, the mount stays connected for them. Where it was the last, a mount left tracking is kept and still parked after the time above, and one with nothing left to wait for is closed, as after a disconnect. A park, GoTo or find home that is under way is let finish before the last program leaves the count. A program that cannot be identified, such as one running as administrator, is left to the two rules.</dd>
             <dt>Seeing what it is doing</dt>
             <dd>The bar under the mount’s name says what the watchdog is waiting for, what it is doing while it acts (“Watchdog is parking the mount”, which can take some minutes), or what it did and how long ago. Park goes to the position chosen under <strong>Park at</strong>. The first choice, <strong>The selected park position</strong>, is the one chosen on the Park card, but while no position is saved it stops tracking instead. The Home that the setup wizard saves counts as a saved position. Choose <strong>Default</strong> to have the mount park there without saving one. It also waits while a drift alignment is slewing or measuring, but not while one waits for you. After it has parked, stopped tracking or stopped a move, the mount’s health turns amber until you have read the alert on the Notices page; a failure turns it red. Each time it arms, holds off, warns or acts, and why, it writes a line starting “Watchdog:” to the mount’s session log. While it is armed the bar shows an amber shield with the time it will act (“parks at 20:27”), or, while a program is still calling, how long a quiet it waits for. The same shield is on the phone’s hand control and beside the mount on the Overview page, and it turns red for the last minutes.</dd>
             <dt>Off</dt>
-            <dd>With the card off, or the time left empty, nothing is watched. With the program check unticked, a program that crashes is caught by the two rules above, after their times, not at once.</dd>
+            <dd>With the card off, or the time left empty, nothing is watched. With the program check unticked, a program that crashes is caught by the two rules above, after their times, not at once, and it stays counted until Windows gives it up, which takes some minutes. With the card off, a program that has ended still leaves the count at once.</dd>
         </dl>
     </section>
 
@@ -838,6 +845,8 @@
             <dd>Five wrong PINs from one phone shut it out for five minutes, and twenty in a day for a day. The Settings page lists who is shut out; type the PIN there again and save to let them in.</dd>
             <dt>The address</dt>
             <dd>A phone reaches the server by its address, as in the code, by this computer’s name or by its <code>.local</code> name. A name the router gives it is refused.</dd>
+            <dt>N, S, E and W</dt>
+            <dd>Press and hold one to move the telescope north, south, east or west on the sky. That holds on either side of the pier and in either hemisphere, and a button keeps the way it started until you let go. <strong>Reverse N/S</strong> and <strong>Reverse E/W</strong> turn a pair round, for an eyepiece that shows the view upside down or mirrored. On an altazimuth mount the buttons turn the axes instead: N and S raise and lower the telescope, and E and W turn it round.</dd>
         </dl>
     </section>
 
@@ -852,7 +861,7 @@
             <dt>Webhook</dt>
             <dd>Posts JSON to your own address: Home Assistant, Discord, Slack or a program of yours. With a signing secret each message carries <code>X-GSMounts-Signature</code>.</dd>
             <dt>What to send</dt>
-            <dd>Choose the groups for each channel. A limit reached is sent on every channel until you untick it (a warning shows while it is off), and any other Critical alert goes to every channel that is on. A repeat is held for the chosen minutes and then sent once with its count. <strong>Send test</strong> saves and tries one channel.</dd>
+            <dd>Choose the groups for each channel. A limit reached is sent on every channel until you untick it (a warning shows while it is off), and any other Critical alert goes to every channel that is on. A repeat is held for the chosen minutes and then sent once with its count. The warning that a program has ended and left the mount going is not held: it is sent at once, up to three times within those minutes. <strong>Send test</strong> saves and tries one channel.</dd>
         </dl>
         <p>Passwords, tokens and the webhook’s address are kept encrypted for your Windows account, and are not in exported settings or support packages; type them again after moving to another computer. Messages waiting to go are lost if the server is restarted. A channel that cannot send shows a warning under Notices. While the network is down, an alert that is still open is tried until it gets through, and says when it happened. The ntfy topic is in exported settings, but not in support packages or the log.</p>
     </section>
@@ -927,6 +936,8 @@
             <dt>The pages do not open</dt>
             <dd>Another program may be using the web port. Change <code>kestrelPort</code> in
                 <code>settings.json</code> while the server is closed.</dd>
+            <dt>A page says that it is no longer connected</dt>
+            <dd>The server has ended, the network is down, or the page itself has failed. The bar covers the page because what is under it is old and its buttons do nothing, <strong>Stop</strong> included. The page joins the server again by itself where it can; otherwise press <strong>Load again</strong>. Losing a page does not stop the mount: a slew, a park or tracking carries on, so to stop it, load the page again, use another page or switch the mount off. A phone’s hand control shows a red banner of its own while it tries to reconnect.</dd>
         </dl>
     </section>
 </article>

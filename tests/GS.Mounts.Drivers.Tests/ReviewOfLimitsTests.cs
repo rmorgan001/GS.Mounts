@@ -172,16 +172,19 @@ public sealed class ReviewOfLimitsTests
     }
 
     [Fact]
-    public void The_commanded_axis_is_still_stopped_going_further_past()
+    public void The_commanded_axis_may_not_go_further_past_whatever_tracking_is_allowed()
     {
         using var h = NearTheMeridianLimit(new LimitActionSettings { TrackingLimitDegrees = 5 });
         h.Elapse(180, 5);
 
-        // Westward, further past the flip angle, which a move is held to whatever tracking is allowed.
-        h.Layer.MoveAxis(Axis.Axis1, h.Layer.DesiredRate(Axis.Axis1) * 20);
+        // Westward, further past the flip angle, which a move is held to whatever tracking is allowed. Refused, it
+        // leaves the mount tracking.
+        Should.Throw<InvalidOperationException>(
+                () => h.Layer.MoveAxis(Axis.Axis1, h.Layer.DesiredRate(Axis.Axis1) * 20))
+            .Message.ShouldBe("The move would go further past the west hour angle limit");
         h.Elapse(10, 1);
 
-        h.Faults.ShouldHaveSingleItem()
-            .ShouldBe("The west hour angle limit was passed; the mount was stopped");
+        h.Faults.ShouldBeEmpty();
+        h.Layer.Tracking.ShouldBeTrue();
     }
 }

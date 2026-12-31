@@ -34,8 +34,9 @@
 <article class="help-text" lang="it-IT">
     <p class="lead">
         GS Mounts guida fino a sei montature per telescopio contemporaneamente. Ognuna ha un driver telescopio ASCOM,
-        un’interfaccia per script e una pagina in questa finestra. Per ora l’unico driver di montatura è il
-        <strong>Simulator</strong> incorporato.
+        un’interfaccia per script e una pagina in questa finestra. Il driver di una montatura si sceglie nella sua
+        pagina «Configurazione»: il <strong>Simulator</strong> incorporato, per provare senza una montatura, oppure
+        <strong>SkyWatcher</strong> per una montatura Sky-Watcher.
     </p>
 
     <section id="start">
@@ -109,6 +110,10 @@
                 <strong>Salva impostazioni</strong>, rimette l’ordine consueto.</dd>
             <dt>Nome</dt>
             <dd>In cima alla prima scheda della montatura. Compare sotto il nome del Chooser.</dd>
+            <dt>Driver</dt>
+            <dd>La scelta di un altro chiede prima conferma quando il salvataggio rimuoverebbe le posizioni di
+                parcheggio e iniziale, come passando dal simulatore a una montatura vera, oppure quando la montatura è
+                parcheggiata: non risulterà più parcheggiata.</dd>
             <dt>Tipo di montatura</dt>
             <dd>Cambiandolo in una montatura con posizioni di parcheggio o iniziale salvate viene chiesta conferma: erano state create per il tipo precedente, quindi il salvataggio le rimuove. Un limite che parcheggiava in una di esse ferma invece l’inseguimento. Il controllo dei client torna alla posizione di parcheggio scelta, e ferma l’inseguimento finché non ne è salvata una. <strong>Default</strong> resta: è calcolata per il nuovo tipo.</dd>
             <dt>Controllo</dt>
@@ -167,7 +172,7 @@
         <p>Il pulsante <strong>Configurazione guidata</strong> della pagina Panoramica configura una montatura in cinque passi. Scrive solo impostazioni: non si collega alla montatura e non la muove. Se Panoramica non è nel menu, spuntarla nelle impostazioni del server, in <strong>Voci del menu</strong>.</p>
         <dl>
             <dt>Prima di iniziare</dt>
-            <dd>La montatura deve essere scollegata. Il pulsante chiede prima quale montatura. Per una già configurata avverte prima di ricominciare; la procedura parte allora dalle impostazioni attuali e conserva quelle che non mostra. Le velocità di guida sono portate a 0,5×.</dd>
+            <dd>La montatura deve essere scollegata. Il pulsante chiede prima quale montatura. Per una già configurata avverte prima di ricominciare; la procedura parte allora dalle impostazioni attuali e conserva quelle che non mostra, tra cui le velocità di guida. A una montatura che non ne ha viene assegnato 0,5×.</dd>
             <dt>1. Montatura e collegamento</dt>
             <dd>Nome, driver, allineamento, modello e porta seriale o indirizzo di rete. <strong>Importa da GSServer</strong> riempie la bozza da GSServer o da un’altra montatura; nulla è ancora salvato.</dd>
             <dt>2. Sito di osservazione</dt>
@@ -229,7 +234,7 @@
             <dt>Lato del GoTo vicino al meridiano, Mantieni il lato per movimenti inferiori a, Resta lontano dal limite del meridiano di</dt>
             <dd>Per una montatura equatoriale tedesca: da quale lato della montatura un GoTo punta un bersaglio vicino al suo punto più alto nel cielo. <a href="help#goto-side">Lato del GoTo vicino al meridiano</a> dice che cosa scegliere.</dd>
             <dt>Al limite del meridiano, Al limite dell’orizzonte</dt>
-            <dd>Che cosa fa lì l’inseguimento: <strong>Ferma l’inseguimento</strong> (la scelta usuale), <strong>Nessuna azione</strong> o <strong>Parcheggia</strong> in Default o in una posizione che avete salvato, che diventa la posizione di parcheggio scelta. Un arresto o annullamento dato prima cancella quel parcheggio; rinominando una posizione salvata la scelta resta, e una posizione salvata non si può eliminare finché è scelta qui. La scelta del meridiano vale anche per i limiti degli assi delle montature a forcella e altazimutali. Un movimento manuale verso un limite viene sempre fermato. Quando un limite ferma o parcheggia la montatura, il log di sessione contiene due righe che iniziano con <samp>Limit:</samp> e dicono dove si trovava, che cosa la muoveva e, se non è stata mossa di nuovo prima, dove si è fermata.</dd>
+            <dd>Che cosa fa lì l’inseguimento: <strong>Ferma l’inseguimento</strong> (la scelta usuale), <strong>Nessuna azione</strong> o <strong>Parcheggia</strong> in Default o in una posizione che avete salvato, che diventa la posizione di parcheggio scelta. Un arresto o annullamento dato prima cancella quel parcheggio; rinominando una posizione salvata la scelta resta, e una posizione salvata non si può eliminare finché è scelta qui. La scelta del meridiano vale anche per i limiti degli assi delle montature a forcella e altazimutali. Un movimento manuale verso un limite viene sempre fermato. Superato un limite, un movimento che andrebbe ancora oltre viene poi rifiutato, da una pulsantiera come da un programma, e la sua freccia è disattivata. Vengono rifiutati solo i movimenti che vanno ancora oltre un limite; se entrambe le frecce di un asse sono disattivate, muovi prima l’altro asse. Quando un limite ferma o parcheggia la montatura, il log di sessione contiene due righe che iniziano con <samp>Limit:</samp> e dicono dove si trovava, che cosa la muoveva e, se non è stata mossa di nuovo prima, dove si è fermata.</dd>
             <dt>Applica il limite dell’orizzonte ai puntamenti</dt>
             <dd>Senza spunta, un puntamento può finire sotto l’altezza minima; che cosa fa lì l’inseguimento si sceglie sopra.</dd>
             <dt>Corsa degli assi</dt>
@@ -456,7 +461,7 @@
         <p><strong>Si è fermata.</strong> Premi «Trova posizione iniziale» nella scheda «Azioni». Il contrappeso è in alto e il telescopio può essere vicino al pilastro, quindi osservalo. La montatura torna indietro, lontano dal limite, e il contrappeso scende; «Stop», al centro della pulsantiera sullo schermo, la ferma. Quando la montatura è nella posizione iniziale, attiva «Inseguimento» e invia di nuovo il GoTo. Termina con il contrappeso in basso, e puoi proseguire. Se attivi soltanto «Inseguimento», la montatura si ferma di nuovo.</p>
         <p><strong>Si è parcheggiata.</strong> Premi «Togli dal parcheggio», controlla che «Inseguimento» sia attivo, e invia di nuovo il GoTo. Osserva il telescopio mentre si muove. Termina con il contrappeso in basso. «Togli dal parcheggio» attiva l’inseguimento da solo, a meno che tu abbia tolto la spunta a «Insegui dopo lo sblocco dal parcheggio» nella pagina «Configurazione».</p>
         <h3>Provalo con il simulatore</h3>
-        <p>Puoi vedere che cosa fa ogni opzione alla scrivania, prima di una notte fuori. Ti serve una montatura configurata come montatura equatoriale tedesca con «Simulator» come driver, connessa e non parcheggiata. <a href="help#start">Per iniziare</a> dice come configurarne una. Una montatura vera non ha il pulsante usato qui.</p>
+        <p>Puoi vedere che cosa fa ogni opzione alla scrivania, prima di una notte fuori. Ti serve una montatura configurata come montatura equatoriale tedesca con «Simulator» come driver, connessa e non parcheggiata. <a href="help#start">Per iniziare</a> dice come configurarne una. Una montatura vera non ha il pulsante usato qui. Il pulsante «Test del meridiano» compare solo finché «Mostra le opzioni sviluppatore» è spuntato nella scheda «Sviluppatore» della pagina «Impostazioni».</p>
         <ol>
             <li>Nella pagina «Configurazione», scegli un’opzione, e salva.</li>
             <li>Nella pagina della montatura, premi «Test del meridiano», l’ultimo pulsante della scheda «Azioni».</li>
@@ -621,7 +626,7 @@
             <dt>Inv. meridiano</dt>
             <dd>Nella scheda Azioni, come in GSServer: dopo conferma punta la stessa posizione dall’altro lato del pilastro, entro i limiti. Una montatura a forcella mostra <strong>Passa dal polo</strong>, un’altazimutale <strong>Inv. lato Az</strong>. Non disponibile se parcheggiata o in puntamento. Un pollice in su a sinistra del pulsante, incorniciato, indica che la montatura si può invertire ora. Durante l’inversione il pulsante mostra invece un grande segno di spunta. Altrimenti è senza segni.</dd>
             <dt>Parcheggiata</dt>
-            <dd>Finché la montatura è parcheggiata, il pulsante <strong>Parcheggia</strong> della scheda Azioni mostra un grande segno di spunta e una cornice. Lo stesso vale per <strong>Trova posizione iniziale</strong> durante la ricerca, <strong>Posizione iniziale automatica</strong> mentre è in corso e <strong>Inseguimento</strong> quando è attivo.</dd>
+            <dd>Finché la montatura è parcheggiata, il pulsante <strong>Parcheggia</strong> della scheda Azioni mostra la scritta <strong>Parcheggiata</strong>, un grande segno di spunta e una cornice. Lo stesso vale per <strong>Trova posizione iniziale</strong> durante la ricerca, <strong>Posizione iniziale automatica</strong> mentre è in corso e <strong>Inseguimento</strong> quando è attivo.</dd>
             <dt>Risincronizza</dt>
             <dd>Nella scheda Azioni: comunica alla montatura che si trova nella posizione iniziale, in Default o in una delle sue posizioni di parcheggio salvate, senza muoverla. Porta prima la montatura esattamente lì; altrimenti le posizioni mostrate saranno sbagliate. Rifiutato se la montatura è parcheggiata o in movimento; l'inseguimento si ferma un istante e poi riprende.</dd>
             <dt>Info montatura</dt>
@@ -791,7 +796,8 @@
             di questa montatura, e l’anteprima lo segnala: controllarle una per una prima di lasciare che la montatura vi
             si parcheggi. Le posizioni proprie della montatura restano. Ciò che l’origine non definisce resta com’è qui.
             Dopo <strong>Applica la selezione</strong>, <strong>Annulla importazione</strong> ripristina lo stato
-            precedente, finché il pannello resta aperto.</p>
+            precedente, finché il pannello resta aperto. Se così cambierebbe la posizione di parcheggio di una montatura
+            parcheggiata, premere prima <strong>Togli dal parcheggio</strong>.</p>
     </section>
 
     <section id="settings">
@@ -833,11 +839,11 @@
             <dt>Una montatura lasciata in moto senza nessuno</dt>
             <dd>Dopo che un programma si è connesso e ha chiamato, e la montatura non è parcheggiata ma insegue o si muove, viene parcheggiata (o l’inseguimento fermato, o solo un allarme, a scelta) se nessun programma ha chiamato e queste pagine non sono state usate per <strong>Agisci se nulla è stato usato per</strong> minuti (30 per impostazione predefinita). Un avviso arriva <strong>Avvisa con questo anticipo</strong> minuti prima (5 per impostazione predefinita); ogni chiamata di un programma, ogni comando qui o <strong>Continua</strong> nella barra sotto il nome della montatura fa ripartire l’attesa. Una pagina solo lasciata aperta non conta, nemmeno sul telefono; il comando manuale del telefono mostra l’avviso con il suo <strong>Continua</strong>. <strong>Continua</strong> vale anche quando l’uso delle pagine web non vale. L’avviso intero viene sempre dato prima di agire, anche subito dopo la fine di una cattura PEC o della ricerca della posizione zero, o dopo che il tempo è stato accorciato. Se il parcheggio fallisce, inseguimento e due assi vengono fermati e scatta un allarme critico. Se fermate voi il parcheggio non è un errore: un avviso dice che la montatura non è parcheggiata e l’attesa ricomincia. Non fa nulla per una montatura parcheggiata, durante la ricerca della posizione zero o una cattura PEC, né dopo il risveglio del computer finché l’attesa non è di nuovo trascorsa.</dd>
             <dt>Un programma terminato</dt>
-            <dd>Se <strong>Rileva un programma client terminato</strong> è selezionato (lo è per impostazione predefinita), un programma che si chiude o si blocca viene rilevato entro circa un secondo anziché dopo i tempi indicati sopra: l’asse che muoveva viene fermato subito, un avviso critico indica il programma e un avviso informativo segnala che è terminato. Se la montatura resta in inseguimento o in movimento, un avviso arriva anche sul telefono (con <strong>Guasti</strong> scelto), perché un altro programma che continua a chiamare impedirebbe che venga mai parcheggiata. Si legge solo il nome del programma, mai il suo percorso. La montatura resta connessa e una montatura lasciata in inseguimento viene comunque parcheggiata dopo il tempo indicato sopra. Un programma che non si può identificare, per esempio avviato come amministratore, resta affidato alle due regole.</dd>
+            <dd>Se <strong>Rileva un programma client terminato</strong> è selezionato (lo è per impostazione predefinita), un programma che si chiude o si blocca viene rilevato entro circa un secondo anziché dopo i tempi indicati sopra: l’asse che muoveva viene fermato subito, un avviso critico indica il programma e un avviso informativo segnala che è terminato. Se la montatura resta in inseguimento o in movimento, un avviso arriva anche sul telefono (con <strong>Guasti</strong> scelto), perché un altro programma che continua a chiamare impedirebbe che venga mai parcheggiata. Si legge solo il nome del programma, mai il suo percorso. Il programma esce poi dal conteggio accanto a <strong>Disconnetti</strong>, una volta concluso l’arresto del suo asse. Se altri sono connessi, la montatura resta connessa per loro. Se era l’ultimo, una montatura lasciata in inseguimento viene tenuta aperta e comunque parcheggiata dopo il tempo indicato sopra; se non c’è più nulla da attendere, viene chiusa, come dopo una disconnessione. Un parcheggio, un GoTo o una ricerca della posizione iniziale in corso viene lasciato finire prima che l’ultimo programma esca dal conteggio. Un programma che non si può identificare, per esempio avviato come amministratore, resta affidato alle due regole.</dd>
             <dt>Vedere che cosa sta facendo</dt>
             <dd>La barra sotto il nome della montatura dice che cosa sta aspettando il controllo, che cosa sta facendo mentre agisce («La sorveglianza sta parcheggiando la montatura», cosa che può richiedere alcuni minuti), o che cosa ha fatto e da quanto tempo. Il parcheggio va alla posizione scelta in <strong>Parcheggia in</strong>. La prima scelta, <strong>La posizione di parcheggio scelta</strong>, è quella scelta nella scheda Parcheggia, ma finché nessuna posizione è salvata viene invece fermato l’inseguimento. La Home salvata dalla configurazione guidata conta come posizione salvata. Scegliete <strong>Default</strong> per far parcheggiare lì la montatura senza salvarne una. Aspetta anche mentre un allineamento per deriva punta o misura, ma non mentre questo aspetta voi. Dopo aver parcheggiato, fermato l’inseguimento o un movimento, lo stato della montatura diventa ambra finché non leggete l’avviso nella pagina degli avvisi; un errore lo rende rosso. Ogni volta che si attiva, attende, avvisa o agisce, scrive nel log di sessione della montatura una riga che inizia con «Watchdog:», con il motivo. Mentre è attiva, la barra mostra uno scudo ambra con l’ora in cui agirà («parcheggia alle 20:27») o, finché un programma continua a chiamare, quanto silenzio attende. Lo stesso scudo compare sulla pulsantiera del telefono e accanto alla montatura nella pagina Panoramica, e negli ultimi minuti diventa rosso.</dd>
             <dt>Disattivato</dt>
-            <dd>Con la scheda disattivata o il tempo vuoto non si controlla nulla. Senza il controllo dei programmi, un programma che si blocca viene rilevato dalle due regole sopra, dopo i loro tempi e non subito.</dd>
+            <dd>Con la scheda disattivata o il tempo vuoto non si controlla nulla. Senza il controllo dei programmi, un programma che si blocca viene rilevato dalle due regole sopra, dopo i loro tempi e non subito, e resta contato finché Windows non lo abbandona, il che richiede alcuni minuti. Con la scheda disattivata, un programma terminato esce comunque subito dal conteggio.</dd>
         </dl>
     </section>
 
@@ -859,6 +865,8 @@
             <dd>Cinque PIN errati da un telefono lo bloccano per cinque minuti, e venti in un giorno per un giorno. La pagina Impostazioni elenca chi è bloccato; digita di nuovo lì il PIN e salva per farli rientrare.</dd>
             <dt>L’indirizzo</dt>
             <dd>Un telefono raggiunge il server tramite il suo indirizzo, come nel codice, tramite il nome di questo computer o il suo nome <code>.local</code>. Un nome assegnato dal router viene rifiutato.</dd>
+            <dt>N, S, E e W</dt>
+            <dd>Tieni premuto uno di questi pulsanti per muovere il telescopio verso nord, sud, est o ovest nel cielo. Vale da entrambi i lati del pilastro e in entrambi gli emisferi, e un pulsante mantiene il verso con cui è partito finché non lo rilasci. <strong>Inverti N/S</strong> e <strong>Inverti E/O</strong> scambiano una coppia, per un oculare che mostra l’immagine capovolta o speculare. Su una montatura altazimutale i pulsanti girano invece gli assi: N e S alzano e abbassano il telescopio, E e W lo ruotano.</dd>
         </dl>
     </section>
 
@@ -873,7 +881,7 @@
             <dt>Webhook</dt>
             <dd>Invia JSON a un tuo indirizzo: Home Assistant, Discord, Slack o un tuo programma. Con un segreto di firma ogni messaggio porta <code>X-GSMounts-Signature</code>.</dd>
             <dt>Cosa inviare</dt>
-            <dd>Scegli i gruppi per ogni canale. Un limite raggiunto è inviato su ogni canale finché non lo deselezioni (finché è disattivato compare un avviso), e ogni altro avviso critico va su tutti i canali attivi. Una ripetizione è trattenuta per i minuti scelti e poi inviata una volta con il numero. <strong>Invia test</strong> salva e prova un canale.</dd>
+            <dd>Scegli i gruppi per ogni canale. Un limite raggiunto è inviato su ogni canale finché non lo deselezioni (finché è disattivato compare un avviso), e ogni altro avviso critico va su tutti i canali attivi. Una ripetizione è trattenuta per i minuti scelti e poi inviata una volta con il numero. L'avviso che un programma è terminato lasciando la montatura in movimento non è trattenuto: parte subito, fino a tre volte in quei minuti. <strong>Invia test</strong> salva e prova un canale.</dd>
         </dl>
         <p>Password, token e l’indirizzo del webhook sono cifrati per il tuo account Windows e non sono nelle impostazioni esportate né nei pacchetti di supporto; reinseriscili su un altro computer. I messaggi in attesa si perdono al riavvio del server. Un canale che non riesce a inviare mostra un avviso tra le Notifiche. Finché la rete è assente, un avviso ancora aperto viene ritentato finché non arriva, e indica quando è accaduto. L’argomento ntfy è nelle impostazioni esportate, ma non nei pacchetti di assistenza né nel registro.</p>
     </section>
@@ -950,6 +958,8 @@
             <dt>Le pagine non si aprono</dt>
             <dd>Un altro programma può usare la porta web. Cambiare <code>kestrelPort</code> in
                 <code>settings.json</code> a server chiuso.</dd>
+            <dt>Una pagina dice di non essere più connessa</dt>
+            <dd>Il server si è chiuso, la rete è caduta o la pagina stessa si è guastata. La barra copre la pagina perché ciò che sta sotto è vecchio e i pulsanti non fanno nulla, <strong>Ferma</strong> compreso. La pagina si ricollega da sola quando può; altrimenti premi <strong>Ricarica</strong>. La perdita di una pagina non ferma la montatura: un puntamento, un parcheggio o l’inseguimento continuano. Per fermarla, ricarica la pagina, usane un’altra o spegni la montatura. La pulsantiera di un telefono mostra una propria fascia rossa mentre tenta di ricollegarsi.</dd>
         </dl>
     </section>
 </article>

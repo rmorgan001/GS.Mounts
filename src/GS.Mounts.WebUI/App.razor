@@ -34,6 +34,9 @@
 </head>
 <body>
     <Routes @rendermode="InteractiveServer" />
+    <GS.Mounts.WebUI.Layout.LostBar />
+    @* After the bar, which it looks for. *@
+    <script src="_content/GS.Mounts.WebUI/lost.js"></script>
     <script src="_framework/blazor.web.js"></script>
 </body>
 </html>

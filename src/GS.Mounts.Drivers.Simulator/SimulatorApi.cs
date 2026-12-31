@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.Runtime.InteropServices;
+using GS.Mounts.Abstractions.Com;
 using GS.Mounts.Api.Contracts;
 
 namespace GS.Mounts.Drivers.Simulator;
@@ -21,7 +22,8 @@ namespace GS.Mounts.Drivers.Simulator;
 /// <summary>Changes a simulated mount while it runs. The changes last until the slot's settings change.</summary>
 [ComVisible(true), Guid("2C260DF6-33CE-4AEC-B36D-14DCC711E9F1")]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(ISimulatorApi))]
-public sealed class SimulatorApi(SimulatorSettings settings, VirtualController? controller = null) : ISimulatorApi
+public sealed class SimulatorApi(SimulatorSettings settings, VirtualController? controller = null)
+    : DescribedObject, ISimulatorApi
 {
     private SimulatorFaults Faults => settings.Faults;
 

@@ -136,6 +136,7 @@
     private GS.Mounts.Abstractions.Monitoring.IMonitor? _monitor;
 
     // Null where the pages are served without them: nothing is hidden then.
+    private readonly PageLanguage _page = new();
     private ISettingsService? _settings;
 
     protected override void OnInitialized()
@@ -148,7 +149,7 @@
     }
 
     // What the menu hides may have changed: every open window follows a save at once.
-    private void Saved(object? sender, EventArgs e) => _ = InvokeAsync(StateHasChanged);
+    private void Saved(object? sender, EventArgs e) => _ = InvokeAsync(_page.Keeping(StateHasChanged));
 
     private readonly CancellationTokenSource _closed = new();
 

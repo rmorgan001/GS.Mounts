@@ -13,6 +13,7 @@
 }
 
 @code {
+    private readonly PageLanguage _page = new();
     private IAlertService? _alerts;
     private AlertSeverity? _worst;
 
@@ -32,13 +33,13 @@
 
     private AlertSeverity? Worst() => _alerts is null ? null : new AlertsViewModel(_alerts).Worst(Slot);
 
-    private void OnChanged(object? sender, EventArgs e) => _ = InvokeAsync(() =>
+    private void OnChanged(object? sender, EventArgs e) => _ = InvokeAsync(_page.Keeping(() =>
     {
         var now = Worst();
         if (now == _worst) return;
         _worst = now;
         StateHasChanged();
-    });
+    }));
 
     public void Dispose()
     {

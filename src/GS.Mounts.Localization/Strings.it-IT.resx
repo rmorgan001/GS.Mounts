@@ -287,12 +287,18 @@ Fermare le montature e uscire?</value></data>
   <data name="SetupPositionsDropped" xml:space="preserve"><value>Il salvataggio rimuove le posizioni di parcheggio e iniziale di questa montatura: erano state create per la montatura com’era configurata prima. Scegli di nuovo quella configurazione per conservarle.</value></data>
   <data name="ConfirmMountType" xml:space="preserve"><value>Cambiare il tipo di montatura? Con esso cambiano automaticamente altre impostazioni:</value></data>
   <data name="MountTypePositions" xml:space="preserve"><value>Le posizioni di parcheggio e iniziale vengono rimosse: erano state create per il tipo precedente.</value></data>
-  <data name="MountTypeLimits" xml:space="preserve"><value>Un limite che parcheggiava in una di esse ferma invece l’inseguimento. Il controllo dei client torna alla posizione di parcheggio scelta, e ferma l’inseguimento finché non ne è salvata una. Default resta: è calcolata per il nuovo tipo.</value></data>
+  <data name="MountTypeLimits" xml:space="preserve"><value>Un limite che parcheggiava in una di esse ferma invece l’inseguimento. Il controllo dei client torna alla posizione di parcheggio scelta, e ferma l’inseguimento finché non ne è salvata una. Default resta: è calcolata per la nuova configurazione.</value></data>
   <data name="MountTypeTravel" xml:space="preserve"><value>La corsa degli assi viene rimossa: i suoi valori erano stati creati per il tipo precedente.</value></data>
   <data name="MountTypeParked" xml:space="preserve"><value>La montatura non risulta più parcheggiata.</value></data>
   <data name="MountTypeNotSaved" xml:space="preserve"><value>Non viene salvato nulla finché non premi Salva. Scegli di nuovo il tipo precedente per ripristinare tutto.</value></data>
   <data name="ChangeMountType" xml:space="preserve"><value>Cambia tipo</value></data>
   <data name="HintChangeMountType" xml:space="preserve"><value>Usa il nuovo tipo di montatura, con queste modifiche</value></data>
+  <data name="ConfirmDriver" xml:space="preserve"><value>Cambiare il driver? Con esso cambiano automaticamente altre impostazioni:</value></data>
+  <data name="DriverPositions" xml:space="preserve"><value>Le posizioni di parcheggio e iniziale vengono rimosse: erano state create per il driver precedente.</value></data>
+  <data name="DriverTravel" xml:space="preserve"><value>La corsa degli assi viene rimossa: i suoi valori erano stati creati per il driver precedente.</value></data>
+  <data name="DriverNotSaved" xml:space="preserve"><value>Non viene salvato nulla finché non premi Salva. Scegli di nuovo il driver precedente per ripristinare tutto.</value></data>
+  <data name="ChangeDriver" xml:space="preserve"><value>Cambia driver</value></data>
+  <data name="HintChangeDriver" xml:space="preserve"><value>Usa il nuovo driver, con queste modifiche</value></data>
   <data name="AllowClientSite" xml:space="preserve"><value>Consenti alle applicazioni di cambiare il sito</value></data>
   <data name="SiteChangedBy" xml:space="preserve"><value>Sito cambiato da {0}; ora {1}</value></data>
   <data name="SitePushMatched" xml:space="preserve"><value>Sito cambiato da {0}; corrisponde al sito salvato {1}, che la montatura ora usa</value></data>
@@ -718,6 +724,10 @@ Fermare le montature e uscire?</value></data>
   <data name="FlipRunning" xml:space="preserve"><value>Ribaltamento in corso</value></data>
   <data name="PadHoldTip" xml:space="preserve"><value>Tenere premuto per muovere: {0}</value></data>
   <data name="PadClickTip" xml:space="preserve"><value>Fare clic per muovere: {0}; un altro clic ferma</value></data>
+  <data name="PadPastLimit" xml:space="preserve"><value>Limite superato: la montatura andrebbe ancora oltre</value></data>
+  <data name="PageLost" xml:space="preserve"><value>Questa pagina non è più connessa. Ciò che mostra è vecchio e i suoi pulsanti non fanno nulla, Ferma compreso.</value></data>
+  <data name="PageReload" xml:space="preserve"><value>Ricarica</value></data>
+  <data name="HintPageReload" xml:space="preserve"><value>Ricaricare questa pagina dal server</value></data>
   <data name="GuideHoldTip" xml:space="preserve"><value>Tenere premuto per inviare impulsi di guida: {0}</value></data>
   <data name="AbortTip" xml:space="preserve"><value>Ferma subito il movimento, senza conferma</value></data>
   <data name="Pad-up" xml:space="preserve"><value>su</value></data>
@@ -973,7 +983,7 @@ Fermare le montature e uscire?</value></data>
   <data name="SupportPackageMade" xml:space="preserve"><value>Pacchetto di assistenza scritto in {0}</value></data>
   <data name="SupportUnavailable" xml:space="preserve"><value>Non disponibile con i dati di assistenza o con tutte le montature simulate.</value></data>
   <data name="ShowDeveloperOptions" xml:space="preserve"><value>Mostra le opzioni sviluppatore</value></data>
-  <data name="HintDeveloperOptions" xml:space="preserve"><value>Mostra in questa scheda gli strumenti per lo sviluppatore: notifiche di prova, funzionamento su una copia dei dati di un utente e simulazione di tutte le montature. Nulla cambia finché non se ne usa uno.</value></data>
+  <data name="HintDeveloperOptions" xml:space="preserve"><value>Mostra in questa scheda gli strumenti per lo sviluppatore: notifiche di prova, funzionamento su una copia dei dati di un utente e simulazione di tutte le montature. Mostra anche il pulsante Test del meridiano nella pagina di una montatura simulata. Nulla cambia finché non se ne usa uno.</value></data>
   <data name="TestNotices" xml:space="preserve"><value>Crea notifiche di prova</value></data>
   <data name="HintTestNotices" xml:space="preserve"><value>Crea una notifica critica, un errore, un avvertimento e un messaggio in questa pagina, tutti del server, per provare come le notifiche compaiono e si chiudono. Ogni pressione aggiunge un altro messaggio in fondo alla pagina. Non è andato storto nulla quando compaiono.</value></data>
   <data name="Developer" xml:space="preserve"><value>Sviluppatore</value></data>
@@ -1978,7 +1988,7 @@ Fermare le montature e uscire?</value></data>
     <value>Nessun dato</value>
   </data>
   <data name="HcMountLink" xml:space="preserve">
-    <value>Computer</value>
+    <value>Collegamento montatura</value>
   </data>
   <data name="HcPhoneLink" xml:space="preserve">
     <value>Telefono</value>
@@ -2264,11 +2274,11 @@ Fermare le montature e uscire?</value></data>
   <data name="TourVoice" xml:space="preserve"><value>Voce delle visite</value></data>
   <data name="HintTourVoice" xml:space="preserve"><value>La voce installata che legge le visite ad alta voce. «Leggi ad alta voce» la usa su questo computer; «Predefinito» è la voce abituale del computer</value></data>
   <data name="TourPhoneHandStatusTitle" xml:space="preserve"><value>Cosa mostra il telefono</value></data>
-  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>Questa è la pagina propria del telefono. In alto a sinistra c’è il numero della montatura: toccalo per un elenco da 1 a 6 e cambiare montatura. Il pulsante Connetti / Disconnetti chiede prima conferma. Il pulsante a tre barre è il menu: Pagina iniziale, modello 3D, pagina Polare, Indicatori, Azioni e Impostazioni, dove ci sono i collegamenti del telefono e del computer e la modalità rossa per il buio. I messaggi, come la montatura non collegata, compaiono in una barra in basso quando ce n’è uno.</value></data>
+  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>Questa è la pagina propria del telefono. In alto a sinistra c’è il numero della montatura: toccalo per un elenco da 1 a 6 e cambiare montatura. Il pulsante Connetti / Disconnetti chiede prima conferma. Il pulsante a tre barre è il menu: Pagina iniziale, modello 3D, pagina Polare, Indicatori, Azioni e Impostazioni, dove ci sono le spie Telefono e Collegamento montatura e la modalità rossa per il buio. I messaggi, come la montatura non collegata, compaiono in una barra in basso quando ce n’è uno.</value></data>
   <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>Velocità</value></data>
   <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>Scegli a che velocità si muove la montatura prima di usare il tastierino. Sono le velocità impostate per questa montatura.</value></data>
   <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>Pulsantiera</value></data>
-  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>Tieni premuta una direzione per muovere la montatura e rilascia per fermarla. Funziona dopo che la montatura è stata connessa con il pulsante Connetti qui sopra.</value></data>
+  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>Tieni premuto N, S, E o W per muovere la montatura in quella direzione nel cielo, e rilascia per fermarla. Funziona dopo che la montatura è stata connessa con il pulsante Connetti qui sopra.</value></data>
   <data name="TourPhoneHandParkTitle" xml:space="preserve"><value>Parcheggia / Inseguimento</value></data>
   <data name="TourPhoneHandParkBody" xml:space="preserve"><value>Parcheggia, Togli dal parcheggio e Inseguimento chiedono prima conferma. Tieni premuto Parcheggia per un secondo, oppure toccalo per scegliere la posizione di parcheggio; una volta parcheggiata il pulsante diventa Togli dal parcheggio.</value></data>
   <data name="TourPhoneHandStopTitle" xml:space="preserve"><value>Ferma</value></data>
@@ -2820,7 +2830,7 @@ Fermare le montature e uscire?</value></data>
   <data name="HcActionAsk" xml:space="preserve"><value>{0}: {1}?</value></data>
   <data name="HintHcActions" xml:space="preserve"><value>Apri le azioni: GoTo, ricerca a spirale, flip, home, ReSync, info montatura e PEC</value></data>
   <data name="HcHome" xml:space="preserve"><value>Pagina iniziale</value></data>
-  <data name="HintHcSettings" xml:space="preserve"><value>Impostazioni: telefono e computer collegati alla montatura, e la modalità rossa</value></data>
+  <data name="HintHcSettings" xml:space="preserve"><value>Impostazioni: il collegamento del telefono, quello della montatura e la modalità rossa</value></data>
   <data name="PPecOn" xml:space="preserve"><value>PPEC attivo</value></data>
   <data name="PPecOff" xml:space="preserve"><value>PPEC spento</value></data>
   <data name="HcShowOnHome" xml:space="preserve"><value>Mostra nella pagina iniziale</value></data>
@@ -3052,7 +3062,7 @@ Fermare le montature e uscire?</value></data>
   <data name="PmHelpNeedsSpan" xml:space="preserve"><value>L’angolo orario dice quanto a est o a ovest del meridiano si trova un oggetto. Sincronizzare ben a est e ben a ovest.</value></data>
   <data name="PmHelpNeedsMeasurements" xml:space="preserve"><value>Centrare e sincronizzare altri oggetti. Un sync scartato non conta.</value></data>
   <data name="PmHelpNeedsPredictions" xml:space="preserve"><value>Ogni nuovo sync è prima confrontato con ciò che il modello prevedeva. Centrare con cura e sincronizzare in nuove zone. Se lo scarto resta grande, cercare una frizione lenta o un cavo che tira.</value></data>
-  <data name="PmHelpNeedsDrift" xml:space="preserve"><value>Fare un allineamento per deriva nella scheda Polar, dopo l’ultima regolazione polare. Il risultato deve concordare con quello del modello.</value></data>
+  <data name="PmHelpNeedsDrift" xml:space="preserve"><value>Fare un allineamento per deriva nella scheda Polare, dopo l’ultima regolazione polare. Il risultato deve concordare con quello del modello.</value></data>
   <data name="PmHelpNeedsSuspect" xml:space="preserve"><value>Qualcosa non torna più, e la scheda dice cosa. Centrare e sincronizzare due volte in punti diversi. Se la montatura è stata spostata, premere Nuova serie di sync.</value></data>
   <data name="PmHelpNeedsPierSides" xml:space="preserve"><value>Una montatura si comporta in modo diverso sui due lati del pilastro. Sincronizzare oggetti a est e a ovest del meridiano.</value></data>
   <data name="PmHelpNeedsDeclination" xml:space="preserve"><value>La declinazione dice quanto a nord o a sud si trova un oggetto. Sincronizzare vicino all’equatore e lontano da esso.</value></data>
@@ -3258,8 +3268,8 @@ Fermare le montature e uscire?</value></data>
   <data name="PmNeedsSmallAngles" xml:space="preserve"><value>Errore polare oltre 30′ — i valori sono approssimativi; usare prima l’orologio della stella polare o l’allineamento per deriva</value></data>
   <data name="PmHelpNeedsSmallAngles" xml:space="preserve"><value>Le equazioni del modello valgono per errori di qualche decina di primi. Avvicinare l’asse polare con l’orologio della stella polare o un allineamento per deriva, premere “Polo regolato” e sincronizzare di nuovo.</value></data>
   <data name="PmRefractionMissing" xml:space="preserve"><value>Non è stato possibile calcolare la rifrazione per {0} sincronizzazioni; sono state usate senza. Il registro di sessione dice perché.</value></data>
-  <data name="PmTurnPhoneOne" xml:space="preserve"><value>Per correggere, spostare l’asse polare verso {0}. Poi premere {1} nella scheda Points.</value></data>
-  <data name="PmTurnPhoneTwo" xml:space="preserve"><value>Per correggere, spostare l’asse polare verso {0} e {1}. Poi premere {2} nella scheda Points.</value></data>
+  <data name="PmTurnPhoneOne" xml:space="preserve"><value>Per correggere, spostare l’asse polare verso {0}. Poi premere {1} nella scheda Punti.</value></data>
+  <data name="PmTurnPhoneTwo" xml:space="preserve"><value>Per correggere, spostare l’asse polare verso {0} e {1}. Poi premere {2} nella scheda Punti.</value></data>
   <data name="PmHelpCrossCheck" xml:space="preserve"><value>La verifica confronta quanto velocemente deriva la stella, non in che verso, e con una sola stella controlla solo una parte dell’errore. L’accordo è un buon segno, non una prova.</value></data>
   <data name="DriftAdviceOvershotAzimuth" xml:space="preserve"><value>hai superato il punto: torna un poco indietro con la manopola dell’azimut</value></data>
   <data name="DriftAdviceOvershotAltitude" xml:space="preserve"><value>hai superato il punto: torna un poco indietro con la manopola dell’altezza</value></data>
@@ -3396,6 +3406,8 @@ Fermare le montature e uscire?</value></data>
   <data name="GoToReasonShortest" xml:space="preserve"><value>la via più breve, come scelto nella pagina Impostazioni</value></data>
   <data name="GoToReasonGuard" xml:space="preserve"><value>l’altro lato raggiungerebbe troppo presto il limite del meridiano</value></data>
   <data name="GoToTurnsOver" xml:space="preserve"><value>il telescopio passerà dall’altro lato della montatura (un’inversione al meridiano): {0}</value></data>
+  <data name="GoToRaRange" xml:space="preserve"><value>L’ascensione retta deve essere un numero da 0 a 24 ore</value></data>
+  <data name="GoToDecRange" xml:space="preserve"><value>La declinazione deve essere un numero da -90 a 90 gradi</value></data>
   <data name="MeridianTest" xml:space="preserve"><value>Test del meridiano</value></data>
   <data name="HintMeridianTest" xml:space="preserve"><value>Comunica al simulatore che si trova in una posizione di parcheggio di prova, così la sua posizione vi salta subito; attiva l’inseguimento; e compila la finestra GoTo con un bersaglio appena a est del meridiano, dove premi tu stesso «Punta».</value></data>
   <data name="MeridianTestParkWest" xml:space="preserve"><value>Partenza da un parcheggio sul lato ovest del pilastro, contrappeso quasi orizzontale</value></data>

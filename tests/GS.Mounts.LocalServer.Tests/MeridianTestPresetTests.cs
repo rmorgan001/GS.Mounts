@@ -22,6 +22,7 @@ using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
 using GS.Mounts.Drivers.Simulator;
+using GS.Mounts.LocalServer.Hosting;
 using GS.Mounts.LocalServer.Sessions;
 using GS.Mounts.LocalServer.Web;
 using GS.Mounts.WebUI.Pages;
@@ -101,9 +102,16 @@ public sealed class MeridianTestPresetTests : IDisposable
         [.. _h.Monitor.Records.Where(r => r.Method is "MeridianTest" or "GotoSideSettings")
             .Select(r => (r.Method, r.Message))];
 
-    private static async Task<bool> ButtonOf(MountDashboardViewModel view)
+    // The card as it is drawn, with the developer options on the settings page ticked or not.
+    private static async Task<bool> ButtonOf(MountDashboardViewModel view, bool developer = true)
     {
-        await using var services = new ServiceCollection().AddLogging().AddLocalization().BuildServiceProvider();
+        var choices = Directory.CreateTempSubdirectory("gs-mounts-developer").FullName;
+        var support = new SupportTools(null, "", null, false, _ => { }, new SupportChoices(choices))
+        {
+            ShowDeveloperOptions = developer
+        };
+        await using var services = new ServiceCollection().AddLogging().AddLocalization()
+            .AddSingleton<ISupport>(support).BuildServiceProvider();
         using var page = new TestRenderer(services);
         await page.Show(builder =>
         {
@@ -116,8 +124,16 @@ public sealed class MeridianTestPresetTests : IDisposable
         var elements = (await page.Read()).Elements;
         page.Failures.ShouldBeEmpty();
         elements.ShouldContain(element => element.Is("re-sync"));
+        Directory.Delete(choices, true);
         return elements.Any(element => element.Is("meridian-test"));
     }
+
+    // A testing aid, not something for every user of the Simulator.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task The_button_shows_only_with_the_developer_options_on(bool developer) =>
+        (await ButtonOf(Connected(), developer)).ShouldBe(developer);
 
     [Fact]
     public async Task The_button_is_offered_on_a_Simulator_slot_and_on_no_other()

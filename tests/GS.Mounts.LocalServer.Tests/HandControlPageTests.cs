@@ -1141,6 +1141,33 @@ public sealed class HandControlPageTests : IDisposable
     // ---- At a limit (the earlier review's 6) -----------------------------------------------------------------
 
     [Theory]
+    [InlineData(1, false, "n")]
+    [InlineData(-1, false, "s")]
+    [InlineData(1, true, "s")]
+    public async Task Past_a_limit_the_north_or_south_button_that_goes_further_is_greyed(
+        int sign, bool reversed, string greyed)
+    {
+        Connect();
+        if (reversed) _script.Stored["gs-hc-rev-ns"] = "1";
+        // The mount says that axis 2 may not go this way.
+        _panel.Instead[nameof(IMountPanel.Read)] = _ =>
+        {
+            var state = Real.Read();
+            return state.Snapshot is null ? state : state with { PastLimit = new(false, false, sign > 0, sign < 0) };
+        };
+        await Open<HcMount>();
+        await Until(all => all.Any(e => e["data-axis"] == "1" && !e.Attributes.ContainsKey("disabled")), "the pad");
+
+        var drawn = await Elements();
+        var north = drawn.Single(e => e["data-axis"] == "2" && e["data-sign"] == "1");
+        var south = drawn.Single(e => e["data-axis"] == "2" && e["data-sign"] == "-1");
+
+        (greyed == "n" ? north : south).Is("hc-blocked").ShouldBeTrue();
+        (greyed == "n" ? north : south).Attributes.ShouldContainKey("disabled");
+        (greyed == "n" ? south : north).Attributes.ShouldNotContainKey("disabled");
+    }
+
+    [Theory]
     [InlineData(1, false, "w")]
     [InlineData(-1, false, "e")]
     [InlineData(1, true, "e")]

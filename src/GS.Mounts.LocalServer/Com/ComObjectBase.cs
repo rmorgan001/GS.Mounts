@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.Globalization;
+using GS.Mounts.Abstractions.Com;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Core.Pointing;
 using GS.Mounts.LocalServer.Sessions;
@@ -24,7 +25,7 @@ namespace GS.Mounts.LocalServer.Com;
 /// The base of every served object (ported from GSServer ObjectBase): counted while alive, identified by an
 /// instance id, and released from its slot when COM and the collector have finished with it.
 /// </summary>
-public abstract class ComObjectBase
+public abstract class ComObjectBase : DescribedObject
 {
     private readonly ComContext _context;
     // By which the log knows who asked: the kind of client and its number.
@@ -90,19 +91,26 @@ public abstract class ComObjectBase
     }
 
     // The program calling is looked up on a client's first call only; a failure leaves the call alone.
-    private void NameCaller(ConnectionRegistry clients)
+    private void NameCaller(ConnectionRegistry clients) => clients.SetIdentity(InstanceId, CallingProgram());
+
+    private ProcessIdentity? _program;
+    private volatile bool _programSought;
+
+    // The program calling, looked up once for this object, or null if it cannot be told. Only on a call's own thread.
+    private protected ProcessIdentity? CallingProgram()
     {
-        ProcessIdentity? identity = null;
+        if (_programSought) return _program;
         try
         {
             int? pid = _context.CallerPid is { } read ? read() : ClientProcesses.TryGetCallerPid(out var found) ? found : null;
-            if (pid is { } id && _context.Processes is { } table) identity = table.Identify(id);
+            if (pid is { } id && _context.Processes is { } table) _program = table.Identify(id);
         }
         catch (Exception)
         {
             // Treated as not readable.
         }
-        clients.SetIdentity(InstanceId, identity);
+        _programSought = true;
+        return _program;
     }
 
     // Before the member does its work.

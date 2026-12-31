@@ -1088,6 +1088,98 @@ public sealed class MountImportTests : IDisposable
         Should.Throw<SettingsException>(() => import.Undo(preview)).Message.ShouldContain("changed since");
 
         _settings.GetSlot(1).Limits.ShouldBe(new LimitSettings(30, 1, 1));
+        _log.ShouldContain(line => line.Contains("Undo of the import") && line.Contains("refused"));
+    }
+
+    // Whether the mount is parked is the mount's own: parking and unparking are no change to what was imported.
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void Undoing_an_import_leaves_the_mount_parked_or_not_as_it_is(bool parkedAtImport, bool parkedAtUndo)
+    {
+        Target();
+        var roof = Source().Park.Positions.Single();
+        var shed = new ParkPosition("Shed", new AxisPosition(1, 2));
+        Change(2, s => s with { Park = s.Park with { Positions = [roof, shed] } });
+        Change(1, s => s with { Park = new ParkSettings { Positions = [roof], Name = "Roof", AtPark = parkedAtImport } });
+        var (import, preview) = Applied(ImportGroup.Park);
+        Change(1, s => s with { Park = s.Park with { AtPark = parkedAtUndo } });
+
+        import.Undo(preview);
+
+        var park = _settings.GetSlot(1).Park;
+        park.Positions.ShouldBe([roof]);
+        park.AtPark.ShouldBe(parkedAtUndo);
+    }
+
+    // Another connection is another mount to the save, which drops the parked mark. The mount has not moved.
+    [Fact]
+    public void Undoing_an_import_brings_back_the_parked_mark_that_the_import_removed()
+    {
+        Target();
+        Change(1, s => s with { Park = s.Park with { AtPark = true } });
+        Source();
+        var (import, preview) = Applied(ImportGroup.Connection);
+        _settings.GetSlot(1).Park.AtPark.ShouldBeFalse("the import forgets the park");
+
+        import.Undo(preview);
+
+        _settings.GetSlot(1).Park.AtPark.ShouldBeTrue();
+    }
+
+    // The undo would choose another park position, which a parked mount cannot have: it says so, and works after.
+    [Fact]
+    public void Undoing_a_park_position_asks_a_parked_mount_to_unpark_first()
+    {
+        Target();
+        Source();
+        var (import, preview) = Applied(ImportGroup.Park);
+        Change(1, s => s with { Park = s.Park with { AtPark = true } });
+
+        Should.Throw<SettingsException>(() => import.Undo(preview)).Message.ShouldContain("Unpark");
+        _settings.GetSlot(1).Park.Name.ShouldBe("Roof");
+
+        Change(1, s => s with { Park = s.Park with { AtPark = false } });
+        import.Undo(preview);
+
+        _settings.GetSlot(1).Park.Positions.ShouldBeEmpty();
+    }
+
+    // A limit or the watchdog that parks the mount saves the position it parks at as the chosen one.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_park_made_by_a_limit_or_the_watchdog_does_not_stop_the_undo(bool atLimit)
+    {
+        Target();
+        Source();
+        Change(1, s => s with
+        {
+            Park = new ParkSettings { Positions = [new ParkPosition("Own", new AxisPosition(5, 6))], Name = "Own" },
+            LimitActions = atLimit
+                ? new LimitActionSettings { Meridian = LimitAction.Park, MeridianPark = "Default" }
+                : new LimitActionSettings(),
+            Watchdog = atLimit ? new WatchdogSettings() : new WatchdogSettings { On = true, ParkName = "Default" }
+        });
+        var (import, preview) = Applied(ImportGroup.Park);
+        // As such a park is saved, under the stored name of Default, and the mount then unparked.
+        Change(1, s => s with { Park = s.Park with { Name = null } });
+
+        import.Undo(preview);
+
+        _settings.GetSlot(1).Park.Name.ShouldBe("Own");
+    }
+
+    [Fact]
+    public void Another_park_position_chosen_since_an_import_stops_its_undo()
+    {
+        Target();
+        Source();
+        var (import, preview) = Applied(ImportGroup.Park);
+        // Default, chosen by hand: no limit and no watchdog parks there.
+        Change(1, s => s with { Park = s.Park with { Name = null } });
+
+        Should.Throw<SettingsException>(() => import.Undo(preview)).Message.ShouldContain("changed since");
     }
 
     [Fact]

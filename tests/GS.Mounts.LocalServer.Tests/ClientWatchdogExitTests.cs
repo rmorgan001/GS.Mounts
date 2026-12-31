@@ -34,7 +34,7 @@ public sealed class ClientWatchdogExitTests : IDisposable
     {
         var identity = new ProcessIdentity(pid, name, 777);
         _r.Processes.Add(identity);
-        _r.Clients.Add(client);
+        _r.Clients.Add(client, identity);
         _r.Call(client);
         _r.Clients.SetIdentity(client, identity);
         return identity;
@@ -124,17 +124,81 @@ public sealed class ClientWatchdogExitTests : IDisposable
         _r.Target.Calls.ShouldContain("park");
     }
 
-    [Fact]
-    public void An_exit_does_not_disconnect_or_close_the_mount()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void An_exited_program_is_released_with_the_card_on_or_off_and_the_mount_is_not_stopped(bool on)
     {
+        _r.Settings = new WatchdogSettings { On = on };
+        Client(7);
+        Client(8, pid: 99, name: "PHD2");
+        _r.Target.Tracking = true;
+        // The other program keeps the mount open, so a GoTo on its way is no reason to wait.
+        _r.Target.Finishing = true;
+
+        _r.Processes.Exit(4321);
+        _r.Pass(1);
+
+        _r.Target.Released.ShouldBe([7L]);
+        _r.Target.Calls.ShouldNotContain("stop tracking");
+    }
+
+    // Releasing the last client closes the mount, which would cut off a park or a GoTo that the program started.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_last_program_is_not_released_while_a_park_or_goto_is_on_its_way(bool on)
+    {
+        _r.Settings = new WatchdogSettings { On = on };
+        Client(7);
+        _r.Target.Finishing = true;
+
+        _r.Processes.Exit(4321);
+        _r.Pass(3);
+        _r.Target.Released.ShouldBeEmpty();
+        _r.Target.Finishing = false;
+        _r.Pass(1);
+
+        _r.Target.Released.ShouldBe([7L]);
+    }
+
+    [Fact]
+    public void An_exited_program_is_not_released_while_its_axis_is_still_being_stopped()
+    {
+        var stopped = new TaskCompletionSource<bool>();
+        _r.Target.OnStopAxis = _ => stopped.Task;
+        Client(7);
+        Moves(7);
+
+        _r.Processes.Exit(4321);
+        _r.Pass(1);
+        // The stop is sent, so the axis reads as no longer moving, and is yet to be confirmed.
+        _r.Target.Rates[0] = 0;
+        _r.Pass(3);
+        _r.Target.Released.ShouldBeEmpty();
+        stopped.SetResult(true);
+        SessionHarness.Until(() =>
+        {
+            _r.Pass(1);
+            return _r.Target.Released.Count > 0;
+        }, "the client to be released once the stop is done");
+
+        _r.Target.Released.ShouldBe([7L]);
+    }
+
+    // The last client, and nothing for the gone rule to do: dropping it closes the mount, which is then not tracking.
+    [Fact]
+    public void An_exit_that_will_close_the_mount_leaves_no_warning_of_one_left_tracking()
+    {
+        _r.Settings = new WatchdogSettings { On = true, GoneMinutes = null };
         Client(7);
         _r.Target.Tracking = true;
 
         _r.Processes.Exit(4321);
         _r.Pass(1);
 
-        _r.Clients.Contains(7).ShouldBeTrue();
-        _r.Target.Calls.ShouldNotContain("stop tracking");
+        Exited.ShouldHaveSingleItem();
+        LeftGoing.ShouldBeEmpty();
     }
 
     // The one case Rule 2 cannot see: the program that was doing the work is gone and another goes on calling.
@@ -339,11 +403,12 @@ public sealed class ClientWatchdogExitTests : IDisposable
         LeftGoing.ShouldBeEmpty();
     }
 
-    // The first object released leaves the mount open for the second, still tracking: that is not the mount closing.
+    // Windows releases one, and the watchdog finds the other: both are dropped, the mount closes, and there is nothing
+    // to warn of.
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void A_program_with_two_clients_is_told_of_once_while_the_mount_tracks_on_for_the_second(bool acted)
+    public void A_program_with_two_clients_has_the_other_released_when_Windows_gives_up_one(bool acted)
     {
         TwoClientsOfOneProgramAndNothingForTheGoneRuleToDo(acted);
 
@@ -351,17 +416,9 @@ public sealed class ClientWatchdogExitTests : IDisposable
         Lose(7);
         _r.Pass(1);
 
+        _r.Target.Released.ShouldContain(9);
         Exited.ShouldHaveSingleItem().Count.ShouldBe(1);
-        var warning = LeftGoing.ShouldHaveSingleItem();
-        warning.Message.ShouldContain("NINA exited and the mount is still tracking");
-        warning.Message.ShouldNotContain("another program");
-
-        // The second is released at last, and further checks follow: nothing more is said.
-        Lose(9);
-        _r.Pass(3);
-
-        Exited.ShouldHaveSingleItem().Count.ShouldBe(1);
-        LeftGoing.ShouldHaveSingleItem().Count.ShouldBe(1);
+        LeftGoing.ShouldBeEmpty();
     }
 
     // Windows releases both at once: when the last goes the session closes the mount, and there is nothing to warn of.
@@ -379,25 +436,6 @@ public sealed class ClientWatchdogExitTests : IDisposable
 
         Exited.ShouldHaveSingleItem().Count.ShouldBe(1);
         LeftGoing.ShouldBeEmpty();
-    }
-
-    // Of three, the second released is not the last either: the warning is still owed, and is given once.
-    [Fact]
-    public void A_program_with_three_clients_is_told_of_once_while_the_mount_tracks_on_for_the_third()
-    {
-        TwoClientsOfOneProgramAndNothingForTheGoneRuleToDo(acted: false);
-        Client(11);
-
-        _r.Processes.Exit(4321);
-        Lose(7);
-        Lose(9);
-        LeftGoing.ShouldBeEmpty();
-        _r.Pass(1);
-        Lose(11);
-        _r.Pass(3);
-
-        Exited.ShouldHaveSingleItem().Count.ShouldBe(1);
-        LeftGoing.ShouldHaveSingleItem().Count.ShouldBe(1);
     }
 
     // The first released was moving an axis, which is being stopped, and nothing tracks: the mount is not left going,
@@ -677,6 +715,7 @@ public sealed class ClientWatchdogExitTests : IDisposable
 
         Exited.ShouldBeEmpty();
         _r.Processes.IsRunningCalls.ShouldBe(0);
+        _r.Target.Released.ShouldBeEmpty();
     }
 
     [Fact]

@@ -103,6 +103,14 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
 
     public string TargetDeclination { get; set; } = "";
 
+    /// <summary>
+    /// The key of the words for what is wrong with a target as typed, by its box; null when both can be used.
+    /// </summary>
+    public static string? TargetFault(string rightAscension, string declination) =>
+        !Within(rightAscension, RightAscensionBox, out _) ? "GoToRaRange"
+        : !Within(declination, DeclinationBox, out _) ? "GoToDecRange"
+        : null;
+
     /// <summary>The park positions to choose from: Default first, then the mount's saved ones.</summary>
     public IReadOnlyList<ParkChoice> ParkChoices =>
         DefaultPark.Choices(State.Parking?.Positions ?? [], State.UsualPark);
@@ -704,6 +712,9 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     /// <summary>The up and down buttons move axis 2 the other way.</summary>
     public bool FlipNorthSouth { get; set; }
 
+    /// <summary>The buttons are the phone's, marked N, S, E and W: they go where those are on the sky.</summary>
+    public bool LettersFollowSky { get; set; }
+
     /// <summary>
     /// A click starts a direction button's move and the next click, on any of them, stops it, as GSServer's
     /// One Click Start.
@@ -767,14 +778,30 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     /// </summary>
     public bool KeysDisabled => State is { Choices.DisableKeysOnGoTo: true, Snapshot.Slew: not (SlewState.None or SlewState.Settling or SlewState.MoveAxis) };
 
+    /// <summary>This button would go further past a limit already passed: it is greyed, and starts nothing.</summary>
+    public bool GoesPastLimit(IReadOnlyList<(Axis Axis, int Sign)> moves) =>
+        Turned(moves).Any(m => State.PastLimit.Has(m.Axis, m.Sign));
+
+    /// <summary>A greyed button has gone down: nothing starts, but a move that a click left going ends.</summary>
+    public Task PressGreyed() => OneClick && Unlatch() is { } moving ? StopMoves(moving) : Task.CompletedTask;
+
+    // The buttons' signs as the two Flip boxes of the setup turn them, and as the sky does where the buttons go by it:
+    // from the state the page is showing, so that a press does what the page's greying says it will.
+    private (Axis Axis, int Sign)[] Turned(IReadOnlyList<(Axis Axis, int Sign)> moves)
+    {
+        var sky = LettersFollowSky ? State.Sky : default;
+        return
+        [
+            .. moves.Select(m => (m.Axis, sky.Turn(m.Axis,
+                (m.Axis == Axis.Axis1 ? FlipEastWest : FlipNorthSouth) ? -m.Sign : m.Sign)))
+        ];
+    }
+
     /// <summary>A direction button of the pad has gone down.</summary>
     public Task Press(IReadOnlyList<(Axis Axis, int Sign)> moves)
     {
         if (KeysDisabled) return Task.CompletedTask;
-        (Axis Axis, int Sign)[] turned =
-        [
-            .. moves.Select(m => (m.Axis, (m.Axis == Axis.Axis1 ? FlipEastWest : FlipNorthSouth) ? -m.Sign : m.Sign))
-        ];
+        var turned = Turned(moves);
         if (!OneClick)
         {
             _panel.Announce(Direction(moves));
@@ -1192,10 +1219,19 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         TaskScheduler.Default);
 
     private EquatorialCoordinates Target() => new(
-        Number(TargetRightAscension, "Right ascension"), Number(TargetDeclination, "Declination"));
+        Number(TargetRightAscension, "Right ascension", RightAscensionBox),
+        Number(TargetDeclination, "Declination", DeclinationBox));
 
-    private static double Number(string text, string name) =>
-        TryNumber(text, out var value) ? value : throw new FormatException($"{name} must be a number");
+    // What each box of a target may hold.
+    private static readonly (double Least, double Most) RightAscensionBox = (0, 24), DeclinationBox = (-90, 90);
+
+    private static double Number(string text, string name, (double Least, double Most) box) =>
+        Within(text, box, out var value)
+            ? value
+            : throw new FormatException($"{name} must be a number from {box.Least} to {box.Most}");
+
+    private static bool Within(string text, (double Least, double Most) box, out double value) =>
+        TryNumber(text, out value) && value >= box.Least && value <= box.Most;
 
     private static bool TryNumber(string text, out double value) =>
         CoordinateText.TryParseNumber(text, CultureInfo.CurrentCulture, out value);

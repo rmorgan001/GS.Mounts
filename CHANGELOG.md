@@ -8,18 +8,55 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+## [0.1.17] - 2026-12-31
+
 ### Added
 
 - **Messages at the bottom of a page close by themselves:** one that says something was done, or why it was not, now goes after 15 seconds, or the time set under **Close messages after (seconds)**, on a mount's **Setup** page under Notices for that mount's pages, and under **Settings** for the other pages; 0 keeps them until closed. A message that goes by itself leaves its notice unread. Messages about something still wrong, questions, and messages naming a file you need stay until closed.
 
 ### Changed
 
+- **Phone:** **N**, **S**, **E** and **W** now go that way on the sky, on either side of the pier and in either
+  hemisphere. Before, each turned its axis one fixed way. **If you turned on Reverse N/S or Reverse E/W to make up for
+  that, turn it off.** An altazimuth mount's buttons, and the arrows on the mount's page, turn the axes as before.
+  With tracking on, the slowest rate is slower than the sky turns, so at that rate **W** still drifts slightly east.
+- **Meridian test is a developer tool:** the button on a simulated mount's **Actions** card now shows only with
+  **Show developer options** ticked under **Settings**. Open the mount's page again after ticking it.
+- **Phone:** the line that read **Desktop** now reads **Mount link**. It shows the server's link to the mount, which the
+  phone's own connection keeps up, not whether a page at the desk is connected.
 - **The notice badge counts what you are looking at:** on a mount's pages and pop-out windows it counts that mount's unread notices, at every level, and opens that mount's tab of the **Notices** page; on the Notices page it follows the tab you choose; on the other pages it counts them all, as before. The ticks under **Notices** on a mount's **Setup** page now choose only which messages pop up in the corner of that mount's pages, and the tick for Information, which never pops up, is gone. So another mount's notices are no longer counted on a mount's pages; a critical one still pops up there while Critical is ticked.
+- **The Park button says when the mount is parked:** on the Actions card it reads **Parked** while the mount is parked, and **Park** when it is not.
 
 ### Fixed
 
+- **Phone alerts that repeat:** a one-off warning sent again said "still happening" though nothing was, and gave the
+  time of the first without its day. It now says how many times and since when, with the date if that was another day.
+  The warning that a program has ended and left the mount going is also no longer held for the minutes before a repeat,
+  which kept a second program's warning from the phone: it is sent at once, up to three times within those minutes.
+- **Help and tab names:** the start of the help said that the Simulator was the only mount driver; it now names
+  SkyWatcher too. Some texts called the **Polar**, **Points** and **Snap** tabs by another name than the page does,
+  mostly in German.
+- **Changing the driver removed saved park positions without asking:** as with the simulator changed for a real
+  mount. The **Setup** page now asks first, as for the mount type, names the positions that will go, and says when
+  the mount will no longer be marked parked.
+- **Undo import after the mount has parked:** it was refused with "settings have been changed since this import",
+  though only the mount had parked. Parking and unparking no longer count as a change, nor does a park made by a limit
+  or the watchdog, and an undo leaves the mount parked or not as it is (a parked mark that the import itself removed
+  comes back). If the undo would change a parked mount's park position, it asks you to unpark first.
+- **A question is in front of the setup wizard's guide card:** in a small window the card lay over **Discard** and
+  **Cancel** after the wizard's own **Cancel**. The offer of a tour keeps under questions the same way.
+- **A mount could be moved past its limits step by step:** a limit stopped a move, but the next press of the same arrow, or the next `MoveAxis` from a program, was accepted and took the mount a little further. Once a limit is passed, a move that would go further is now refused: the arrow is greyed on the mount's page, in the hand control window and on the phone, and a program gets an error that names the limit. Moving back stays free.
+- **A program that was ended by force stayed counted:** Windows gives up such a program only after several minutes, and until then **Disconnect** left the mount connected and the setup wizard would not open. A program that has ended now leaves the count within about a second, with the watchdog card on or off, and the mount's log has a "was lost" line for each. Where it was the last one connected, a park, GoTo or find home that is under way is let finish first. A mount that was tracking for it is still parked by the watchdog after its time. With the card on and **Notice a client program that has exited** unticked, it stays counted as before.
+- **A page that was no longer connected looked like a working one:** after a page failed or lost the server, its readings stood still and **Stop** did nothing, with nothing to say so. A bar now covers such a page and says so, with a button to load it again. A page joins again by itself where it can.
 - **A Stop as a limit park begins:** if Stop came just as a limit was about to park the mount, the mount did not park, as it should not, but a critical notice and the voice still said it was parking, and the limit's park position stayed chosen, so that the next **Park** went there. Now nothing says that it parks, and the park position you had chosen is put back.
 - **Lowest altitude, the help and the tooltip:** they said that motion going below it is stopped. A GoTo or a park that is under way is not watched, and its path can pass below the lowest altitude on the way; they now say so. The mount behaves as before.
+- **Day theme:** the page behind the cards stayed nearly black on every page, so in **Day** dark text, such as the help's, could not be read, and a page colour of your own was not used. The phone hand control stays dark, as before.
+- **Tour cards in a small window:** in a window as narrow as a phone's, or low and wide, a tour's card could sit right on top of the field it was speaking of. It now finds room beside, above or below the field, and where there is none it covers as little as it can.
+- **A notice arriving, with the pages in another language:** the menu's word for **Notices**, and other words about notices, could turn into English when a new notice arrived. They now stay in the page's language.
+- **GoTo dialog:** a right ascension or declination out of range, or not a number, gave a programmer's message in English. The dialog now says in your language which box is wrong and what it takes, as you type, and **Slew**, **Sync** and **Cancel** stay put while the line above them changes. A notice of a refused command no longer begins with the program's own name for the fault.
+- **A pop-up opening at an unlucky moment:** if **GoTo** was pressed just after something on the page had changed, the page's buttons could stop working until it was loaded again. The same could happen as an auto home ended.
+- **Setup wizard, run again on a mount already set up:** **Finish** set both guide rates to 0.5×, whatever they were; it now keeps them, and a rate of 0.5× shows as 50 %, not 49.9991 %. The first step showed **Another model** although one had been chosen; it now names the model of the mount's 3D drawing, as the summary does.
+- **The mount API from PowerShell:** `GS.Mount1.MountApi` to `GS.Mount6.MountApi` could be created, but every call failed with **Type library is not registered**. Properties and methods now work from PowerShell, as they already did from VBScript, and so does the telescope's **SupportedActions**. Nothing new is registered: a file, `GS.Mounts.Api.tlb`, is installed beside the program.
 
 ## [0.1.16] - 2026-12-30
 

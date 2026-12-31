@@ -228,16 +228,17 @@ public sealed partial class AlertService : IAlertService, IDisposable
     {
         var dropped = entry is { Type: MonitorType.Warning, Method: DroppedBy };
         if ((entry.Type != MonitorType.Error && !dropped) || entry.Method == LogMethod) return;
+        var message = RefusalName().Replace(entry.Message, "");
         // Numbers differ from one occurrence to the next, as a request's does.
-        var key = Key(AlertCatalog.Log(entry.Slot, entry.Method ?? "", Numbers().Replace(entry.Message, "#")));
+        var key = Key(AlertCatalog.Log(entry.Slot, entry.Method ?? "", Numbers().Replace(message, "#")));
         int? slot = entry.Slot == 0 ? null : entry.Slot;
         // Logged already, so only held.
         lock (_gate)
         {
             var now = _time.GetUtcNow().UtcDateTime;
-            var gone = DropPageReport(slot, entry.Message, now);
+            var gone = DropPageReport(slot, message, now);
             Stands(gone, Hold(
-                key, dropped ? AlertSeverity.Warning : AlertSeverity.Error, slot, "Log", entry.Message, entry.Method,
+                key, dropped ? AlertSeverity.Warning : AlertSeverity.Error, slot, "Log", message, entry.Method,
                 now, lasting: false, quiet: false).Alert.Id);
         }
         Announce();
@@ -597,4 +598,9 @@ public sealed partial class AlertService : IAlertService, IDisposable
 
     [GeneratedRegex(@"\d+")]
     private static partial Regex Numbers();
+
+    // A refusal is logged with the exception's name, which tells whoever was refused nothing. Other faults keep theirs.
+    [GeneratedRegex("^(SlewException|InvalidOperationException|RangeException|FormatException|ArgumentException"
+                    + "|ArgumentOutOfRangeException|NotSupportedException): ")]
+    private static partial Regex RefusalName();
 }

@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.Runtime.InteropServices;
+using GS.Mounts.Abstractions.Com;
 using GS.Mounts.Abstractions.Link;
 using GS.Mounts.Api.Contracts;
 using GS.Mounts.Core.Domain;
@@ -24,7 +25,7 @@ namespace GS.Mounts.LocalServer.Com;
 [ComVisible(true), Guid(ComIds.ApiCapabilities)]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(IMountApiCapabilities))]
 public sealed class ApiCapabilities(MountCapabilities can, int alignmentMode, bool hasHomeSensor)
-    : IMountApiCapabilities
+    : DescribedObject, IMountApiCapabilities
 {
     public int AlignmentMode => alignmentMode;
     public bool HasHomeSensor => hasHomeSensor;
@@ -50,7 +51,7 @@ public sealed class ApiCapabilities(MountCapabilities can, int alignmentMode, bo
 
 [ComVisible(true), Guid(ComIds.ApiSnapshot)]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(IMountApiSnapshot))]
-public sealed class ApiSnapshot(MountSnapshot state) : IMountApiSnapshot
+public sealed class ApiSnapshot(MountSnapshot state) : DescribedObject, IMountApiSnapshot
 {
     public int Version => unchecked((int)state.Version);
     public DateTime SampleUtc => state.SampleUtc;
@@ -79,7 +80,7 @@ public sealed class ApiSnapshot(MountSnapshot state) : IMountApiSnapshot
 
 [ComVisible(true), Guid(ComIds.ApiPositions)]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(IMountApiPositions))]
-public sealed class ApiPositions(MountSnapshot state) : IMountApiPositions
+public sealed class ApiPositions(MountSnapshot state) : DescribedObject, IMountApiPositions
 {
     public DateTime SampleUtc => state.SampleUtc;
     public double SampleUncertaintyMs => state.SampleUncertaintyMs;
@@ -89,7 +90,7 @@ public sealed class ApiPositions(MountSnapshot state) : IMountApiPositions
 
 [ComVisible(true), Guid(ComIds.ApiGotoSide)]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(IMountApiGotoSide))]
-public sealed class ApiGotoSide(SlewPreview preview, bool german) : IMountApiGotoSide
+public sealed class ApiGotoSide(SlewPreview preview, bool german) : DescribedObject, IMountApiGotoSide
 {
     public int Side => (int)preview.Side;
     // Only a German mount has a side chosen for it.
@@ -100,7 +101,7 @@ public sealed class ApiGotoSide(SlewPreview preview, bool german) : IMountApiGot
 
 [ComVisible(true), Guid(ComIds.ApiLaneStatistics)]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(IMountApiLaneStatistics))]
-public sealed class ApiLaneStatistics(LaneStatistics lane) : IMountApiLaneStatistics
+public sealed class ApiLaneStatistics(LaneStatistics lane) : DescribedObject, IMountApiLaneStatistics
 {
     public double AverageQueueWaitMs => lane.AverageQueueWait.TotalMilliseconds;
     public double MaximumQueueWaitMs => lane.MaximumQueueWait.TotalMilliseconds;
@@ -115,7 +116,7 @@ public sealed class ApiLaneStatistics(LaneStatistics lane) : IMountApiLaneStatis
 
 [ComVisible(true), Guid(ComIds.ApiLinkStatistics)]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(IMountApiLinkStatistics))]
-public sealed class ApiLinkStatistics(LinkStatistics statistics) : IMountApiLinkStatistics
+public sealed class ApiLinkStatistics(LinkStatistics statistics) : DescribedObject, IMountApiLinkStatistics
 {
     public IMountApiLaneStatistics Express { get; } = new ApiLaneStatistics(statistics.Express);
     public IMountApiLaneStatistics Normal { get; } = new ApiLaneStatistics(statistics.Normal);

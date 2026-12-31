@@ -426,6 +426,7 @@ dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 500; }
 dl.stale dd { opacity: .45; }
 .pad { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(3, 52px); gap: 6px; margin-bottom: 10px; }
 .pad button { touch-action: none; user-select: none; font-size: 1.125rem; }
+.pad button[aria-disabled="true"] { opacity: .45; cursor: default; }
 /* Held down, a direction button fills and sinks; let go, a ring spreads from it and fades (press.js). Its size must
    not change, or a pointer near its edge would be left off it, which lets go. */
 .pad button[data-press="down"] { box-shadow: inset 0 0 0 3px var(--moon), inset 0 .3rem .5rem rgb(0 0 0 / .35); }
@@ -639,14 +640,16 @@ main .hand-window { zoom: 1; }
 main .confirm-backdrop, .hand-window .confirm-backdrop { zoom: 1; }
 
 /* ===== The GoTo dialog: framed in the accent, not the red of a stop ===== */
-.confirm.goto-dialog { border-color: var(--green); }
+/* One width whatever the line says, so that the buttons stay where they are. */
+.confirm.goto-dialog { border-color: var(--green); box-sizing: border-box; width: min(27rem, 100%); }
 .goto-dialog h3 { margin: 0 0 .8rem; }
 .goto-dialog h3 small { margin-left: .4rem; color: var(--mare); font-weight: 400; }
 .goto-dialog label { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
 .goto-dialog input { width: 11rem; }
-.goto-dialog .row { margin-top: .8rem; }
-/* Room for three lines, so that the buttons stay where they are as it comes and goes. */
-.goto-dialog .goto-side { max-width: 24rem; min-height: 4.2em; margin: .8rem 0 0; font-size: .85rem; font-weight: 400; line-height: 1.4; }
+/* Named with .confirm, to outweigh the margin every dialog's row is given further down. */
+.confirm.goto-dialog .row { margin-top: .8rem; }
+/* Room for four lines, the most it says, so that the buttons stay where they are as it comes and goes. */
+.goto-dialog .goto-side { max-width: 24rem; min-height: 5.6em; margin: .8rem 0 0; font-size: .85rem; font-weight: 400; line-height: 1.4; }
 .goto-dialog button.go:not(:disabled) { background: var(--green); border-color: var(--green); color: var(--green-ink); font-weight: 600; }
 
 /* ===== The auto home dialog, framed as the GoTo dialog ===== */
@@ -1741,3 +1744,13 @@ table.horizon-rows input { width: 7rem; }
 .wizard-mounts a.button { justify-content: space-between; gap: 16px; width: 100%; box-sizing: border-box; text-decoration: none; }
 .wizard-over { max-width: 34rem; }
 .wizard-over a.button { text-decoration: none; }
+
+/* A page that is no longer connected (LostBar.razor): over everything, so that nothing under it is taken to work.
+   Hidden until Blazor says otherwise. A phone has a banner of its own while it reconnects (#hc-lost) and is left to it
+   until that is given up. */
+.lost-page { display: none; position: fixed; inset: 0; z-index: 20000; background: rgba(0, 0, 0, .55); }
+#components-reconnect-modal.components-reconnect-show, #components-reconnect-modal.components-reconnect-failed,
+#components-reconnect-modal.components-reconnect-rejected { display: block; }
+html:has(#hc-lost) #components-reconnect-modal.components-reconnect-show { display: none; }
+.lost-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem 1rem; padding: .8rem 1rem; background: var(--panel); color: var(--moon); border-bottom: 4px solid #c03030; box-shadow: 0 14px 40px rgba(0, 0, 0, .6); font-weight: 700; text-align: center; }
+.lost-bar p { margin: 0; }

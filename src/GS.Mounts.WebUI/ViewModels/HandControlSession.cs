@@ -47,13 +47,19 @@ public sealed class HandControlSession : IDisposable
         MountDashboardViewModel view, IMountPanel panel, TimeProvider? time = null, bool sweep = true)
     {
         (_view, _panel, _time) = (view, panel, time ?? TimeProvider.System);
+        _view.LettersFollowSky = true;
         if (sweep) _timer = new Timer(_ => Sweep(), null, Every, Every);
     }
 
     /// <summary>Raised, from the timer's thread, when an axis was let go for want of a heartbeat.</summary>
     public event EventHandler<Axis>? HeartbeatLost;
 
-    /// <summary>A direction button has gone down: the axis moves at the chosen rate, in the sky direction given.</summary>
+    /// <summary>
+    /// A direction button has gone down: the axis moves at the chosen rate, the way of the button's letter on the sky.
+    /// It goes on that way until it is let go, though the side of the pier may change on the way.
+    /// </summary>
+    /// <param name="axis">Axis 1 for W and E, axis 2 for N and S.</param>
+    /// <param name="sign">+1 for W and N, -1 for E and S, turned by the page's own Reverse.</param>
     public Task Hold(Axis axis, int sign)
     {
         lock (_gate)

@@ -287,12 +287,18 @@ Stop the mounts and exit?</value></data>
   <data name="SetupPositionsDropped" xml:space="preserve"><value>Saving removes this mount’s park and home positions: they were made for the mount as it was set up before. Choose that again to keep them.</value></data>
   <data name="ConfirmMountType" xml:space="preserve"><value>Change the mount type? Other settings change automatically with it:</value></data>
   <data name="MountTypePositions" xml:space="preserve"><value>Park and home positions are removed: they were made for the old type.</value></data>
-  <data name="MountTypeLimits" xml:space="preserve"><value>A limit that parked at one of them stops tracking instead. The watchdog goes back to the selected park position, and stops tracking while none is saved. Default stays: it is worked out for the new type.</value></data>
+  <data name="MountTypeLimits" xml:space="preserve"><value>A limit that parked at one of them stops tracking instead. The watchdog goes back to the selected park position, and stops tracking while none is saved. Default stays: it is worked out for the new setup.</value></data>
   <data name="MountTypeTravel" xml:space="preserve"><value>The axis travel is removed: its figures were made for the old type.</value></data>
   <data name="MountTypeParked" xml:space="preserve"><value>The mount is no longer marked parked.</value></data>
   <data name="MountTypeNotSaved" xml:space="preserve"><value>Nothing is saved until you press Save. Choosing the old type again puts these back.</value></data>
   <data name="ChangeMountType" xml:space="preserve"><value>Change the type</value></data>
   <data name="HintChangeMountType" xml:space="preserve"><value>Use the new mount type, with these changes</value></data>
+  <data name="ConfirmDriver" xml:space="preserve"><value>Change the driver? Other settings change automatically with it:</value></data>
+  <data name="DriverPositions" xml:space="preserve"><value>Park and home positions are removed: they were made for the old driver.</value></data>
+  <data name="DriverTravel" xml:space="preserve"><value>The axis travel is removed: its figures were made for the old driver.</value></data>
+  <data name="DriverNotSaved" xml:space="preserve"><value>Nothing is saved until you press Save. Choosing the old driver again puts these back.</value></data>
+  <data name="ChangeDriver" xml:space="preserve"><value>Change the driver</value></data>
+  <data name="HintChangeDriver" xml:space="preserve"><value>Use the new driver, with these changes</value></data>
   <data name="AllowClientSite" xml:space="preserve"><value>Let applications change the site</value></data>
   <data name="SiteChangedBy" xml:space="preserve"><value>Site changed by {0}; now {1}</value></data>
   <data name="SitePushMatched" xml:space="preserve"><value>Site changed by {0}; it matches the saved site {1}, which the mount now uses</value></data>
@@ -718,6 +724,10 @@ Stop the mounts and exit?</value></data>
   <data name="FlipRunning" xml:space="preserve"><value>Flip in progress</value></data>
   <data name="PadHoldTip" xml:space="preserve"><value>Hold to move {0}</value></data>
   <data name="PadClickTip" xml:space="preserve"><value>Click to move {0}; click again to stop</value></data>
+  <data name="PadPastLimit" xml:space="preserve"><value>Past a limit: this would take the mount further</value></data>
+  <data name="PageLost" xml:space="preserve"><value>This page is no longer connected. What it shows is old, and its buttons do nothing, Stop included.</value></data>
+  <data name="PageReload" xml:space="preserve"><value>Load again</value></data>
+  <data name="HintPageReload" xml:space="preserve"><value>Load this page again from the server</value></data>
   <data name="GuideHoldTip" xml:space="preserve"><value>Hold to send guide pulses: {0}</value></data>
   <data name="AbortTip" xml:space="preserve"><value>Stop the motion at once, without asking</value></data>
   <data name="Pad-up" xml:space="preserve"><value>up</value></data>
@@ -973,7 +983,7 @@ Stop the mounts and exit?</value></data>
   <data name="SupportPackageMade" xml:space="preserve"><value>Support package written to {0}</value></data>
   <data name="SupportUnavailable" xml:space="preserve"><value>Not available while using support data or simulating all mounts.</value></data>
   <data name="ShowDeveloperOptions" xml:space="preserve"><value>Show developer options</value></data>
-  <data name="HintDeveloperOptions" xml:space="preserve"><value>Shows the developer’s tools on this card: test notices, running on a copy of a user’s data, and simulating every mount. Nothing changes until one of them is used.</value></data>
+  <data name="HintDeveloperOptions" xml:space="preserve"><value>Shows the developer’s tools on this card: test notices, running on a copy of a user’s data, and simulating every mount. It also shows the Meridian test button on a simulated mount’s page. Nothing changes until one of them is used.</value></data>
   <data name="TestNotices" xml:space="preserve"><value>Make test notices</value></data>
   <data name="HintTestNotices" xml:space="preserve"><value>Makes a critical notice, an error, a warning and a message on this page, all of the server, so that you can try how notices show and close. Each press adds one more message at the foot of the page. Nothing has gone wrong when they appear.</value></data>
   <data name="Developer" xml:space="preserve"><value>Developer</value></data>
@@ -1978,7 +1988,7 @@ Stop the mounts and exit?</value></data>
     <value>No data</value>
   </data>
   <data name="HcMountLink" xml:space="preserve">
-    <value>Desktop</value>
+    <value>Mount link</value>
   </data>
   <data name="HcPhoneLink" xml:space="preserve">
     <value>Phone</value>
@@ -2264,11 +2274,11 @@ Stop the mounts and exit?</value></data>
   <data name="TourVoice" xml:space="preserve"><value>Tour voice</value></data>
   <data name="HintTourVoice" xml:space="preserve"><value>The installed voice that reads the tours aloud. “Read aloud” uses it on this computer; “Default” is the computer’s usual voice</value></data>
   <data name="TourPhoneHandStatusTitle" xml:space="preserve"><value>What the phone shows</value></data>
-  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>This is the phone’s own page. At the top left is the mount’s number: tap it for a list of 1 to 6 to switch mounts. A Connect / Disconnect button, which asks first, joins or leaves the mount. The three-bar button is the menu: Home, the 3D model, the Polar page, Gauges, Actions and Settings, where the phone’s and the desktop’s links and the red mode for use in the dark are. Messages, such as the mount not being connected, appear in a bar at the bottom when there is one.</value></data>
+  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>This is the phone’s own page. At the top left is the mount’s number: tap it for a list of 1 to 6 to switch mounts. A Connect / Disconnect button, which asks first, joins or leaves the mount. The three-bar button is the menu: Home, the 3D model, the Polar page, Gauges, Actions and Settings, where the Phone and Mount link lights and the red mode for use in the dark are. Messages, such as the mount not being connected, appear in a bar at the bottom when there is one.</value></data>
   <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>Rate</value></data>
   <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>Choose how fast the mount moves before you use the pad. These are the rates set up for this mount.</value></data>
   <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>Hand control</value></data>
-  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>Press and hold a direction to move the mount, and let go to stop. It works once the mount has been connected, from the Connect button above.</value></data>
+  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>Press and hold N, S, E or W to move the mount that way on the sky, and let go to stop. It works once the mount has been connected, from the Connect button above.</value></data>
   <data name="TourPhoneHandParkTitle" xml:space="preserve"><value>Park / Tracking</value></data>
   <data name="TourPhoneHandParkBody" xml:space="preserve"><value>Park, Unpark and Tracking each ask you to confirm first. Hold Park for a second, or tap it to choose the park position; once parked the button becomes Unpark.</value></data>
   <data name="TourPhoneHandStopTitle" xml:space="preserve"><value>Stop</value></data>
@@ -2820,7 +2830,7 @@ Stop the mounts and exit?</value></data>
   <data name="HcActionAsk" xml:space="preserve"><value>{0}: {1}?</value></data>
   <data name="HintHcActions" xml:space="preserve"><value>Open the Actions: GoTo, spiral search, flip, home, ReSync, mount info and PEC</value></data>
   <data name="HcHome" xml:space="preserve"><value>Home</value></data>
-  <data name="HintHcSettings" xml:space="preserve"><value>Settings: this phone and the desktop connected to the mount, and red mode</value></data>
+  <data name="HintHcSettings" xml:space="preserve"><value>Settings: this phone’s connection, the mount link, and red mode</value></data>
   <data name="PPecOn" xml:space="preserve"><value>PPEC on</value></data>
   <data name="PPecOff" xml:space="preserve"><value>PPEC off</value></data>
   <data name="HcShowOnHome" xml:space="preserve"><value>Show on the Home page</value></data>
@@ -3396,6 +3406,8 @@ Stop the mounts and exit?</value></data>
   <data name="GoToReasonShortest" xml:space="preserve"><value>the shorter way, as set on the Setup page</value></data>
   <data name="GoToReasonGuard" xml:space="preserve"><value>the other side would reach the meridian limit too soon</value></data>
   <data name="GoToTurnsOver" xml:space="preserve"><value>the mount will turn over (a meridian flip): {0}</value></data>
+  <data name="GoToRaRange" xml:space="preserve"><value>Right ascension must be a number from 0 to 24 hours</value></data>
+  <data name="GoToDecRange" xml:space="preserve"><value>Declination must be a number from -90 to 90 degrees</value></data>
   <data name="MeridianTest" xml:space="preserve"><value>Meridian test</value></data>
   <data name="HintMeridianTest" xml:space="preserve"><value>Tells the Simulator that it stands at a test park, so its position jumps there at once; switches tracking on; and fills in the GoTo dialog with a target just east of the meridian, where you press Slew yourself.</value></data>
   <data name="MeridianTestParkWest" xml:space="preserve"><value>Start at a park on the west side of the pier, counterweight almost level</value></data>

@@ -596,10 +596,10 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     /// <summary>The client that last connected or disconnected: whose doing the mount opening or closing is.</summary>
     public long ActingClient { get; private set; }
 
-    public void Connect(long client) => Wait(ConnectAsync(client), "connect");
+    public void Connect(long client, ProcessIdentity? program = null) => Wait(ConnectAsync(client, program), "connect");
 
     /// <summary>The same without waiting.</summary>
-    public Task ConnectAsync(long client) => Enqueue(client, () =>
+    public Task ConnectAsync(long client, ProcessIdentity? program = null) => Enqueue(client, () =>
     {
         ActingClient = client;
         WatchClients(services.Settings.GetSlot(slot).Watchdog);
@@ -620,11 +620,11 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
             services.Alerts?.Resolve(AlertCatalog.Link(slot));
             Log($"Connected {Mount.Driver.Metadata.DisplayName}");
             Announce(MountAnnouncement.Connected);
-            _clients.Add(client);
+            _clients.Add(client, program);
             MountConnected?.Invoke(slot);
             return;
         }
-        _clients.Add(client);
+        _clients.Add(client, program);
     });
 
     /// <summary>Disconnects a client, closing the mount if it was the last, and waits for it.</summary>
@@ -637,6 +637,13 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     // a crash is not a disconnect, and Rule 2 parks it after the gone-time.
     private Task DisconnectAsync(long client, bool lost) => Enqueue(client, () =>
     {
+        // Gone already, when its program ended or it disconnected: Windows gives the object up only later. Letting go
+        // of it was a call, which is not to leave it listed.
+        if (lost && !_clients.Contains(client))
+        {
+            _clients.Forget(client);
+            return;
+        }
         // Before it is forgotten: whatever axis it was moving is stopped now, not at a timeout.
         // A lost client may be one whose program has exited: the watchdog says so now, while it still knows it.
         if (lost) _watchdog?.ClientLost(client);
@@ -645,7 +652,11 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         _clients.Remove(client);
         // The owner has done with it: no longer a fault but a choice.
         if (Web.MountPanel.IsUi(client)) _lostToFault = false;
-        if (_clients.Count != 0) return;
+        if (_clients.Count != 0)
+        {
+            if (lost) Log($"Client {client} was lost: {_clients.Count} still connected");
+            return;
+        }
         if (lost)
         {
             if (KeepForWatchdog())
@@ -708,7 +719,10 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         Close();
     });
 
-    /// <summary>A client has gone without disconnecting. Does not wait, as it is called from a finalizer.</summary>
+    /// <summary>
+    /// A client has gone without disconnecting: its object was given up, or its program has ended. Does not wait, as
+    /// it is called from a finalizer.
+    /// </summary>
     public void Release(long client)
     {
         // Held across both, as an exception on the finalizer thread would end the process.

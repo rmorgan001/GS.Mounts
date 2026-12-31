@@ -34,8 +34,9 @@
 <article class="help-text" lang="de-DE">
     <p class="lead">
         GS Mounts steuert bis zu sechs Teleskopmontierungen gleichzeitig. Jede hat einen ASCOM-Teleskoptreiber, eine
-        Skriptschnittstelle und eine Seite in diesem Fenster. Derzeit gibt es nur den eingebauten Montierungstreiber
-        <strong>Simulator</strong>.
+        Skriptschnittstelle und eine Seite in diesem Fenster. Den Treiber einer Montierung wählen Sie auf ihrer Seite
+        „Einrichtung“: den eingebauten <strong>Simulator</strong>, um alles ohne Montierung auszuprobieren, oder
+        <strong>SkyWatcher</strong> für eine Montierung von Sky-Watcher.
     </p>
 
     <section id="start">
@@ -110,6 +111,10 @@
                 stellt die übliche Reihenfolge wieder her.</dd>
             <dt>Name</dt>
             <dd>Oben in der ersten Karte der Montierung. Er steht unter dem Chooser-Namen.</dd>
+            <dt>Treiber</dt>
+            <dd>Vor der Wahl eines anderen wird nachgefragt, wenn das Speichern die Park- und Home-Positionen entfernen
+                würde, etwa beim Wechsel vom Simulator auf eine echte Montierung, oder wenn die Montierung geparkt ist:
+                Sie gilt dann nicht mehr als geparkt.</dd>
             <dt>Montierungstyp</dt>
             <dd>Bei einer Montierung mit gespeicherten Park- oder Home-Positionen wird vor dem Ändern nachgefragt: Sie wurden für den bisherigen Typ gemacht, daher werden sie beim Speichern entfernt. Eine Grenze, die an einer davon parkte, beendet stattdessen die Nachführung. Der Wächter geht auf die gewählte Parkposition zurück und beendet die Nachführung, solange keine gespeichert ist. <strong>Default</strong> bleibt: Es wird für den neuen Typ berechnet.</dd>
             <dt>Steuerung</dt>
@@ -168,7 +173,7 @@
         <p>Die Schaltfläche <strong>Einrichtungsassistent</strong> auf der Übersichtsseite richtet eine Montierung in fünf Schritten ein. Er schreibt nur Einstellungen: er verbindet die Montierung nicht und bewegt sie nicht. Steht „Übersicht“ nicht im Menü, haken Sie sie in den Servereinstellungen unter <strong>Menüeinträge</strong> an.</p>
         <dl>
             <dt>Vor dem Start</dt>
-            <dd>Die Montierung muss getrennt sein. Die Schaltfläche fragt zuerst nach der Montierung. Bei einer bereits eingerichteten wird vor dem Neubeginn gewarnt; der Assistent startet dann mit den jetzigen Einstellungen und behält die, die er nicht zeigt. Die Guiding-Geschwindigkeiten werden auf 0,5× gesetzt.</dd>
+            <dd>Die Montierung muss getrennt sein. Die Schaltfläche fragt zuerst nach der Montierung. Bei einer bereits eingerichteten wird vor dem Neubeginn gewarnt; der Assistent startet dann mit den jetzigen Einstellungen und behält die, die er nicht zeigt, darunter die Guiding-Geschwindigkeiten. Eine Montierung ohne solche erhält 0,5×.</dd>
             <dt>1. Montierung und Verbindung</dt>
             <dd>Name, Treiber, Aufstellung, Modell sowie serieller Anschluss oder Netzwerkadresse. <strong>Aus GSServer importieren</strong> füllt den Entwurf aus GSServer oder von einer anderen Montierung; gespeichert wird noch nichts.</dd>
             <dt>2. Beobachtungsort</dt>
@@ -230,7 +235,7 @@
             <dt>GoTo-Seite nahe dem Meridian, Seite beibehalten bei Bewegungen unter, Abstand zur Meridiangrenze halten</dt>
             <dd>Für eine deutsche Montierung: von welcher Seite der Montierung aus ein GoTo auf ein Ziel nahe seinem höchsten Stand am Himmel zeigt. <a href="help#goto-side">GoTo-Seite nahe dem Meridian</a> sagt, was Sie wählen sollten.</dd>
             <dt>An der Meridiangrenze, An der Horizontgrenze</dt>
-            <dd>Was die Nachführung dort tut: <strong>Nachführung stoppen</strong> (üblich), <strong>Nichts tun</strong> oder <strong>Parken</strong> auf Default oder auf einer von Ihnen gespeicherten Position, die damit zur gewählten Parkposition wird. Ein vorher gegebener Stopp oder Abbruch verhindert das Parken; beim Umbenennen einer gespeicherten Position bleibt die Wahl erhalten, und solange eine gespeicherte Position hier gewählt ist, lässt sie sich nicht löschen. Die Meridianwahl gilt auch für die Achsgrenzen von Gabel- und azimutalen Montierungen. Handbewegungen in eine Grenze werden immer angehalten. Wenn eine Grenze die Montierung anhält oder parkt, stehen im Sitzungsprotokoll zwei Zeilen, die mit <samp>Limit:</samp> beginnen und sagen, wo sie war, was sie bewegte und, falls sie nicht vorher wieder bewegt wurde, wo sie zur Ruhe kam.</dd>
+            <dd>Was die Nachführung dort tut: <strong>Nachführung stoppen</strong> (üblich), <strong>Nichts tun</strong> oder <strong>Parken</strong> auf Default oder auf einer von Ihnen gespeicherten Position, die damit zur gewählten Parkposition wird. Ein vorher gegebener Stopp oder Abbruch verhindert das Parken; beim Umbenennen einer gespeicherten Position bleibt die Wahl erhalten, und solange eine gespeicherte Position hier gewählt ist, lässt sie sich nicht löschen. Die Meridianwahl gilt auch für die Achsgrenzen von Gabel- und azimutalen Montierungen. Handbewegungen in eine Grenze werden immer angehalten. Ist eine Grenze überschritten, wird eine Bewegung, die noch weiter darüber hinausginge, abgelehnt, ob von einer Handsteuerung oder von einem Programm, und ihr Pfeil ist ausgegraut. Abgelehnt wird nur, was weiter über eine Grenze hinausginge; sind beide Pfeile einer Achse ausgegraut, zuerst die andere Achse bewegen. Wenn eine Grenze die Montierung anhält oder parkt, stehen im Sitzungsprotokoll zwei Zeilen, die mit <samp>Limit:</samp> beginnen und sagen, wo sie war, was sie bewegte und, falls sie nicht vorher wieder bewegt wurde, wo sie zur Ruhe kam.</dd>
             <dt>Horizontgrenze auch beim Schwenken</dt>
             <dd>Ohne Haken darf ein Schwenk unter der kleinsten Höhe enden; was die Nachführung dort tut, wird oben gewählt.</dd>
             <dt>Achsbereich</dt>
@@ -457,7 +462,7 @@
         <p><strong>Sie hat angehalten.</strong> Drücken Sie „Ausgangsposition suchen“ auf der Karte „Aktionen“. Das Gegengewicht ist oben, und das Teleskop kann nahe an der Säule sein; beobachten Sie es also. Die Montierung dreht zurück, weg von der Grenze, und das Gegengewicht kommt herunter; „Stopp“ in der Mitte der Handsteuerung hält sie an. Ist die Montierung in der Ausgangsposition, schalten Sie „Nachführung“ ein und senden Sie das GoTo noch einmal. Es endet mit dem Gegengewicht nach unten, und Sie können weitermachen. Wenn Sie nur „Nachführung“ einschalten, hält die Montierung wieder an.</p>
         <p><strong>Sie hat geparkt.</strong> Drücken Sie „Entparken“, sehen Sie nach, dass „Nachführung“ eingeschaltet ist, und senden Sie das GoTo noch einmal. Beobachten Sie das Teleskop, während es sich bewegt. Es endet mit dem Gegengewicht nach unten. „Entparken“ schaltet die Nachführung von selbst ein, außer Sie haben den Haken bei „Nach dem Entparken nachführen“ auf der Seite „Einrichtung“ entfernt.</p>
         <h3>Am Simulator ausprobieren</h3>
-        <p>Sie können am Schreibtisch sehen, was jede Möglichkeit tut, vor einer Nacht draußen. Sie brauchen eine Montierung, die als deutsche Montierung mit dem Treiber „Simulator“ eingerichtet ist, verbunden und nicht geparkt. <a href="help#start">Erste Schritte</a> sagt, wie Sie eine einrichten. Eine echte Montierung hat die Schaltfläche nicht, die hier benutzt wird.</p>
+        <p>Sie können am Schreibtisch sehen, was jede Möglichkeit tut, vor einer Nacht draußen. Sie brauchen eine Montierung, die als deutsche Montierung mit dem Treiber „Simulator“ eingerichtet ist, verbunden und nicht geparkt. <a href="help#start">Erste Schritte</a> sagt, wie Sie eine einrichten. Eine echte Montierung hat die Schaltfläche nicht, die hier benutzt wird. Die Schaltfläche „Meridiantest“ erscheint nur, solange auf der Seite „Einstellungen“ auf der Karte „Entwickler“ „Entwickleroptionen anzeigen“ angekreuzt ist.</p>
         <ol>
             <li>Wählen Sie auf der Seite „Einrichtung“ eine Möglichkeit und speichern Sie.</li>
             <li>Drücken Sie auf der Bildschirmseite der Montierung „Meridiantest“, die letzte Schaltfläche der Karte „Aktionen“.</li>
@@ -625,7 +630,7 @@
             <dt>SdP umkehren</dt>
             <dd>Auf der Aktionskarte, wie in GSServer: schwenkt nach Rückfrage von der anderen Säulenseite auf dieselbe Position, innerhalb der Grenzen. Gabelmontierungen zeigen <strong>Über den Pol</strong>, azimutale <strong>Az-Seite umkehren</strong>. Nicht verfügbar im geparkten Zustand oder beim Schwenken. Ein Daumen hoch links in der gerahmten Schaltfläche zeigt, dass die Montierung jetzt umgeschlagen werden kann. Während des Umschlagens hat die Schaltfläche stattdessen ein großes Häkchen. Sonst ist sie schlicht.</dd>
             <dt>Geparkt</dt>
-            <dd>Solange die Montierung geparkt ist, zeigt die Schaltfläche <strong>Parken</strong> der Aktionskarte ein großes Häkchen und einen Rahmen. Ebenso <strong>Ausgangsposition suchen</strong> während der Suche, <strong>Automatische Referenzfahrt</strong> während der Fahrt und <strong>Nachführung</strong>, solange sie an ist.</dd>
+            <dd>Solange die Montierung geparkt ist, zeigt die Schaltfläche <strong>Parken</strong> der Aktionskarte die Aufschrift <strong>Geparkt</strong>, ein großes Häkchen und einen Rahmen. Ebenso <strong>Ausgangsposition suchen</strong> während der Suche, <strong>Automatische Referenzfahrt</strong> während der Fahrt und <strong>Nachführung</strong>, solange sie an ist.</dd>
             <dt>Neu abgleichen</dt>
             <dd>In der Aktionskarte: teilt der Montierung mit, dass sie an der Home-Position, an Default oder an einer ihrer gespeicherten Parkpositionen steht, ohne sie zu bewegen. Stellen Sie die Montierung vorher genau dorthin; sonst sind die angezeigten Positionen falsch. Bei geparkter oder bewegter Montierung wird es abgelehnt; die Nachführung wird kurz abgeschaltet und danach wieder eingeschaltet.</dd>
             <dt>Montierungsinfos</dt>
@@ -798,7 +803,8 @@
             dieser Montierung umgerechnet; die Vorschau sagt das. Prüfen Sie jede, bevor die Montierung unbeaufsichtigt
             dort parken soll. Eigene Positionen bleiben erhalten. Was die Quelle nicht festlegt, bleibt hier unverändert.
             Nach <strong>Auswahl übernehmen</strong> stellt <strong>Import rückgängig</strong> den vorherigen Stand wieder
-            her, solange das Feld geöffnet ist.</p>
+            her, solange das Feld geöffnet ist. Würde sich dabei die Parkposition einer geparkten Montierung ändern,
+            drücken Sie zuerst „Entparken“.</p>
     </section>
 
     <section id="settings">
@@ -840,11 +846,11 @@
             <dt>Eine Montierung läuft, und niemand ist da</dt>
             <dd>Hat sich ein Programm verbunden und aufgerufen und ist die Montierung nicht geparkt, sondern führt nach oder bewegt sich, wird sie geparkt (oder die Nachführung gestoppt oder nur eine Meldung ausgelöst, Ihre Wahl), wenn kein Programm aufgerufen und diese Seiten nicht benutzt wurden seit <strong>Handeln, wenn nichts benutzt wurde seit</strong> Minuten (standardmäßig 30). Eine Warnmeldung kommt <strong>Warnen so lange vorher</strong> Minuten vorab (standardmäßig 5); jeder Programmaufruf, jeder Befehl hier oder <strong>Weiter so</strong> in der Leiste unter dem Namen der Montierung beginnt das Warten neu. Eine nur offen gelassene Seite zählt nicht, auch nicht auf dem Telefon; die Handsteuerung des Telefons zeigt die Warnung mit eigenem <strong>Weiter so</strong>. <strong>Weiter so</strong> zählt auch dann, wenn die Benutzung der Webseiten nicht zählt. Vor jeder Handlung läuft immer die ganze Warnzeit, auch direkt nach dem Ende einer PEC-Aufzeichnung oder von Auto-Home oder nach dem Verkürzen der Zeit. Misslingt das Parken, werden Nachführung und beide Achsen gestoppt und eine kritische Meldung ausgelöst. Stoppen Sie das Parken selbst, ist das kein Fehlschlag: Eine Warnmeldung sagt, dass die Montierung nicht geparkt ist, und das Warten beginnt neu. Bei geparkter Montierung, während Auto-Home oder einer PEC-Aufzeichnung und nach dem Aufwachen des Rechners, bis die Wartezeit erneut verstrichen ist, geschieht nichts.</dd>
             <dt>Ein beendetes Programm</dt>
-            <dd>Ist <strong>Beendetes Client-Programm bemerken</strong> angekreuzt (Standard), wird ein Programm, das sich schließt oder abstürzt, nach etwa einer Sekunde bemerkt statt erst nach den obigen Zeiten: Die von ihm bewegte Achse wird sofort gestoppt, eine kritische Meldung nennt das Programm, und eine Info-Meldung sagt, dass es beendet wurde. Führt die Montierung danach noch nach oder bewegt sie sich, geht außerdem eine Warnmeldung an Ihr Telefon (wenn <strong>Störungen</strong> gewählt ist), denn ein anderes Programm, das weiter aufruft, würde verhindern, dass sie je geparkt wird. Gelesen wird nur der Name des Programms, nie sein Pfad. Die Montierung bleibt verbunden, und eine nachführende Montierung wird weiterhin nach der obigen Zeit geparkt. Ein Programm, das sich nicht erkennen lässt, etwa eines mit Administratorrechten, bleibt den beiden Regeln überlassen.</dd>
+            <dd>Ist <strong>Beendetes Client-Programm bemerken</strong> angekreuzt (Standard), wird ein Programm, das sich schließt oder abstürzt, nach etwa einer Sekunde bemerkt statt erst nach den obigen Zeiten: Die von ihm bewegte Achse wird sofort gestoppt, eine kritische Meldung nennt das Programm, und eine Info-Meldung sagt, dass es beendet wurde. Führt die Montierung danach noch nach oder bewegt sie sich, geht außerdem eine Warnmeldung an Ihr Telefon (wenn <strong>Störungen</strong> gewählt ist), denn ein anderes Programm, das weiter aufruft, würde verhindern, dass sie je geparkt wird. Gelesen wird nur der Name des Programms, nie sein Pfad. Danach zählt das Programm bei <strong>Trennen</strong> nicht mehr mit, sobald ein Stopp seiner Achse abgeschlossen ist. Sind andere verbunden, bleibt die Montierung für sie verbunden. War es das letzte, bleibt eine nachführende Montierung offen und wird weiterhin nach der obigen Zeit geparkt; gibt es nichts mehr abzuwarten, wird sie geschlossen wie nach dem Trennen. Ein laufendes Parken, GoTo oder Suchen der Ausgangsposition wird noch beendet, bevor das letzte Programm aus der Zählung fällt. Ein Programm, das sich nicht erkennen lässt, etwa eines mit Administratorrechten, bleibt den beiden Regeln überlassen.</dd>
             <dt>Was er gerade tut</dt>
             <dd>Die Leiste unter dem Namen der Montierung zeigt, worauf der Wächter wartet, was er gerade tut, während er handelt („Überwachung parkt die Montierung“, was einige Minuten dauern kann), oder was er getan hat und vor wie langer Zeit. Geparkt wird an der unter <strong>Parken an</strong> gewählten Position. Die erste Wahl, <strong>Die gewählte Parkposition</strong>, ist die auf der Karte Parken gewählte; solange keine Position gespeichert ist, wird stattdessen die Nachführung gestoppt. Das Home, das der Einrichtungsassistent speichert, zählt als gespeicherte Position. Wählen Sie <strong>Default</strong>, damit die Montierung dort parkt, ohne dass Sie eine speichern. Er wartet auch, während eine Drift-Einnordung schwenkt oder misst, aber nicht, während sie auf Sie wartet. Nachdem er geparkt, die Nachführung oder eine Bewegung gestoppt hat, ist der Zustand der Montierung gelb, bis Sie die Meldung auf der Seite „Meldungen“ gelesen haben; ein Fehlschlag macht ihn rot. Jedes Mal, wenn er scharf wird, abwartet, warnt oder handelt, schreibt er mit Begründung eine Zeile, die mit „Watchdog:“ beginnt, ins Sitzungsprotokoll der Montierung. Solange er aktiv ist, zeigt die Leiste ein gelbes Schild mit der Uhrzeit, zu der er handelt („parkt um 20:27“), oder, solange ein Programm noch anfragt, wie lange Ruhe er abwartet. Dasselbe Schild steht auf der Handsteuerung des Telefons und neben der Montierung auf der Übersichtsseite, und in den letzten Minuten wird es rot.</dd>
             <dt>Aus</dt>
-            <dd>Bei ausgeschalteter Karte oder leerer Zeit wird nichts überwacht. Ohne die Programmprüfung wird ein abgestürztes Programm von den beiden Regeln oben erfasst, nach ihren Zeiten und nicht sofort.</dd>
+            <dd>Bei ausgeschalteter Karte oder leerer Zeit wird nichts überwacht. Ohne die Programmprüfung wird ein abgestürztes Programm von den beiden Regeln oben erfasst, nach ihren Zeiten und nicht sofort, und es zählt mit, bis Windows es aufgibt, was einige Minuten dauert. Bei ausgeschalteter Karte zählt ein beendetes Programm trotzdem sofort nicht mehr mit.</dd>
         </dl>
     </section>
 
@@ -866,6 +872,8 @@
             <dd>Fünf falsche PINs von einem Telefon sperren es fünf Minuten lang aus, zwanzig an einem Tag einen Tag lang. Die Seite Einstellungen zeigt, wer ausgesperrt ist; geben Sie dort die PIN erneut ein und speichern Sie, um sie wieder hereinzulassen.</dd>
             <dt>Die Adresse</dt>
             <dd>Ein Telefon erreicht den Server über dessen Adresse, wie im Code, über den Namen dieses Computers oder über dessen <code>.local</code>-Namen. Ein Name, den der Router vergibt, wird abgewiesen.</dd>
+            <dt>N, S, E und W</dt>
+            <dd>Halten Sie eine gedrückt, um das Teleskop am Himmel nach Norden, Süden, Osten oder Westen zu bewegen. Das stimmt auf beiden Seiten der Säule und auf beiden Erdhalbkugeln, und eine Taste behält ihre Richtung, bis Sie loslassen. <strong>N/S umkehren</strong> und <strong>O/W umkehren</strong> drehen ein Paar um, für ein Okular, das das Bild kopfstehend oder gespiegelt zeigt. Bei einer azimutalen Montierung drehen die Tasten stattdessen die Achsen: N und S heben und senken das Teleskop, E und W drehen es seitwärts.</dd>
         </dl>
     </section>
 
@@ -880,7 +888,7 @@
             <dt>Webhook</dt>
             <dd>Sendet JSON an Ihre eigene Adresse: Home Assistant, Discord, Slack oder ein eigenes Programm. Mit Signaturschlüssel trägt jede Nachricht <code>X-GSMounts-Signature</code>.</dd>
             <dt>Was gesendet wird</dt>
-            <dd>Wählen Sie je Kanal die Gruppen. Ein erreichter Grenzwert wird auf jedem Kanal gesendet, bis Sie ihn abwählen (solange er aus ist, erscheint eine Warnung), und jede andere kritische Meldung geht an jeden aktiven Kanal. Eine Wiederholung wird für die gewählten Minuten zurückgehalten und dann einmal mit Anzahl gesendet. <strong>Test senden</strong> speichert und prüft einen Kanal.</dd>
+            <dd>Wählen Sie je Kanal die Gruppen. Ein erreichter Grenzwert wird auf jedem Kanal gesendet, bis Sie ihn abwählen (solange er aus ist, erscheint eine Warnung), und jede andere kritische Meldung geht an jeden aktiven Kanal. Eine Wiederholung wird für die gewählten Minuten zurückgehalten und dann einmal mit Anzahl gesendet. Die Warnung, dass ein Programm beendet ist und die Montierung weiterläuft, wird nicht zurückgehalten: Sie wird sofort gesendet, bis zu dreimal innerhalb dieser Minuten. <strong>Test senden</strong> speichert und prüft einen Kanal.</dd>
         </dl>
         <p>Passwörter, Tokens und die Webhook-Adresse werden für Ihr Windows-Konto verschlüsselt und sind weder in exportierten Einstellungen noch in Supportpaketen; geben Sie sie nach einem Rechnerwechsel erneut ein. Wartende Nachrichten gehen bei einem Neustart des Servers verloren. Ein Kanal, der nicht senden kann, zeigt eine Warnung unter Meldungen. Solange das Netzwerk ausgefallen ist, wird eine noch offene Meldung weiter versucht, bis sie ankommt, und nennt dann ihren Zeitpunkt. Das ntfy-Thema steht in exportierten Einstellungen, aber nicht in Supportpaketen oder im Protokoll.</p>
     </section>
@@ -956,6 +964,8 @@
             <dt>Die Seiten öffnen sich nicht</dt>
             <dd>Vielleicht nutzt ein anderes Programm den Webport. Ändern Sie <code>kestrelPort</code> in
                 <code>settings.json</code>, während der Server geschlossen ist.</dd>
+            <dt>Eine Seite meldet, dass sie nicht mehr verbunden ist</dt>
+            <dd>Der Server wurde beendet, das Netz ist unterbrochen oder die Seite selbst ist ausgefallen. Die Leiste deckt die Seite ab, weil das Darunterliegende veraltet ist und die Tasten nichts bewirken, auch <strong>Stoppen</strong> nicht. Die Seite verbindet sich von selbst wieder, wo sie kann; sonst <strong>Neu laden</strong> drücken. Der Verlust einer Seite stoppt die Montierung nicht: Ein Schwenk, ein Parken oder die Nachführung laufen weiter. Zum Stoppen die Seite neu laden, eine andere Seite benutzen oder die Montierung ausschalten. Die Handsteuerung eines Telefons zeigt ein eigenes rotes Band, während sie neu verbindet.</dd>
         </dl>
     </section>
 </article>

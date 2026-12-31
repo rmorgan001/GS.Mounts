@@ -189,6 +189,12 @@
         if (lock) lock.release().catch(function () { });
     }
 
+    // Blazor says at once that the connection is lost. A ping made then is neither answered nor refused, and is only
+    // given up after some seconds, in which the page would look as if it worked.
+    document.addEventListener('components-reconnect-state-changed', function (e) {
+        if (e.detail.state === 'show') failed();
+    }, true);
+
     // The server is asked after once a second, so that a connection that has gone is seen when nothing is held. A ping
     // with no answer is as good as a failed one: a Wi-Fi that has silently gone fails nothing for half a minute. Such a
     // ping is given up after 3 s and another is sent, since the answer to one written to a dead socket may never come,

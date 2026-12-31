@@ -104,6 +104,91 @@ public sealed class SetupParkTests
         saved.HomePosition.ShouldBe(new AxisPosition(91, 90));
     }
 
+    // ---- Asking before another driver removes things --------------------------------------------------------
+
+    [Fact]
+    public void A_driver_that_would_remove_the_positions_is_asked_about_and_names_them()
+    {
+        var view = View();
+
+        view.ChooseDriver("SkyWatcher");
+
+        view.AskedDriver.ShouldBe("SkyWatcher");
+        view.DriverId.ShouldBe("Simulator");
+        view.ParkNames.ShouldBe(["Park Home", "Flats"]);
+        view.AskedDriverDropsPositions.ShouldBeTrue();
+        view.PositionsAtStake.ShouldBe(["Park Home", "Flats"]);
+
+        view.AcceptDriver();
+
+        view.AskedDriver.ShouldBeNull();
+        view.DriverId.ShouldBe("SkyWatcher");
+        view.ParkNames.ShouldBeEmpty();
+
+        // The old one again, before saving, is no loss and puts them back.
+        view.ChooseDriver("Simulator");
+
+        view.AskedDriver.ShouldBeNull();
+        view.ParkNames.ShouldBe(["Park Home", "Flats"]);
+    }
+
+    // By way of "Not configured", which takes nothing away by itself.
+    [Fact]
+    public void The_positions_are_asked_about_however_the_other_driver_is_reached()
+    {
+        var view = View();
+        view.ChooseDriver("");
+        view.AskedDriver.ShouldBeNull();
+
+        view.ChooseDriver("SkyWatcher");
+
+        view.AskedDriver.ShouldBe("SkyWatcher");
+        view.AskedDriverDropsPositions.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Cancel_leaves_the_driver_and_the_positions()
+    {
+        var view = View();
+        view.ChooseDriver("SkyWatcher");
+
+        view.CancelDriver();
+
+        view.AskedDriver.ShouldBeNull();
+        view.DriverId.ShouldBe("Simulator");
+        Saved(view).Park.Positions.ShouldBe(Positions.Positions);
+    }
+
+    [Fact]
+    public void A_driver_change_with_nothing_to_lose_is_not_asked_about()
+    {
+        _setup.Slots[1] = _setup.Slots[1] with
+        {
+            Park = new ParkSettings(), HomePosition = null, LimitActions = new LimitActionSettings(),
+            Watchdog = new WatchdogSettings()
+        };
+        var view = View();
+
+        view.ChooseDriver("SkyWatcher");
+
+        view.AskedDriver.ShouldBeNull();
+        view.DriverId.ShouldBe("SkyWatcher");
+    }
+
+    // A real mount's positions stay under another real driver, but it is no longer marked parked.
+    [Fact]
+    public void A_parked_mount_is_asked_about_another_driver_that_keeps_its_positions()
+    {
+        _setup.Slots[1] = _setup.Slots[1] with { DriverId = "SkyWatcher", Park = Positions with { AtPark = true } };
+        var view = View();
+
+        view.ChooseDriver("Celestron");
+
+        view.AskedDriver.ShouldBe("Celestron");
+        view.ParkedAtStake.ShouldBeTrue();
+        view.AskedDriverDropsPositions.ShouldBeFalse();
+    }
+
     private void SetUp(string mountType) => _setup.Slots[1] = _setup.Slots[1] with
     {
         DriverId = "SkyWatcher", DriverSettings = new() { ["mountType"] = mountType }

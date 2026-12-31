@@ -150,13 +150,13 @@ public sealed class HandControlActionsTests : IDisposable
     }
 
     [Fact]
-    public async Task The_settings_page_has_the_phone_and_desktop_links_and_the_red_button()
+    public async Task The_settings_page_has_the_phone_and_mount_link_lights_and_the_red_button()
     {
         var page = await Get("/hc/1/settings");
 
         page.ShouldContain("class=\"hc-links\"");
         page.ShouldContain("<span class=\"hc-link-name\">Phone</span>");
-        page.ShouldContain("<span class=\"hc-link-name\">Desktop</span>");
+        page.ShouldContain("<span class=\"hc-link-name\">Mount link</span>");
         page.ShouldContain("class=\"hc-red-toggle\"");
         page.ShouldContain("class=\"hc-settings-open current\"");
     }

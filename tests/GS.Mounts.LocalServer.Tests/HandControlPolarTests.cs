@@ -79,7 +79,7 @@ public sealed class HandControlPolarTests : IDisposable
     }
 
     [Fact]
-    public async Task The_phone_has_a_connect_button_and_lights_for_the_phone_and_the_desktop()
+    public async Task The_phone_has_a_connect_button_and_lights_for_the_phone_and_the_mount_link()
     {
         var page = await Page("GermanPolar");
 
@@ -92,7 +92,7 @@ public sealed class HandControlPolarTests : IDisposable
         var settings = await Page("GermanPolar", "/hc/1/settings");
         settings.ShouldContain("class=\"hc-dot bad\"");
         settings.ShouldContain("<span class=\"hc-link-name\">Phone</span>");
-        settings.ShouldContain("<span class=\"hc-link-name\">Desktop</span>");
+        settings.ShouldContain("<span class=\"hc-link-name\">Mount link</span>");
         settings.ShouldNotContain("Mount</span>");
     }
 

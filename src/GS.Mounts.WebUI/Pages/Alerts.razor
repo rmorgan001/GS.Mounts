@@ -65,6 +65,7 @@
 }
 
 @code {
+    private readonly PageLanguage _page = new();
     private IAlertService? _alerts;
     private ILogSource? _logs;
     private AlertsViewModel? _view;
@@ -129,7 +130,7 @@
         catch (JSException) { }
     }
 
-    private void OnChanged(object? sender, EventArgs e) => _ = InvokeAsync(StateHasChanged);
+    private void OnChanged(object? sender, EventArgs e) => _ = InvokeAsync(_page.Keeping(StateHasChanged));
 
     public void Dispose()
     {

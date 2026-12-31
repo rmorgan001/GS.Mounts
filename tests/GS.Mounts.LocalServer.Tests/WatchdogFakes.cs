@@ -37,6 +37,7 @@ internal sealed class FakeWatchdogTarget : IWatchdogTarget
     public bool Parked { get; set; }
     public bool Tracking { get; set; }
     public bool Moving { get; set; }
+    public bool Finishing { get; set; }
     public WatchdogHold Hold { get; set; }
 
     public bool Busy
@@ -79,6 +80,13 @@ internal sealed class FakeWatchdogTarget : IWatchdogTarget
     }
 
     public bool HeldOpen { get; set; }
+
+    private readonly ConcurrentQueue<long> _released = new();
+
+    /// <summary>The clients it was asked to drop, each once however often it was asked.</summary>
+    public IReadOnlyList<long> Released => [.. _released.Distinct()];
+
+    public void Release(long client) => _released.Enqueue(client);
 
     /// <summary>How many times it was asked to close the mount if nobody uses it.</summary>
     public int Closes { get; private set; }

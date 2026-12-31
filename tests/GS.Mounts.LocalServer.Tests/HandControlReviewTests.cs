@@ -172,6 +172,11 @@ public sealed class HandControlReviewTests
         Web("handcontrol.css").ShouldContain("#hc-lost:has(~ .hc-stop-over) { padding-right:");
     }
 
+    // A phone keeps its own banner while Blazor reconnects, and its ping is only given up after some seconds.
+    [Fact]
+    public void The_script_acts_at_once_on_Blazor_reporting_the_connection_lost() =>
+        Web("handcontrol.js").ShouldContain("addEventListener('components-reconnect-state-changed'");
+
     [Fact]
     public void The_script_finds_a_lost_server_by_a_ping_that_is_given_up_and_sent_again()
     {

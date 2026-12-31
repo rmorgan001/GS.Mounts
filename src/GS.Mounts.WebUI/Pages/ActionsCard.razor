@@ -1,5 +1,6 @@
 @* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
 @inject IStringLocalizer<Strings> Text
+@inject IServiceProvider Services
 @using GS.Mounts.Core.Domain
 @using GS.Mounts.WebUI.Layout
 
@@ -91,7 +92,7 @@
                 }
             </select>
             <ActionState Show="snapshot.AtPark" Class="park-state" Shown="park-parked" Hint="@Text["HintPark"]" Words="@Text["Parked"]">
-                <ActionButton Label="@Text["Park"]" Question="@Text["ParkAsk"]" Ask="@(View.State.Choices?.ConfirmPark == true)" Disabled="@(!Can.CanPark)"
+                <ActionButton Label="@Text[snapshot.AtPark ? "Parked" : "Park"]" Question="@Text["ParkAsk"]" Ask="@(View.State.Choices?.ConfirmPark == true)" Disabled="@(!Can.CanPark)"
                               Act="() => Off(() => View.ParkCommand.Execute(null))" />
             </ActionState>
             <button type="button" disabled="@(!Can.CanUnpark)" @onclick="() => Off(() => View.UnparkCommand.Execute(null))" title="@Text["HintUnpark"]">@Text["Unpark"]</button>
@@ -109,8 +110,8 @@
             </ActionState>
             <button type="button" class="re-sync" disabled="@(snapshot.AtPark || snapshot.Slew != SlewState.None)" @onclick="View.OpenReSync" title="@Text["HintReSync"]">@Text["ReSync"]</button>
             <button type="button" class="mount-info" @onclick="() => Off(() => View.OpenMountInfoCommand.Execute(null))" title="@Text["HintMountInfo"]">@Text["MountInfo"]</button>
-            @* For a simulated German mount alone, as the server says. *@
-            @if (View.State.MeridianTest)
+            @* For a simulated German mount alone, as the server says, and a testing aid: with the developer options on. *@
+            @if (_developer && View.State.MeridianTest)
             {
                 var cannotTest = !Can.CanSlewAsync || !Can.CanSetTracking || snapshot.AtPark
                                  || snapshot.Slew != SlewState.None;
@@ -147,6 +148,13 @@
 
     [Parameter]
     public EventCallback SpiralWanted { get; set; }
+
+    // Looked at once: it is kept in a file, and the card draws itself often.
+    private bool _developer;
+
+    protected override void OnInitialized() =>
+        _developer = (Services.GetService(typeof(GS.Mounts.Abstractions.Ui.ISupport))
+            as GS.Mounts.Abstractions.Ui.ISupport)?.ShowDeveloperOptions == true;
 
     // Commands wait for the mount, so they run away from the dispatcher that handles the page's clicks.
     private static Task Off(Action command) => Task.Run(command);

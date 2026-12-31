@@ -30,7 +30,7 @@ public static class WizardRules
     public const string Home = "Home";
 
     /// <summary>Half the sidereal rate, in degrees a second.</summary>
-    public const double GuideRate = 0.002089;
+    public const double GuideRate = 15.0410671787 / 3600 / 2;
 
     /// <summary>
     /// The mounts to choose from: the drawing each has in 3D, and whether it is used either way up, equatorial or
@@ -44,11 +44,12 @@ public static class WizardRules
         ("Star Adventurer GTi", Model3DMount.Eq6rPro, false)
     ];
 
-    /// <summary>The guide rates Finish saves: imported ones, otherwise half the sidereal rate.</summary>
+    /// <summary>
+    /// The guide rates Finish saves: those the draft has, which are the mount's own or imported ones, as no step asks
+    /// for them; half the sidereal rate where there are none.
+    /// </summary>
     public static GuideRateSettings GuideRatesFor(WizardDraft draft) =>
-        draft.Imported.Contains(ImportGroup.Guiding) && draft.Settings.GuideRates is { } rates
-            ? rates
-            : new GuideRateSettings(GuideRate, GuideRate);
+        draft.Settings.GuideRates ?? new GuideRateSettings(GuideRate, GuideRate);
 
     /// <summary>What the wizard may write, as the slot has it: a draft from other values is out of date.</summary>
     public static string Fingerprint(SlotSettings slot) => JsonSerializer.Serialize(new
@@ -110,6 +111,10 @@ public static class WizardRules
             })
     {
         Basis = Fingerprint(saved),
+        // The model's name is not saved, only its drawing: the German mount used no other way that is drawn so.
+        ModelName = saved.IsConfigured && ModeOf(saved) == AlignmentMode.GermanPolar
+            ? Models.FirstOrDefault(m => !m.EitherWay && m.Mount == saved.Model3D.Mount).Name
+            : null,
         // A configured slot with a site of its own keeps it to itself.
         ThisMountOnly = saved.Site?.Mode == SiteMode.Custom
     };

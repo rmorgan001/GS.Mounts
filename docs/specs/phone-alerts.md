@@ -58,9 +58,13 @@ missed or unreachable.
 2. **Cooldown**, per key: 10 minutes after a key is sent (setting, 1–120).
    - Critical ignores it for a new alert (a new id): a limit hit again, or a link lost again, goes at once; after
      three in a cooldown, a fourth is held.
+   - The warning that a program ended and left the mount tracking or moving (`slot{n}.watchdog.exitedtracking`) does
+     not wait either, for each program gone: at once, three in a cooldown, a fourth held (2026-12-31).
    - Otherwise the news is held, and when the cooldown ends one message goes if the alert is still open: the alert
      itself, or "still happening, 14 times since 02:14" if it has already been sent. An event that repeated is sent the
-     same way. Park done is sent as an ordinary Park done. What was held and resolved in the meantime is dropped.
+     same way without "still happening", "2 times since 02:14" (2026-12-31), and either has the date, "12-30 18:13",
+     where the first time was another day. Park done is sent as an ordinary Park done. What was held and resolved in
+     the meantime is dropped.
 3. **Cleared.** When a lasting condition that was sent is resolved **while its mount is connected**, one "cleared"
    message goes at the lowest priority ("GS Mount 1 · Link restored after 3 min"). Disconnecting or losing a mount
    resolves some alerts without curing them, so no message then. Nor does the
