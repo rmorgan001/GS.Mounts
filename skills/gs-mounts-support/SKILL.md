@@ -17,7 +17,7 @@ Read `reference.md` (or the parts the question touches) before answering, even w
 - Do not fill a gap from GSServer, EQMOD, SynScan, NINA, PHD2 or any other program's menus or defaults. If the
   reference does not say it, you do not know it: say so and use "When it is not covered" below.
 - Do not add general astronomy advice the question does not need.
-- The reference names the version it applies to. If the user's version (top of every page, such as `v0.1.17`) differs,
+- The reference names the version it applies to. If the user's version (top of every page, after a `v`) differs,
   say that names or behaviour may differ.
 
 ## A log file or an error message

@@ -1,8 +1,8 @@
 # GreenSwamp Mounts support reference
 
-**Applies to:** GreenSwamp Mounts 0.1.17
+**Applies to:** GreenSwamp Mounts 0.1.18
 
-The version is at the top of every page of the program, as `v0.1.17`. If the user runs another version, say so:
+The version is at the top of every page of the program, after a `v`. If the user runs another version, say so:
 names and behaviour here may not match theirs.
 
 Bold text is what the program shows on screen, in English. The program also has German, French, Italian and

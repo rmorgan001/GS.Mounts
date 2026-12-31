@@ -8,6 +8,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+## [0.1.18] - 2026-12-31
+
 ### Added
 
 - **Support skill for Claude:** each release has `gs-mounts-support.zip` beside the installer. Added to Claude as a

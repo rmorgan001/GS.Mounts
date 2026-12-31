@@ -22,10 +22,10 @@ section 4, 4 in section 5 and 4 in section 6. Forty-three have passed: 28 in sec
 section 3 and three in section 4. Sixteen are run in part: six in section 1, two in section 4, four in section 5 and
 four in section 6. Two more, in section 1, are marked "new after 0.1.16": that work, on messages and the notice badge,
 is in 0.1.17. Two more, also in section 1, are marked "new after 0.1.17": the support skill for Claude and its help,
-which need a build later than 0.1.17. These steps start with what could move a mount wrongly, not at the head of the
+which need release 0.1.18. These steps start with what could move a mount wrongly, not at the head of the
 list.
 
-1. **Install 0.1.17.** Run the check at the end of each fault report, and then the four tests in section 1 that
+1. **Install 0.1.18.** Run the check at the end of each fault report, and then the four tests in section 1 that
    waited on a fix: the page in the Day theme (two), a tour card over the field it speaks of, and the mount API from
    Windows PowerShell.
 2. **At the desk** (section 1): nearly done. Besides those four, these are open: a restart on a mount that keeps its
@@ -388,9 +388,8 @@ only with **Show developer options** ticked under **Settings**.
   only, and pressing it opens mount 2's tab in the main window. Stay on mount 1's page and cause a new critical notice
   on mount 2: it pops up in the corner there, and mount 1's badge does not count it. Mount 1's **Setup** has no tick
   for Information.
-- [ ] **The support skill in Claude (new after 0.1.17).** Add `gs-mounts-support.zip` to Claude as the help under
-  **Support skill for Claude** says. Until a release has it, make the zip by compressing the folder
-  `skills\gs-mounts-support`. Each in a new chat: ask how to connect a mount, naming neither the model nor the cable (it
+- [ ] **The support skill in Claude (new after 0.1.17).** Add `gs-mounts-support.zip` from release 0.1.18 to Claude as
+  the help under **Support skill for Claude** says. Each in a new chat: ask how to connect a mount, naming neither the model nor the cable (it
   asks for both before giving steps). Ask the same for an EQ6 Pro on USB (a short list with the names as they are on
   screen, none from EQMOD or SynScan). Paste the lines of a session log where a limit stopped a mount (it quotes them
   and gives the fix). Attach a screenshot of a mount's **Setup** page (it names the cards and settings rightly). Ask how
