@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-30: 99 tests, 43 passed, 38 run in part, 18 not run. The 26 that had passed earlier were taken out of the
+On 2026-12-30: 99 tests, 45 passed, 36 run in part, 18 not run. The 26 that had passed earlier were taken out of the
 list that day; they and their notes are in this file's history. So are the two tests of updating from 0.1.15 with a
 park position of your own called Default: the automatic tests cover the renaming. The same day six more were taken out
 that repeated another test here or an automatic one, and three pairs were joined. Test with release 0.1.16 or later.
@@ -17,9 +17,9 @@ that repeated another test here or an automatic one, and three pairs were joined
 ## What to do next (2026-12-30)
 
 Release 0.1.16 holds all the work since 0.1.15. On 2026-12-30 it has 59 tests of its own, marked "new in 0.1.16": 34
-in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Thirty-nine have
-passed: 25 in section 1, all of section 2, the one in section 3 and two in section 4. Seventeen are run in part: nine
-in section 1, three in section 4, four in section 5 and one in section 6. Two more, in section 1, are marked "new after
+in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Forty-one have
+passed: 26 in section 1, all of section 2, the one in section 3 and three in section 4. Fifteen are run in part: eight
+in section 1, two in section 4, four in section 5 and one in section 6. Two more, in section 1, are marked "new after
 0.1.16": that work, on messages and the notice badge, is on `main` and not yet released, so rebuild from the current
 code for them. These steps start with what could move a mount wrongly, not at the head of the list.
 
@@ -62,17 +62,19 @@ No mount is needed. A simulator slot will do.
   as a phone, then in a wide one with the left menu folded. In both, the card's twelve boxes and their words are whole,
   nothing overlaps, and the **?** opens its note where it can be read. Do it in French too, which has the longest words.
   *Passed 2026-12-30, in English and French, 375 pixels wide and 1024 wide with the menu folded.*
-- [ ] **The help and the menu's tour (new in 0.1.16).** In the help, "Server settings and logs" has **Menu Items**,
+- [x] **The help and the menu's tour (new in 0.1.16).** In the help, "Server settings and logs" has **Menu Items**,
   "Finding your way" lists the menu's entries as they are in the menu, and "Setup wizard" says what to do when Overview
   is not in the menu. In the desktop window untick **Overview** and save. The tour of the window still runs, and its
   step on the menu is true of what you see. As the help says, the window has no address line and nothing in it but the
   setup wizard's **Cancel** leads to the Overview page; tick **Overview** again and save, and its menu entry opens it.
   If you read German, French, Italian or Chinese, look at one of them too.
-  *Run in part, 2026-12-30: the three help topics say what they should, in English. In the desktop window without
+  *Passed 2026-12-30: the three help topics say what they should, in English. In the desktop window without
   **Overview** the tour ran to its end, its step on the menu true ("To start with, the menu has Overview"); the wizard's
   **Cancel**, then **Discard**, led to the Overview page; ticked again, the entry opened it. Seen beside it: the wizard's
   guide card lies in front of the question "Discard what the wizard has so far?" and covers its buttons in a narrow window.
-  See `bug-wizard-card-covers-question.md`. Still to do: another language.*
+  See `bug-wizard-card-covers-question.md`. In German, in a browser: the three topics and the tour's step on the menu
+  say the same and name the entries as the menu does. In both languages the help begins by saying that the Simulator is
+  the only mount driver, though SkyWatcher can be chosen. The German tours say "Polar" for the tab "Polausrichtung".*
 - [ ] **A limit parks the mount where it already stands (new in 0.1.16).** On a simulator slot with a German mount and
   tracking off, on the Setup page untick **Limits On**, see that **Meridian tracking limit** is 0° (or move the mount
   that much further) and press **Save settings**. Move the mount by hand past the west limit with the counterweight up,
@@ -193,7 +195,7 @@ press **Find home**: the test moves the mount without slewing it.
   of its own too, the line fits and the buttons do not jump as you type. On a fork or altazimuth simulator no
   counterweight is spoken of.
   *Run in part on the Simulator (Mount 1), 2026-12-30: the line was right for each target, with tracking off, and when the
-  option changed in a second window. The target two hours west was typed from 9 minutes east, not half an hour. The
+  option changed in a second window. The
   pop-up for the refused slew shows a raw error name, "SlewException", and a line of three rows sits tight against the
   buttons. In German and French the line fits, on the page and in the Actions window's layout at 360 pixels, but the
   buttons move a little: 8 pixels down when the line needs a fourth row, and sideways when it first appears (11 in
@@ -202,8 +204,10 @@ press **Find home**: the test moves the mount without slewing it.
   counterweight is spoken of, for five targets. But five times in 45 presses, on both mounts, **GoTo** crashed the page:
   no dialog, a clock standing still, and **Stop** without effect until the page was loaded again. All five were a script's
   clicks; twelve by mouse were fine. See `bug-goto-crashes-page.md`. In a real Actions window of the desktop program, in
-  English, two targets were taken, the line fits in two rows and the buttons stayed where they were. Still to do: typing
-  on another computer, and German or French in that window.*
+  English, two targets were taken, the line fits in two rows and the buttons stayed where they were. In German and
+  French in that window the line fits, in two rows, or four when the mount will turn over; two hours west was typed from
+  half an hour east. The buttons move about 9 pixels down for four rows and, in French, about 9 sideways when the
+  line first appears. Still to do: typing on another computer.*
 - [x] **A GoTo keeps clear of the limit (new in 0.1.16).** Set **Flip Angle West of meridian (°)** to 1 and the option
   **Keep current side**, and save. Set up **Meridian test** with the west park and the target 2 minutes east: the line
   in the dialog says the GoTo will end with the counterweight up, and that the mount will turn over, because the other
@@ -623,7 +627,7 @@ See `bug-phone-directions.md`.*
 
 **Park positions**
 
-- [ ] **Default on the phone** (new in 0.1.16). First set up phone access: network access and the PIN in Server Settings,
+- [x] **Default on the phone** (new in 0.1.16). First set up phone access: network access and the PIN in Server Settings,
   a restart, and the mount's **Phone access** box. Use a simulator with one saved park position, chosen and well away
   from Default, and connect it on the phone. Move the mount well away first: a German simulator starts at Default's
   angles. On the phone's hand control, tap **Park**: "Default" is first in the list, with its degrees, and the saved
@@ -632,8 +636,9 @@ See `bug-phone-directions.md`.*
   there. **Unpark**, delete the saved position on the Setup page at the desk (set a limit that parks at it to another
   action first) and tap **Park** again: the list has only Default, and says "More park positions can be added on the
   full pages."
-  *Run in part on the Simulator (Mount 1), 2026-12-30, which has three saved positions: list, button,
-  question, "Parking to Default…" and the park are as described. Still to do: the list once no position is saved.*
+  *Passed on the Simulator, 2026-12-30, in a browser the size of a phone. Mount 1, with three saved positions: list, button,
+  question, "Parking to Default…" and the park are as described. Mount 2, its one saved position deleted: only Default and
+  the sentence on more positions, also in a list that was open at the time; it parked at 90° / 90°.*
 - [x] **Set park here while only the phone has the mount** (new in 0.1.16). With phone access set up as in the test
   above. On a simulator mount's Setup page at the desk, save a position called Roof (or use the one there) with angles
   unlike where the mount stands, choose it and press **Save settings**. Then disconnect at the desk and connect the
