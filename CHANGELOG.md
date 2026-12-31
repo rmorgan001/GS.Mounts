@@ -26,6 +26,9 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ### Fixed
 
+- **Help and tab names:** the start of the help said that the Simulator was the only mount driver; it now names
+  SkyWatcher too. Some texts called the **Polar**, **Points** and **Snap** tabs by another name than the page does,
+  mostly in German.
 - **Changing the driver removed saved park positions without asking:** as with the simulator changed for a real
   mount. The **Setup** page now asks first, as for the mount type, names the positions that will go, and says when
   the mount will no longer be marked parked.

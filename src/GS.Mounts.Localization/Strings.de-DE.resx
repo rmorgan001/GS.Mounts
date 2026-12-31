@@ -2245,7 +2245,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="TourMountConnectTitle" xml:space="preserve"><value>Verbinden</value></data>
   <data name="TourMountConnectBody" xml:space="preserve"><value>Verbindet diese Montierung oder trennt sie. Die Zahl zeigt, wie viele Programme sie nutzen.</value></data>
   <data name="TourMountTabsTitle" xml:space="preserve"><value>Reiter</value></data>
-  <data name="TourMountTabsBody" xml:space="preserve"><value>Übersicht, Plots, Snap, 3D, PEC, Polar, Punkte, Einrichtung und Statistik. Solange die Montierung nicht verbunden ist, steht nur Einrichtung offen.</value></data>
+  <data name="TourMountTabsBody" xml:space="preserve"><value>Übersicht, Plots, Snap, 3D, PEC, Polausrichtung, Punkte, Einrichtung und Statistik. Solange die Montierung nicht verbunden ist, steht nur Einrichtung offen.</value></data>
   <data name="TourMountActionsTitle" xml:space="preserve"><value>Aktionen</value></data>
   <data name="TourMountActionsBody" xml:space="preserve"><value>Die Befehle der Montierung: GoTo, Parken und Entparken, Ausgangsposition suchen, Nachführung, Spiralsuche, Neu abgleichen und Stopp. Eine Schaltfläche ist grau, wenn diese Montierung den Befehl nicht ausführen kann.</value></data>
   <data name="TourMountHandTitle" xml:space="preserve"><value>Handsteuerung</value></data>
@@ -2274,7 +2274,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="TourVoice" xml:space="preserve"><value>Stimme der Rundgänge</value></data>
   <data name="HintTourVoice" xml:space="preserve"><value>Die installierte Stimme, die die Rundgänge vorliest. „Vorlesen“ nutzt sie auf diesem Computer; „Standard“ ist die übliche Stimme des Computers</value></data>
   <data name="TourPhoneHandStatusTitle" xml:space="preserve"><value>Das zeigt das Telefon</value></data>
-  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>Das ist die eigene Seite des Telefons. Oben links steht die Nummer der Montierung: Tippen Sie darauf für eine Liste von 1 bis 6, um die Montierung zu wechseln. Die Taste Verbinden / Trennen fragt vorher nach. Die Taste mit den drei Strichen ist das Menü: Start, 3D-Modell, Polar-Seite, Anzeigen, Aktionen und Einstellungen; dort stehen die Anzeigen „Telefon“ und „Montierungsverbindung“ und der Rotmodus für den Einsatz im Dunkeln. Meldungen, etwa dass die Montierung nicht verbunden ist, erscheinen unten in einer Leiste, wenn es eine gibt.</value></data>
+  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>Das ist die eigene Seite des Telefons. Oben links steht die Nummer der Montierung: Tippen Sie darauf für eine Liste von 1 bis 6, um die Montierung zu wechseln. Die Taste Verbinden / Trennen fragt vorher nach. Die Taste mit den drei Strichen ist das Menü: Start, 3D-Modell, Polausrichtung, Anzeigen, Aktionen und Einstellungen; dort stehen die Anzeigen „Telefon“ und „Montierungsverbindung“ und der Rotmodus für den Einsatz im Dunkeln. Meldungen, etwa dass die Montierung nicht verbunden ist, erscheinen unten in einer Leiste, wenn es eine gibt.</value></data>
   <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>Geschwindigkeit</value></data>
   <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>Wählen Sie, wie schnell sich die Montierung bewegt, bevor Sie das Steuerkreuz benutzen. Das sind die für diese Montierung eingerichteten Geschwindigkeiten.</value></data>
   <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>Handsteuerung</value></data>
@@ -2659,7 +2659,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="TipPoleClockRefraction" xml:space="preserve"><value>An: Die Uhr nennt, wie weit die Refraktion den Pol anhebt, aus der Temperatur des Standorts und der Standardatmosphäre. Der Punkt bleibt: der Stern darauf zielt bereits auf den angehobenen Pol.</value></data>
   <data name="TipPoleClockSite" xml:space="preserve"><value>Der Standort der Montierung, aus Ihren gespeicherten Standorten. Er gilt für alles, was die Montierung tut, nicht nur für diese Uhr. Ein Standort auf der anderen Halbkugel gilt erst beim nächsten Verbinden.</value></data>
   <data name="TipPoleClockTolerance" xml:space="preserve"><value>Über so viele Grad gilt die Rektaszensionsachse als nicht in der Ausgangsstellung.</value></data>
-  <data name="TourTopicPolarTab" xml:space="preserve"><value>So funktioniert die Registerkarte Polar</value></data>
+  <data name="TourTopicPolarTab" xml:space="preserve"><value>So funktioniert die Registerkarte Polausrichtung</value></data>
   <data name="TourPolarDialTitle" xml:space="preserve"><value>Das Zifferblatt des Polsuchers</value></data>
   <data name="TourPolarDialBody" xml:space="preserve"><value>Eine Zeichnung der Strichplatte des Polsuchers, der Pol in der Mitte. Der gestrichelte Kreis ist die Bahn des Polarsterns um den Pol, der rote Punkt zeigt, wo der Stern jetzt stehen soll. Bringen Sie den Stern im Polsucher mit den Höhen- und Azimutschrauben der Montierung auf diese Stelle.</value></data>
   <data name="TourPolarReadingTitle" xml:space="preserve"><value>Die Anzeige</value></data>
@@ -2670,7 +2670,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="TourPolarSiteBody" xml:space="preserve"><value>Name, Breite und Länge des Standorts und die UTC-Zeit. Stimmt die Uhr nicht mit Ihrem Polsucher überein, prüfen Sie zuerst diese Werte: ein falscher Standort oder eine falsche Computeruhr setzt den Stern an die falsche Stelle.</value></data>
   <data name="TourPolarRaHomeTitle" xml:space="preserve"><value>RA in die Ausgangsstellung drehen</value></data>
   <data name="TourPolarRaHomeBody" xml:space="preserve"><value>Die meisten Polsucher drehen sich mit der RA-Achse, die Uhr stimmt also nur, wenn diese Achse in der Ausgangsstellung steht. Ist sie weiter entfernt als die Toleranz, erscheinen dieser Hinweis und seine Schaltfläche. Die Schaltfläche fragt zuerst und dreht dann nur die RA-Achse bei ausgeschalteter Nachführung in die Ausgangsstellung; die Deklinationsachse bleibt stehen. Stopp wirkt wie bei jedem Schwenk. Dieser Schritt entfällt, solange RA in der Ausgangsstellung steht.</value></data>
-  <data name="TourPolarOptionsTitle" xml:space="preserve"><value>Einstellungen der Registerkarte Polar</value></data>
+  <data name="TourPolarOptionsTitle" xml:space="preserve"><value>Einstellungen der Registerkarte Polausrichtung</value></data>
   <data name="TourPolarOptionsBody" xml:space="preserve"><value>Das Zahnrad dreht die Karte um und zeigt alle Einstellungen, die sie nutzt: den Stern, die Konvention der Strichplatte, wie Ihr Polsucher den Himmel zeigt, eine eigene Drehung, wie die Stelle geschrieben wird, die Refraktion und wie weit RA von der Ausgangsstellung entfernt sein darf. Speichern behält sie, Abbrechen verwirft sie. Die Sky-Watcher-Konvention ist noch mit der Polarstern-Position Ihrer Handbox zu prüfen; vergleichen Sie beide, bevor Sie sich darauf verlassen. Der dort gewählte Standort ist der der Montierung.</value></data>
   <data name="PoleClockPhoneHint" xml:space="preserve"><value>Die Polarsternuhr im Vollbild zeigen</value></data>
   <data name="PoleClockInUse" xml:space="preserve"><value>Zifferblatt: {0} · Bild: {1}</value></data>
@@ -2865,7 +2865,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="TourSetupPromptsTitle" xml:space="preserve"><value>Rückfragen und Tasten</value></data>
   <data name="TourSetupPromptsBody" xml:space="preserve"><value>Ob vor dem Parken oder der Suche nach Home nachgefragt wird, ob beim Verbinden nach der Home-Position gefragt wird, ob die Richtungstasten während einer Zielfahrt gesperrt sind, und wie oft die Alt-Az-Position aktualisiert wird.</value></data>
   <data name="TourSetupTabsTitle" xml:space="preserve"><value>Sichtbare Reiter</value></data>
-  <data name="TourSetupTabsBody" xml:space="preserve"><value>Wählen Sie, welche Reiter die Seite dieser Montierung zeigt: Plots, Snap, 3D, Statistik, PEC, Polar und Punkte. Auf derselben Karte erlauben Sie auch Telefonen und Tablets, diese Montierung zu nutzen.</value></data>
+  <data name="TourSetupTabsBody" xml:space="preserve"><value>Wählen Sie, welche Reiter die Seite dieser Montierung zeigt: Plots, Snap, 3D, Statistik, PEC, Polausrichtung und Punkte. Auf derselben Karte erlauben Sie auch Telefonen und Tablets, diese Montierung zu nutzen.</value></data>
   <data name="TourSetupNoticesTitle" xml:space="preserve"><value>Meldungen</value></data>
   <data name="TourSetupNoticesBody" xml:space="preserve"><value>Haken Sie an, welche Stufen auf den Seiten dieser Montierung eingeblendet werden. Zu Beginn sind Kritisch und Fehler angehakt. Der Zähler oben zählt die eigenen Meldungen dieser Montierung, und die Seite „Meldungen“ behält alle.</value></data>
   <data name="TourSetupVoiceTitle" xml:space="preserve"><value>Sprache</value></data>
@@ -3062,7 +3062,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="PmHelpNeedsSpan" xml:space="preserve"><value>Der Stundenwinkel sagt, wie weit ein Ziel östlich oder westlich des Meridians steht. Einige weit im Osten und einige weit im Westen synchronisieren.</value></data>
   <data name="PmHelpNeedsMeasurements" xml:space="preserve"><value>Weitere Ziele zentrieren und synchronisieren. Ein aussortierter Sync zählt nicht.</value></data>
   <data name="PmHelpNeedsPredictions" xml:space="preserve"><value>Jeder neue Sync wird zuerst damit verglichen, wo das Modell ihn erwartet hat. Sorgfältig zentrieren und in neuen Teilen des Himmels synchronisieren. Bleibt die Abweichung groß, nach einer losen Kupplung oder einem schleifenden Kabel suchen.</value></data>
-  <data name="PmHelpNeedsDrift" xml:space="preserve"><value>Nach der letzten Polkorrektur im Tab „Polar“ eine Drift-Ausrichtung machen. Ihr Ergebnis muss zu dem des Modells passen.</value></data>
+  <data name="PmHelpNeedsDrift" xml:space="preserve"><value>Nach der letzten Polkorrektur im Tab „Polausrichtung“ eine Drift-Ausrichtung machen. Ihr Ergebnis muss zu dem des Modells passen.</value></data>
   <data name="PmHelpNeedsSuspect" xml:space="preserve"><value>Etwas passt nicht mehr, und die Karte sagt, was. Zweimal an verschiedenen Stellen zentrieren und synchronisieren. Wurde die Montierung bewegt, „Neue Sync-Reihe“ drücken.</value></data>
   <data name="PmHelpNeedsPierSides" xml:space="preserve"><value>Eine Montierung verhält sich auf beiden Seiten der Säule verschieden. Ziele östlich und westlich des Meridians synchronisieren.</value></data>
   <data name="PmHelpNeedsDeclination" xml:space="preserve"><value>Die Deklination sagt, wie weit nördlich oder südlich ein Ziel steht. Einige nahe am Äquator und einige weit davon entfernt synchronisieren.</value></data>
@@ -3071,7 +3071,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="PmHelpNeedsResidual" xml:space="preserve"><value>Das Residuum ist der Abstand der Syncs vom Modell. Himmelskarte und Ausreißer prüfen, einen schlechten Sync aussortieren und nach loser Kupplung oder Durchbiegung suchen.</value></data>
   <data name="PmHelpNeedsSessions" xml:space="preserve"><value>Bei fester Säule in einer anderen Nacht oder mehr als 6 Stunden später erneut synchronisieren. Beide Sitzungen müssen übereinstimmen.</value></data>
   <data name="PmTodo" xml:space="preserve"><value>Zu erledigen</value></data>
-  <data name="PmTodoPolar" xml:space="preserve"><value>Zu erledigen für „Polar vertrauenswürdig“</value></data>
+  <data name="PmTodoPolar" xml:space="preserve"><value>Zu erledigen für „Polfehler vertrauenswürdig“</value></data>
   <data name="PmTodoMeasurement" xml:space="preserve"><value>Zu erledigen für „Messung vertrauenswürdig“</value></data>
   <data name="PmSeries" xml:space="preserve"><value>Sync-Reihe seit {0}: {1}. Frühere Syncs erhalten: {2}.</value></data>
   <data name="PmSeriesPlain" xml:space="preserve"><value>Sync-Reihe seit {0}. Frühere Syncs erhalten: {2}.</value></data>
@@ -3268,8 +3268,8 @@ Montierungen anhalten und beenden?</value></data>
   <data name="PmNeedsSmallAngles" xml:space="preserve"><value>Polfehler über 30′ — die Werte sind nur ungefähr; zuerst Polsternuhr oder Drift-Ausrichtung verwenden</value></data>
   <data name="PmHelpNeedsSmallAngles" xml:space="preserve"><value>Die Gleichungen des Modells gelten für Fehler von einigen zehn Bogenminuten. Die Polachse mit der Polsternuhr oder einer Drift-Ausrichtung näher heranbringen, dann „Pol justiert“ drücken und erneut synchronisieren.</value></data>
   <data name="PmRefractionMissing" xml:space="preserve"><value>Für {0} Syncs konnte die Refraktion nicht berechnet werden; sie wurden ohne sie verwendet. Das Sitzungsprotokoll sagt warum.</value></data>
-  <data name="PmTurnPhoneOne" xml:space="preserve"><value>Zum Korrigieren die Polachse nach {0} bewegen. Dann auf dem Reiter Points {1} drücken.</value></data>
-  <data name="PmTurnPhoneTwo" xml:space="preserve"><value>Zum Korrigieren die Polachse nach {0} und {1} bewegen. Dann auf dem Reiter Points {2} drücken.</value></data>
+  <data name="PmTurnPhoneOne" xml:space="preserve"><value>Zum Korrigieren die Polachse nach {0} bewegen. Dann auf dem Reiter Punkte {1} drücken.</value></data>
+  <data name="PmTurnPhoneTwo" xml:space="preserve"><value>Zum Korrigieren die Polachse nach {0} und {1} bewegen. Dann auf dem Reiter Punkte {2} drücken.</value></data>
   <data name="PmHelpCrossCheck" xml:space="preserve"><value>Die Prüfung vergleicht, wie schnell der Stern driftet, nicht wohin, und mit einem Stern prüft sie nur einen Teil des Fehlers. Übereinstimmung ist ein gutes Zeichen, kein Beweis.</value></data>
   <data name="DriftAdviceOvershotAzimuth" xml:space="preserve"><value>Sie sind darüber hinaus: die Azimutschraube ein Stück zurückdrehen</value></data>
   <data name="DriftAdviceOvershotAltitude" xml:space="preserve"><value>Sie sind darüber hinaus: die Höhenschraube ein Stück zurückdrehen</value></data>

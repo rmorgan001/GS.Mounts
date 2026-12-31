@@ -2865,7 +2865,7 @@
   <data name="TourSetupPromptsTitle" xml:space="preserve"><value>提示和按键</value></data>
   <data name="TourSetupPromptsBody" xml:space="preserve"><value>停放或寻找原点之前是否询问、连接时是否询问原点位置、转到目标期间是否禁用方向键，以及地平坐标位置的更新间隔。</value></data>
   <data name="TourSetupTabsTitle" xml:space="preserve"><value>可见标签页</value></data>
-  <data name="TourSetupTabsBody" xml:space="preserve"><value>选择这台赤道仪的页面显示哪些标签页：曲线图、Snap、3D、统计、PEC、极轴和指向点。同一张卡片还可允许手机和平板使用这台赤道仪。</value></data>
+  <data name="TourSetupTabsBody" xml:space="preserve"><value>选择这台赤道仪的页面显示哪些标签页：曲线图、快门、3D、统计、PEC、极轴和指向点。同一张卡片还可允许手机和平板使用这台赤道仪。</value></data>
   <data name="TourSetupNoticesTitle" xml:space="preserve"><value>通知</value></data>
   <data name="TourSetupNoticesBody" xml:space="preserve"><value>勾选本赤道仪页面上要弹出的通知级别。初始勾选“严重”和“错误”。顶部角标统计本赤道仪自己的通知，“通知”页面保留全部通知。</value></data>
   <data name="TourSetupVoiceTitle" xml:space="preserve"><value>语音</value></data>
@@ -3062,7 +3062,7 @@
   <data name="PmHelpNeedsSpan" xml:space="preserve"><value>时角表示目标在子午线以东或以西多远。请在偏东和偏西处都做同步。</value></data>
   <data name="PmHelpNeedsMeasurements" xml:space="preserve"><value>再对一些目标居中并同步。被剔除的同步不计入。</value></data>
   <data name="PmHelpNeedsPredictions" xml:space="preserve"><value>每次新的同步都会先与模型的预测比较。请仔细居中，并在新的天区同步。若偏差一直很大，检查离合器是否松动或线缆是否拖拽。</value></data>
-  <data name="PmHelpNeedsDrift" xml:space="preserve"><value>调整极轴之后，在“Polar”页做一次漂移对极。其结果必须与模型一致。</value></data>
+  <data name="PmHelpNeedsDrift" xml:space="preserve"><value>调整极轴之后，在“极轴”页做一次漂移对极。其结果必须与模型一致。</value></data>
   <data name="PmHelpNeedsSuspect" xml:space="preserve"><value>有些数据不再吻合，卡片上会说明原因。请在不同位置居中并同步两次。若赤道仪移动过，请按“新同步系列”。</value></data>
   <data name="PmHelpNeedsPierSides" xml:space="preserve"><value>赤道仪在立柱两侧的表现不同。请对子午线以东和以西的目标都做同步。</value></data>
   <data name="PmHelpNeedsDeclination" xml:space="preserve"><value>赤纬表示目标偏北或偏南多远。请在赤道附近和远离赤道处都做同步。</value></data>
@@ -3268,8 +3268,8 @@
   <data name="PmNeedsSmallAngles" xml:space="preserve"><value>极轴误差超过 30′——数值仅为近似；请先用极轴星钟或漂移对准</value></data>
   <data name="PmHelpNeedsSmallAngles" xml:space="preserve"><value>模型的方程只适用于几十角分以内的误差。先用极轴星钟或漂移对准把极轴调近，按“极轴已调整”，然后重新同步。</value></data>
   <data name="PmRefractionMissing" xml:space="preserve"><value>有 {0} 次同步无法计算大气折射，按未修正使用。原因见会话日志。</value></data>
-  <data name="PmTurnPhoneOne" xml:space="preserve"><value>要修正，请将极轴向{0}移动。然后在 Points 页按“{1}”。</value></data>
-  <data name="PmTurnPhoneTwo" xml:space="preserve"><value>要修正，请将极轴向{0}和{1}移动。然后在 Points 页按“{2}”。</value></data>
+  <data name="PmTurnPhoneOne" xml:space="preserve"><value>要修正，请将极轴向{0}移动。然后在“指向点”页按“{1}”。</value></data>
+  <data name="PmTurnPhoneTwo" xml:space="preserve"><value>要修正，请将极轴向{0}和{1}移动。然后在“指向点”页按“{2}”。</value></data>
   <data name="PmHelpCrossCheck" xml:space="preserve"><value>该检查只比较恒星漂移的快慢，不比较方向；只用一颗星时只检验部分误差。一致是好迹象，但不是证明。</value></data>
   <data name="DriftAdviceOvershotAzimuth" xml:space="preserve"><value>已经转过头了：把方位角调节螺丝往回转一点</value></data>
   <data name="DriftAdviceOvershotAltitude" xml:space="preserve"><value>已经转过头了：把高度调节螺丝往回转一点</value></data>

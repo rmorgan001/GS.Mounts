@@ -3062,7 +3062,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="PmHelpNeedsSpan" xml:space="preserve"><value>L’angle horaire dit à quelle distance à l’est ou à l’ouest du méridien se trouve une cible. Synchronisez bien à l’est et bien à l’ouest.</value></data>
   <data name="PmHelpNeedsMeasurements" xml:space="preserve"><value>Centrez et synchronisez d’autres cibles. Une synchro écartée ne compte pas.</value></data>
   <data name="PmHelpNeedsPredictions" xml:space="preserve"><value>Chaque nouvelle synchro est d’abord comparée à ce que le modèle prévoyait. Centrez avec soin et synchronisez dans de nouvelles régions. Si l’écart reste grand, cherchez un débrayage mal serré ou un câble qui tire.</value></data>
-  <data name="PmHelpNeedsDrift" xml:space="preserve"><value>Faites un alignement par la dérive dans l’onglet Polar, après votre dernier réglage polaire. Son résultat doit concorder avec celui du modèle.</value></data>
+  <data name="PmHelpNeedsDrift" xml:space="preserve"><value>Faites un alignement par la dérive dans l’onglet Polaire, après votre dernier réglage polaire. Son résultat doit concorder avec celui du modèle.</value></data>
   <data name="PmHelpNeedsSuspect" xml:space="preserve"><value>Quelque chose ne colle plus, et la carte dit quoi. Centrez et synchronisez deux fois en des endroits différents. Si la monture a été déplacée, appuyez sur Nouvelle série de synchros.</value></data>
   <data name="PmHelpNeedsPierSides" xml:space="preserve"><value>Une monture se comporte différemment de chaque côté du pilier. Synchronisez des cibles à l’est et à l’ouest du méridien.</value></data>
   <data name="PmHelpNeedsDeclination" xml:space="preserve"><value>La déclinaison dit à quelle distance au nord ou au sud se trouve une cible. Synchronisez près de l’équateur et loin de lui.</value></data>
@@ -3071,7 +3071,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="PmHelpNeedsResidual" xml:space="preserve"><value>Le résidu est l’écart entre les synchros et le modèle. Regardez la carte du ciel et les points aberrants, écartez une mauvaise synchro, et cherchez un jeu ou une flexion.</value></data>
   <data name="PmHelpNeedsSessions" xml:space="preserve"><value>Avec un pilier permanent, synchronisez de nouveau une autre nuit, ou plus de 6 heures plus tard. Les deux séances doivent concorder.</value></data>
   <data name="PmTodo" xml:space="preserve"><value>À faire</value></data>
-  <data name="PmTodoPolar" xml:space="preserve"><value>À faire pour « Polaire fiable »</value></data>
+  <data name="PmTodoPolar" xml:space="preserve"><value>À faire pour « Pôle fiable »</value></data>
   <data name="PmTodoMeasurement" xml:space="preserve"><value>À faire pour « Mesure fiable »</value></data>
   <data name="PmSeries" xml:space="preserve"><value>Série de synchros depuis {0} : {1}. Synchros précédentes conservées : {2}.</value></data>
   <data name="PmSeriesPlain" xml:space="preserve"><value>Série de synchros depuis {0}. Synchros précédentes conservées : {2}.</value></data>

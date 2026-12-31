@@ -3062,7 +3062,7 @@ Fermare le montature e uscire?</value></data>
   <data name="PmHelpNeedsSpan" xml:space="preserve"><value>L’angolo orario dice quanto a est o a ovest del meridiano si trova un oggetto. Sincronizzare ben a est e ben a ovest.</value></data>
   <data name="PmHelpNeedsMeasurements" xml:space="preserve"><value>Centrare e sincronizzare altri oggetti. Un sync scartato non conta.</value></data>
   <data name="PmHelpNeedsPredictions" xml:space="preserve"><value>Ogni nuovo sync è prima confrontato con ciò che il modello prevedeva. Centrare con cura e sincronizzare in nuove zone. Se lo scarto resta grande, cercare una frizione lenta o un cavo che tira.</value></data>
-  <data name="PmHelpNeedsDrift" xml:space="preserve"><value>Fare un allineamento per deriva nella scheda Polar, dopo l’ultima regolazione polare. Il risultato deve concordare con quello del modello.</value></data>
+  <data name="PmHelpNeedsDrift" xml:space="preserve"><value>Fare un allineamento per deriva nella scheda Polare, dopo l’ultima regolazione polare. Il risultato deve concordare con quello del modello.</value></data>
   <data name="PmHelpNeedsSuspect" xml:space="preserve"><value>Qualcosa non torna più, e la scheda dice cosa. Centrare e sincronizzare due volte in punti diversi. Se la montatura è stata spostata, premere Nuova serie di sync.</value></data>
   <data name="PmHelpNeedsPierSides" xml:space="preserve"><value>Una montatura si comporta in modo diverso sui due lati del pilastro. Sincronizzare oggetti a est e a ovest del meridiano.</value></data>
   <data name="PmHelpNeedsDeclination" xml:space="preserve"><value>La declinazione dice quanto a nord o a sud si trova un oggetto. Sincronizzare vicino all’equatore e lontano da esso.</value></data>
@@ -3268,8 +3268,8 @@ Fermare le montature e uscire?</value></data>
   <data name="PmNeedsSmallAngles" xml:space="preserve"><value>Errore polare oltre 30′ — i valori sono approssimativi; usare prima l’orologio della stella polare o l’allineamento per deriva</value></data>
   <data name="PmHelpNeedsSmallAngles" xml:space="preserve"><value>Le equazioni del modello valgono per errori di qualche decina di primi. Avvicinare l’asse polare con l’orologio della stella polare o un allineamento per deriva, premere “Polo regolato” e sincronizzare di nuovo.</value></data>
   <data name="PmRefractionMissing" xml:space="preserve"><value>Non è stato possibile calcolare la rifrazione per {0} sincronizzazioni; sono state usate senza. Il registro di sessione dice perché.</value></data>
-  <data name="PmTurnPhoneOne" xml:space="preserve"><value>Per correggere, spostare l’asse polare verso {0}. Poi premere {1} nella scheda Points.</value></data>
-  <data name="PmTurnPhoneTwo" xml:space="preserve"><value>Per correggere, spostare l’asse polare verso {0} e {1}. Poi premere {2} nella scheda Points.</value></data>
+  <data name="PmTurnPhoneOne" xml:space="preserve"><value>Per correggere, spostare l’asse polare verso {0}. Poi premere {1} nella scheda Punti.</value></data>
+  <data name="PmTurnPhoneTwo" xml:space="preserve"><value>Per correggere, spostare l’asse polare verso {0} e {1}. Poi premere {2} nella scheda Punti.</value></data>
   <data name="PmHelpCrossCheck" xml:space="preserve"><value>La verifica confronta quanto velocemente deriva la stella, non in che verso, e con una sola stella controlla solo una parte dell’errore. L’accordo è un buon segno, non una prova.</value></data>
   <data name="DriftAdviceOvershotAzimuth" xml:space="preserve"><value>hai superato il punto: torna un poco indietro con la manopola dell’azimut</value></data>
   <data name="DriftAdviceOvershotAltitude" xml:space="preserve"><value>hai superato il punto: torna un poco indietro con la manopola dell’altezza</value></data>
