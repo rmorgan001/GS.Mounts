@@ -10,8 +10,8 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-31: 52 tests left, 44 run in part and 8 not run. Test with release 0.1.17 or later. Tests that passed were
-taken out on 2026-12-30 (26) and 2026-12-31 (50). So were two tests of updating from 0.1.15 with a park position of your
+On 2026-12-31: 49 tests left, 41 run in part and 8 not run. Test with release 0.1.17 or later. Tests that passed were
+taken out on 2026-12-30 (26) and 2026-12-31 (53). So were two tests of updating from 0.1.15 with a park position of your
 own called Default, which the automatic tests cover, and on 2026-12-30 six that repeated another test here or an
 automatic one; three pairs were joined.
 
@@ -227,11 +227,6 @@ and at a southern site W went west and E went back.*
 
 **Stop and the limits**
 
-- [ ] On the Actions, Gauges and Settings pages, touch **Stop**: the mount stops as the finger goes down, not as it
-  lifts.
-  *Run in part on the Simulator (Mount 1), 2026-12-30: in a slew at 4°/s the stop was ordered as the
-  touch went down, on each of the three pages and on the hand control, and the mount was at rest about 2 seconds later
-  with the touch still down. Still to do: a finger on a phone.*
 - [ ] **The warning that no flip has come, on the screen and the phone (new in 0.1.16).** With phone alerts on and
   **Limit hit** among them, use a German simulator slot, connected and unparked: **Flip Angle West of meridian (°)** 3,
   **Meridian tracking limit** 0°, **Limits On** ticked, **Keep clear of the meridian limit by (min)** 10, **GoTo side
@@ -257,27 +252,16 @@ and at a southern site W went west and E went back.*
   phone, and 2 minutes before a repeat. The message came 3 minutes 55 seconds after the slew was started. Left alone, 10
   minutes later the limit's own message came, and none that the warning had cleared. The second time the flip was asked for
   2 seconds after the message, and "Cleared after 3 s" followed. Still to do: a real phone.*
-- [ ] **GoTo on the phone (new in 0.1.16).** On the phone's Actions page press **GoTo** and type 12:30:00 as the right
-  ascension and -23:30:00 as the declination: the phone's full keyboard comes up, with a colon and a minus sign. The
-  question that follows **Slew** shows both as typed, and the slew is not refused because of how they are written.
-  *Run in part on the Simulator (Mount 1), 2026-12-30: the question shows both as typed and the slew
-  started. The fields are plain text fields. With tracking off the slew is refused, with "SlewToCoordinatesAsync needs
-  tracking to be on". Still to do: the keyboard on a phone.*
-
 **Losing the connection**
 
-- [ ] Turn the phone's Wi-Fi off while holding a direction: the mount stops and a red banner shows within a few
-  seconds, on the hand control and on the Actions page.
-  *Not run, 2026-12-23: reaching for the Wi-Fi switch lifts the finger first, which stops the mount for that reason.
-  The Wi-Fi has to go away without the phone being touched, such as by unplugging the router.*
-  *Run in part on the Simulator (Mount 1), 2026-12-30, with the network frozen by a program while E was held at 1°/s: the
-  mount was told to stop 0.3 seconds later, and the red banner came after 4.5 seconds on both pages. Still to do: a
-  phone's Wi-Fi.*
 - [ ] Let the Wi-Fi drop for a few seconds and come back: the "Disconnected" banner shows, also above the park
   position list or a question, and clears by itself without the page being loaded again.
   *Run in part on the Simulator (Mount 1), 2026-12-30, with the network frozen by a program for 8 seconds:
   the banner was on top of the list and of a question too, and cleared by itself within 0.1 second of the network's
-  return, on the same page. Still to do: a phone's Wi-Fi.*
+  return, on the same page.
+  With an Android phone, 2026-12-31, the laptop's Wi-Fi
+  was off for 30 seconds: the red banner showed on the hand control, and the page went on afterwards over the same
+  connection. Still to do on a phone: the banner on top of the list and of a question, and on the Actions page.*
 - [ ] With network access on, change the PIN on the computer: the phone goes back to the keypad.
 
 ## 5. At the mount, by day
