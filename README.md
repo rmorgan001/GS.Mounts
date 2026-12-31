@@ -2,7 +2,7 @@
 
 # GreenSwamp Mounts
 
-**Run up to six telescope mounts from one friendly app: set one up in minutes, then control it from your desk, a browser or your phone.**
+**Keep and run up to six separate telescope profiles from one friendly app: set one up in minutes, then control it from your desk, a browser or your phone.**
 
 [![build](https://github.com/rmorgan001/GS.Mounts/actions/workflows/build.yml/badge.svg)](https://github.com/rmorgan001/GS.Mounts/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/rmorgan001/GS.Mounts?include_prereleases&label=download)](https://github.com/rmorgan001/GS.Mounts/releases)
@@ -49,7 +49,7 @@ astronomy tools, and it can bring over your settings from [GSServer](https://git
 
 **Made for your setup**
 
-- **Up to six mounts at once**, each with its own settings and observing site
+- **Up to six telescope profiles at once**, each with its own settings and observing site
 - **Setup wizard**: five steps from a blank slot to a mount ready to connect, and a **Quick start guide** that stays
   open in a window of its own
 - **Works with your ASCOM software**: planetarium, imaging and guiding programs connect as usual
@@ -83,7 +83,7 @@ astronomy tools, and it can bring over your settings from [GSServer](https://git
   </tr>
 </table>
 
-![The Overview page, showing the health and clients of all six mounts](docs/images/overview.png)
+![The Overview page, showing the health and clients of all six telescope profiles](docs/images/overview.png)
 <p align="center"><b>Overview</b>: all your mounts, their health and their connected programs on one page, with the
 setup wizard, update check, support package, website and quick start guide one click away</p>
 
@@ -178,7 +178,7 @@ New mounts are set to **ASCOM only**, which lets scripts read the mount but not 
 mount's Setup tab.
 
 **Can I run two copies?**
-No, only one copy runs at a time. It already handles up to six mounts.
+No, only one copy runs at a time. It already handles up to six telescope profiles.
 
 **Why are some messages in English when I chose another language?**
 The pages, tray menu, spoken messages and help are translated. Server error messages and log entries are in English

@@ -8,6 +8,12 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+### Changed
+
+- **The support skill comes with the program:** `gs-mounts-support.zip` is in the program's folder, and
+  **Support skill for Claude** in the help shows its path. It is no longer a separate download.
+- **Telescope profiles:** the help speaks of six telescope profiles where it spoke of six mounts.
+
 ## [0.1.18] - 2026-12-31
 
 ### Added

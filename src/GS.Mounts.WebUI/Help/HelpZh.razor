@@ -34,7 +34,7 @@
 
 <article class="help-text" lang="zh-CN">
     <p class="lead">
-        GS Mounts 可同时驱动最多六台赤道仪。每台都有一个 ASCOM 望远镜驱动、一个脚本接口以及本窗口中的一个页面。
+        GS Mounts 可保存并运行最多六个独立的望远镜配置文件。每个都有一个 ASCOM 望远镜驱动、一个脚本接口以及本窗口中的一个页面。
         每台赤道仪的驱动在它的“设置”页面上选择：内置的 <strong>Simulator</strong>（模拟器），
         不接赤道仪即可试用；或 <strong>SkyWatcher</strong>，用于 Sky-Watcher 赤道仪。
     </p>
@@ -64,7 +64,7 @@
         <h2>界面导览</h2>
         <dl>
             <dt>菜单</dt>
-            <dd>概览、六台赤道仪、观测地点、设置、通知、日志、技术支持和“在 GoFundMe 上支持”。服务器设置中的<strong>菜单项</strong>
+            <dd>概览、六个望远镜配置文件、观测地点、设置、通知、日志、技术支持和“在 GoFundMe 上支持”。服务器设置中的<strong>菜单项</strong>
                 可选择显示哪些项目。每台赤道仪显示图标和编号、它在 ASCOM Chooser 中的名称
                 （<strong>GS Mount 1</strong> 至 <strong>GS Mount 6</strong>）、ProgId，以及您起的名称、驱动和端口。
                 顶部按钮可将菜单折叠为图标。</dd>
@@ -77,7 +77,7 @@
             <dt>A−、A+</dt>
             <dd>缩小或放大文字，范围 80% 至 160%。本站所有窗口立即变化，独立窗口会自动调整大小，浏览器会记住此设置。</dd>
             <dt>概览</dt>
-            <dd>全部六台赤道仪：健康状态及原因和未处理通知数、名称、驱动和端口、已连接的 ASCOM 与 API 客户端数，以及轮询间隔的实际值与目标值。</dd>
+            <dd>全部六个望远镜配置文件：健康状态及原因和未处理通知数、名称、驱动和端口、已连接的 ASCOM 与 API 客户端数，以及轮询间隔的实际值与目标值。</dd>
             <dt>托盘图标</dt>
             <dd>全部停止、打开界面（这些页面显示在自己的窗口中）、在浏览器中打开（默认浏览器或您选择的浏览器）、打开某台赤道仪的设置，以及退出。如有客户端连接，退出前会先询问。</dd>
         </dl>
@@ -873,11 +873,11 @@
         <h2>Claude 支持技能</h2>
         <p>如果您使用 Anthropic 的助手 Claude，可以为它添加一个 GS Mounts 技能。添加后，Claude 依据本程序当前版本的参考资料来回答：如何连接和使用赤道仪，日志文件说明了什么，以及出现问题时该怎么办。</p>
         <ol>
-            <li>在本程序的<a href="https://github.com/rmorgan001/GS.Mounts/releases" target="_blank" rel="noopener noreferrer">发布页面</a>中，从与您版本对应的发布项下载 <code>gs-mounts-support.zip</code>。不要解压。</li>
+            <li><code>gs-mounts-support.zip</code> 随程序一起提供。在运行 GS Mounts 的电脑上，它位于 <code>@SupportSkill.Zip</code>。不要解压。</li>
             <li>在 Claude 中，打开 <strong>Settings</strong> 下 <strong>Capabilities</strong> 里的 <strong>Code execution and file creation</strong>。</li>
             <li>选择 <strong>Customize</strong>，再选 <strong>Skills</strong>，按 <strong>+</strong>，然后依次选 <strong>Create skill</strong> 和 <strong>Upload a skill</strong>，选中该 zip 文件。</li>
             <li>在新的对话中提问。您可以粘贴日志中的内容，或附上日志文件或屏幕截图。</li>
         </ol>
-        <p>更新 GS Mounts 之后，请下载新版本的技能并替换旧的。日志和支持包中含有您的观测地点位置：发送前请检查附件内容。Claude 本身的菜单可能会变化；其帮助页面会说明技能现在在哪里。</p>
+        <p>更新 GS Mounts 之后，请从同一位置重新上传该文件，替换旧的技能。日志和支持包中含有您的观测地点位置：发送前请检查附件内容。Claude 本身的菜单可能会变化；其帮助页面会说明技能现在在哪里。</p>
     </section>
 </article>

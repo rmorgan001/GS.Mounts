@@ -21,7 +21,7 @@ Chinese pages; the names there differ.
 
 ### What the program drives
 
-- Up to six mounts at once, named **GS Mount 1** to **GS Mount 6**.
+- Up to six telescope profiles at once, named **GS Mount 1** to **GS Mount 6**.
 - Two drivers: **Simulator** (no hardware) and **SkyWatcher** (Sky-Watcher mounts). Other makes are not supported.
   Celestron support is planned, not present.
 - The **SkyWatcher** driver names these models from what the mount reports: EQ3, EQ5, EQ6, NEQ6 Pro, EQ6-R, EQ8,

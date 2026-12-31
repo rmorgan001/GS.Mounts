@@ -34,7 +34,7 @@
 
 <article class="help-text" lang="de-DE">
     <p class="lead">
-        GS Mounts steuert bis zu sechs Teleskopmontierungen gleichzeitig. Jede hat einen ASCOM-Teleskoptreiber, eine
+        GS Mounts verwaltet und betreibt bis zu sechs getrennte Teleskopprofile. Jedes hat einen ASCOM-Teleskoptreiber, eine
         Skriptschnittstelle und eine Seite in diesem Fenster. Den Treiber einer Montierung wählen Sie auf ihrer Seite
         „Einrichtung“: den eingebauten <strong>Simulator</strong>, um alles ohne Montierung auszuprobieren, oder
         <strong>SkyWatcher</strong> für eine Montierung von Sky-Watcher.
@@ -68,7 +68,7 @@
         <h2>Orientierung</h2>
         <dl>
             <dt>Menü</dt>
-            <dd>Übersicht, die sechs Montierungen, Standorte, Einstellungen, Meldungen, Protokolle, Hilfe und „Auf
+            <dd>Übersicht, die sechs Teleskopprofile, Standorte, Einstellungen, Meldungen, Protokolle, Hilfe und „Auf
                 GoFundMe unterstützen“. Welche davon angezeigt werden, legen Sie in den Servereinstellungen unter
                 <strong>Menüeinträge</strong> fest. Jede Montierung zeigt Bild und Nummer, ihren Namen im ASCOM Chooser
                 (<strong>GS Mount 1</strong> bis <strong>GS Mount 6</strong>), ihre ProgId und darunter Ihren Namen für
@@ -86,7 +86,7 @@
             <dd>Kleinere oder größere Schrift, von 80 % bis 160 %. Sie ändert sich sofort in allen Fenstern dieser
                 Seiten, die eigenen Fenster passen ihre Größe an, und dieser Browser merkt sie sich.</dd>
             <dt>Übersicht</dt>
-            <dd>Alle sechs Montierungen: Zustand mit Begründung und offenen Meldungen, Name, Treiber und Anschluss,
+            <dd>Alle sechs Teleskopprofile: Zustand mit Begründung und offenen Meldungen, Name, Treiber und Anschluss,
                 verbundene ASCOM- und API-Clients und die Zeit zwischen den Abfragen, erreicht und verlangt.</dd>
             <dt>Symbol im Infobereich</dt>
             <dd>ALLE STOPPEN, Oberfläche öffnen (diese Seiten in einem eigenen Fenster), Im Browser öffnen (der
@@ -974,11 +974,11 @@
         <h2>Support-Skill für Claude</h2>
         <p>Wenn Sie Claude, den Assistenten von Anthropic, benutzen, können Sie ihm einen Skill für GS Mounts geben. Damit antwortet Claude anhand einer Referenz für diese Programmversion: wie man eine Montierung verbindet und benutzt, was die Protokolldateien bedeuten und was zu tun ist, wenn etwas schiefgeht.</p>
         <ol>
-            <li>Laden Sie <code>gs-mounts-support.zip</code> aus dem Release Ihrer Version von der <a href="https://github.com/rmorgan001/GS.Mounts/releases" target="_blank" rel="noopener noreferrer">Release-Seite</a> des Programms herunter. Entpacken Sie die Datei nicht.</li>
+            <li><code>gs-mounts-support.zip</code> wird mit dem Programm mitgeliefert. Auf dem Computer, auf dem GS Mounts läuft, finden Sie die Datei hier: <code>@SupportSkill.Zip</code>. Entpacken Sie sie nicht.</li>
             <li>Schalten Sie in Claude unter <strong>Settings</strong>, <strong>Capabilities</strong>, die Option <strong>Code execution and file creation</strong> ein.</li>
             <li>Wählen Sie <strong>Customize</strong>, dann <strong>Skills</strong>, drücken Sie <strong>+</strong>, dann <strong>Create skill</strong> und <strong>Upload a skill</strong>, und wählen Sie die Zip-Datei.</li>
             <li>Stellen Sie Ihre Frage in einem neuen Chat. Sie können Protokollzeilen einfügen oder eine Protokolldatei oder ein Bildschirmfoto anhängen.</li>
         </ol>
-        <p>Laden Sie nach einer Aktualisierung von GS Mounts den Skill der neuen Version herunter und ersetzen Sie damit den alten. Protokolle und Supportpakete enthalten Ihren Standort: Prüfen Sie, was Sie anhängen. Die Menüs von Claude selbst können sich ändern; seine Hilfeseiten sagen, wo die Skills jetzt zu finden sind.</p>
+        <p>Laden Sie nach einer Aktualisierung von GS Mounts die Datei von derselben Stelle erneut hoch und ersetzen Sie damit den alten Skill. Protokolle und Supportpakete enthalten Ihren Standort: Prüfen Sie, was Sie anhängen. Die Menüs von Claude selbst können sich ändern; seine Hilfeseiten sagen, wo die Skills jetzt zu finden sind.</p>
     </section>
 </article>

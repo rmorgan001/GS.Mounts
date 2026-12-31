@@ -34,7 +34,7 @@
 
 <article class="help-text" lang="fr-FR">
     <p class="lead">
-        GS Mounts pilote jusqu’à six montures de télescope à la fois. Chacune dispose d’un pilote de télescope ASCOM,
+        GS Mounts conserve et pilote jusqu’à six profils de télescope distincts. Chacun dispose d’un pilote de télescope ASCOM,
         d’une interface de script et d’une page dans cette fenêtre. Le pilote d’une monture se choisit sur sa page
         « Configuration » : le <strong>Simulator</strong> intégré, pour essayer sans monture, ou
         <strong>SkyWatcher</strong> pour une monture Sky-Watcher.
@@ -68,7 +68,7 @@
         <h2>Se repérer</h2>
         <dl>
             <dt>Menu</dt>
-            <dd>Vue d’ensemble, les six montures, Sites, Paramètres, Notifications, Journaux, Assistance et Soutenir
+            <dd>Vue d’ensemble, les six profils de télescope, Sites, Paramètres, Notifications, Journaux, Assistance et Soutenir
                 sur GoFundMe. Dans les paramètres du serveur, <strong>Éléments du menu</strong> choisit ceux qui sont
                 affichés. Chaque monture montre son image et son numéro, son nom dans le Chooser ASCOM (<strong>GS
                 Mount 1</strong> à <strong>GS Mount 6</strong>), son ProgId, puis le nom que vous lui donnez, son
@@ -86,7 +86,7 @@
             <dd>Texte plus petit ou plus grand, de 80 % à 160 %. Il change aussitôt dans toutes les fenêtres de ces
                 pages, les fenêtres séparées s’ajustent, et ce navigateur s’en souvient.</dd>
             <dt>Vue d’ensemble</dt>
-            <dd>Les six montures : santé avec sa raison et les notifications ouvertes, nom, pilote et port, clients ASCOM et API
+            <dd>Les six profils de télescope : santé avec sa raison et les notifications ouvertes, nom, pilote et port, clients ASCOM et API
                 connectés, et le temps entre les lectures, obtenu et demandé.</dd>
             <dt>Icône de la zone de notification</dt>
             <dd>TOUT ARRÊTER, Ouvrir l’interface (ces pages dans leur propre fenêtre), Ouvrir dans un navigateur (le
@@ -970,11 +970,11 @@
         <h2>Compétence d’assistance pour Claude</h2>
         <p>Si vous utilisez Claude, l’assistant d’Anthropic, vous pouvez lui donner une compétence pour GS Mounts. Claude répond alors à partir d’une référence pour cette version du programme : comment connecter et utiliser une monture, ce que disent les journaux et que faire en cas de problème.</p>
         <ol>
-            <li>Téléchargez <code>gs-mounts-support.zip</code> dans la version correspondant à la vôtre, sur la <a href="https://github.com/rmorgan001/GS.Mounts/releases" target="_blank" rel="noopener noreferrer">page des versions</a> du programme. Ne le décompressez pas.</li>
+            <li><code>gs-mounts-support.zip</code> est fourni avec le programme. Sur l’ordinateur qui exécute GS Mounts, il se trouve ici : <code>@SupportSkill.Zip</code>. Ne le décompressez pas.</li>
             <li>Dans Claude, activez <strong>Code execution and file creation</strong> dans <strong>Settings</strong>, sous <strong>Capabilities</strong>.</li>
             <li>Choisissez <strong>Customize</strong>, puis <strong>Skills</strong>, appuyez sur <strong>+</strong>, puis <strong>Create skill</strong> et <strong>Upload a skill</strong>, et prenez le fichier zip.</li>
             <li>Posez votre question dans une nouvelle conversation. Vous pouvez coller des lignes d’un journal, ou joindre un journal ou une capture d’écran.</li>
         </ol>
-        <p>Après une mise à jour de GS Mounts, téléchargez la compétence de la nouvelle version et remplacez l’ancienne. Les journaux et les paquets d’assistance contiennent l’emplacement de votre site : vérifiez ce que vous joignez. Les menus de Claude peuvent changer ; ses pages d’aide indiquent où se trouvent les compétences.</p>
+        <p>Après une mise à jour de GS Mounts, importez à nouveau le fichier depuis le même emplacement, à la place de l’ancienne compétence. Les journaux et les paquets d’assistance contiennent l’emplacement de votre site : vérifiez ce que vous joignez. Les menus de Claude peuvent changer ; ses pages d’aide indiquent où se trouvent les compétences.</p>
     </section>
 </article>

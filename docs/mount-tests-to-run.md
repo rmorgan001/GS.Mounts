@@ -19,7 +19,7 @@ automatic one; three pairs were joined.
 
 Release 0.1.17 holds the fixes for what was found in testing 0.1.16, with the messages and notice badge merged since:
 the tests marked "new after 0.1.16" check those two. The two marked "new after 0.1.17" are for the support skill and
-need release 0.1.18. These steps start with what could move a mount wrongly, not at the head of the list.
+need the version after 0.1.18, which comes with it. These steps start with what could move a mount wrongly, not at the head of the list.
 
 1. **Install 0.1.18.** Run the four tests in section 1 that waited on a fix: the page in the Day theme (two), a tour
    card over the field it speaks of, and the mount API from Windows PowerShell.
@@ -156,17 +156,16 @@ meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**.
   only, and pressing it opens mount 2's tab in the main window. Stay on mount 1's page and cause a new critical notice
   on mount 2: it pops up in the corner there, and mount 1's badge does not count it. Mount 1's **Setup** has no tick
   for Information.
-- [ ] **The support skill in Claude (new after 0.1.17).** Add `gs-mounts-support.zip` from release 0.1.18 to Claude as
-  the help under **Support skill for Claude** says. Each in a new chat: ask how to connect a mount, naming neither the model nor the cable (it
+- [ ] **The support skill in Claude (new after 0.1.17).** Add `gs-mounts-support.zip` to Claude as the help under
+  **Support skill for Claude** says. Each in a new chat: ask how to connect a mount, naming neither the model nor the cable (it
   asks for both before giving steps). Ask the same for an EQ6 Pro on USB (a short list with the names as they are on
   screen, none from EQMOD or SynScan). Paste the lines of a session log where a limit stopped a mount (it quotes them
   and gives the fix). Attach a screenshot of a mount's **Setup** page (it names the cards and settings rightly). Ask how
   to set a dew heater (it says that is not covered and what to send the forum, without asking for logs). Claude should
   use the skill without being told to.
 - [ ] **The help on the support skill (new after 0.1.17).** Open **Help**: **Support skill for Claude** is the last line
-  of the contents, and pressing it goes to the section, which has four numbered steps. In a browser, **releases page**
-  opens the releases on GitHub in a new tab; in the desktop window it opens in your web browser and the window stays on
-  the help. Change the language: the section is there in each. Look at it in **Day** and **Night**.
+  of the contents, and pressing it goes to the section, which has four numbered steps. The first gives a path: the zip is
+  there on the computer that runs the server. Change the language: the section is there in each. Look at it in **Day** and **Night**.
 
 ## 2. At the desk, with PHD2 and the simulator
 

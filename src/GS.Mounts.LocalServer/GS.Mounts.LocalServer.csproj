@@ -62,6 +62,27 @@
     <Copy SourceFiles="@(_DesktopFile)" DestinationFiles="@(_DesktopFile->'$(OutDir)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
   <!--
+    The support skill for Claude comes with the program, as the zip Claude takes: one holding the skill's folder. It is
+    made from skills/ on each build, so it is for the version built, and goes where the program goes, so the installer
+    has it. The help shows its path.
+  -->
+  <Target Name="_ShipSupportSkill" BeforeTargets="AssignTargetPaths">
+    <PropertyGroup>
+      <_SkillStage>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)skill</_SkillStage>
+      <_SkillZip>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)gs-mounts-support.zip</_SkillZip>
+    </PropertyGroup>
+    <ItemGroup>
+      <_SkillFile Include="$(MSBuildProjectDirectory)\..\..\skills\gs-mounts-support\**\*" />
+    </ItemGroup>
+    <RemoveDir Directories="$(_SkillStage)" />
+    <Copy SourceFiles="@(_SkillFile)" DestinationFolder="$(_SkillStage)\gs-mounts-support\%(RecursiveDir)" />
+    <ZipDirectory SourceDirectory="$(_SkillStage)" DestinationFile="$(_SkillZip)" Overwrite="true" />
+    <ItemGroup>
+      <ContentWithTargetPath Include="$(_SkillZip)" TargetPath="gs-mounts-support.zip"
+                             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+  <!--
     The SDK includes Blazor's script only where OutputType is Exe, and the server is WinExe. It is called Exe for
     just that step.
   -->
