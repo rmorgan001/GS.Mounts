@@ -10,8 +10,8 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-31: 43 tests left, 34 run in part and 9 not run. Test with release 0.1.17 or later. Tests that passed were
-taken out on 2026-12-30 (26) and 2026-12-31 (60). So were two tests of updating from 0.1.15 with a park position of your
+On 2026-12-31: 42 tests left, 33 run in part and 9 not run. Test with release 0.1.17 or later. Tests that passed were
+taken out on 2026-12-30 (26) and 2026-12-31 (61). So were two tests of updating from 0.1.15 with a park position of your
 own called Default, which the automatic tests cover, and on 2026-12-30 six that repeated another test here or an
 automatic one; three pairs were joined.
 
@@ -33,7 +33,7 @@ need the version after 0.1.18, which comes with it. These steps start with what 
    move**).
 3. **At the mount, by day** (section 5): the check that the telescope clears the pier passed on Mount 6 on
    2026-12-31, with flip angles of 15°. Next, with a hand on the power switch, the other entries there marked "new in
-   0.1.16". `mount-day-plan.md` puts the 20 tests that Mount 6 can do by day in one order; 7 are done, 13 are left.
+   0.1.16". `mount-day-plan.md` puts the 20 tests that Mount 6 can do by day in one order; 8 are done, 12 are left.
 4. **Under the sky** (section 6): "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
    The drift alignment entries there marked "new in 0.1.16" can be done the same night.
 5. **Last, the phone** (section 4), and the test in section 5 that ends NINA with phone alerts on.
@@ -272,17 +272,6 @@ and at a southern site W went west and E went back.*
 ## 5. At the mount, by day
 
 No sky is needed. Keep a hand near the power switch for anything that parks or moves the mount.
-
-**Health colours**
-
-- [ ] Pull the USB cable while tracking, leave it out for a full minute, put it back and connect: the dot goes Red,
-  and stays Red until the critical notice is marked read, then turns green about 30 seconds later. If a message about
-  the fault stands at the foot of the mount's page, closing it with its X marks its notice read: it is then under
-  **Read** on the Notices page (new in 0.1.15). Then read Axis 1 on the mount's page: it shows whether the mount went on
-  tracking while the cable was out (about 0.25° further) or not.
-  *Run in part on mount 6, 2026-12-23, out about 20 seconds: Red, then green once read. It came back reading exactly
-  home, where about 0.14° of tracking was expected, so whether the mount kept tracking is not known. Amber after a
-  recovery was not seen: a cable pulled by hand is out too long for the line to be recovered.*
 
 **Client watchdog**
 
