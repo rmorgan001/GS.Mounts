@@ -21,9 +21,8 @@ Release 0.1.17 holds the fixes for what was found in testing 0.1.16, with the me
 the tests marked "new after 0.1.16" check those two. The two marked "new after 0.1.17" are for the support skill and
 need release 0.1.18. These steps start with what could move a mount wrongly, not at the head of the list.
 
-1. **Install 0.1.18.** Run the check at the end of each fault report, and then the four tests in section 1 that
-   waited on a fix: the page in the Day theme (two), a tour card over the field it speaks of, and the mount API from
-   Windows PowerShell.
+1. **Install 0.1.18.** Run the four tests in section 1 that waited on a fix: the page in the Day theme (two), a tour
+   card over the field it speaks of, and the mount API from Windows PowerShell.
 2. **At the desk** (section 1): nearly done. Besides those four, these are open: a restart on a mount that keeps its
    position, the GoTo line typed on another computer, listening to the flips tour, the two tests marked "new after
    0.1.16" and the two marked "new after 0.1.17". NINA tells the mount to change side for its flip, which works with
