@@ -731,11 +731,12 @@ off, what it warned and did, and why.
 - [ ] While parked, change the mount's COM port in Setup: an alert says it is no longer marked parked.
   *Not run: a simulator has no COM port. Seen on the Simulator (Mount 1), 2026-12-30, without saving: another **Mount
   type** asks first, names the park positions it will remove, and says that the mount is no longer marked parked. Another
-  **Driver** asks nothing: the saved park positions and the site go from the page, and no text there names the positions.
+  **Driver** asks nothing: the saved park positions go from the page, and no text there names them.
   **Discard changes** brought all back.*
   *Then saved, on Mount 2 (Simulator, a fork, parked), with **Driver** changed to SkyWatcher: the alert came, "GS Mount 2 is
   no longer marked parked, as its driver has changed. Check where it stands before moving it". But **Save settings** asked
-  nothing either: both saved park positions and the site were gone for good, and only the parked mark was spoken of.*
+  nothing either: both saved park positions were gone for good, and only the parked mark was spoken of. The example site
+  goes too, which the page does say; another site stays. See `bug-driver-change-drops-parks.md`.*
 - [ ] With the mount parked, save a site on the other side of the equator and connect: the mount is taken to stand
   where it was parked, not in the mirror image of it. Unpark: the park and home positions are turned then.
   *Run in part on the Simulator (Mount 1), 2026-12-30, parked away from home. A simulator starts unparked
