@@ -49,6 +49,12 @@ public sealed record ParkSettings
     /// <summary>The mount is parked. Kept so that it stays parked across restarts.</summary>
     public bool AtPark { get; init; }
 
+    /// <summary>
+    /// The positions were turned as the site crossed the equator, and the mount has not been parked since: Park would
+    /// then swing a mount that was not set up again on the other side.
+    /// </summary>
+    public bool Turned { get; init; }
+
     /// <summary>Start tracking when an equatorial mount is unparked.</summary>
     public bool TrackAfterUnpark { get; init; } = true;
 

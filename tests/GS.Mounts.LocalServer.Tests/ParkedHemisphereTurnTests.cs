@@ -5,6 +5,8 @@ using GS.Mounts.Abstractions.Timing;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Drivers.Simulator;
 using GS.Mounts.LocalServer.Hosting;
+using GS.Mounts.LocalServer.Web;
+using GS.Mounts.WebUI.ViewModels;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -159,6 +161,48 @@ public sealed class ParkedHemisphereTurnTests : IDisposable
         reloaded.Park.South.ShouldBe(true);
         reloaded.Park.Positions.Single().Position.ShouldBe(Turned);
         HemisphereTurn.Follow(reloaded, -48, mirrored: false).Park.Positions.Single().Position.ShouldBe(Turned);
+    }
+
+    private (double Axis1, double Axis2)? Swing() =>
+        ParkQuestion.Swing(new MountPanel(_h.Session(), _h.Settings, new PulseHistory()).Read());
+
+    [Fact]
+    public async Task Until_the_mount_is_parked_the_question_says_how_far_the_turned_position_is()
+    {
+        Parked("Kept");
+        _h.Session().Connect(1);
+        Swing().ShouldBeNull();
+
+        Unpark();
+        (double Axis1, double Axis2)? swing = null;
+        SessionHarness.Until(() => (swing = Swing()) is not null, "the question to say how far the mount goes");
+        swing!.Value.Axis1.ShouldBe(140, 0.1);
+        swing.Value.Axis2.ShouldBe(0, 0.1);
+
+        var mount = _h.Session().ActiveOrNull!;
+        SessionHarness.Until(() => mount.Layer.Options.ParkPosition == Turned, "the mount to take up the turned park");
+        await _h.Session().Command(layer => layer.Park()).WaitAsync(TimeSpan.FromSeconds(120));
+        SessionHarness.Until(() => _h.Settings.GetSlot(1).Park is { AtPark: true, Turned: false },
+            "the park to end it");
+    }
+
+    [Fact]
+    public void Turned_back_by_the_right_site_the_question_has_nothing_to_say()
+    {
+        Parked("Kept");
+        _h.Session().Connect(1);
+        Unpark();
+        SessionHarness.Until(() => _h.Settings.GetSlot(1).Park.Turned, "the turn to be saved");
+        _h.Session().Disconnect(1);
+
+        _h.Settings.UpdateSlot(1, s => s with
+        {
+            Site = SlotSite.Of(new CustomSite { LatitudeDeg = 48, LongitudeDeg = 1 })
+        });
+        _h.Session().Connect(1);
+
+        SessionHarness.Until(() => !_h.Settings.GetSlot(1).Park.Turned, "the positions to be turned back");
+        Roof.ShouldBe(Made);
     }
 
     // How many times the hemisphere has been spoken of.

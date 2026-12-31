@@ -92,7 +92,7 @@
                 }
             </select>
             <ActionState Show="snapshot.AtPark" Class="park-state" Shown="park-parked" Hint="@Text["HintPark"]" Words="@Text["Parked"]">
-                <ActionButton Label="@Text[snapshot.AtPark ? "Parked" : "Park"]" Question="@Text["ParkAsk"]" Ask="@(View.State.Choices?.ConfirmPark == true)" Disabled="@(!Can.CanPark)"
+                <ActionButton Label="@Text[snapshot.AtPark ? "Parked" : "Park"]" Question="@ParkQuestion.Text(Text, Text["ParkAsk"], View.State)" Ask="@(View.State.Choices?.ConfirmPark == true)" Disabled="@(!Can.CanPark)"
                               Act="() => Off(() => View.ParkCommand.Execute(null))" />
             </ActionState>
             <button type="button" disabled="@(!Can.CanUnpark)" @onclick="() => Off(() => View.UnparkCommand.Execute(null))" title="@Text["HintUnpark"]">@Text["Unpark"]</button>

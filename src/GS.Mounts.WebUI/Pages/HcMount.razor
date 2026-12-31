@@ -239,7 +239,7 @@ else
                 PhoneAction.SwitchMount => Text["HcConfirmSwitch", _switchTo].Value,
                 PhoneAction.Connect => Text[ConnectQuestion.Key(state.Choices)].Value,
                 PhoneAction.Disconnect => Text["ConfirmDisconnect"].Value,
-                PhoneAction.Park => Text["HcConfirmPark", _view.ParkName].Value,
+                PhoneAction.Park => ParkQuestion.Text(Text, Text["HcConfirmPark", _view.ParkName], state),
                 PhoneAction.Unpark => Text["HcConfirmUnpark"].Value,
                 PhoneAction.TrackingOn => Text["HcConfirmTrackingOn"].Value,
                 _ => Text["HcConfirmTrackingOff"].Value

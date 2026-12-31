@@ -877,6 +877,7 @@
   <data name="TipDisableKeysOnGoTo" xml:space="preserve"><value>转到进行期间，手控器的方向键不起作用，以免误触接管转动。中止仍然有效。</value></data>
   <data name="TipAltAzInterval" xml:space="preserve"><value>地平式赤道仪跟踪时多久收到一次目标位置，单位毫秒，100 到 10000。越短越贴近天空，发送的命令越多。</value></data>
   <data name="ParkAsk" xml:space="preserve"><value>停靠赤道仪？</value></data>
+  <data name="ParkTurned" xml:space="preserve"><value>地点越过赤道时，已保存的停靠位置已换算。从当前位置，轴 1 将转动 {0}°，轴 2 将转动 {1}°。如果赤道仪并未在赤道另一侧重新架设，请先检查地点。</value></data>
   <data name="FindHomeAsk" xml:space="preserve"><value>将赤道仪移到原点位置？</value></data>
   <data name="ConnectAsk" xml:space="preserve"><value>赤道仪是否在原点位置？如果它关过机或被手动移动过，就必须在原点位置，否则位置会不正确。如果它一直开着且没有被移动，可以在当前位置直接连接。</value></data>
   <data name="MinPulseRa" xml:space="preserve"><value>赤经最短脉冲（ms）</value></data>

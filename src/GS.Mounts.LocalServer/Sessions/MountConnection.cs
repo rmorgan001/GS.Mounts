@@ -816,7 +816,7 @@ internal sealed class MountConnection : IDisposable
     // position at home that is not the one parked at goes home with it.
     private static SlotSettings ParkedAs(SlotSettings slot, bool parked, double latitude, bool mirrored)
     {
-        var next = slot with { Park = slot.Park with { AtPark = parked } };
+        var next = slot with { Park = slot.Park with { AtPark = parked, Turned = !parked && slot.Park.Turned } };
         return parked && Chosen(slot) is null && HemisphereTurn.ModeOf(slot) == AlignmentMode.Polar
                && slot.Park.South == latitude < 0
             ? HemisphereTurn.Follow(next, latitude, mirrored)
@@ -853,7 +853,10 @@ internal sealed class MountConnection : IDisposable
         // A fork's usual home or park as an earlier version worked it out, which the save puts right. Told once: saved
         // so, it is no longer owed.
         var old = HemisphereTurn.ThroughThePole(before, HemisphereTurn.MadeFor(before, latitude));
-        if (Save(slot => HemisphereTurn.Follow(slot, latitude, mirrored)))
+        // Turned back before a park, they are as they were made.
+        if (Save(slot => HemisphereTurn.Follow(slot, latitude, mirrored) is var next && turned
+                ? next with { Park = next.Park with { Turned = !next.Park.Turned } }
+                : next))
         {
             static string At(AxisPosition p) =>
                 string.Create(CultureInfo.InvariantCulture, $"{p.Axis1Degrees:0.##}, {p.Axis2Degrees:0.##}");

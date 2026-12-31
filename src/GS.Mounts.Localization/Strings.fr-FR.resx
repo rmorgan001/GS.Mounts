@@ -877,6 +877,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="TipDisableKeysOnGoTo" xml:space="preserve"><value>Pendant un goto, les touches de direction de la raquette ne font rien, pour qu’un contact ne reprenne pas le pointage. Abandonner fonctionne toujours.</value></data>
   <data name="TipAltAzInterval" xml:space="preserve"><value>La fréquence à laquelle une monture altazimutale reçoit sa destination pendant le suivi, en millisecondes, de 100 à 10000. Plus court suit mieux le ciel et envoie plus de commandes.</value></data>
   <data name="ParkAsk" xml:space="preserve"><value>Parquer la monture ?</value></data>
+  <data name="ParkTurned" xml:space="preserve"><value>Les positions de parcage enregistrées ont été converties quand le site a franchi l’équateur. D’ici, l’axe 1 tourne de {0}° et l’axe 2 de {1}°. Si la monture n’a pas été réinstallée de ce côté de l’équateur, vérifiez d’abord le site.</value></data>
   <data name="FindHomeAsk" xml:space="preserve"><value>Déplacer la monture vers sa position d’origine ?</value></data>
   <data name="ConnectAsk" xml:space="preserve"><value>La monture est-elle à sa position d’origine ? Si elle a été éteinte ou déplacée à la main, elle doit y être, sinon sa position sera fausse. Si elle est restée allumée et n’a pas été déplacée, vous pouvez la connecter là où elle est.</value></data>
   <data name="MinPulseRa" xml:space="preserve"><value>Impulsion AD minimale (ms)</value></data>

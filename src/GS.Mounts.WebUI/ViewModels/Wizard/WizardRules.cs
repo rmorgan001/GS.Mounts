@@ -183,7 +183,8 @@ public static class WizardRules
         {
             Park = park with
             {
-                AtPark = false, South = latitude < 0, Latitude = mode == AlignmentMode.Polar ? latitude : null
+                AtPark = false, Turned = false, South = latitude < 0,
+                Latitude = mode == AlignmentMode.Polar ? latitude : null
             }
         };
     }

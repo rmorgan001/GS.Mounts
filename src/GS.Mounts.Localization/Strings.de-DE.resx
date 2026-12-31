@@ -877,6 +877,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="TipDisableKeysOnGoTo" xml:space="preserve"><value>Während eines GoTo reagieren die Richtungstasten der Handsteuerung nicht, damit eine Berührung den Schwenk nicht übernimmt. Abbrechen funktioniert weiter.</value></data>
   <data name="TipAltAzInterval" xml:space="preserve"><value>Wie oft eine azimutale Montierung beim Nachführen neue Ziele erhält, in Millisekunden, 100 bis 10000. Kürzer folgt dem Himmel genauer und sendet mehr Befehle.</value></data>
   <data name="ParkAsk" xml:space="preserve"><value>Montierung parken?</value></data>
+  <data name="ParkTurned" xml:space="preserve"><value>Die gespeicherten Parkpositionen wurden umgerechnet, als der Standort den Äquator überquerte. Von hier bewegt sich Achse 1 um {0}° und Achse 2 um {1}°. Wurde die Montierung nicht auf jener Seite des Äquators neu aufgestellt, prüfen Sie zuerst den Standort.</value></data>
   <data name="FindHomeAsk" xml:space="preserve"><value>Montierung zur Home-Position fahren?</value></data>
   <data name="ConnectAsk" xml:space="preserve"><value>Steht die Montierung in der Home-Position? Wurde sie ausgeschaltet oder von Hand bewegt, muss sie dort stehen, sonst stimmt ihre Position nicht. Blieb sie eingeschaltet und wurde nicht bewegt, können Sie sie verbinden, wo sie steht.</value></data>
   <data name="MinPulseRa" xml:space="preserve"><value>Kürzester RA-Impuls (ms)</value></data>

@@ -10,36 +10,53 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-31: 44 tests left, 33 run in part and 11 not run. Test with release 0.1.17 or later. Tests that passed were
-taken out on 2026-12-30 (26) and 2026-12-31 (61). So were two tests of updating from 0.1.15 with a park position of your
+On 2026-12-31: 40 tests left, 29 run in part and 11 not run. Test with release 0.1.17 or later. Tests that passed were
+taken out on 2026-12-30 (26) and 2026-12-31 (67). So were two tests of updating from 0.1.15 with a park position of your
 own called Default, which the automatic tests cover, and on 2026-12-30 six that repeated another test here or an
 automatic one; three pairs were joined.
 
 ## What to do next (2026-12-31)
 
-Release 0.1.17 holds the fixes for what was found in testing 0.1.16, with the messages and notice badge merged since:
-the tests marked "new after 0.1.16" check those two. The two marked "new after 0.1.17" are for the support skill and
-need 0.1.19, which comes with it. These steps start with what could move a mount wrongly, not at the head of the list.
+Release 0.1.19 holds the fixes for what was found in testing up to 0.1.18. The test marked "new after 0.1.17" is for the
+support skill, and needs 0.1.19. These steps start with what could move a mount wrongly, not at the head of the list.
 
-1. **Install 0.1.19.** Release 0.1.18 was installed on 2026-12-31 and the "Check after the fix"
-   steps of all 15 reports of 2026-12-30 were run on simulators, but for what the table below lists as not tried. Thirteen
-   faults were gone. What was left of the wizard's model (`bug-wizard-model-shown-as-eq6r.md`), the tour card off the
-   screen (`bug-tour-card-off-screen.md`) and the message over **Save settings** (`bug-message-covers-save.md`) are fixed
-   in 0.1.19: run the "Check after the fix" steps of those three.
-2. **At the desk** (section 1): nearly done. These are open: a restart on a mount that keeps its
-   position, the GoTo line typed on another computer, listening to the flips tour, a
-   program of your own that uses the mount API, the messages at the foot ("new after 0.1.16") and the two marked "new after
-   0.1.17". NINA tells the mount to change side for its flip, which works with every option tried (all but **Shortest
-   move**).
+1. **Nothing to fix before the next tests.** Release 0.1.19 was installed on 2026-12-31 and the seven reports of that day were
+   checked: see the table below. All seven are fixed; the last was seen on Mount 6 with its cable pulled.
+2. **At the desk** (section 1): nearly done. These are open: the GoTo line typed
+   on another computer, listening to the flips tour, a program of your own that uses the mount API, and the support skill in Claude.
+   NINA tells the mount to change side for its flip, which works with every option tried (all but **Shortest move**).
 3. **At the mount, by day** (section 5): the check that the telescope clears the pier passed on Mount 6 on
    2026-12-31, with flip angles of 15°. Next, with a hand on the power switch, the other entries there marked "new in
-   0.1.16". `mount-day-plan.md` puts the 20 tests that Mount 6 can do by day in one order; 8 are done, 12 are left.
+   0.1.16". `mount-day-plan.md` puts the 20 tests that Mount 6 can do by day in one order; 13 are done, 7 are left
+   (imports and PEC). Its stage 4, the park tests, passed on Mount 6 on 2026-12-31 and left two things to ask about. After the
+   site crossed the equator, **Unpark** turned the saved park position from 135°/60° to 45°/120° while the mount stood where it
+   was, so **Park** would have swung it 90° and 60°; the notice says to check the positions first, and Park was not pressed. That is
+   as designed: the positions are turned for a mount set up on that side of the equator, and this one had not been. And a
+   deleted park position stays as **Park at** of the meridian limit (an empty box) when that limit is set to **Stop tracking**. It does
+   nothing there, and **Park** cannot be saved with it.
+   Both are in `note-park-position-findings.md`. Both are changed after 0.1.19: see the two tests of park positions in
+   section 5.
 4. **Under the sky** (section 6): "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
    The drift alignment entries there marked "new in 0.1.16" can be done the same night.
 5. **Last, the phone** (section 4), and the test in section 5 that ends NINA with phone alerts on.
 6. **Report what you see as you go.** Each result is recorded here with its date, and a test that passes is taken out.
    Fixes are released together when you ask; a fault that could drive a mount into the pier or the tripod is worth
    releasing at once.
+
+### The reports checked on 0.1.19 (2026-12-31)
+
+On the Simulator, Mount 1 and Mount 2, in the browser pane on the server's computer. Then on Mount 6,
+tracking from home, with its USB cable out from 11:07:50 to 11:09:01.
+
+| Report | Result | Not tried |
+| --- | --- | --- |
+| `bug-connect-question-home.md` | Fixed, with a clearer text than the one suggested, in all five languages; seen on Mount 6. A parked mount is asked about its park position instead. Connected 0.4° from home, the position was right (90.403°, 90.402° expected) | |
+| `bug-health-red-after-problem-over.md` | Fixed in another way than suggested, as the help now says: red until the mount tracks again or is parked, then 30 seconds. After a limit both ended it, and reading the notice did not. Moving back inside the limit by hand is not enough. What is left: a watchdog notice from five hours before ("parked: no client has called for 5 min") still colours the mount amber until it is read, though it was tracking again. On Mount 6 it was red while the mount was disconnected by the fault, and amber 30 seconds after connecting again, with the critical notice unread | |
+| `bug-help-skill-download-missing.md` | Fixed: `gs-mounts-support.zip` comes with the program, is for 0.1.19, and step 1 says where it is, in all five languages | Uploading it to Claude |
+| `bug-message-covers-save.md` | Fixed at the four sizes of the report, and on **Settings** with its cards as they were: the buttons stand above the message and a second press works | Two messages at once, and with 0 set |
+| `bug-serial-fault-message-too-early.md` | Fixed: "Serial fault: the connection failed. Stopping the mount and reopening the connection", and nothing said "stopped" before the mount had confirmed it. What is left: at 11:09:10.9 it "gave up the connection: COM5 is not there", 9 seconds after the cable was back. After 0.1.19 the log says how long ago that failure was | The other languages; a short fault that recovers |
+| `bug-tour-card-off-screen.md` | Fixed: at 1000 x 400, 900 x 500, 1040 x 400 and 375 x 740 every card of the Setup tour is in the window, and of the flips tour at all but 900 x 500, where it was not run | |
+| `bug-wizard-model-shown-as-eq6r.md` | Fixed: all seven models are read back, and a mount set up before the fix still shows EQ6-R | |
 
 ### The reports checked on 0.1.18 (2026-12-31)
 
@@ -66,20 +83,6 @@ On the Simulator, Mount 1 and Mount 2, in the browser pane on the server's compu
 ## 1. At the desk: the browser and the desktop window
 
 No mount is needed. A simulator slot will do.
-
-- [ ] **A limit parks the mount where it already stands (new in 0.1.16).** On a simulator slot with a German mount and
-  tracking off, on the Setup page untick **Limits On**, see that **Meridian tracking limit** is 0° (or move the mount
-  that much further) and press **Save settings**. Move the mount by hand past the west limit with the counterweight up,
-  well above the horizon. On the Setup page, under **Park**, press **Add**, name it Here, press **Use current
-  position**, then **Save**; leave **Park position** at **Default**. Tick **Limits On**, set **At the meridian limit**
-  to **Park** and **Park at** to Here, press **Save settings** and turn tracking on. The mount parks at once, a notice
-  says “The west hour angle limit was reached; parking at Here”, and **Park position** now reads Here while the mount
-  shows as parked. On a mount that keeps its position (not a simulator, which always starts at home and unparked):
-  restart the server and connect; it is still parked, **Park position** is Here, and the axis angles are as they were.
-  *Run in part on the Simulator (Mount 1), 2026-12-30: it parked at once at Here (196.12° / 160°), with the notice as
-  given, and a second one, "The west hour angle limit was passed; the mount was stopped". A Setup page that was already
-  open went on showing Default as the park position until it was loaded again. Still to do: the restart, on a mount that
-  keeps its position.*
 
 **GoTo side near the meridian (new in 0.1.16)**
 
@@ -138,7 +141,9 @@ meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**.
   *Again with 0.1.18 on the Simulator (Mount 1), 2026-12-31. At 375 x 740 the card covers a third of "Limits" and 17 % of
   "Observing site", and nothing in the flips tour. At 1000 x 400 it covers nothing in either tour, but at seven Setup
   steps it hangs 147 pixels off the left edge, and at 900 x 500 its **Skip tour** button is out of sight. See
-  `bug-tour-card-off-screen.md`. Still to do: again with 0.1.19, which has the fix.*
+  `bug-tour-card-off-screen.md`.*
+  *Again with 0.1.19, not connected, 2026-12-31: no card leaves the window at 1000 x 400, 1040 x 400 or 375 x 740 in either
+  tour, nor at 900 x 500 in the Setup tour. Still to do: listen to the flips tour.*
 - [ ] **GetGotoSide from a script (new in 0.1.16).** With GS Mounts installed and the simulator connected and tracking,
   run in PowerShell `$m = New-Object -ComObject GS.Mount1.MountApi` (with the simulator's number), `$m.Connect()` and
   `$m.GetGotoSide(5.5, 20)`. The script has to connect for itself, though the page has the mount connected: the number
@@ -156,40 +161,22 @@ meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**.
 
 **Messages, notices and the support skill**
 
-- [ ] **Messages at the foot close by themselves (new after 0.1.16).** On a simulator mount's **Setup** page press
-  **Save**: "Saved" goes from the foot by itself after 15 seconds. Press **Save**, and again 10 seconds later: it then
-  has its whole 15 seconds. On the Notices card of **Settings**, **Close messages after (seconds)** has four times:
-  critical 0, and error, warning and information 15. Set information to 0 and save: "Saved" on the **Setup** page stays
-  until you close it. Set 5 and save: it goes after 5 seconds, on both pages. Cause an error: it goes from the corner
-  after 15 seconds; with 0 set for errors, the next one stays until you close it. With 5 set for all, press
-  **Create support package** on the Overview page, and on **Sites** delete a site that a
-  mount uses: the file's place and the question both go
-  after 5 seconds, and the site is still there.
-  *Run on the Simulator (Mount 1) with 0.1.18, 2026-12-31, with a fault. The times are right: 15 seconds, 15 again after a
-  second **Save** at 10 seconds, 5 with 5 set (on Setup and on Settings), and with 0 it was still there after 22 seconds and
-  closed with its ✕. With 5 set, the support package's place was still there after 12 seconds and the site question after 9.
-  The fault: on **Setup** the message lies over **Save settings** and the buttons beside it, so they cannot be pressed until
-  it goes, unless the page is scrolled to its foot. The second **Save** here was pressed by a script. With 0 set, they stay
-  covered until the message is closed. See `bug-message-covers-save.md`. Still to do: again with
-  0.1.19, which has the fix, and a time for each
-  level in place of the one on each mount's **Setup** page.*
-- [ ] **The support skill in Claude (new after 0.1.17).** Add `gs-mounts-support.zip` to Claude as the help under
-  **Support skill for Claude** says. Each in a new chat: ask how to connect a mount, naming neither the model nor the cable (it
+- [ ] **A closing time for each level of message (new in 0.1.19).** On the Notices card of **Settings**, **Close messages
+  after (seconds)** has four times: critical 0, and error, warning and information 15. Set information to 0 and save:
+  "Saved" on a mount's **Setup** page stays until you close it. Set 5 and save: it goes after 5 seconds, on both pages.
+  Cause an error: it goes from the corner after 15 seconds; with 0 set for errors, the next one stays until you close it.
+  With 5 set for all, press **Create support package** on the Overview page, and on **Sites** delete a site that a mount
+  uses: the file's place and the question both go after 5 seconds, and the site is still there.
+  *Run in part on the Simulator. With 0.1.18, 2026-12-31, when there was one time for all levels, it was kept. With 0.1.19,
+  2026-12-31, the message no longer covers the buttons, and a second press works. Still to do: the four times, and the
+  file's place and the question, which now go too.*
+- [ ] **The support skill in Claude (new after 0.1.17).** Add `gs-mounts-support.zip`, which comes with the program from 0.1.19, to Claude as
+  the help under **Support skill for Claude** says. Each in a new chat: ask how to connect a mount, naming neither the model nor the cable (it
   asks for both before giving steps). Ask the same for an EQ6 Pro on USB (a short list with the names as they are on
   screen, none from EQMOD or SynScan). Paste the lines of a session log where a limit stopped a mount (it quotes them
   and gives the fix). Attach a screenshot of a mount's **Setup** page (it names the cards and settings rightly). Ask how
   to set a dew heater (it says that is not covered and what to send the forum, without asking for logs). Claude should
   use the skill without being told to.
-  *Could not be run with 0.1.18, 2026-12-31: that release has no `gs-mounts-support.zip`. The version after it brings the
-  zip in the program's folder.*
-- [ ] **The help on the support skill (new after 0.1.17).** Open **Help**: **Support skill for Claude** is the last line
-  of the contents, and pressing it goes to the section, which has four numbered steps. The first gives a path: the zip is
-  there on the computer that runs the server. Change the language: the section is there in each. Look at it in **Day** and **Night**.
-  *Run in part in the browser pane with 0.1.18, 2026-12-31, and all as described in English, German, French, Italian and
-  Chinese: the last of 24 lines, it goes to the section, four numbered steps, nothing over the edge. It reads well in Day
-  (German, French, Chinese) and Night (English). Step 1 told of a
-  download that release 0.1.18 does not have, see `bug-help-skill-download-missing.md`. Still to do: step 1 with 0.1.19, where it gives the
-  zip's path in place of the link.*
 
 ## 2. At the desk, with PHD2 and the simulator
 
@@ -301,10 +288,21 @@ off, what it warned and did, and why.
   Stopping the mount and reopening the connection". Put the cable back and press **Connect**: the question says that a
   mount that stayed on can be connected where it is. Switch tracking on. The health on the **Overview** page turns green
   within about a minute, without the critical notice being read, and the notice is still unread on the **Notices** page.
-
+  *Run in part on Mount 6 with 0.1.19, 2026-12-31, the cable out from 11:07:50 to 11:09:01: the message and the question
+  are right, and the position was right after connecting 0.4° from home. The health was red while the mount was
+  disconnected by the fault, and amber 30 seconds after connecting again, with the critical notice unread. Still to do:
+  that it turns green once tracking is on.*
 - [ ] **A short break (new after 0.1.19).** Set **Reconnect attempts** to 8 on the mount's **Setup**, connect, track, then
   pull the USB cable for about 10 seconds and put it back. A message says that the connection is open again and the mount
   was stopped. Tracking is off, and the mount has not been disconnected.
+- [ ] **A deleted park position (new after 0.1.19).** On **Setup**, not connected: choose **Park** at a position of your own
+  for the meridian limit and save. Deleting that position is refused, and the message says to choose another position there
+  first. Set the limit back to **Stop tracking**, save, and delete the position. Choose **Park** again: **Park at** says
+  "Choose a position". Do the same with the horizon limit and the watchdog; the watchdog's box then says that it uses the
+  chosen park position.
+- [ ] **Park after the equator (new after 0.1.19).** With **Ask before parking** ticked and a saved park position chosen,
+  park, disconnect, choose a site on the other side of the equator, connect and unpark. **Park** now asks with how far each
+  axis will move. Cancel. Choose the right site again and connect: the question is the short one again.
 
 **Stopping from a fast rate**
 
@@ -314,26 +312,6 @@ off, what it warned and did, and why.
 
 **Parked, and the site**
 
-- [ ] Park, close the server, switch the mount off and on, start and connect: it is taken to be at the park position,
-  and a go to lands where it should.
-  *Run in part on mount 6, 2026-12-23, parked at home: it came back as parked, and after Unpark, a move and Park it
-  returned to the same place. No go to was tried. A power-up also assumes home, so run this again parked away from
-  home.*
-- [ ] While parked, change the mount's COM port in Setup: an alert says it is no longer marked parked.
-  *Not run: a simulator has no COM port. Seen on the Simulator (Mount 1), 2026-12-30, without saving: another **Mount
-  type** asks first, names the park positions it will remove, and says that the mount is no longer marked parked. Another
-  **Driver** asks nothing: the saved park positions go from the page, and no text there names them.
-  **Discard changes** brought all back.*
-  *Then saved, on Mount 2 (Simulator, a fork, parked), with **Driver** changed to SkyWatcher: the alert came, "GS Mount 2 is
-  no longer marked parked, as its driver has changed. Check where it stands before moving it". But **Save settings** asked
-  nothing either: both saved park positions were gone for good, and only the parked mark was spoken of. The example site
-  goes too, which the page does say; another site stays. See `bug-driver-change-drops-parks.md`.*
-  *With 0.1.18, 2026-12-31, another **Driver** asks first and names the positions and the parked mark, and the alert came.*
-- [ ] With the mount parked, save a site on the other side of the equator and connect: the mount is taken to stand
-  where it was parked, not in the mirror image of it. Unpark: the park and home positions are turned then.
-  *Run in part on the Simulator (Mount 1), 2026-12-30, parked away from home. A simulator starts unparked
-  at home, so where a parked mount is taken to stand is not known. At connecting, the park positions were turned (110° to
-  70° on axis 1), with a notice to check them, and turned back exactly with the northern site. Still to do: a real mount.*
 - [ ] On a fork mount with a park position at home, move the site to another latitude: the park position is still at
   home, and a parked fork is taken to stand where it was parked.
   *Known and left: a fork whose site crossed the equator before 0.1.8 has no latitude recorded and is still guessed
@@ -342,15 +320,6 @@ off, what it warned and did, and why.
   next connected, from -56.39° at latitude 28.6° to -40° at 45° and -50.8° at -34.2°, and was exact again after going
   back. Parked there, the mount was shown at home. One saved away from home kept its angles, but for axis 1 changing sign
   across the equator. Still to do: a real fork, for where a parked one is taken to stand; a simulator starts at home.*
-- [ ] **Set park here with Default chosen** (new in 0.1.16). Connect and move the mount a little. On the mount's Setup
-  page, choose Default and press **Set park here**: the list has a new position, Default1 (or the next free number),
-  and it is chosen; Default is still there. With a hand on the power switch, press **Park** on the mount's page: the
-  Notices page, on the mount's own tab (such as **Mount 1**), says "Parked at Default1" and, with voice on, it says
-  "parked at Default1". Close the server, start it and connect: the mount is shown as parked, at the angles where it
-  stands.
-  *Run in part on the Simulator (Mount 1), 2026-12-30, where Default1 was taken: Default2 was made at the
-  mount's angles and chosen, Default stayed, and Park ended with "Parked at Default2". Still to do: a real mount, and
-  closing the server.*
 
 **Imports**
 

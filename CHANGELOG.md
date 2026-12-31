@@ -12,11 +12,17 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 - **A recovered connection says so:** when the server gets the connection back after a serial fault, a message says that
   it is open again and that the mount was stopped, so that you know to check it and switch tracking on.
+- **Parking after the site crossed the equator:** the saved park positions are turned to suit a mount set up on the other
+  side. Until the mount has been parked, the question before parking now says how far each axis will move, so that a site
+  chosen by mistake is noticed in time.
 
 ### Fixed
 
 - **"COM5 is not there" after the cable is back:** when the mount confirmed its stop only later, the log gave the first
   failure as if it were still so. It now says how long ago that was, and that the mount has answered since.
+- **Deleting a park position:** a limit or the watchdog that no longer parks there forgets it too. Before, a limit kept
+  the name and took up a later position of the same name unasked. If one does park there, the message now says to choose
+  another position there first.
 
 ## [0.1.19] - 2026-12-31
 

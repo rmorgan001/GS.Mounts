@@ -483,7 +483,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         var (horizon, horizonPark) = Left(actions.Horizon, actions.HorizonPark);
         return slot with
         {
-            Park = slot.Park with { Positions = [], Name = null, South = null, Latitude = null },
+            Park = slot.Park with { Positions = [], Name = null, South = null, Latitude = null, Turned = false },
             HomePosition = null,
             AutoHomeSensor = null,
             AxisTravel = null,
@@ -1057,8 +1057,11 @@ public sealed class SlotSetupViewModel : ObservableObject
         LimitsOn = actions.On;
         TrackingLimit = Text(actions.TrackingLimitDegrees);
         TrackingMargin = _shownTrackingMargin = Text(actions.TrackingLimitMarginMinutes);
-        (MeridianAction, MeridianPark) = (actions.Meridian, actions.MeridianPark ?? "");
-        (HorizonAction, HorizonPark) = (actions.Horizon, actions.HorizonPark ?? "");
+        // A limit that does not park may still name a position that an earlier version deleted.
+        string Known(LimitAction action, string? name) =>
+            action == LimitAction.Park || DefaultPark.Is(name) || s.Park.Positions.Any(p => p.Name == name) ? name ?? "" : "";
+        (MeridianAction, MeridianPark) = (actions.Meridian, Known(actions.Meridian, actions.MeridianPark));
+        (HorizonAction, HorizonPark) = (actions.Horizon, Known(actions.Horizon, actions.HorizonPark));
         HorizonLimitsSlews = actions.HorizonLimitsSlews;
         Axis1Travel = Text(s.AxisTravel?.Axis1Degrees);
         Axis2Lower = Text(s.AxisTravel?.Axis2LowerDegrees);

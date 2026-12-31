@@ -84,9 +84,62 @@ public sealed class ReviewOfSupportAndAlertTests : IDisposable
         ParkAtSafe();
 
         Should.Throw<SettingsException>(() => Panel(_h.Slots).DeleteParkPosition("Safe")).Message
-            .ShouldContain("Safe, which is not a saved park position");
+            .ShouldBe("The meridian limit parks at Safe: choose another position there first");
         Should.Throw<SettingsException>(() => _h.Settings.UpdateSlot(1,
             s => s with { LimitActions = s.LimitActions with { HorizonPark = "Elsewhere" } }));
+    }
+
+    [Fact]
+    public void Deleting_a_position_clears_it_from_the_limits_and_the_watchdog_that_no_longer_park_there()
+    {
+        ParkAtSafe();
+        _h.Settings.UpdateSlot(1, s => s with
+        {
+            LimitActions = s.LimitActions with { Meridian = LimitAction.StopTracking, Horizon = LimitAction.Nothing },
+            Watchdog = new WatchdogSettings { GoneAction = GoneAction.StopTracking, ParkName = "Safe" }
+        });
+
+        Panel(_h.Slots).DeleteParkPosition("Safe");
+
+        var slot = _h.Settings.GetSlot(1);
+        slot.Park.Positions.ShouldBeEmpty();
+        (slot.LimitActions.MeridianPark, slot.LimitActions.HorizonPark, slot.Watchdog.ParkName)
+            .ShouldBe((null, null, null));
+    }
+
+    [Theory]
+    [InlineData("horizon", "The horizon limit parks at Safe: choose another position there first")]
+    [InlineData("watchdog", "The watchdog parks at Safe: choose another position there first")]
+    public void A_refusal_to_delete_a_position_names_what_parks_there(string what, string said)
+    {
+        ParkAtSafe();
+        _h.Settings.UpdateSlot(1, s => s with
+        {
+            LimitActions = s.LimitActions with
+            {
+                Meridian = LimitAction.StopTracking,
+                Horizon = what == "horizon" ? LimitAction.Park : LimitAction.StopTracking
+            },
+            Watchdog = what == "watchdog"
+                ? new WatchdogSettings { GoneAction = GoneAction.Park, ParkName = "Safe" }
+                : s.Watchdog
+        });
+
+        Should.Throw<SettingsException>(() => Panel(_h.Slots).DeleteParkPosition("Safe")).Message.ShouldBe(said);
+
+        _h.Settings.GetSlot(1).Park.Positions.ShouldHaveSingleItem();
+    }
+
+    // As an earlier version left it in the file.
+    [Fact]
+    public void The_setup_page_does_not_show_a_deleted_position_a_limit_still_names()
+    {
+        _h.Settings.UpdateSlot(1, s => s with
+        {
+            LimitActions = new LimitActionSettings { Meridian = LimitAction.StopTracking, MeridianPark = "Gone" }
+        });
+
+        new SlotSetupViewModel(new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), 1).MeridianPark.ShouldBeEmpty();
     }
 
     [Fact]

@@ -160,6 +160,10 @@ A mount cannot connect without an observing site.
 - **Find home** (**Actions** card) goes to the home position. **Auto home**, beside it, uses the mount's home sensors,
   on mounts that have them.
 - A parked mount's chosen park position cannot be changed until it is unparked.
+- When a site is changed to the other side of the equator, the saved park positions are turned to suit a mount set up
+  there. **Park** can then be a long move for a mount that was not moved: check that the right site is chosen. After
+  0.1.19 the question before parking says how far each axis moves, until the mount has been parked.
+- A park position that a limit or the watchdog parks at cannot be deleted: choose another position there first.
 - Changing the driver, mount type or connection of a parked mount means it is no longer marked parked: check where it
   stands before moving it.
 
