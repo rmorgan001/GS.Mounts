@@ -287,12 +287,18 @@ Fermare le montature e uscire?</value></data>
   <data name="SetupPositionsDropped" xml:space="preserve"><value>Il salvataggio rimuove le posizioni di parcheggio e iniziale di questa montatura: erano state create per la montatura com’era configurata prima. Scegli di nuovo quella configurazione per conservarle.</value></data>
   <data name="ConfirmMountType" xml:space="preserve"><value>Cambiare il tipo di montatura? Con esso cambiano automaticamente altre impostazioni:</value></data>
   <data name="MountTypePositions" xml:space="preserve"><value>Le posizioni di parcheggio e iniziale vengono rimosse: erano state create per il tipo precedente.</value></data>
-  <data name="MountTypeLimits" xml:space="preserve"><value>Un limite che parcheggiava in una di esse ferma invece l’inseguimento. Il controllo dei client torna alla posizione di parcheggio scelta, e ferma l’inseguimento finché non ne è salvata una. Default resta: è calcolata per il nuovo tipo.</value></data>
+  <data name="MountTypeLimits" xml:space="preserve"><value>Un limite che parcheggiava in una di esse ferma invece l’inseguimento. Il controllo dei client torna alla posizione di parcheggio scelta, e ferma l’inseguimento finché non ne è salvata una. Default resta: è calcolata per la nuova configurazione.</value></data>
   <data name="MountTypeTravel" xml:space="preserve"><value>La corsa degli assi viene rimossa: i suoi valori erano stati creati per il tipo precedente.</value></data>
   <data name="MountTypeParked" xml:space="preserve"><value>La montatura non risulta più parcheggiata.</value></data>
   <data name="MountTypeNotSaved" xml:space="preserve"><value>Non viene salvato nulla finché non premi Salva. Scegli di nuovo il tipo precedente per ripristinare tutto.</value></data>
   <data name="ChangeMountType" xml:space="preserve"><value>Cambia tipo</value></data>
   <data name="HintChangeMountType" xml:space="preserve"><value>Usa il nuovo tipo di montatura, con queste modifiche</value></data>
+  <data name="ConfirmDriver" xml:space="preserve"><value>Cambiare il driver? Con esso cambiano automaticamente altre impostazioni:</value></data>
+  <data name="DriverPositions" xml:space="preserve"><value>Le posizioni di parcheggio e iniziale vengono rimosse: erano state create per il driver precedente.</value></data>
+  <data name="DriverTravel" xml:space="preserve"><value>La corsa degli assi viene rimossa: i suoi valori erano stati creati per il driver precedente.</value></data>
+  <data name="DriverNotSaved" xml:space="preserve"><value>Non viene salvato nulla finché non premi Salva. Scegli di nuovo il driver precedente per ripristinare tutto.</value></data>
+  <data name="ChangeDriver" xml:space="preserve"><value>Cambia driver</value></data>
+  <data name="HintChangeDriver" xml:space="preserve"><value>Usa il nuovo driver, con queste modifiche</value></data>
   <data name="AllowClientSite" xml:space="preserve"><value>Consenti alle applicazioni di cambiare il sito</value></data>
   <data name="SiteChangedBy" xml:space="preserve"><value>Sito cambiato da {0}; ora {1}</value></data>
   <data name="SitePushMatched" xml:space="preserve"><value>Sito cambiato da {0}; corrisponde al sito salvato {1}, che la montatura ora usa</value></data>

@@ -41,6 +41,43 @@ else
             <Notice Of="@($"mount{Slot}.setup.connected")">@Text["DisconnectToChange", Slot]</Notice>
         }
 
+        @if (_view.AskedDriver is not null)
+        {
+            <div class="confirm-backdrop" @onkeydown="TypeKey" @onkeydown:stopPropagation="true">
+                <div class="confirm" role="alertdialog" aria-modal="true" aria-label="@Text["ConfirmDriver"]">
+                    <p>@Text["ConfirmDriver"]</p>
+                    <div class="confirm-details">
+                        <ul>
+                            @if (_view.AskedDriverDropsPositions)
+                            {
+                                @if (_view.PositionsAtStake is var names && (names.Count > 0 || _view.HomeAtStake))
+                                {
+                                    <li>@Text["DriverPositions"] @string.Join(", ", names)</li>
+                                }
+                                @if (_view.LimitsAtStake)
+                                {
+                                    <li>@Text["MountTypeLimits"]</li>
+                                }
+                                @if (_view.TravelAtStake)
+                                {
+                                    <li>@Text["DriverTravel"]</li>
+                                }
+                            }
+                            @if (_view.ParkedAtStake)
+                            {
+                                <li>@Text["MountTypeParked"]</li>
+                            }
+                        </ul>
+                        <p>@Text["DriverNotSaved"]</p>
+                    </div>
+                    <div class="row">
+                        <button type="button" class="stop" @onclick="_view.AcceptDriver" title="@Text["HintChangeDriver"]">@Text["ChangeDriver"]</button>
+                        <button type="button" @ref="_keepType" @onclick="_view.CancelDriver" title="@Text["HintConfirmNo"]">@Text["Cancel"]</button>
+                    </div>
+                </div>
+            </div>
+        }
+
         @if (_view.AskedType is not null)
         {
             <div class="confirm-backdrop" @onkeydown="TypeKey" @onkeydown:stopPropagation="true">
@@ -101,7 +138,8 @@ else
                 </FieldHelp>
                 <FieldHelp About="@(Text["Driver"])" Note="@Text["TipDriver"]">
                     <label>@Text["Driver"]
-                        <select @bind="_view.DriverId" disabled="@_view.Connected">
+                        <select @bind:get="_view.DriverId" @bind:set="value => _view.ChooseDriver(value ?? string.Empty)"
+                                disabled="@_view.Connected">
                             <option value="">@Text["NotConfigured"]</option>
                             @foreach (var driver in _view.Drivers)
                             {
@@ -1053,14 +1091,17 @@ else
             _phoneShown = _view?.PhoneWarning;
             if (_phoneShown is not null) await _phoneOk.FocusAsync();
         }
-        if (_view?.AskedType == _askedShown) return;
-        _askedShown = _view?.AskedType;
+        var asked = _view?.AskedType ?? _view?.AskedDriver;
+        if (asked == _askedShown) return;
+        _askedShown = asked;
         if (_askedShown is not null) await _keepType.FocusAsync();
     }
 
     private void TypeKey(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
     {
-        if (e.Key == "Escape") _view?.CancelType();
+        if (e.Key != "Escape") return;
+        _view?.CancelType();
+        _view?.CancelDriver();
     }
 
     protected override void OnAfterRender(bool firstRender)

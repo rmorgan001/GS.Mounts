@@ -24,6 +24,9 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ### Fixed
 
+- **Changing the driver removed saved park positions without asking:** as with the simulator changed for a real
+  mount. The **Setup** page now asks first, as for the mount type, names the positions that will go, and says when
+  the mount will no longer be marked parked.
 - **Undo import after the mount has parked:** it was refused with "settings have been changed since this import",
   though only the mount had parked. Parking and unparking no longer count as a change, nor does a park made by a limit
   or the watchdog, and an undo leaves the mount parked or not as it is. If the undo would change a parked mount's park
