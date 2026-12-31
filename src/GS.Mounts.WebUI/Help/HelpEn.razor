@@ -30,6 +30,7 @@
         <li><a href="help#safety">Safety</a></li>
         <li><a href="help#files">Where things are stored</a></li>
         <li><a href="help#trouble">Troubleshooting</a></li>
+        <li><a href="help#skill">Support skill for Claude</a></li>
     </ol>
 </nav>
 
@@ -939,5 +940,17 @@
             <dt>A page says that it is no longer connected</dt>
             <dd>The server has ended, the network is down, or the page itself has failed. The bar covers the page because what is under it is old and its buttons do nothing, <strong>Stop</strong> included. The page joins the server again by itself where it can; otherwise press <strong>Load again</strong>. Losing a page does not stop the mount: a slew, a park or tracking carries on, so to stop it, load the page again, use another page or switch the mount off. A phone’s hand control shows a red banner of its own while it tries to reconnect.</dd>
         </dl>
+    </section>
+
+    <section id="skill">
+        <h2>Support skill for Claude</h2>
+        <p>If you use Claude, Anthropic’s assistant, you can give it a skill for GS Mounts. With it, Claude answers from a reference for this version of the program: how to connect and use a mount, what the log files say, and what to do when something goes wrong.</p>
+        <ol>
+            <li>Download <code>gs-mounts-support.zip</code> from the release of your version, on the program’s <a href="https://github.com/rmorgan001/GS.Mounts/releases" target="_blank" rel="noopener noreferrer">releases page</a>. Do not unzip it.</li>
+            <li>In Claude, turn on <strong>Code execution and file creation</strong> in <strong>Settings</strong>, under <strong>Capabilities</strong>.</li>
+            <li>Choose <strong>Customize</strong>, then <strong>Skills</strong>, press <strong>+</strong>, then <strong>Create skill</strong> and <strong>Upload a skill</strong>, and pick the zip.</li>
+            <li>Ask your question in a new chat. You can paste lines of a log, or attach a log file or a screenshot.</li>
+        </ol>
+        <p>After updating GS Mounts, download the skill of the new version and upload it in place of the old one. Logs and support packages hold your site location: check what you attach. Claude’s own menus may change; its help pages say where skills are now.</p>
     </section>
 </article>
