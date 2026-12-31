@@ -10,8 +10,8 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-31: 48 tests left, 39 run in part and 9 not run. Test with release 0.1.17 or later. Tests that passed were
-taken out on 2026-12-30 (26) and 2026-12-31 (55). So were two tests of updating from 0.1.15 with a park position of your
+On 2026-12-31: 46 tests left, 37 run in part and 9 not run. Test with release 0.1.17 or later. Tests that passed were
+taken out on 2026-12-30 (26) and 2026-12-31 (57). So were two tests of updating from 0.1.15 with a park position of your
 own called Default, which the automatic tests cover, and on 2026-12-30 six that repeated another test here or an
 automatic one; three pairs were joined.
 
@@ -33,7 +33,7 @@ need the version after 0.1.18, which comes with it. These steps start with what 
    move**).
 3. **At the mount, by day** (section 5): the check that the telescope clears the pier passed on Mount 6 on
    2026-12-31, with flip angles of 15°. Next, with a hand on the power switch, the other entries there marked "new in
-   0.1.16". `mount-day-plan.md` puts the 20 tests that Mount 6 can do by day in one order; 2 are done, 18 are left.
+   0.1.16". `mount-day-plan.md` puts the 20 tests that Mount 6 can do by day in one order; 4 are done, 16 are left.
 4. **Under the sky** (section 6): "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
    The drift alignment entries there marked "new in 0.1.16" can be done the same night.
 5. **Last, the phone** (section 4), and the test in section 5 that ends NINA with phone alerts on.
@@ -286,24 +286,10 @@ No sky is needed. Keep a hand near the power switch for anything that parks or m
 
 **Client watchdog**
 
-- [ ] Start a move from NINA and end NINA in Task Manager: the axis stops within a couple of seconds.
-  *Run in part on the Simulator (Mount 1), 2026-12-30, with a PowerShell script in place of NINA: the axis was told to
-  stop 1.0 second after the script was killed. With NINA (3.2), ended while its **W** was held at 4°/s: the axis was at rest 1.3
-  seconds later. Still to do: a real mount.*
 - [ ] Start a move from NINA and suspend its process: the axis stops at the timeout.
   *Run in part on the Simulator (Mount 1), 2026-12-30, with a PowerShell script in place of NINA: stopped after 10
   seconds without a call, as set. With NINA (3.2), suspended while its **S** was held at 4°/s: the stop came 10 seconds after
   its last call, with a notice that names NINA. Still to do: a real mount.*
-- [ ] Set the gone time to 5 minutes and the warning to 2. With the mount tracking, end NINA in Task Manager (a
-  warning comes about 3 minutes later, a park at about 5) and watch the bar under the mount's name: an amber shield
-  says the watchdog is armed, then counts down in red, then says what it did and how long ago. The mount's health
-  turns amber until the alert is read.
-  *Run in part on the Simulator (Mount 1), 2026-12-30, with a PowerShell script in place of NINA. The warning came 3
-  minutes after the last call, the park began at 5. The bar was amber while armed, and afterwards said "Watchdog parked
-  the mount" and how long ago. In the log, health went to warning at the first alert and back to ok once the messages
-  were closed. In a second run, with the warning at 4 minutes, the countdown was red ("Parking in 3:51") with **Keep
-  going** beside it, which put it back to amber. With NINA (3.2): the warning came at 3 minutes and the park began at 5. The amber
-  shield was seen; the red countdown and the health were not looked at in that run. Still to do: a real mount.*
 - [ ] With phone alerts on and the mount tracking, end NINA in Task Manager while another program stays connected: a
   warning reaches the phone.
   *Run in part on the Simulator (Mount 1), 2026-12-30, with two PowerShell scripts in place of NINA and the other
@@ -338,7 +324,9 @@ No sky is needed. Keep a hand near the power switch for anything that parks or m
   position: the warning came at 3 minutes, and at 5 tracking stopped, "and no park position is saved". **Import settings**
   was not used then. The first half with NINA (3.2) went as described, with "Parked at Default". Later **Import settings**
   from an exported file, with Park and Limits ticked, put the park choice and the limits back; it asks you to unpark
-  first, and it keeps a position the file does not have. Still to do: a real mount.*
+  first, and it keeps a position the file does not have. On the real mount (Mount 6), 2026-12-31, with NINA 3.2, the first half
+  passed: NINA ended at 08:40:51, the warning came at 08:43:51, and it parked at 08:46:07 with "Parked at Default". Still to
+  do: the second half on a real mount.*
 
 Closing NINA normally stops the mount without parking it. That is intended (decided Dec 23).
 *Cartes du Ciel, on mount 6, 2026-12-23: closed the usual way it disconnects first, so no "exited" notice. With a web
