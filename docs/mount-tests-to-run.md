@@ -32,7 +32,8 @@ need the version after 0.1.18, which comes with it. These steps start with what 
    0.1.17". NINA tells the mount to change side for its flip, which works with every option tried (all but **Shortest
    move**).
 3. **At the mount, by day** (section 5): "Does my telescope clear the pier?", with a hand on the power switch, then
-   the other entries there marked "new in 0.1.16".
+   the other entries there marked "new in 0.1.16". `mount-day-plan.md`, beside the reports of that day, puts
+   the 20 tests that Mount 6 can do by day in one order.
 4. **Under the sky** (section 6): "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
    The drift alignment entries there marked "new in 0.1.16" can be done the same night.
 5. **Last, the phone** (section 4), and the test in section 5 that ends NINA with phone alerts on.
