@@ -877,6 +877,7 @@ Stop the mounts and exit?</value></data>
   <data name="TipDisableKeysOnGoTo" xml:space="preserve"><value>While a go to is under way the hand control’s direction keys do nothing, so a touch cannot take the slew over. Abort still works.</value></data>
   <data name="TipAltAzInterval" xml:space="preserve"><value>How often an altazimuth mount is told where to go while it tracks, in milliseconds, 100 to 10000. Shorter follows the sky more closely and sends more commands.</value></data>
   <data name="ParkAsk" xml:space="preserve"><value>Park the mount?</value></data>
+  <data name="ParkTurned" xml:space="preserve"><value>The saved park positions were turned when the site crossed the equator. From here axis 1 moves {0}° and axis 2 {1}°. If the mount was not set up again on that side of the equator, check the site first.</value></data>
   <data name="FindHomeAsk" xml:space="preserve"><value>Move the mount to its home position?</value></data>
   <data name="ConnectAsk" xml:space="preserve"><value>Is the mount in its home position? If it was switched off or moved by hand, it needs to be, or its position will be wrong. If it stayed on and wasn’t moved, you can connect where it is.</value></data>
   <data name="MinPulseRa" xml:space="preserve"><value>Least RA pulse (ms)</value></data>

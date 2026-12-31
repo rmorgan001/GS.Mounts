@@ -10,7 +10,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-31: 38 tests left, 29 run in part and 9 not run. Test with release 0.1.17 or later. Tests that passed were
+On 2026-12-31: 40 tests left, 29 run in part and 11 not run. Test with release 0.1.17 or later. Tests that passed were
 taken out on 2026-12-30 (26) and 2026-12-31 (67). So were two tests of updating from 0.1.15 with a park position of your
 own called Default, which the automatic tests cover, and on 2026-12-30 six that repeated another test here or an
 automatic one; three pairs were joined.
@@ -34,7 +34,8 @@ support skill, and needs 0.1.19. These steps start with what could move a mount 
    as designed: the positions are turned for a mount set up on that side of the equator, and this one had not been. And a
    deleted park position stays as **Park at** of the meridian limit (an empty box) when that limit is set to **Stop tracking**. It does
    nothing there, and **Park** cannot be saved with it.
-   Both are in `note-park-position-findings.md`.
+   Both are in `note-park-position-findings.md`. Both are changed after 0.1.19: see the two tests of park positions in
+   section 5.
 4. **Under the sky** (section 6): "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
    The drift alignment entries there marked "new in 0.1.16" can be done the same night.
 5. **Last, the phone** (section 4), and the test in section 5 that ends NINA with phone alerts on.
@@ -294,6 +295,14 @@ off, what it warned and did, and why.
 - [ ] **A short break (new after 0.1.19).** Set **Reconnect attempts** to 8 on the mount's **Setup**, connect, track, then
   pull the USB cable for about 10 seconds and put it back. A message says that the connection is open again and the mount
   was stopped. Tracking is off, and the mount has not been disconnected.
+- [ ] **A deleted park position (new after 0.1.19).** On **Setup**, not connected: choose **Park** at a position of your own
+  for the meridian limit and save. Deleting that position is refused, and the message says to choose another position there
+  first. Set the limit back to **Stop tracking**, save, and delete the position. Choose **Park** again: **Park at** says
+  "Choose a position". Do the same with the horizon limit and the watchdog; the watchdog's box then says that it uses the
+  chosen park position.
+- [ ] **Park after the equator (new after 0.1.19).** With **Ask before parking** ticked and a saved park position chosen,
+  park, disconnect, choose a site on the other side of the equator, connect and unpark. **Park** now asks with how far each
+  axis will move. Cancel. Choose the right site again and connect: the question is the short one again.
 
 **Stopping from a fast rate**
 

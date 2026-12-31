@@ -854,13 +854,14 @@ public sealed class MountPanel(
                 Positions = [.. park.Positions.Where(p => p.Name != name)],
                 Name = park.Name == name ? null : park.Name
             };
-        });
+        }, deleted: name);
         Announce(MountAnnouncement.ParkDeleted, name);
     }
 
     // The settings refuse a change to the position a parked mount stands at; one being parked at is refused here,
     // or the mount would arrive at the old place and be saved as parked at the new.
-    private void Change(Func<ParkSettings, ParkSettings> change, (string From, string To)? renamed = null) =>
+    private void Change(Func<ParkSettings, ParkSettings> change, (string From, string To)? renamed = null,
+        string? deleted = null) =>
         settings.UpdateSlot(session.Slot, slot =>
         {
             var changed = change(slot.Park);
@@ -877,8 +878,34 @@ public sealed class MountPanel(
             var watchdog = renamed is var (was, now) && slot.Watchdog.ParkName == was
                 ? slot.Watchdog with { ParkName = now }
                 : slot.Watchdog;
+            if (deleted is not null) (actions, watchdog) = Without(deleted, actions, watchdog);
             return slot with { Park = changed, LimitActions = actions, Watchdog = watchdog };
         });
+
+    // A position that something parks at is not deleted. What only remembers it, as it does something else now, forgets
+    // it: a later position of the same name would be taken up unasked.
+    private static (LimitActionSettings Actions, WatchdogSettings Watchdog) Without(
+        string name, LimitActionSettings actions, WatchdogSettings watchdog)
+    {
+        void Refuse(string what) =>
+            throw new SettingsException($"{what} parks at {name}: choose another position there first");
+        if (actions.MeridianPark == name)
+        {
+            if (actions.Meridian == LimitAction.Park) Refuse("The meridian limit");
+            actions = actions with { MeridianPark = null };
+        }
+        if (actions.HorizonPark == name)
+        {
+            if (actions.Horizon == LimitAction.Park) Refuse("The horizon limit");
+            actions = actions with { HorizonPark = null };
+        }
+        if (watchdog.ParkName == name)
+        {
+            if (watchdog.GoneAction == GoneAction.Park) Refuse("The watchdog");
+            watchdog = watchdog with { ParkName = null };
+        }
+        return (actions, watchdog);
+    }
 
     private static void Existing(ParkSettings park, string name)
     {
