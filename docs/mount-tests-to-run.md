@@ -252,6 +252,7 @@ and at a southern site W went west and E went back.*
   phone, and 2 minutes before a repeat. The message came 3 minutes 55 seconds after the slew was started. Left alone, 10
   minutes later the limit's own message came, and none that the warning had cleared. The second time the flip was asked for
   2 seconds after the message, and "Cleared after 3 s" followed. Still to do: a real phone.*
+
 **Losing the connection**
 
 - [ ] Let the Wi-Fi drop for a few seconds and come back: the "Disconnected" banner shows, also above the park
