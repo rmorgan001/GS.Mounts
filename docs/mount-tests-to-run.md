@@ -185,7 +185,8 @@ press **Find home**: the test moves the mount without slewing it.
   start at the west one or lower that limit, and the mount has not moved.
   *Run in part on the Simulator (Mount 1), 2026-12-30: greyed while slewing and while parked, and the east park refused
   in the dialog without moving. The pop-up for that shows a raw error name, "InvalidOperationException". On a connected
-  fork (Mount 2, Simulator) the button is not there. Still to do: a real mount's page.*
+  fork (Mount 2, Simulator) the button is not there. Still to do: a real mount's page while it is connected. Looked at on
+  2026-12-31 with mount 6 not connected, it has no Actions card at all, which shows nothing either way.*
 - [ ] **The line in the GoTo dialog (new in 0.1.16).** With the mount tracking, open **GoTo** and type a target a
   little west of the meridian: the line says whether the counterweight will be down or up, and why. With the mount
   pointing half an hour east of the meridian, type a target two hours west: the line says the mount will turn over.
