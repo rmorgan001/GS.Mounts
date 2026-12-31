@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-31: 99 tests, 46 passed, 44 run in part, 9 not run. The 26 that had passed earlier were taken out of the
+On 2026-12-31: 99 tests, 47 passed, 43 run in part, 9 not run. The 26 that had passed earlier were taken out of the
 list on 2026-12-30; they and their notes are in this file's history. So are the two tests of updating from 0.1.15 with a
 park position of your own called Default: the automatic tests cover the renaming. The same day six more were taken out
 that repeated another test here or an automatic one, and three pairs were joined. Test with release 0.1.16 or later.
@@ -17,8 +17,8 @@ that repeated another test here or an automatic one, and three pairs were joined
 ## What to do next (2026-12-30)
 
 Release 0.1.16 holds all the work since 0.1.15. On 2026-12-31 it has 59 tests of its own, marked "new in 0.1.16": 34
-in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Forty-two have
-passed: 27 in section 1, all of section 2, the one in section 3 and three in section 4. Seventeen are run in part: seven
+in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Forty-three have
+passed: 28 in section 1, all of section 2, the one in section 3 and three in section 4. Sixteen are run in part: six
 in section 1, two in section 4, four in section 5 and four in section 6. Two more, in section 1, are marked "new after
 0.1.16": that work, on messages and the notice badge, is on `main` and not yet released, so rebuild from the current
 code for them. These steps start with what could move a mount wrongly, not at the head of the list.
@@ -46,14 +46,15 @@ No mount is needed. A simulator slot will do.
   *Passed, 2026-12-30, first in two browser tabs, with **GS Mount 1** in place of GS Mount 3, which was already unticked:
   both entries went from both tabs within a second and came back the same way, and `/logs` opened by its address. Then
   in the desktop window: both went and came back without a reload, with the menu folded and open.*
-- [ ] **A hidden mount that is connected (new in 0.1.16).** Under **Menu Items** untick a simulator mount and save. Open
+- [x] **A hidden mount that is connected (new in 0.1.16).** Under **Menu Items** untick a simulator mount and save. Open
   a second window and leave it on another page. Connect the mount from its page, which its name on the Overview page
   opens: it comes into the menu of both windows within a few seconds, without a reload. **STOP ALL MOUNTS** stops it
   while it moves. Disconnect it: it goes from both menus within a few seconds, and its row on the Overview page stays.
   Tick it again and save.
-  *Run in part on the Simulator (Mount 1), 2026-12-30, in two browser tabs: it came into both menus within about 3 seconds
-  of connecting and went about 2 seconds after disconnecting; its row on the Overview page stayed. Still to do: **STOP ALL
-  MOUNTS**, left out because a real mount is set up on the same server.*
+  *Passed on the Simulator (Mount 1), 2026-12-30, in two browser tabs: it came into both menus within about 3 seconds
+  of connecting and went about 2 seconds after disconnecting; its row on the Overview page stayed. On 2026-12-31,
+  with the mount hidden and slewing at about 4°/s, and mount 6 not connected, **STOP ALL MOUNTS** on the Overview page
+  asked "Stop all mounts?"; it was at rest within 0.3 second of **Stop**, and tracking was off.*
 - [x] **Tours with items hidden (new in 0.1.16).** Under **Menu Items** untick **Logs** and save. Start the tour of the
   Logs page from the **Tour** button: it still opens the page and runs to its end. Tick it again and save.
   *Passed, 2026-12-30, started from the Sites page: all nine cards. Seen beside it: the Logs page says "newest first", but
