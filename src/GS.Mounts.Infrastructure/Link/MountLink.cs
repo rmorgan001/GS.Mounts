@@ -579,12 +579,18 @@ public sealed class MountLink : IMountLink, IDisposable
         {
             // Any failure here, whatever its type, must end in a disconnected slot rather than a dead thread.
             // Before the mount is given up, one last try to stop it, over whatever line there is.
+            var failed = _clock.GetTimestamp();
             LastStop();
-            if (_options.Safety is not null && !_atRest) StopUntilConfirmed(e.Message);
+            var why = e.Message;
+            // The stop may be confirmed long after: what failed then, such as a port that was not there, may be well by
+            // now, and is not to be read as so still.
+            if (_options.Safety is not null && !_atRest && StopUntilConfirmed(e.Message))
+                why = $"{e.Message}, {_clock.GetElapsedTime(failed, _clock.GetTimestamp()).TotalSeconds:0} s ago. " +
+                      "The mount has answered since and confirmed that it has stopped";
             // Said why before it is said to be given up, so that whoever sees that can read this.
             _log.Add(new LinkLogEntry(_slot, LinkEvent.ReopenFailed, 0, RequestKind.Stop, ReplyStatus.NoReply,
                 _clock.GetTimestamp(), TimeSpan.Zero,
-                System.Text.Encoding.UTF8.GetBytes($"Gave up the connection: {e.Message}")));
+                System.Text.Encoding.UTF8.GetBytes($"Gave up the connection: {why}")));
             lock (_intake) SetState(LinkState.Disconnected);
             FailQueued("not connected: " + e.Message);
             _claim?.Dispose();
@@ -724,8 +730,8 @@ public sealed class MountLink : IMountLink, IDisposable
     }
 
     // A mount that may be moving is not left: the line is opened and the stops sent, again and again, until it says
-    // it is at rest or the link is closed. Only stops are taken meanwhile.
-    private void StopUntilConfirmed(string why)
+    // it is at rest or the link is closed. Only stops are taken meanwhile. True if it said so.
+    private bool StopUntilConfirmed(string why)
     {
         _log.Add(new LinkLogEntry(_slot, LinkEvent.StopUnconfirmed, 0, RequestKind.Stop, ReplyStatus.NoReply,
             _clock.GetTimestamp(), TimeSpan.Zero,
@@ -745,7 +751,7 @@ public sealed class MountLink : IMountLink, IDisposable
                     if (StopRound("unconfirmed"))
                     {
                         TellOfStop(unconfirmed: false);
-                        return;
+                        return true;
                     }
                     _transport.Close();
                 }
@@ -757,6 +763,7 @@ public sealed class MountLink : IMountLink, IDisposable
             }
             _wake.WaitOne(10);
         }
+        return false;
     }
 
     private void RefuseAllButStops()

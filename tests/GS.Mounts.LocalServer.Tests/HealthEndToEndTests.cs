@@ -20,6 +20,7 @@ using GS.Mounts.Core.Domain;
 using GS.Mounts.Drivers.Tests.SkyWatcher;
 using GS.Mounts.Infrastructure.Alerts;
 using GS.Mounts.Infrastructure.Health;
+using GS.Mounts.Infrastructure.Link;
 using GS.Mounts.LocalServer.Sessions;
 using GS.Mounts.LocalServer.Web;
 using Shouldly;
@@ -156,6 +157,32 @@ public sealed class HealthEndToEndTests : IDisposable
         health = Health(1);
         Check(health, HealthCheckNames.Alerts).Status.ShouldBe(HealthStatus.Warning);
         health.Overall.ShouldBe(OverallHealth.Amber);
+    }
+
+    // The fault's own words are said as the recovery begins, so its end has to be said too, each time, read or not.
+    [Fact]
+    public void A_serial_fault_the_server_recovers_from_says_so_each_time()
+    {
+        var key = AlertCatalog.LinkRecovered(1);
+        var session = _slots[1];
+        session.Connect(MountPanel.Client);
+        // Every request is lost until the line is given up as faulty; the mount answers again from that moment.
+        var faults = _h.Simulator.Faults(1);
+        ((MountLink)session.Mount.Link).StateChanged += (_, now) =>
+        {
+            if (now == LinkState.SerialFault) faults.DropPercent = 0;
+        };
+        faults.DropSeconds = 0.01;
+
+        for (var time = 1; time <= 2; time++)
+        {
+            faults.DropPercent = 100;
+            SessionHarness.Until(() => _alerts.All().Any(a => a.Key == key && a.Unread), $"the word of recovery {time}");
+            session.Mount.Link.State.ShouldBe(LinkState.Connected);
+            _alerts.All().First(a => a.Key == key && a.Unread).Message
+                .ShouldContain("is open again, and the mount was stopped");
+            _alerts.AcknowledgeAll();
+        }
     }
 
     // A nudge from the hand control clears the mount's own fault, but the mount it leaves is still not tracking.

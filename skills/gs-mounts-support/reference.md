@@ -270,7 +270,8 @@ In the examples below the time, ID and thread numbers are made up; the rest is a
 ```
 
 The serial fault's line is written as the recovery begins: it does not say that the mount has stopped.
-`Restored:True` means the line came back. A serial fault ends any slew and switches tracking off, and the server
+`Restored:True` means the line came back; after 0.1.19 a notice says so too, `The connection to GS Mount 1 is open again,
+and the mount was stopped`. A serial fault ends any slew and switches tracking off, and the server
 starts neither again, even when the line comes back: check the position, then switch **Tracking** on. (A connected
 program may switch it on itself.) `Link Disconnected` means the connection was given up and the mount disconnected;
 pressing **Disconnect** does not write it.

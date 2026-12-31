@@ -91,6 +91,8 @@ public static class AlertCatalog
         // Measured by a check of their own.
         new("slot{n}.link", AlertSeverity.Error, Condition, None),
         new("slot{n}.link.degraded", AlertSeverity.Warning, Condition, None),
+        // What the fault left behind, a mount that stands, is coloured by the fault itself.
+        new("slot{n}.link.recovered", AlertSeverity.Warning, Event, None),
         new("slot{n}.link.errors", AlertSeverity.Warning, Event, None),
         new("slot{n}.connect", AlertSeverity.Error, Condition, None),
         new("slot{n}.stale", AlertSeverity.Warning, Condition, None),
@@ -189,6 +191,8 @@ public static class AlertCatalog
     public static string Link(int slot) => $"slot{slot}.link";
     /// <summary>The key: link degraded.</summary>
     public static string LinkDegraded(int slot) => $"slot{slot}.link.degraded";
+    /// <summary>The key: the connection is open again after a serial fault, and the mount was stopped.</summary>
+    public static string LinkRecovered(int slot) => $"slot{slot}.link.recovered";
     /// <summary>The key: a mount not confirmed at rest.</summary>
     public static string StopUnconfirmed(int slot) => $"slot{slot}.stop.unconfirmed";
     /// <summary>The key: connect.</summary>

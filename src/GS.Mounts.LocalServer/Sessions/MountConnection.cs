@@ -436,6 +436,11 @@ internal sealed class MountConnection : IDisposable
                     // The link tries once: the first attempt is the last.
                     _records.Server("SerialRecovery", $"SerialIoAttempt:1|Restored:{now == LinkState.Connected}",
                         now == LinkState.Connected ? MonitorType.Information : MonitorType.Warning);
+                    // The link is connected again only once the stops were accepted over the reopened line.
+                    if (now == LinkState.Connected)
+                        NoteAfresh(AlertCatalog.LinkRecovered(_slot), AlertSeverity.Warning, "Link",
+                            $"The connection to {SlotLabel.ChooserName(_slot)} is open again, and the mount was stopped. " +
+                            "Check where it points, then switch tracking on if you want it");
                 }
                 if (now == LinkState.SerialFault)
                     // Said as the recovery begins: until it is over nobody knows whether the mount has stopped.
@@ -921,13 +926,15 @@ internal sealed class MountConnection : IDisposable
         AlertCatalog.PulseRejected(slot), AlertSeverity.Warning, slot, "Mount",
         $"{SlotLabel.ChooserName(slot)} refused a guide pulse", quiet: true);
 
-    private void NoteAutoHome()
+    private void NoteAutoHome() => NoteAfresh(AlertCatalog.AutoHome(_slot), AlertSeverity.Info, "Mount",
+        $"{SlotLabel.ChooserName(_slot)} auto home finished");
+
+    // A repeat counts up and stays read, so one already read is closed first: each time is then seen.
+    private void NoteAfresh(string key, AlertSeverity severity, string category, string message)
     {
         if (_services.Alerts is not { } alerts) return;
-        var key = AlertCatalog.AutoHome(_slot);
-        // A repeat counts up and stays read, so one already read is closed first: each finish is then seen.
         if (alerts.All().Any(a => a.Key == key && a.Acknowledged)) alerts.Resolve(key);
-        alerts.Note(key, AlertSeverity.Info, _slot, "Mount", $"{SlotLabel.ChooserName(_slot)} auto home finished");
+        alerts.Note(key, severity, _slot, category, message);
     }
 
     private void NoteStop(bool unconfirmed)
