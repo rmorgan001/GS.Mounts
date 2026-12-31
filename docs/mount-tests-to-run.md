@@ -9,16 +9,16 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-30: 99 tests, 45 passed, 45 run in part, 9 not run. The 26 that had passed earlier were taken out of the
-list that day; they and their notes are in this file's history. So are the two tests of updating from 0.1.15 with a
+On 2026-12-31: 99 tests, 46 passed, 44 run in part, 9 not run. The 26 that had passed earlier were taken out of the
+list on 2026-12-30; they and their notes are in this file's history. So are the two tests of updating from 0.1.15 with a
 park position of your own called Default: the automatic tests cover the renaming. The same day six more were taken out
 that repeated another test here or an automatic one, and three pairs were joined. Test with release 0.1.16 or later.
 
 ## What to do next (2026-12-30)
 
-Release 0.1.16 holds all the work since 0.1.15. On 2026-12-30 it has 59 tests of its own, marked "new in 0.1.16": 34
-in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Forty-one have
-passed: 26 in section 1, all of section 2, the one in section 3 and three in section 4. Eighteen are run in part: eight
+Release 0.1.16 holds all the work since 0.1.15. On 2026-12-31 it has 59 tests of its own, marked "new in 0.1.16": 34
+in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Forty-two have
+passed: 27 in section 1, all of section 2, the one in section 3 and three in section 4. Seventeen are run in part: seven
 in section 1, two in section 4, four in section 5 and four in section 6. Two more, in section 1, are marked "new after
 0.1.16": that work, on messages and the notice badge, is on `main` and not yet released, so rebuild from the current
 code for them. These steps start with what could move a mount wrongly, not at the head of the list.
@@ -179,14 +179,14 @@ press **Find home**: the test moves the mount without slewing it.
   stays West. The session log has a `MeridianTest` line and a `GotoSideDecision` line.
   *Passed on the Simulator (Mount 1), 2026-12-30, with Flip Angle West at 3°, not 15°: it was run together with the
   warning that no flip has come.*
-- [ ] **Meridian test: when it is not offered (new in 0.1.16).** The button is greyed while the mount is parked or
+- [x] **Meridian test: when it is not offered (new in 0.1.16).** The button is greyed while the mount is parked or
   slewing. It is not there on a fork or altazimuth simulator, nor on a real mount's page. With **Lowest altitude (°)**
   at 0 and a site nearer the equator than about 40°, the park on the east side is refused with a message that says to
   start at the west one or lower that limit, and the mount has not moved.
-  *Run in part on the Simulator (Mount 1), 2026-12-30: greyed while slewing and while parked, and the east park refused
+  *Passed. On the Simulator (Mount 1), 2026-12-30: greyed while slewing and while parked, and the east park refused
   in the dialog without moving. The pop-up for that shows a raw error name, "InvalidOperationException". On a connected
-  fork (Mount 2, Simulator) the button is not there. Still to do: a real mount's page while it is connected. Looked at on
-  2026-12-31 with mount 6 not connected, it has no Actions card at all, which shows nothing either way.*
+  fork (Mount 2, Simulator) the button is not there. On mount 6, a real Sky-Watcher,
+  connected at home on 2026-12-31, it is not there either: the other buttons of the Actions card are. Nothing was moved.*
 - [ ] **The line in the GoTo dialog (new in 0.1.16).** With the mount tracking, open **GoTo** and type a target a
   little west of the meridian: the line says whether the counterweight will be down or up, and why. With the mount
   pointing half an hour east of the meridian, type a target two hours west: the line says the mount will turn over.
@@ -927,7 +927,9 @@ Do these with the clutches loose enough to stop the mount by hand, or be ready a
 - [ ] Send the session log. Its `Summary` lines should have the pulse figures and it should have `Health|` lines:
   neither has been seen in a log from a connected mount.
   *Run in part on the Simulator (Mount 1), 2026-12-30: its session logs have both, the pulse figures at the end of
-  `Summary` lines, for right ascension and declination, and `Health|` lines. Still to do: a real mount's log.*
+  `Summary` lines, for right ascension and declination, and `Health|` lines. On mount 6, a real one, 2026-12-31,
+  connected for 27 seconds: `Health|` lines are there, and a `Summary` line with the reply times of its commands (half
+  of them within 0.6 to 3.2 ms). Still to do: the pulse figures in a real mount's log, as no guide pulse was sent.*
 
 ## Not in this list
 
