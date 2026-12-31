@@ -468,6 +468,19 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
     main > table.sites { display: table; }
 }
 
+@media (max-width: 800px) {
+    /* Too many columns for a phone: each site is a block, its buttons below, and what the heading said beside the value. */
+    main > table.sites, table.sites :is(tbody, tr, td) { display: block; }
+    table.sites thead { display: none; }
+    table.sites tr { padding: 9px 12px; border-bottom: 1px solid var(--line); }
+    table.sites tr:last-child { border-bottom: 0; }
+    table.sites td { padding: 2px 0; border-bottom: 0; overflow-wrap: anywhere; }
+    table.sites td:nth-child(-n+2) { display: inline; font-weight: 600; }
+    table.sites td:empty { display: none; }
+    table.sites td[data-label]::before { content: attr(data-label) ": "; color: var(--mare); }
+    table.sites td .row { margin: 6px 0 0; }
+}
+
 @media (max-width: 720px) {
     .workspace > nav { width: 62px; padding: 12px 6px; }
     .workspace > nav .label { display: none; }
