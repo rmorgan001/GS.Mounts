@@ -10,7 +10,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-31: 43 tests left, 33 run in part and 10 not run. Test with release 0.1.17 or later. Tests that passed were
+On 2026-12-31: 44 tests left, 33 run in part and 11 not run. Test with release 0.1.17 or later. Tests that passed were
 taken out on 2026-12-30 (26) and 2026-12-31 (61). So were two tests of updating from 0.1.15 with a park position of your
 own called Default, which the automatic tests cover, and on 2026-12-30 six that repeated another test here or an
 automatic one; three pairs were joined.
@@ -301,6 +301,10 @@ off, what it warned and did, and why.
   Stopping the mount and reopening the connection". Put the cable back and press **Connect**: the question says that a
   mount that stayed on can be connected where it is. Switch tracking on. The health on the **Overview** page turns green
   within about a minute, without the critical notice being read, and the notice is still unread on the **Notices** page.
+
+- [ ] **A short break (new after 0.1.19).** Set **Reconnect attempts** to 8 on the mount's **Setup**, connect, track, then
+  pull the USB cable for about 10 seconds and put it back. A message says that the connection is open again and the mount
+  was stopped. Tracking is off, and the mount has not been disconnected.
 
 **Stopping from a fast rate**
 

@@ -209,6 +209,9 @@ public sealed class MountLinkSafeStopTests : IDisposable
 
         Wait(() => _link.State == LinkState.Disconnected);
         _unconfirmed.ShouldBe([true, false]);
+        // What failed first may be long over, and is not told as though it were so now.
+        _log.Entries.Where(e => e.Event == LinkEvent.ReopenFailed).Select(e => Encoding.UTF8.GetString(e.Bytes))
+            .ShouldHaveSingleItem().ShouldMatch(@"^Gave up the connection: .+, \d+ s ago\. The mount has answered since");
     }
 
     [Fact]

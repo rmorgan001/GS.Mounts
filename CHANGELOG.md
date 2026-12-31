@@ -8,6 +8,16 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+### Added
+
+- **A recovered connection says so:** when the server gets the connection back after a serial fault, a message says that
+  it is open again and that the mount was stopped, so that you know to check it and switch tracking on.
+
+### Fixed
+
+- **"COM5 is not there" after the cable is back:** when the mount confirmed its stop only later, the log gave the first
+  failure as if it were still so. It now says how long ago that was, and that the mount has answered since.
+
 ## [0.1.19] - 2026-12-31
 
 ### Changed
