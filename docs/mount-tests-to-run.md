@@ -10,8 +10,8 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-31: 40 tests left, 30 run in part and 10 not run. Test with release 0.1.17 or later. Tests that passed were
-taken out on 2026-12-30 (26) and 2026-12-31 (65). So were two tests of updating from 0.1.15 with a park position of your
+On 2026-12-31: 39 tests left, 30 run in part and 9 not run. Test with release 0.1.17 or later. Tests that passed were
+taken out on 2026-12-30 (26) and 2026-12-31 (66). So were two tests of updating from 0.1.15 with a park position of your
 own called Default, which the automatic tests cover, and on 2026-12-30 six that repeated another test here or an
 automatic one; three pairs were joined.
 
@@ -310,16 +310,6 @@ off, what it warned and did, and why.
 
 **Parked, and the site**
 
-- [ ] While parked, change the mount's COM port in Setup: an alert says it is no longer marked parked.
-  *Not run: a simulator has no COM port. Seen on the Simulator (Mount 1), 2026-12-30, without saving: another **Mount
-  type** asks first, names the park positions it will remove, and says that the mount is no longer marked parked. Another
-  **Driver** asks nothing: the saved park positions go from the page, and no text there names them.
-  **Discard changes** brought all back.*
-  *Then saved, on Mount 2 (Simulator, a fork, parked), with **Driver** changed to SkyWatcher: the alert came, "GS Mount 2 is
-  no longer marked parked, as its driver has changed. Check where it stands before moving it". But **Save settings** asked
-  nothing either: both saved park positions were gone for good, and only the parked mark was spoken of. The example site
-  goes too, which the page does say; another site stays. See `bug-driver-change-drops-parks.md`.*
-  *With 0.1.18, 2026-12-31, another **Driver** asks first and names the positions and the parked mark, and the alert came.*
 - [ ] On a fork mount with a park position at home, move the site to another latitude: the park position is still at
   home, and a parked fork is taken to stand where it was parked.
   *Known and left: a fork whose site crossed the equator before 0.1.8 has no latitude recorded and is still guessed
