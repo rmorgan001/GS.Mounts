@@ -10,8 +10,8 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-31: 39 tests left, 30 run in part and 9 not run. Test with release 0.1.17 or later. Tests that passed were
-taken out on 2026-12-30 (26) and 2026-12-31 (66). So were two tests of updating from 0.1.15 with a park position of your
+On 2026-12-31: 38 tests left, 29 run in part and 9 not run. Test with release 0.1.17 or later. Tests that passed were
+taken out on 2026-12-30 (26) and 2026-12-31 (67). So were two tests of updating from 0.1.15 with a park position of your
 own called Default, which the automatic tests cover, and on 2026-12-30 six that repeated another test here or an
 automatic one; three pairs were joined.
 
@@ -22,12 +22,18 @@ support skill, and needs 0.1.19. These steps start with what could move a mount 
 
 1. **Nothing to fix before the next tests.** Release 0.1.19 was installed on 2026-12-31 and the seven reports of that day were
    checked: see the table below. All seven are fixed; the last was seen on Mount 6 with its cable pulled.
-2. **At the desk** (section 1): nearly done. These are open: a restart on a mount that keeps its position, the GoTo line typed
+2. **At the desk** (section 1): nearly done. These are open: the GoTo line typed
    on another computer, listening to the flips tour, a program of your own that uses the mount API, and the support skill in Claude.
    NINA tells the mount to change side for its flip, which works with every option tried (all but **Shortest move**).
 3. **At the mount, by day** (section 5): the check that the telescope clears the pier passed on Mount 6 on
    2026-12-31, with flip angles of 15°. Next, with a hand on the power switch, the other entries there marked "new in
-   0.1.16". `mount-day-plan.md` puts the 20 tests that Mount 6 can do by day in one order; 8 are done, 12 are left.
+   0.1.16". `mount-day-plan.md` puts the 20 tests that Mount 6 can do by day in one order; 13 are done, 7 are left
+   (imports and PEC). Its stage 4, the park tests, passed on Mount 6 on 2026-12-31 and left two things to ask about. After the
+   site crossed the equator, **Unpark** turned the saved park position from 135°/60° to 45°/120° while the mount stood where it
+   was, so **Park** would have swung it 90° and 60°; the notice says to check the positions first, and Park was not pressed. That is
+   as designed: the positions are turned for a mount set up on that side of the equator, and this one had not been. And a
+   deleted park position stays as **Park at** of the meridian limit (an empty box) when that limit is set to **Stop tracking**. It does
+   nothing there, and **Park** cannot be saved with it.
 4. **Under the sky** (section 6): "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
    The drift alignment entries there marked "new in 0.1.16" can be done the same night.
 5. **Last, the phone** (section 4), and the test in section 5 that ends NINA with phone alerts on.
@@ -75,20 +81,6 @@ On the Simulator, Mount 1 and Mount 2, in the browser pane on the server's compu
 ## 1. At the desk: the browser and the desktop window
 
 No mount is needed. A simulator slot will do.
-
-- [ ] **A limit parks the mount where it already stands (new in 0.1.16).** On a simulator slot with a German mount and
-  tracking off, on the Setup page untick **Limits On**, see that **Meridian tracking limit** is 0° (or move the mount
-  that much further) and press **Save settings**. Move the mount by hand past the west limit with the counterweight up,
-  well above the horizon. On the Setup page, under **Park**, press **Add**, name it Here, press **Use current
-  position**, then **Save**; leave **Park position** at **Default**. Tick **Limits On**, set **At the meridian limit**
-  to **Park** and **Park at** to Here, press **Save settings** and turn tracking on. The mount parks at once, a notice
-  says “The west hour angle limit was reached; parking at Here”, and **Park position** now reads Here while the mount
-  shows as parked. On a mount that keeps its position (not a simulator, which always starts at home and unparked):
-  restart the server and connect; it is still parked, **Park position** is Here, and the axis angles are as they were.
-  *Run in part on the Simulator (Mount 1), 2026-12-30: it parked at once at Here (196.12° / 160°), with the notice as
-  given, and a second one, "The west hour angle limit was passed; the mount was stopped". A Setup page that was already
-  open went on showing Default as the park position until it was loaded again. Still to do: the restart, on a mount that
-  keeps its position.*
 
 **GoTo side near the meridian (new in 0.1.16)**
 
