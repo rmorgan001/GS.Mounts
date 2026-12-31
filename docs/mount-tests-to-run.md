@@ -36,7 +36,8 @@ support skill, and needs 0.1.19. These steps start with what could move a mount 
    nothing there, and **Park** cannot be saved with it.
    Both are in `note-park-position-findings.md`. Both are changed after 0.1.19: see the two tests of park positions in
    section 5.
-4. **Under the sky** (section 6): "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
+4. **Under the sky** (section 6): `mount-night-plan.md`, beside the reports of 2026-12-31, puts the 16 tests in one order, over
+   three nights. The most important are "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
    The drift alignment entries there marked "new in 0.1.16" can be done the same night.
 5. **The phone** (section 4): done on 2026-12-31, with the test that ends NINA with phone alerts on.
 6. **Report what you see as you go.** Each result is recorded here with its date, and a test that passes is taken out.
