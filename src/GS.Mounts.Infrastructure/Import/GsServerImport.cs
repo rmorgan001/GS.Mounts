@@ -538,8 +538,10 @@ public sealed class GsServerImport(
                     current[key] = was[key]?.DeepClone();
                 }
                 var undone = current.Deserialize<SlotSettings>(SettingsJson.Options)!;
-                // Parked or not as the mount is now. The save refuses another park position for one that is parked.
-                return undone with { Park = undone.Park with { AtPark = slot.Park.AtPark } };
+                // Parked or not as the mount is now; but a mark that the import's own save dropped, as for another
+                // connection, comes back. The save refuses another park position for one that is parked.
+                var forgotten = before.Park.AtPark && !after.Park.AtPark;
+                return undone with { Park = undone.Park with { AtPark = slot.Park.AtPark || forgotten } };
             });
         }
         catch (SettingsException e)

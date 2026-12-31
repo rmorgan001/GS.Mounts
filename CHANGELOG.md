@@ -19,6 +19,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 - **Phone:** **N**, **S**, **E** and **W** now go that way on the sky, on either side of the pier and in either
   hemisphere. Before, each turned its axis one fixed way. **If you turned on Reverse N/S or Reverse E/W to make up for
   that, turn it off.** An altazimuth mount's buttons, and the arrows on the mount's page, turn the axes as before.
+  With tracking on, the slowest rate is slower than the sky turns, so at that rate **W** still drifts slightly east.
 - **Meridian test is a developer tool:** the button on a simulated mount's **Actions** card now shows only with
   **Show developer options** ticked under **Settings**. Open the mount's page again after ticking it.
 - **Phone:** the line that read **Desktop** now reads **Mount link**. It shows the server's link to the mount, which the
@@ -40,8 +41,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
   the mount will no longer be marked parked.
 - **Undo import after the mount has parked:** it was refused with "settings have been changed since this import",
   though only the mount had parked. Parking and unparking no longer count as a change, nor does a park made by a limit
-  or the watchdog, and an undo leaves the mount parked or not as it is. If the undo would change a parked mount's park
-  position, it asks you to unpark first.
+  or the watchdog, and an undo leaves the mount parked or not as it is (a parked mark that the import itself removed
+  comes back). If the undo would change a parked mount's park position, it asks you to unpark first.
 - **A question is in front of the setup wizard's guide card:** in a small window the card lay over **Discard** and
   **Cancel** after the wizard's own **Cancel**. The offer of a tour keeps under questions the same way.
 - **A mount could be moved past its limits step by step:** a limit stopped a move, but the next press of the same arrow, or the next `MoveAxis` from a program, was accepted and took the mount a little further. Once a limit is passed, a move that would go further is now refused: the arrow is greyed on the mount's page, in the hand control window and on the phone, and a program gets an error that names the limit. Moving back stays free.

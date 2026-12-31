@@ -132,6 +132,20 @@ public sealed class SetupParkTests
         view.ParkNames.ShouldBe(["Park Home", "Flats"]);
     }
 
+    // By way of "Not configured", which takes nothing away by itself.
+    [Fact]
+    public void The_positions_are_asked_about_however_the_other_driver_is_reached()
+    {
+        var view = View();
+        view.ChooseDriver("");
+        view.AskedDriver.ShouldBeNull();
+
+        view.ChooseDriver("SkyWatcher");
+
+        view.AskedDriver.ShouldBe("SkyWatcher");
+        view.AskedDriverDropsPositions.ShouldBeTrue();
+    }
+
     [Fact]
     public void Cancel_leaves_the_driver_and_the_positions()
     {

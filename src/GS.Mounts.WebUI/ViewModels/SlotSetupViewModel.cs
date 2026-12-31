@@ -397,15 +397,15 @@ public sealed class SlotSetupViewModel : ObservableObject
     /// <summary>Leaves the driver as it was.</summary>
     public void CancelDriver() => AskedDriver = null;
 
-    // Only the step away from the saved driver is asked about, as with the mount type. A parked mount is no longer
-    // marked parked under any other driver.
+    // What this choice would newly remove is asked about. A parked mount is no longer marked parked under any other
+    // driver: asked on the step away from the saved one. The positions go with the first driver that cannot take them
+    // over, by whatever steps it is reached.
     private bool WouldLose(string driver)
     {
         var saved = _setup.Get(Slot);
-        if (_positionsSetAside || saved.DriverId is null || _driver != saved.DriverId || driver == saved.DriverId)
-            return false;
-        return saved.Park.AtPark
-               || DropsPositions(saved, driver)
+        if (_positionsSetAside || saved.DriverId is null || driver == saved.DriverId) return false;
+        return saved.Park.AtPark && _driver == saved.DriverId
+               || DropsPositions(saved, driver) && !DropsPositions(saved, _driver)
                && (saved.Park.Positions.Count > 0 || saved.HomePosition is not null || saved.AxisTravel is not null);
     }
 

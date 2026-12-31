@@ -1112,6 +1112,21 @@ public sealed class MountImportTests : IDisposable
         park.AtPark.ShouldBe(parkedAtUndo);
     }
 
+    // Another connection is another mount to the save, which drops the parked mark. The mount has not moved.
+    [Fact]
+    public void Undoing_an_import_brings_back_the_parked_mark_that_the_import_removed()
+    {
+        Target();
+        Change(1, s => s with { Park = s.Park with { AtPark = true } });
+        Source();
+        var (import, preview) = Applied(ImportGroup.Connection);
+        _settings.GetSlot(1).Park.AtPark.ShouldBeFalse("the import forgets the park");
+
+        import.Undo(preview);
+
+        _settings.GetSlot(1).Park.AtPark.ShouldBeTrue();
+    }
+
     // The undo would choose another park position, which a parked mount cannot have: it says so, and works after.
     [Fact]
     public void Undoing_a_park_position_asks_a_parked_mount_to_unpark_first()
