@@ -9,7 +9,7 @@
 ; A version can be given with /DMyAppVersion=1.2.3.
 
 #ifndef MyAppVersion
-  #define MyAppVersion "0.1.16"
+  #define MyAppVersion "0.1.17"
 #endif
 #define MyAppName "GreenSwamp Mounts"
 #define MyAppExe "GS.Mounts.LocalServer.exe"

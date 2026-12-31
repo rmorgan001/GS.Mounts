@@ -12,20 +12,20 @@ cover any of these.
 On 2026-12-31: 99 tests, 47 passed, 43 run in part, 9 not run. The 26 that had passed earlier were taken out of the
 list on 2026-12-30; they and their notes are in this file's history. So are the two tests of updating from 0.1.15 with a
 park position of your own called Default: the automatic tests cover the renaming. The same day six more were taken out
-that repeated another test here or an automatic one, and three pairs were joined. Test with release 0.1.16 or later.
+that repeated another test here or an automatic one, and three pairs were joined. Test with release 0.1.17 or later.
 
 ## What to do next (2026-12-31)
 
-Release 0.1.16 holds all the work since 0.1.15. On 2026-12-31 it has 59 tests of its own, marked "new in 0.1.16": 34
-in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Forty-three have
-passed: 28 in section 1, all of section 2, the one in section 3 and three in section 4. Sixteen are run in part: six
-in section 1, two in section 4, four in section 5 and four in section 6. Two more, in section 1, are marked "new after
-0.1.16": that work, on messages and the notice badge, is on `main` and not yet released, so rebuild from the current
-code for them. These steps start with what could move a mount wrongly, not at the head of the list.
+Release 0.1.17 holds the fixes for what was found in testing 0.1.16, with the messages and notice badge merged since.
+On 2026-12-31 the list has 59 tests marked "new in 0.1.16": 34 in section 1, 11 in section 2, 1 in section 3, 5 in
+section 4, 4 in section 5 and 4 in section 6. Forty-three have passed: 28 in section 1, all of section 2, the one in
+section 3 and three in section 4. Sixteen are run in part: six in section 1, two in section 4, four in section 5 and
+four in section 6. Two more, in section 1, are marked "new after 0.1.16": that work, on messages and the notice badge,
+is in 0.1.17. These steps start with what could move a mount wrongly, not at the head of the list.
 
-1. **Fix what was found,** then install the new version. Four tests in section 1 wait on three faults found in
-   testing: the page in the Day theme (two), a tour card over the field it speaks of, and the mount API from Windows
-   PowerShell.
+1. **Install 0.1.17.** Run the check at the end of each fault report, and then the four tests in section 1 that
+   waited on a fix: the page in the Day theme (two), a tour card over the field it speaks of, and the mount API from
+   Windows PowerShell.
 2. **At the desk** (section 1): nearly done. Besides those four, these are open: a restart on a mount that keeps its
    position, the GoTo line typed on another computer, listening to the flips tour, and the two tests marked "new after
    0.1.16". NINA tells the mount to change side for its flip, which works with every option tried (all but **Shortest
@@ -136,7 +136,7 @@ No mount is needed. A simulator slot will do.
 Use a simulator slot set to German equatorial, connected and unparked. Unless a test says otherwise, on its Setup page
 under **Limits**: both flip angles 15°, **Limits On** ticked, **Meridian tracking limit** 0°, **Keep clear of the
 meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**. After a test with **Meridian test**
-press **Find home**: the test moves the mount without slewing it. From the release after 0.1.16 the button shows
+press **Find home**: the test moves the mount without slewing it. From release 0.1.17 the button shows
 only with **Show developer options** ticked under **Settings**.
 
 - [x] **The help and the tours, read as a new user (new in 0.1.16).** Do this one first, before you try the setting.

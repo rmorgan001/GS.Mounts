@@ -8,6 +8,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+## [0.1.17] - 2026-12-31
+
 ### Added
 
 - **Messages at the bottom of a page close by themselves:** one that says something was done, or why it was not, now goes after 15 seconds, or the time set under **Close messages after (seconds)**, on a mount's **Setup** page under Notices for that mount's pages, and under **Settings** for the other pages; 0 keeps them until closed. A message that goes by itself leaves its notice unread. Messages about something still wrong, questions, and messages naming a file you need stay until closed.
