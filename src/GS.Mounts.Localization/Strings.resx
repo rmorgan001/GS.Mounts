@@ -983,7 +983,7 @@ Stop the mounts and exit?</value></data>
   <data name="SupportPackageMade" xml:space="preserve"><value>Support package written to {0}</value></data>
   <data name="SupportUnavailable" xml:space="preserve"><value>Not available while using support data or simulating all mounts.</value></data>
   <data name="ShowDeveloperOptions" xml:space="preserve"><value>Show developer options</value></data>
-  <data name="HintDeveloperOptions" xml:space="preserve"><value>Shows the developer’s tools: test notices, running on a copy of a user’s data and simulating every mount on this card, and the Meridian test button on a simulated mount’s page. Nothing changes until one of them is used.</value></data>
+  <data name="HintDeveloperOptions" xml:space="preserve"><value>Shows the developer’s tools on this card: test notices, running on a copy of a user’s data, and simulating every mount. It also shows the Meridian test button on a simulated mount’s page. Nothing changes until one of them is used.</value></data>
   <data name="TestNotices" xml:space="preserve"><value>Make test notices</value></data>
   <data name="HintTestNotices" xml:space="preserve"><value>Makes a critical notice, an error, a warning and a message on this page, all of the server, so that you can try how notices show and close. Each press adds one more message at the foot of the page. Nothing has gone wrong when they appear.</value></data>
   <data name="Developer" xml:space="preserve"><value>Developer</value></data>

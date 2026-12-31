@@ -983,7 +983,7 @@ Fermare le montature e uscire?</value></data>
   <data name="SupportPackageMade" xml:space="preserve"><value>Pacchetto di assistenza scritto in {0}</value></data>
   <data name="SupportUnavailable" xml:space="preserve"><value>Non disponibile con i dati di assistenza o con tutte le montature simulate.</value></data>
   <data name="ShowDeveloperOptions" xml:space="preserve"><value>Mostra le opzioni sviluppatore</value></data>
-  <data name="HintDeveloperOptions" xml:space="preserve"><value>Mostra gli strumenti per lo sviluppatore: in questa scheda le notifiche di prova, il funzionamento su una copia dei dati di un utente e la simulazione di tutte le montature, e nella pagina di una montatura simulata il pulsante Test del meridiano. Nulla cambia finché non se ne usa uno.</value></data>
+  <data name="HintDeveloperOptions" xml:space="preserve"><value>Mostra in questa scheda gli strumenti per lo sviluppatore: notifiche di prova, funzionamento su una copia dei dati di un utente e simulazione di tutte le montature. Mostra anche il pulsante Test del meridiano nella pagina di una montatura simulata. Nulla cambia finché non se ne usa uno.</value></data>
   <data name="TestNotices" xml:space="preserve"><value>Crea notifiche di prova</value></data>
   <data name="HintTestNotices" xml:space="preserve"><value>Crea una notifica critica, un errore, un avvertimento e un messaggio in questa pagina, tutti del server, per provare come le notifiche compaiono e si chiudono. Ogni pressione aggiunge un altro messaggio in fondo alla pagina. Non è andato storto nulla quando compaiono.</value></data>
   <data name="Developer" xml:space="preserve"><value>Sviluppatore</value></data>
