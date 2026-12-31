@@ -60,7 +60,7 @@ On the Simulator, Mount 1 and Mount 2, in the browser pane on the server's compu
 | `bug-tour-card-covers-field.md` | Fixed on a narrow window but for a third of "Limits"; on a low, wide one the card now hangs off the screen | With **Normal side, keep for small moves** saved |
 | `bug-undo-import-after-park.md` | Fixed | |
 | `bug-wizard-card-covers-question.md` | Fixed at 375 x 740 and 800 x 646 | |
-| `bug-wizard-model-guide-rates.md` | Partly fixed: EQ6-R, HEQ5, EQ8-R and EQM-35 are read back; AZ-EQ6, AZ-GTi and Star Adventurer GTi come back as EQ6-R, see `bug-wizard-model-shown-as-eq6r.md`. The guide rates stay at 50 % | A mount with no guide rates saved |
+| `bug-wizard-model-guide-rates.md` | Partly fixed: EQ6-R, HEQ5, EQ8-R and EQM-35 are read back; AZ-EQ6, AZ-GTi and Star Adventurer GTi come back as EQ6-R, see `bug-wizard-model-shown-as-eq6r.md`. The guide rates stay at 50 %, and a mount with none saved is given 0.5x, shown as 50 % on Setup | The three models |
 
 ## 1. At the desk: the browser and the desktop window
 
@@ -150,8 +150,8 @@ meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**.
   64- and 32-bit, work: for four targets the side and reason agreed with the GoTo dialog, nothing moved, and the number
   went up by one and down again. See `bug-mountapi-powershell.md`.*
   *With 0.1.18, 2026-12-31: the PowerShell lines work, in 64- and 32-bit; for four targets the side was right, a target below
-  the horizon limit gave its reason, and nothing moved. Still to do: the number on the button from PowerShell, and a program
-  of your own.*
+  the horizon limit gave its reason, and nothing moved. From PowerShell the number on the button went from 1 to 2 and
+  back to 1, and the mount stayed connected. Still to do: a program of your own.*
 
 **Messages, notices and the support skill**
 
