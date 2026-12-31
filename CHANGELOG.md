@@ -8,6 +8,13 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+### Fixed
+
+- **A wrong value on the Phone alerts card:** **Save settings** refused it without a word, for example letters in “Minutes
+  before a repeat”. The card now says what is wrong each time.
+- **The Sites page on a phone:** the table was wider than the window, with **Edit** and **Delete** off the edge. In a narrow
+  window each site is now a block with its buttons below.
+
 ## [0.1.20] - 2026-12-31
 
 ### Added

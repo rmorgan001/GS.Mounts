@@ -40,9 +40,9 @@
                     <td>
                         <a href="@site.MapUrl" target="_blank" rel="noopener noreferrer" title="@Text["HintShowOnMap"]">@site.Decimal</a><br /><small>@site.Dms</small>
                     </td>
-                    <td>@site.Elevation</td>
-                    <td>@(site.HorizonPoints == 0 ? Text["HorizonFlat"].Value : Text["HorizonPoints", site.HorizonPoints].Value)</td>
-                    <td>@string.Join(", ", site.Slots.Select(s => Text["Mount", s].Value))</td>
+                    <td data-label="@Text["Elevation"]">@site.Elevation</td>
+                    <td data-label="@Text["Horizon"]">@(site.HorizonPoints == 0 ? Text["HorizonFlat"].Value : Text["HorizonPoints", site.HorizonPoints].Value)</td>
+                    <td data-label="@Text["UsedBy"]">@string.Join(", ", site.Slots.Select(s => Text["Mount", s].Value))</td>
                     <td>
                         <div class="row">
                             <button type="button" @onclick="() => _view.Edit(site.Id)" title="@Text["HintSiteEdit"]">@Text["EditSite"]</button>

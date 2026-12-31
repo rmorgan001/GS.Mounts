@@ -3,8 +3,12 @@ using System.Net;
 using System.Text.RegularExpressions;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Infrastructure.Settings;
 using GS.Mounts.LocalServer.Web;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -77,6 +81,53 @@ public sealed class PhonePageTests : IDisposable
         });
 
         (await Page()).ShouldContain("phone-limit-off");
+    }
+
+    private sealed class At : NavigationManager
+    {
+        public At() => Initialize("http://localhost:5050/", "http://localhost:5050/settings");
+        protected override void NavigateToCore(string uri, NavigationOptions options) { }
+    }
+
+    private sealed class NoScript : IJSRuntime
+    {
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) => default;
+
+        public ValueTask<TValue> InvokeAsync<TValue>(
+            string identifier, CancellationToken cancellationToken, object?[]? args) => default;
+    }
+
+    // Reported by the owner on 0.1.20: the page's Save refused the value, and the card did not say so.
+    [Fact]
+    public async Task A_value_refused_by_the_pages_Save_is_told_in_the_card_until_it_is_put_right()
+    {
+        const string refusal = "Seconds and minutes are whole numbers";
+        await using var services = new ServiceCollection().AddLogging().AddLocalization()
+            .AddSingleton<ISlotDirectory>(new SlotDirectory(_h.Slots, _h.Settings))
+            .AddSingleton<IServerSetup>(new ServerSetup(_h.Settings, _h.Clock, listeningPort: 5050))
+            .AddSingleton<IPhoneSetup>(new PhoneSetup(_h.Settings, _secrets, [], _ => new PhoneStatus(null, null)))
+            .AddSingleton<NavigationManager>(new At()).AddSingleton<IJSRuntime>(new NoScript())
+            .BuildServiceProvider();
+        using var page = new TestRenderer(services);
+        await page.Show(builder =>
+        {
+            builder.OpenComponent<WebUI.Pages.ServerSettings>(0);
+            builder.CloseComponent();
+        });
+        async Task<string> SaveWith(string minutes)
+        {
+            await page.Fire((await page.Read()).Elements.Single(element => element["name"] == "PhoneCooldown"),
+                "onchange", new ChangeEventArgs { Value = minutes });
+            await page.Fire((await page.Read()).Elements.Single(
+                element => element.Name == "button" && element.Inner == "Save settings"));
+            return (await page.Read()).Html;
+        }
+
+        (await SaveWith("x")).ShouldContain(refusal);
+        (await SaveWith("11")).ShouldNotContain(refusal);
+
+        page.Failures.ShouldBeEmpty();
+        _h.Settings.Server.PhoneAlerts.CooldownMinutes.ShouldBe(11);
     }
 
     [Fact]

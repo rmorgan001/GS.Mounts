@@ -184,7 +184,13 @@
     }
 
     /// <summary>Saves what is shown. False, with a message in the card, if it was refused.</summary>
-    public bool Save() => _view?.Save() ?? true;
+    public bool Save()
+    {
+        var saved = _view?.Save() ?? true;
+        // Called by the page, which draws itself again but not this card: nothing given to it has changed.
+        StateHasChanged();
+        return saved;
+    }
 
     /// <summary>Takes the saved settings again, after they are changed from elsewhere.</summary>
     public void Reload()
