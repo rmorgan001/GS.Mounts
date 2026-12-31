@@ -152,7 +152,9 @@
             size(Math.min(widest, room));
             // Narrower is higher: not so high that the card would have to be scrolled.
             if (room >= widest || card.scrollHeight <= card.clientHeight) {
-                var beside = onRight >= w ? box.right + PAD + GAP : box.left - PAD - GAP - w;
+                // By the room, not by the card's own width, which the browser gives as a whole number: half a pixel more
+                // than there was put the card on the side without room.
+                var beside = onRight >= Math.min(widest, room) ? box.right + PAD + GAP : box.left - PAD - GAP - w;
                 put(beside, clamp(box.top, MARGIN, vh - h - MARGIN));
                 return true;
             }

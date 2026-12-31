@@ -10,8 +10,8 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-31: 55 tests left, 44 run in part and 11 not run. Test with release 0.1.17 or later. Tests that passed were
-taken out on 2026-12-30 (26) and 2026-12-31 (47). So were two tests of updating from 0.1.15 with a park position of your
+On 2026-12-31: 53 tests left, 45 run in part and 8 not run. Test with release 0.1.17 or later. Tests that passed were
+taken out on 2026-12-30 (26) and 2026-12-31 (49). So were two tests of updating from 0.1.15 with a park position of your
 own called Default, which the automatic tests cover, and on 2026-12-30 six that repeated another test here or an
 automatic one; three pairs were joined.
 
@@ -21,12 +21,16 @@ Release 0.1.17 holds the fixes for what was found in testing 0.1.16, with the me
 the tests marked "new after 0.1.16" check those two. The two marked "new after 0.1.17" are for the support skill and
 need the version after 0.1.18, which comes with it. These steps start with what could move a mount wrongly, not at the head of the list.
 
-1. **Install 0.1.18.** Run the four tests in section 1 that waited on a fix: the page in the Day theme (two), a tour
-   card over the field it speaks of, and the mount API from Windows PowerShell.
-2. **At the desk** (section 1): nearly done. Besides those four, these are open: a restart on a mount that keeps its
-   position, the GoTo line typed on another computer, listening to the flips tour, the two tests marked "new after
-   0.1.16" and the two marked "new after 0.1.17". NINA tells the mount to change side for its flip, which works with
-   every option tried (all but **Shortest move**).
+1. **Install the version after 0.1.18.** Release 0.1.18 was installed on 2026-12-31 and the "Check after the fix"
+   steps of all 15 reports of 2026-12-30 were run on simulators, but for what the table below lists as not tried. Thirteen
+   faults were gone. What was left of the wizard's model (`bug-wizard-model-shown-as-eq6r.md`), the tour card off the
+   screen (`bug-tour-card-off-screen.md`) and the message over **Save settings** (`bug-message-covers-save.md`) are fixed
+   after 0.1.18: run the "Check after the fix" steps of those three.
+2. **At the desk** (section 1): nearly done. These are open: a restart on a mount that keeps its
+   position, the GoTo line typed on another computer, listening to the flips tour, a
+   program of your own that uses the mount API, what is left of the two tests marked "new after 0.1.16" and the two marked "new after
+   0.1.17". NINA tells the mount to change side for its flip, which works with every option tried (all but **Shortest
+   move**).
 3. **At the mount, by day** (section 5): "Does my telescope clear the pier?", with a hand on the power switch, then
    the other entries there marked "new in 0.1.16".
 4. **Under the sky** (section 6): "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
@@ -35,6 +39,28 @@ need the version after 0.1.18, which comes with it. These steps start with what 
 6. **Report what you see as you go.** Each result is recorded here with its date, and a test that passes is taken out.
    Fixes are released together when you ask; a fault that could drive a mount into the pier or the tripod is worth
    releasing at once.
+
+### The reports checked on 0.1.18 (2026-12-31)
+
+On the Simulator, Mount 1 and Mount 2, in the browser pane on the server's computer. Mount 6 was not connected.
+
+| Report | Result | Not tried |
+| --- | --- | --- |
+| `bug-arrows-creep-past-limit.md` | Fixed: at the west, east and horizon limits, by page and by script, at 4 and 0.01 degrees a second | |
+| `bug-day-theme-background.md` | Fixed, in every theme and in light colours of your own | |
+| `bug-driver-change-drops-parks.md` | Fixed: it asks first and names the positions; choosing the old driver before saving brings them back | |
+| `bug-goto-crashes-page.md` | Fixed: 120 presses by script, 40 of them on a fork, all opened. A page that breaks now says so and offers **Load again** | |
+| `bug-goto-dialog.md` | Fixed in all five languages. A refused flip still says "SideOfPier: East", a programmer's word | The desktop program's Actions window |
+| `bug-help-driver-and-tab-names.md` | Fixed in all five languages | |
+| `bug-killed-clients-stay-counted.md` | Fixed: a killed program is dropped within 4 seconds, with the watchdog on or off. With it off, an axis the program was moving turns on while another program is connected | |
+| `bug-menu-notices-language.md` | The menu stayed in its language as notices came | Only in Chinese did the number change |
+| `bug-mountapi-powershell.md` | Fixed, in 64- and 32-bit Windows PowerShell | A program of your own |
+| `bug-phone-alert-still-happening.md` | Fixed: a second program ended 12 seconds after the first was reported at once, and "still happening" is gone | A real phone |
+| `bug-phone-directions.md` | Fixed: the letters mean the sky, on both pier sides and at a southern site | A real phone |
+| `bug-tour-card-covers-field.md` | Fixed on a narrow window but for a third of "Limits"; on a low, wide one the card now hangs off the screen | With **Normal side, keep for small moves** saved |
+| `bug-undo-import-after-park.md` | Fixed | |
+| `bug-wizard-card-covers-question.md` | Fixed at 375 x 740 and 800 x 646 | |
+| `bug-wizard-model-guide-rates.md` | Partly fixed: EQ6-R, HEQ5, EQ8-R and EQM-35 are read back; AZ-EQ6, AZ-GTi and Star Adventurer GTi come back as EQ6-R, see `bug-wizard-model-shown-as-eq6r.md`. The guide rates stay at 50 % | A mount with no guide rates saved |
 
 ## 1. At the desk: the browser and the desktop window
 
@@ -60,16 +86,6 @@ Use a simulator slot set to German equatorial, connected and unparked. Unless a 
 under **Limits**: both flip angles 15°, **Limits On** ticked, **Meridian tracking limit** 0°, **Keep clear of the
 meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**.
 
-- [ ] **The help section on the screen (new in 0.1.16).** In a mount's Setup press the "?" beside **GoTo side near the
-  meridian**, then **More in the help**: the help opens at that section. Look at it in each theme, and in a window as
-  narrow as a phone: both pictures are whole and their numbers can be read and match the lists under them, and no list
-  or note runs over the edge.
-  *Run in part on the Simulator (Mount 1), 2026-12-30, with a fault: in **Day** the page stays black, so its dark text
-  cannot be read. `handcontrol.css` sets `html, body` to #050505 on every page, over the theme's colour in `app.css`;
-  without that rule Day is right. In Dark, Dusk and Night, and as narrow as a phone (in Dark), all is as it should be.
-  A background of your own is not used either: dark colours of your own read well on the black, light ones have the
-  same fault as Day. See `bug-day-theme-background.md`. Still to do: Day and light colours of your own once it is fixed,
-  and the second picture in full in your own colours.*
 - [ ] **The line in the GoTo dialog (new in 0.1.16).** With the mount tracking, open **GoTo** and type a target a
   little west of the meridian: the line says whether the counterweight will be down or up, and why. With the mount
   pointing half an hour east of the meridian, type a target two hours west: the line says the mount will turn over.
@@ -92,7 +108,10 @@ meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**.
   English, two targets were taken, the line fits in two rows and the buttons stayed where they were. In German and
   French in that window the line fits, in two rows, or four when the mount will turn over; two hours west was typed from
   half an hour east. The buttons move about 9 pixels down for four rows and, in French, about 9 sideways when the
-  line first appears. Still to do: typing on another computer.*
+  line first appears.*
+  *Again with 0.1.18 on the Simulator, 2026-12-31: these faults are gone. Four wrong entries (25, -1, 95, abc) each give a
+  plain sentence in all five languages, the buttons stay still, and **GoTo** opened at each of 120 presses. Still to do:
+  typing on another computer.*
 - [ ] **The tour "How meridian flips work" (new in 0.1.16).** Fold every card of the Setup page, and **Gauges** on the
   mount's page, and start the tour with the mount connected: it has ten cards, on the Setup page, the mount's page and
   the Notices page. **Limits** opens with the first flip angle lit, and **Gauges** opens at the dial. Look at the
@@ -114,8 +133,11 @@ meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**.
   uses", "What happens at the meridian limit" and "Flip the mount yourself". At 1000 x 400, Setup tour: nearly all of
   "This mount", "Observing site", "Mount abilities", "Notices" and "Move rates", which are in the left column (the card
   is 12 pixels too wide to stand beside them), two thirds of "Health thresholds", half of "Open and close the cards" and
-  a third of "Limits" and "Saving"; flips tour: none. See `bug-tour-card-covers-field.md`. Still to do: again once it is
-  fixed.*
+  a third of "Limits" and "Saving"; flips tour: none. See `bug-tour-card-covers-field.md`.*
+  *Again with 0.1.18 on the Simulator (Mount 1), 2026-12-31. At 375 x 740 the card covers a third of "Limits" and 17 % of
+  "Observing site", and nothing in the flips tour. At 1000 x 400 it covers nothing in either tour, but at seven Setup
+  steps it hangs 147 pixels off the left edge, and at 900 x 500 its **Skip tour** button is out of sight. See
+  `bug-tour-card-off-screen.md`. Still to do: again with the version after 0.1.18, which has the fix.*
 - [ ] **GetGotoSide from a script (new in 0.1.16).** With GS Mounts installed and the simulator connected and tracking,
   run in PowerShell `$m = New-Object -ComObject GS.Mount1.MountApi` (with the simulator's number), `$m.Connect()` and
   `$m.GetGotoSide(5.5, 20)`. The script has to connect for itself, though the page has the mount connected: the number
@@ -126,19 +148,10 @@ meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**.
   *Run in part on the Simulator (Mount 1), 2026-12-30. The PowerShell lines above fail in Windows PowerShell 5.1:
   `Connect()` and `GetGotoSide()` both give "Type library is not registered" (0x80131165). The same calls from VBScript,
   64- and 32-bit, work: for four targets the side and reason agreed with the GoTo dialog, nothing moved, and the number
-  went up by one and down again. See `bug-mountapi-powershell.md`. Still to do: the PowerShell lines once that is fixed,
-  and a program of your own.*
-
-**A site changed by a program (new in 0.1.16)**
-
-- [ ] **The help on a changed site (new in 0.1.16).** In a mount's Setup press the "?" beside **Let applications change
-  the site**, then **More in the help**: the help opens at "Observing sites". The list of six under that setting
-  (what is checked, **Go back**, choosing the right site, **Save as new site** and how to stop it) stands indented
-  under the setting's bullet, and reads well in each theme.
-  *Run in part on the Simulator (Mount 1), 2026-12-30: it opens at the right place, the six are indented and agree with
-  the site tests passed the same day. It reads well in Dusk and Night, but not in **Day**: the same fault as under
-  "The help section on the screen". It reads well in Dark and in dark colours of your own; light ones have the same
-  fault as Day. Still to do: Day and light colours of your own once it is fixed.*
+  went up by one and down again. See `bug-mountapi-powershell.md`.*
+  *With 0.1.18, 2026-12-31: the PowerShell lines work, in 64- and 32-bit; for four targets the side was right, a target below
+  the horizon limit gave its reason, and nothing moved. Still to do: the number on the button from PowerShell, and a program
+  of your own.*
 
 **Messages, notices and the support skill**
 
@@ -148,6 +161,13 @@ meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**.
   close it. Set 5 and save: it goes after 5 seconds. Set 5 on the Notices card of **Settings** too, and save the
   settings. With 5 set, press **Create support package** on the Overview page, and on **Sites** delete a site that a
   mount uses: the file's place and the question both stay until you close them.
+  *Run on the Simulator (Mount 1) with 0.1.18, 2026-12-31, with a fault. The times are right: 15 seconds, 15 again after a
+  second **Save** at 10 seconds, 5 with 5 set (on Setup and on Settings), and with 0 it was still there after 22 seconds and
+  closed with its ✕. With 5 set, the support package's place was still there after 12 seconds and the site question after 9.
+  The fault: on **Setup** the message lies over **Save settings** and the buttons beside it, so they cannot be pressed until
+  it goes, unless the page is scrolled to its foot. The second **Save** here was pressed by a script. With 0 set, they stay
+  covered until the message is closed. See `bug-message-covers-save.md`. Still to do: again with the
+  version after 0.1.18, which has the fix.*
 - [ ] **The badge counts what you are looking at (new after 0.1.16).** With two simulator mounts, cause a critical
   notice or an error on each, for example by setting a limit close to where the mount stands and nudging past it. On
   mount 1's page the badge at the top counts mount 1's unread notices only, the same number as on its tab of the
@@ -156,6 +176,11 @@ meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**.
   only, and pressing it opens mount 2's tab in the main window. Stay on mount 1's page and cause a new critical notice
   on mount 2: it pops up in the corner there, and mount 1's badge does not count it. Mount 1's **Setup** has no tick
   for Information.
+  *Run in part on two Simulators (Mount 1 and Mount 2) with 0.1.18, 2026-12-31, and all as described: Mount 1's badge showed
+  16, as on its tab, and stayed so when a critical notice came on Mount 2, which popped up in the corner. Pressing it opened
+  Mount 1's tab; on Mount 2's tab the badge showed 3; on the Overview page 21, as in the menu, with the server's own 2 in it.
+  The hand control's page counts Mount 2 only and pressing its badge opens Mount 2's tab. That page opened in the same browser
+  tab here. Still to do: the hand control in a window of its own, to see that the tab opens in the main window.*
 - [ ] **The support skill in Claude (new after 0.1.17).** Add `gs-mounts-support.zip` to Claude as the help under
   **Support skill for Claude** says. Each in a new chat: ask how to connect a mount, naming neither the model nor the cable (it
   asks for both before giving steps). Ask the same for an EQ6 Pro on USB (a short list with the names as they are on
@@ -166,6 +191,10 @@ meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**.
 - [ ] **The help on the support skill (new after 0.1.17).** Open **Help**: **Support skill for Claude** is the last line
   of the contents, and pressing it goes to the section, which has four numbered steps. The first gives a path: the zip is
   there on the computer that runs the server. Change the language: the section is there in each. Look at it in **Day** and **Night**.
+  *Run in part in the browser pane with 0.1.18, 2026-12-31, and all as described in English, German, French, Italian and
+  Chinese: the last of 24 lines, it goes to the section, four numbered steps, nothing over the edge. It reads well in Day
+  (German, French, Chinese) and Night (English). Still to do: the path in the
+  first step, which took the place of a link after 0.1.18.*
 
 ## 2. At the desk, with PHD2 and the simulator
 
@@ -201,7 +230,8 @@ or Wi-Fi is left open.*
 *Seen there: the direction buttons turn the axes, whatever way that is on the sky. North of the equator all four are
 right with pier side East; with pier side West, N goes south and S goes north. At a site south of the equator, with
 pier side East, W goes east, E goes west, N goes south and S goes north. **Reverse N/S** and **Reverse E/W** were off.
-See `bug-phone-directions.md`.*
+See `bug-phone-directions.md`. With 0.1.18, 2026-12-31, the letters mean the sky: all four were right on both pier sides,
+and at a southern site W went west and E went back.*
 
 **Stop and the limits**
 
@@ -302,7 +332,9 @@ No sky is needed. Keep a hand near the power switch for anything that parks or m
   warning came 1.4 seconds later, naming NINA, and the mount went on tracking. Seen beside it: the message ended "(still
   happening, 2 times since 18:13)", though the time before was another program, 7 hours earlier, with the mount parked in
   between. With a second program ended 30 seconds after the first, its warning was held back until the time before a repeat
-  had passed (2 minutes in this run). See `bug-phone-alert-still-happening.md`. Still to do: a real phone.*
+  had passed (2 minutes in this run). See `bug-phone-alert-still-happening.md`. With 0.1.18, 2026-12-31, a second
+  program ended 12 seconds after the first was reported within a second, and the message ends "(5 times since 05:49)". Still
+  to do: a real phone.*
 - [ ] With a large rate offset set, so that the mount tracks well off the sidereal rate, start a move from NINA and
   end NINA in Task Manager: the axis stops and the mount goes on tracking. There is no notice that the mount "has not
   confirmed that it stopped".
@@ -350,6 +382,7 @@ off, what it warned and did, and why.
   no longer marked parked, as its driver has changed. Check where it stands before moving it". But **Save settings** asked
   nothing either: both saved park positions were gone for good, and only the parked mark was spoken of. The example site
   goes too, which the page does say; another site stays. See `bug-driver-change-drops-parks.md`.*
+  *With 0.1.18, 2026-12-31, another **Driver** asks first and names the positions and the parked mark, and the alert came.*
 - [ ] With the mount parked, save a site on the other side of the equator and connect: the mount is taken to stand
   where it was parked, not in the mirror image of it. Unpark: the park and home positions are turned then.
   *Run in part on the Simulator (Mount 1), 2026-12-30, parked away from home. A simulator starts unparked

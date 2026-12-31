@@ -14,6 +14,14 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
   **Support skill for Claude** in the help shows its path. It is no longer a separate download.
 - **Telescope profiles:** the help speaks of six telescope profiles where it spoke of six mounts.
 
+### Fixed
+
+- **Messages on Setup and Settings:** a message at the foot of the page no longer covers **Save settings** and the
+  buttons beside it. They stand above it.
+- **Guided tours in a low, wide window:** the tour's card no longer hangs off the left edge.
+- **Setup wizard:** the mount model chosen is saved, so that AZ-EQ6, AZ-GTi and Star Adventurer GTi no longer show as
+  EQ6-R when the wizard is run again. For a mount set up before this, choose the model once more.
+
 ## [0.1.18] - 2026-12-31
 
 ### Added

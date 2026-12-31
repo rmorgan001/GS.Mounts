@@ -912,7 +912,8 @@ main { width: 100%; max-width: 1360px; margin: 0 auto; }
 .pad.guide { grid-template-columns: repeat(3, 78px); grid-template-rows: repeat(3, 38px); }
 .pad.guide button { font-size: .9rem; padding: 0; }
 .fields { column-gap: 40px; }
-.actions.sticky { position: sticky; bottom: 0; z-index: 40; margin-bottom: 0; padding: 12px 0; background: color-mix(in srgb, var(--sky) 90%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-top: 1px solid var(--line); }
+/* Above the page's foot, whose messages would cover the buttons. The foot is not in main, and so not in its zoom. */
+.actions.sticky { position: sticky; bottom: calc(var(--foot-now, 0px) / .75); z-index: 40; margin-bottom: 0; padding: 12px 0; background: color-mix(in srgb, var(--sky) 90%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-top: 1px solid var(--line); }
 .actions.sticky button { min-width: 8rem; }
 
 /* ======================================================================================================
