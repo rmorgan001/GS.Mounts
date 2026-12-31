@@ -41,8 +41,8 @@ From 2026-12-30 on, nothing committed, merged or published here names Claude as 
 
 ## Each release updates the support skill
 
-`skills/gs-mounts-support/reference.md` is what Claude answers this program's users from, and each release attaches it
-to the download. In the release pull request:
+`skills/gs-mounts-support/reference.md` is what Claude answers this program's users from. The program ships the skill,
+as `gs-mounts-support.zip` in its folder; it is not a download of its own. In the release pull request:
 
 - Read the version's `CHANGELOG.md` section against it and change what that changes: names of menus and settings,
   messages, log lines, how things are done, faults and their fixes.

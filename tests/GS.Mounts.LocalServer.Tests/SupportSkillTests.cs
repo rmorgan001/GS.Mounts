@@ -11,14 +11,16 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+using System.IO.Compression;
 using System.Net;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using GS.Mounts.WebUI.Help;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
 
-/// <summary>The support skill for Claude, released beside the installer (skills/gs-mounts-support).</summary>
+/// <summary>The support skill for Claude, shipped with the program (skills/gs-mounts-support).</summary>
 public sealed class SupportSkillTests
 {
     private static string Read(params string[] path)
@@ -54,6 +56,19 @@ public sealed class SupportSkillTests
             .Where(name => !name.EndsWith(':'));
 
         names.Distinct().Where(name => !shown.Contains(name, StringComparison.Ordinal)).ShouldBeEmpty();
+    }
+
+    // It comes with the program, where the help says it is.
+    [Fact]
+    public void The_skill_comes_with_the_program()
+    {
+        using var zip = ZipFile.OpenRead(SupportSkill.Zip);
+
+        foreach (var file in new[] { "SKILL.md", "reference.md" })
+        {
+            using var inside = new StreamReader(zip.GetEntry($"gs-mounts-support/{file}").ShouldNotBeNull().Open());
+            inside.ReadToEnd().ReplaceLineEndings("\n").ShouldBe(Read("skills", "gs-mounts-support", file));
+        }
     }
 
     // What Claude asks of a skill that is uploaded to it.

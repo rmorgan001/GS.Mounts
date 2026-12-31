@@ -34,7 +34,7 @@
 
 <article class="help-text" lang="it-IT">
     <p class="lead">
-        GS Mounts guida fino a sei montature per telescopio contemporaneamente. Ognuna ha un driver telescopio ASCOM,
+        GS Mounts conserva e guida fino a sei profili di telescopio distinti. Ognuno ha un driver telescopio ASCOM,
         un’interfaccia per script e una pagina in questa finestra. Il driver di una montatura si sceglie nella sua
         pagina «Configurazione»: il <strong>Simulator</strong> incorporato, per provare senza una montatura, oppure
         <strong>SkyWatcher</strong> per una montatura Sky-Watcher.
@@ -67,7 +67,7 @@
         <h2>Orientarsi</h2>
         <dl>
             <dt>Menu</dt>
-            <dd>Panoramica, le sei montature, Siti, Impostazioni, Notifiche, Log, Assistenza e Sostieni su GoFundMe.
+            <dd>Panoramica, i sei profili di telescopio, Siti, Impostazioni, Notifiche, Log, Assistenza e Sostieni su GoFundMe.
                 Nelle impostazioni del server, <strong>Voci del menu</strong> sceglie quali sono mostrate. Ogni
                 montatura mostra immagine e numero, il nome nel Chooser ASCOM (da <strong>GS Mount 1</strong> a
                 <strong>GS Mount 6</strong>), il ProgId e poi il nome scelto dall’utente, il driver e la porta. Il
@@ -85,7 +85,7 @@
             <dd>Testo più piccolo o più grande, dall’80 % al 160 %. Cambia subito in tutte le finestre di queste pagine,
                 le finestre separate si adattano e questo browser lo ricorda.</dd>
             <dt>Panoramica</dt>
-            <dd>Tutte le sei montature: stato con il motivo e gli avvisi aperti, nome, driver e porta, client ASCOM e API
+            <dd>Tutti e sei i profili di telescopio: stato con il motivo e gli avvisi aperti, nome, driver e porta, client ASCOM e API
                 connessi, e il tempo tra le letture, ottenuto e richiesto.</dd>
             <dt>Icona nell’area di notifica</dt>
             <dd>FERMA TUTTO, Apri l’interfaccia (queste pagine in una finestra propria), Apri nel browser (il browser
@@ -968,11 +968,11 @@
         <h2>Skill di assistenza per Claude</h2>
         <p>Se usa Claude, l’assistente di Anthropic, può dargli una skill per GS Mounts. Con questa, Claude risponde in base a un riferimento per questa versione del programma: come collegare e usare una montatura, che cosa dicono i file di registro e che cosa fare quando qualcosa va storto.</p>
         <ol>
-            <li>Scarichi <code>gs-mounts-support.zip</code> dalla release della sua versione, nella <a href="https://github.com/rmorgan001/GS.Mounts/releases" target="_blank" rel="noopener noreferrer">pagina delle release</a> del programma. Non lo decomprima.</li>
+            <li><code>gs-mounts-support.zip</code> è fornito con il programma. Sul computer che esegue GS Mounts si trova qui: <code>@SupportSkill.Zip</code>. Non lo decomprima.</li>
             <li>In Claude, attivi <strong>Code execution and file creation</strong> in <strong>Settings</strong>, alla voce <strong>Capabilities</strong>.</li>
             <li>Scelga <strong>Customize</strong>, poi <strong>Skills</strong>, prema <strong>+</strong>, poi <strong>Create skill</strong> e <strong>Upload a skill</strong>, e selezioni il file zip.</li>
             <li>Faccia la sua domanda in una nuova chat. Può incollare righe di un registro, oppure allegare un file di registro o una schermata.</li>
         </ol>
-        <p>Dopo aver aggiornato GS Mounts, scarichi la skill della nuova versione e la carichi al posto della vecchia. I registri e i pacchetti di assistenza contengono la posizione del sito: controlli ciò che allega. I menu di Claude possono cambiare; le sue pagine di aiuto dicono dove si trovano ora le skill.</p>
+        <p>Dopo aver aggiornato GS Mounts, carichi di nuovo il file dalla stessa posizione, al posto della vecchia skill. I registri e i pacchetti di assistenza contengono la posizione del sito: controlli ciò che allega. I menu di Claude possono cambiare; le sue pagine di aiuto dicono dove si trovano ora le skill.</p>
     </section>
 </article>

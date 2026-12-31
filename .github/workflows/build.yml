@@ -13,7 +13,7 @@ name: build
 #   git push origin v0.1.4
 #
 # A change to documents alone runs nothing: everything under docs/, and any .md file but those under skills/, the
-# support skill, which tests read and a release attaches. A release still runs, as it changes Directory.Build.props and
+# support skill, which tests read and the program ships. A release still runs, as it changes Directory.Build.props and
 # the installer script as well as CHANGELOG.md, and a version tag always runs: GitHub does not apply the paths to a tag.
 on:
   push:
@@ -213,14 +213,6 @@ jobs:
           if ! grep -q '[^[:space:]]' release-notes.md; then echo "::error::CHANGELOG.md has no notes under ## [$version]"; exit 1; fi
           cat release-notes.md
 
-      # The support skill for Claude, as Claude takes it: a zip holding the skill's folder. The help sends people to
-      # the release of their version for it.
-      - name: Package the support skill
-        shell: bash
-        run: |
-          mkdir -p dist
-          (cd skills && zip -r -X ../dist/gs-mounts-support.zip gs-mounts-support)
-
       - name: Create the pre-release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -229,7 +221,7 @@ jobs:
           shopt -s nullglob
           files=(dist/*.exe)
           if (( ${#files[@]} == 0 )); then echo "::error::No installer was built"; exit 1; fi
-          gh release create "$GITHUB_REF_NAME" "${files[@]}" dist/gs-mounts-support.zip \
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" \
             --prerelease --verify-tag \
             --title "GreenSwamp Mounts ${GITHUB_REF_NAME#v}" \
             --notes-file release-notes.md

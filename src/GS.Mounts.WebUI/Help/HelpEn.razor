@@ -36,7 +36,7 @@
 
 <article class="help-text" lang="en">
     <p class="lead">
-        GS Mounts drives up to six telescope mounts at once. Each has an ASCOM telescope driver, a scripting
+        GS Mounts keeps and runs up to six separate telescope profiles. Each has an ASCOM telescope driver, a scripting
         interface and a page in this window. On a mount’s “Setup” page you choose its driver: the
         built-in <strong>Simulator</strong>, to try things without a mount, or <strong>SkyWatcher</strong> for a
         Sky-Watcher mount.
@@ -69,7 +69,7 @@
         <h2>Finding your way</h2>
         <dl>
             <dt>Menu</dt>
-            <dd>Overview, the six mounts, Sites, Settings, Notices, Logs, Support and Support on GoFundMe. Server
+            <dd>Overview, the six telescope profiles, Sites, Settings, Notices, Logs, Support and Support on GoFundMe. Server
                 Settings, <strong>Menu Items</strong>, chooses which are shown. Each mount shows its picture and
                 number, its name in the ASCOM Chooser (<strong>GS Mount 1</strong> to <strong>GS Mount 6</strong>), its
                 ProgId, and then your name for it, its driver and port. The button at the top folds the menu to the
@@ -86,7 +86,7 @@
             <dd>Smaller or larger text, from 80 % to 160 %. It changes at once in every window of these pages, the
                 windows of their own resize to fit, and this browser remembers it.</dd>
             <dt>Overview</dt>
-            <dd>All six mounts: health with its reason and open notices, name, driver and port, connected ASCOM and API
+            <dd>All six telescope profiles: health with its reason and open notices, name, driver and port, connected ASCOM and API
                 clients, and the time between polls, achieved and asked for.</dd>
             <dt>Tray icon</dt>
             <dd>Stop All Movement, Open Desktop (these pages in a window of their own), Open in browser (the default
@@ -946,11 +946,11 @@
         <h2>Support skill for Claude</h2>
         <p>If you use Claude, Anthropic’s assistant, you can give it a skill for GS Mounts. With it, Claude answers from a reference for this version of the program: how to connect and use a mount, what the log files say, and what to do when something goes wrong.</p>
         <ol>
-            <li>Download <code>gs-mounts-support.zip</code> from the release of your version, on the program’s <a href="https://github.com/rmorgan001/GS.Mounts/releases" target="_blank" rel="noopener noreferrer">releases page</a>. Do not unzip it.</li>
+            <li>Find <code>gs-mounts-support.zip</code>. It comes with the program, and on the computer that runs GS Mounts it is at <code>@SupportSkill.Zip</code>. Do not unzip it.</li>
             <li>In Claude, turn on <strong>Code execution and file creation</strong> in <strong>Settings</strong>, under <strong>Capabilities</strong>.</li>
             <li>Choose <strong>Customize</strong>, then <strong>Skills</strong>, press <strong>+</strong>, then <strong>Create skill</strong> and <strong>Upload a skill</strong>, and pick the zip.</li>
             <li>Ask your question in a new chat. You can paste lines of a log, or attach a log file or a screenshot.</li>
         </ol>
-        <p>After updating GS Mounts, download the skill of the new version and upload it in place of the old one. Logs and support packages hold your site location: check what you attach. Claude’s own menus may change; its help pages say where skills are now.</p>
+        <p>After updating GS Mounts, upload the file from the same place again, in place of the old skill. Logs and support packages hold your site location: check what you attach. Claude’s own menus may change; its help pages say where skills are now.</p>
     </section>
 </article>

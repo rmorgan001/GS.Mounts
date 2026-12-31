@@ -15,12 +15,14 @@
  */
 using System.Net;
 using System.Net.Sockets;
+using System.Text.Encodings.Web;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
 using GS.Mounts.LocalServer.Com;
 using GS.Mounts.LocalServer.Web;
+using GS.Mounts.WebUI.Help;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -143,6 +145,19 @@ public sealed class HelpTests : IDisposable
         from.ShouldBeLessThan(page.IndexOf("<section id=\"phone\">", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData("en-US")]
+    [InlineData("de-DE")]
+    [InlineData("fr-FR")]
+    [InlineData("it-IT")]
+    [InlineData("zh-CN")]
+    public async Task The_guide_says_where_the_support_skill_is(string language)
+    {
+        var page = await Guide(language);
+
+        Section(page, "skill").ShouldContain($"<code>{HtmlEncoder.Default.Encode(SupportSkill.Zip)}</code>");
+    }
+
     private static string Section(string page, string id)
     {
         var section = Regex.Match(page, $"<section id=\"{id}\">.*?</section>", RegexOptions.Singleline);
@@ -188,13 +203,13 @@ public sealed class HelpTests : IDisposable
     }
 
     [Theory]
-    [InlineData("en-US", "the six mounts")]
-    [InlineData("de-DE", "die sechs Montierungen")]
-    [InlineData("fr-FR", "les six montures")]
-    [InlineData("it-IT", "le sei montature")]
-    [InlineData("zh-CN", "六台赤道仪")]
+    [InlineData("en-US", "the six telescope profiles")]
+    [InlineData("de-DE", "die sechs Teleskopprofile")]
+    [InlineData("fr-FR", "les six profils de télescope")]
+    [InlineData("it-IT", "i sei profili di telescopio")]
+    [InlineData("zh-CN", "六个望远镜配置文件")]
     public async Task The_guide_names_the_menus_entries_and_the_cards_boxes_as_the_pages_do(
-        string language, string sixMounts)
+        string language, string sixProfiles)
     {
         var words = Words(language);
         var page = await Guide(language);
@@ -206,7 +221,7 @@ public sealed class HelpTests : IDisposable
         var entries = Regex.Split(Regex.Match(menu, "^[^.。]*").Value, ", |、| and | und | et | e |和")
             .Select(entry => entry.Trim('„', '“', '”'));
         entries.ShouldBe([
-            words["Overview"], sixMounts, words["Sites"], words["Settings"], words["Alerts"], words["Logs"],
+            words["Overview"], sixProfiles, words["Sites"], words["Settings"], words["Alerts"], words["Logs"],
             words["SupportPage"], words["SupportGoFundMe"]
         ]);
         // The card's box is named otherwise than the menu's entry: the guide says which entry it is.
