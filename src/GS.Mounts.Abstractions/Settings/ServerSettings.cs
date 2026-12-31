@@ -108,8 +108,8 @@ public sealed record ServerSettings
     /// <summary>The same for a critical one; it stays to start with.</summary>
     public int CloseCriticalAfterSeconds { get; init; }
 
-    /// <summary>The same for an error; it stays to start with.</summary>
-    public int CloseErrorAfterSeconds { get; init; }
+    /// <summary>The same for an error.</summary>
+    public int CloseErrorAfterSeconds { get; init; } = 15;
 
     /// <summary>
     /// The same for a warning, or null for the time in <see cref="CloseAfterSeconds"/>, which was once the only one.

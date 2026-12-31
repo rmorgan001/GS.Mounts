@@ -159,9 +159,9 @@ meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**.
 - [ ] **Messages at the foot close by themselves (new after 0.1.16).** On a simulator mount's **Setup** page press
   **Save**: "Saved" goes from the foot by itself after 15 seconds. Press **Save**, and again 10 seconds later: it then
   has its whole 15 seconds. On the Notices card of **Settings**, **Close messages after (seconds)** has four times:
-  critical and error 0, warning and information 15. Set information to 0 and save: "Saved" on the **Setup** page stays
-  until you close it. Set 5 and save: it goes after 5 seconds, on both pages. Cause an error: it stays in the corner until
-  you close it; with 5 set for errors, the next one goes after 5 seconds. With 5 set for all, press
+  critical 0, and error, warning and information 15. Set information to 0 and save: "Saved" on the **Setup** page stays
+  until you close it. Set 5 and save: it goes after 5 seconds, on both pages. Cause an error: it goes from the corner
+  after 15 seconds; with 0 set for errors, the next one stays until you close it. With 5 set for all, press
   **Create support package** on the Overview page, and on **Sites** delete a site that a
   mount uses: the file's place and the question both go
   after 5 seconds, and the site is still there.

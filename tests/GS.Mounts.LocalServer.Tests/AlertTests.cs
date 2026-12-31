@@ -281,7 +281,7 @@ public sealed class AlertTests : IDisposable
     // ---- Toasts -----------------------------------------------------------------------------------------
 
     [Fact]
-    public void Critical_and_errors_stay_until_closed_and_warnings_are_off()
+    public void Critical_stays_errors_go_after_fifteen_seconds_and_warnings_are_off()
     {
         var toasts = new ToastsViewModel(_alerts, _time);
         Raise("c", AlertSeverity.Critical);
@@ -290,10 +290,16 @@ public sealed class AlertTests : IDisposable
 
         toasts.Refresh();
         toasts.Shown.Select(t => t.Alert.Key).ShouldBe(["e", "c"]);
-        Later(3600);
+        Later(14);
         toasts.Refresh();
         toasts.Shown.Count.ShouldBe(2);
-        foreach (var toast in toasts.Shown) toasts.Dismiss(toast.Alert.Id, read: false);
+        Later(2);
+        toasts.Refresh();
+        toasts.Shown.ShouldHaveSingleItem().Alert.Key.ShouldBe("c");
+        Later(3600);
+        toasts.Refresh();
+        toasts.Shown.ShouldHaveSingleItem();
+        toasts.Dismiss(toasts.Shown[0].Alert.Id, read: false);
 
         toasts.Shown.ShouldBeEmpty();
         _alerts.All().Count(a => a.Open).ShouldBe(3);

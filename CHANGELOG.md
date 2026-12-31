@@ -16,8 +16,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 - **Each level of message has its own closing time:** **Close messages after (seconds)**, under **Settings**, now has a
   time each for critical, error, warning and information. They are the same on every page, for the messages in the corner
   and those at the foot; a mount's **Setup** page has no time of its own any more. To start with,
-  critical and error messages stay until you close them (0), where an error in the corner went after 15 seconds; warnings
-  and information go after 15 seconds, or the time you had set under **Settings**.
+  critical messages stay until you close them (0) and the rest go after 15 seconds; for warnings and information, a time
+  you had set under **Settings** is kept.
   Questions, the place of a file, a change of version and anything still wrong used to stay whatever was set; now they
   go by their level too. Every notice is still on the **Notices** page.
 

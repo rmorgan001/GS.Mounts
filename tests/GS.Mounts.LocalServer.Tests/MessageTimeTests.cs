@@ -126,11 +126,11 @@ public sealed class MessageTimeTests : IDisposable
         _alerts.All().ShouldHaveSingleItem().Unread.ShouldBeTrue("nobody has said they read it");
     }
 
-    // The level is that of the notice which tells of the message; the owner's choice of 2026-12-31 is that a critical one
-    // and an error stay.
+    // The level is that of the notice which tells of the message; the owner's choice of 2026-12-31 is that only a
+    // critical one stays.
     [Theory]
     [InlineData(AlertSeverity.Critical, 0)]
-    [InlineData(AlertSeverity.Error, 0)]
+    [InlineData(AlertSeverity.Error, 15)]
     [InlineData(AlertSeverity.Warning, 15)]
     [InlineData(AlertSeverity.Info, 15)]
     [InlineData(AlertSeverity.Critical, 40, 10)]
@@ -172,7 +172,7 @@ public sealed class MessageTimeTests : IDisposable
         Enum.GetValues<AlertSeverity>().ToDictionary(level => level, saved.ClosesAfter).ShouldBe(
             new Dictionary<AlertSeverity, int>
             {
-                [AlertSeverity.Info] = 40, [AlertSeverity.Warning] = 40, [AlertSeverity.Error] = 0,
+                [AlertSeverity.Info] = 40, [AlertSeverity.Warning] = 40, [AlertSeverity.Error] = 15,
                 [AlertSeverity.Critical] = 0
             }, ignoreOrder: true);
     }
@@ -195,7 +195,7 @@ public sealed class MessageTimeTests : IDisposable
     {
         var server = new ServerSettingsViewModel(new ServerSetup(_h.Settings, _h.Clock, 5050, slots: _h.Slots));
         (server.CloseCriticalAfterSeconds, server.CloseErrorAfterSeconds, server.CloseWarningAfterSeconds,
-            server.CloseAfterSeconds).ShouldBe(("0", "0", "15", "15"));
+            server.CloseAfterSeconds).ShouldBe(("0", "15", "15", "15"));
         (server.CloseCriticalAfterSeconds, server.CloseErrorAfterSeconds, server.CloseWarningAfterSeconds,
             server.CloseAfterSeconds) = ("60", "50", "40", "30");
         server.Save().ShouldBeTrue(server.ErrorMessage);
