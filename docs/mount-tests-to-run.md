@@ -10,8 +10,8 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-31: 35 tests left, 25 run in part and 10 not run. Test with release 0.1.17 or later. Tests that passed were
-taken out on 2026-12-30 (26) and 2026-12-31 (72). So were two tests of updating from 0.1.15 with a park position of your
+On 2026-12-31: 31 tests left, 22 run in part and 9 not run. Test with release 0.1.17 or later. Tests that passed were
+taken out on 2026-12-30 (26) and 2026-12-31 (76). So were two tests of updating from 0.1.15 with a park position of your
 own called Default, which the automatic tests cover, and on 2026-12-30 six that repeated another test here or an
 automatic one; three pairs were joined.
 
@@ -36,9 +36,10 @@ support skill, and needs 0.1.19. These steps start with what could move a mount 
    nothing there, and **Park** cannot be saved with it.
    Both are in `note-park-position-findings.md`. Both are changed after 0.1.19: see the two tests of park positions in
    section 5.
-4. **Under the sky** (section 6): "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
+4. **Under the sky** (section 6): `mount-night-plan.md`, beside the reports of 2026-12-31, puts the 16 tests in one order, over
+   three nights. The most important are "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
    The drift alignment entries there marked "new in 0.1.16" can be done the same night.
-5. **Last, the phone** (section 4), and the test in section 5 that ends NINA with phone alerts on.
+5. **The phone** (section 4): done on 2026-12-31, with the test that ends NINA with phone alerts on.
 6. **Report what you see as you go.** Each result is recorded here with its date, and a test that passes is taken out.
    Fixes are released together when you ask; a fault that could drive a mount into the pier or the tripod is worth
    releasing at once.
@@ -202,9 +203,8 @@ the repository and the .NET SDK on the N100.
 
 ## 4. With a phone
 
-A simulator slot will do, unless the test names the mount. First set up phone access: **Network access** and the PIN in
-Server Settings, a restart, and the mount's **Phone access** box. `phone-tests-plan.md`, beside the reports
-of 2026-12-31, has these tests, and the one phone test of section 5, as short steps.
+Done: every test here passed with an Android phone on 2026-12-31, on the Simulator (Mount 1), with the one phone test of
+section 5. `phone-tests-plan.md`, beside the reports of that day, has the steps and the results, for the next release.
 
 *The notes of 2026-12-30 are from the phone's own pages (`/hc/1`) in a browser on the server's computer, at the size of
 a phone, with touches made by a program. No phone was used, so no PIN was asked for. What needs a real finger, keyboard
@@ -216,64 +216,11 @@ pier side East, W goes east, E goes west, N goes south and S goes north. **Rever
 See `bug-phone-directions.md`. With 0.1.18, 2026-12-31, the letters mean the sky: all four were right on both pier sides,
 and at a southern site W went west and E went back.*
 
-**Stop and the limits**
-
-- [ ] **The warning that no flip has come, on the screen and the phone (new in 0.1.16).** With phone alerts on and
-  **Limit hit** among them, use a German simulator slot, connected and unparked: **Flip Angle West of meridian (°)** 3,
-  **Meridian tracking limit** 0°, **Limits On** ticked, **Keep clear of the meridian limit by (min)** 10, **GoTo side
-  near the meridian** at **Keep current side**. Set up **Meridian test** with the west park and the target 2 minutes
-  east (the button shows with **Show developer options** ticked under **Settings**), and press **Slew**. About four
-  minutes later the Notices page, on the mount's tab, has one warning, "Meridian
-  limit in 10 min — no flip requested", and one message of it comes to the phone. With the usual settings no pop-up
-  comes for it on the pages. Nudge the mount with ▲ or ▼ of the hand control: there is no second warning. (◀ and ▶ move
-  it along its way to the limit: one that takes it back by more than half a minute of tracking ends the warning, and a
-  new one comes when it gets there again.) Leave the mount alone: at the limit the limit's own message comes, and none
-  that says the warning has cleared. Press **Find home**, wait until the time before a repeat has passed (10 minutes
-  unless you changed it), do it again, and press **Flip SoP** in time: the warning ends as the flip begins, and a
-  message says that it has cleared, if the phone is set to tell you so. The session log has one `FlipOverdue` line for
-  each warning. Do it a third time and stop the flip in mid-swing with **Abort**: no new warning comes, because the
-  counterweight is already below level. The warning also ends when you park, disconnect, untick **Limits On** or set
-  **Keep clear of the meridian limit by (min)** to 0: try two of these. Press **Find home** at the end.
-  *Run in part on the Simulator (Mount 1), 2026-12-30: the screen part passed, before the phone test was joined to this
-  one. One warning, on time; no second one after a nudge or after Abort in mid-swing. It ended with **Flip SoP**, and
-  when **Limits On** was unticked or the minutes were set to 0. No pop-up came with **Show warnings as pop-up messages**
-  off in Settings, which is how it is to start with; with it on, one comes on the Notices page, and on the mount's own
-  page only if **Warning** is ticked in its Setup too.*
-  *Run in part on the Simulator (Mount 1), 2026-12-30, with a webhook to a listener on this computer in place of a
-  phone, and 2 minutes before a repeat. The message came 3 minutes 55 seconds after the slew was started. Left alone, 10
-  minutes later the limit's own message came, and none that the warning had cleared. The second time the flip was asked for
-  2 seconds after the message, and "Cleared after 3 s" followed. Still to do: a real phone.*
-
-**Losing the connection**
-
-- [ ] Let the Wi-Fi drop for a few seconds and come back: the "Disconnected" banner shows, also above the park
-  position list or a question, and clears by itself without the page being loaded again.
-  *Run in part on the Simulator (Mount 1), 2026-12-30, with the network frozen by a program for 8 seconds:
-  the banner was on top of the list and of a question too, and cleared by itself within 0.1 second of the network's
-  return, on the same page.
-  With an Android phone, 2026-12-31, the laptop's Wi-Fi
-  was off for 30 seconds: the red banner showed on the hand control, and the page went on afterwards over the same
-  connection. Still to do on a phone: the banner on top of the list and of a question, and on the Actions page.*
-- [ ] With network access on, change the PIN on the computer: the phone goes back to the keypad.
-
 ## 5. At the mount, by day
 
 No sky is needed. Keep a hand near the power switch for anything that parks or moves the mount.
 
 **Client watchdog**
-
-- [ ] With phone alerts on and the mount tracking, end NINA in Task Manager while another program stays connected: a
-  warning reaches the phone.
-  *Run in part on the Simulator (Mount 1), 2026-12-30, with two PowerShell scripts in place of NINA and the other
-  program, and a webhook to a listener on this computer in place of a phone: half a second after one was ended the warning
-  came, "powershell exited and the mount is still tracking; it is not parked while another program keeps calling".
-  On 2026-12-31 with NINA 3.2, ended while it was taking images, and a PowerShell script as the other program: the same
-  warning came 1.4 seconds later, naming NINA, and the mount went on tracking. Seen beside it: the message ended "(still
-  happening, 2 times since 18:13)", though the time before was another program, 7 hours earlier, with the mount parked in
-  between. With a second program ended 30 seconds after the first, its warning was held back until the time before a repeat
-  had passed (2 minutes in this run). See `bug-phone-alert-still-happening.md`. With 0.1.18, 2026-12-31, a second
-  program ended 12 seconds after the first was reported within a second, and the message ends "(5 times since 05:49)". Still
-  to do: a real phone.*
 
 Closing NINA normally stops the mount without parking it. That is intended (decided Dec 23).
 *Cartes du Ciel, on mount 6, 2026-12-23: closed the usual way it disconnects first, so no "exited" notice. With a web
