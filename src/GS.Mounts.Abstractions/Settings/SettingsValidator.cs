@@ -316,8 +316,6 @@ public static class SettingsValidator
             foreach (var problem in Check(slot.Health))
                 yield return problem;
         if (slot.PageNotices is null) yield return new("pageNotices", "Which notices the mount's pages show is missing");
-        else if (slot.PageNotices.CloseAfterSeconds is < 0 or > 600)
-            yield return new("pageNotices.closeAfterSeconds", "Messages must be closed after 0 to 600 seconds");
         if (slot.Watchdog is null) yield return new("watchdog", "The watchdog settings are missing");
         else
         {
@@ -442,8 +440,15 @@ public static class SettingsValidator
         if (server.BeepFrequency is < 37 or > 32767) yield return new("beepFrequency", "The beep's pitch must be 37 to 32767 hertz");
         if (server.BeepDuration is < 0 or > 5000) yield return new("beepDuration", "The beep's length must be 0 to 5000 milliseconds");
         if (server.LogRetentionDays is < 1 or > 365) yield return new("logRetentionDays", "Logs must be kept for 1 to 365 days");
-        if (server.CloseAfterSeconds is < 0 or > 600)
-            yield return new("closeAfterSeconds", "Messages must be closed after 0 to 600 seconds");
+        foreach (var (path, seconds) in new[]
+                 {
+                     ("closeCriticalAfterSeconds", server.CloseCriticalAfterSeconds),
+                     ("closeErrorAfterSeconds", server.CloseErrorAfterSeconds),
+                     ("closeWarningAfterSeconds", server.CloseWarningAfterSeconds ?? 0),
+                     ("closeAfterSeconds", server.CloseAfterSeconds)
+                 })
+            if (seconds is < 0 or > 600)
+                yield return new(path, "Messages must be closed after 0 to 600 seconds");
         if (server.GamepadMount is < 0 or > SlotSettings.SlotCount)
             yield return new("gamepadMount", "The gamepad's mount must be none, or 1 to 6");
         if (server.GamepadButtons is null

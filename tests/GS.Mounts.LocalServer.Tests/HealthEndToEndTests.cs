@@ -141,7 +141,7 @@ public sealed class HealthEndToEndTests : IDisposable
 
         // As the connection reports it once the port has been reopened.
         session.Mount.Layer.ReportFault(
-            "Serial fault: the mount was stopped and the connection reopened", FaultKind.Link);
+            "Serial fault: the connection failed. Stopping the mount and reopening the connection", FaultKind.Link);
 
         var health = Health(1);
         session.Mount.Link.State.ShouldBe(LinkState.Connected);
@@ -167,7 +167,7 @@ public sealed class HealthEndToEndTests : IDisposable
         session.Connect(MountPanel.Client);
         session.Command(layer => layer.Tracking = true);
         session.Mount.Layer.ReportFault(
-            "Serial fault: the mount was stopped and the connection reopened", FaultKind.Link);
+            "Serial fault: the connection failed. Stopping the mount and reopening the connection", FaultKind.Link);
         Looked(key).ShouldNotBeNull().Resolved.ShouldBeFalse();
 
         session.Command(layer => layer.MoveAxis(Axis.Axis1, 0.01));
@@ -193,7 +193,7 @@ public sealed class HealthEndToEndTests : IDisposable
         session.Connect(MountPanel.Client);
         session.Command(layer => layer.Tracking = true);
         session.Mount.Layer.ReportFault(
-            "Serial fault: the mount was stopped and the connection reopened", FaultKind.Link);
+            "Serial fault: the connection failed. Stopping the mount and reopening the connection", FaultKind.Link);
         Looked(key).ShouldNotBeNull().Resolved.ShouldBeFalse();
 
         session.Command(layer => layer.Park());
@@ -202,7 +202,7 @@ public sealed class HealthEndToEndTests : IDisposable
         SessionHarness.Until(() => Looked(key) is { Resolved: true }, "the fault to end once parked");
     }
 
-    private const string SerialFault = "Serial fault: the mount was stopped and the connection reopened";
+    private const string SerialFault = "Serial fault: the connection failed. Stopping the mount and reopening the connection";
 
     // A nudge from the hand control, which clears the mount's own fault; over once the axis is at rest again.
     private static void Nudge(MountSession session)
@@ -211,6 +211,37 @@ public sealed class HealthEndToEndTests : IDisposable
         session.Command(layer => layer.MoveAxis(Axis.Axis1, 0));
         SessionHarness.Until(() => !session.Mount.Layer.Slewing, "the nudge to be over");
         session.Mount.Layer.Fault.ShouldBeNull();
+    }
+
+    // Red while it lasts, and not a moment longer for being unread. A nudge does not end it.
+    [Fact]
+    public void A_limit_that_stopped_the_mount_colours_until_it_tracks_again_though_unread()
+    {
+        var key = AlertWatcher.FaultKey(1, nameof(FaultKind.Limit));
+        var session = _slots[1];
+        session.Connect(MountPanel.Client);
+        session.Command(layer => layer.Tracking = true);
+        session.Mount.Layer.ReportFault("The west hour angle limit was passed; the mount was stopped", FaultKind.Limit);
+        Nudge(session);
+        Looked(key).ShouldNotBeNull().Resolved.ShouldBeFalse();
+        Check(Health(1), HealthCheckNames.Alerts).Status.ShouldBe(HealthStatus.Error);
+
+        session.Command(layer => layer.Tracking = true);
+
+        Looked(key).ShouldNotBeNull().Unread.ShouldBeTrue();
+        Check(Health(1), HealthCheckNames.Alerts).Status.ShouldBe(HealthStatus.Ok);
+    }
+
+    // Connecting stops both axes and waits until they are at rest: the last connection may have closed before that.
+    [Fact]
+    public void A_stop_that_was_not_confirmed_is_over_once_the_mount_is_connected_again()
+    {
+        var key = AlertCatalog.StopUnconfirmed(1);
+        _alerts.Raise(key, AlertSeverity.Critical, 1, "Safety", "It may still be moving");
+
+        _slots[1].Connect(MountPanel.Client);
+
+        Of(key).ShouldNotBeNull().Resolved.ShouldBeTrue();
     }
 
     // A mount left not tracking was not stopped by the fault: with the fault cleared it is as it was.

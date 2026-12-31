@@ -809,6 +809,9 @@ button.link { padding: 0 .2rem; border: 0; background: transparent; color: var(-
 /* A setting with a button beside it that shows what the setting is for, over what follows. */
 .setting-help { display: flex; align-items: center; gap: 8px; position: relative; }
 .setting-help > :first-child { flex: 1; min-width: 0; }
+.close-times > p { margin: 0 0 4px; }
+.close-times > label { padding-left: 1rem; }
+.setting-help:has(> .close-times) { align-items: flex-start; }
 .setting-help > details.help-tip { flex: none; margin-bottom: 8px; }
 details.help-tip > summary { cursor: pointer; list-style: none; font-weight: 700; width: 1.35rem; height: 1.35rem; font-size: .8rem; }
 details.help-tip > summary::-webkit-details-marker { display: none; }
@@ -912,7 +915,8 @@ main { width: 100%; max-width: 1360px; margin: 0 auto; }
 .pad.guide { grid-template-columns: repeat(3, 78px); grid-template-rows: repeat(3, 38px); }
 .pad.guide button { font-size: .9rem; padding: 0; }
 .fields { column-gap: 40px; }
-.actions.sticky { position: sticky; bottom: 0; z-index: 40; margin-bottom: 0; padding: 12px 0; background: color-mix(in srgb, var(--sky) 90%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-top: 1px solid var(--line); }
+/* Above the page's foot, whose messages would cover the buttons. The foot is not in main, and so not in its zoom. */
+.actions.sticky { position: sticky; bottom: calc(var(--foot-now, 0px) / .75); z-index: 40; margin-bottom: 0; padding: 12px 0; background: color-mix(in srgb, var(--sky) 90%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-top: 1px solid var(--line); }
 .actions.sticky button { min-width: 8rem; }
 
 /* ======================================================================================================

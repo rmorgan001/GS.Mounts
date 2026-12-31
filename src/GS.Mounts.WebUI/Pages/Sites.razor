@@ -19,7 +19,7 @@
     }
     @if (_view.InUse is { } used)
     {
-        <Notice Role="alert" About="@(used.Message)" Dismissed="@(_view.CancelDelete)" Stays="true">
+        <Notice Role="alert" About="@(used.Message)" Dismissed="@(_view.CancelDelete)">
             <p>@used.Message</p>
             <div class="row">
                 <button type="button" @onclick="_view.DetachAndDelete" title="@Text["HintDetachDelete"]">@Text["DetachAndDelete"]</button>

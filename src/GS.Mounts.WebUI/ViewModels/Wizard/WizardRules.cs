@@ -58,7 +58,8 @@ public static class WizardRules
         // Parking and unparking are not changes of settings.
         Park = slot.Park with { AtPark = false }, slot.HomePosition, slot.Limits, slot.LimitActions, slot.AxisTravel,
         slot.SyncLimitDegrees, slot.GuideRates, slot.Model3D.Mount
-    });
+        // Added at the end, and nothing where there is none, so that a draft from before it was saved can go on.
+    }) + slot.MountModel;
 
     /// <summary>
     /// Park settings whose chosen name stands for something: none is Default, and with nothing saved a name is the Home
@@ -111,13 +112,22 @@ public static class WizardRules
             })
     {
         Basis = Fingerprint(saved),
-        // The model's name is not saved, only its drawing: the German mount used no other way that is drawn so.
-        ModelName = saved.IsConfigured && ModeOf(saved) == AlignmentMode.GermanPolar
-            ? Models.FirstOrDefault(m => !m.EitherWay && m.Mount == saved.Model3D.Mount).Name
-            : null,
+        ModelName = saved.IsConfigured ? ModelOf(saved) : null,
         // A configured slot with a site of its own keeps it to itself.
         ThisMountOnly = saved.Site?.Mode == SiteMode.Custom
     };
+
+    // The model chosen for a slot, if it can have the slot's alignment. Where none was ever saved, the German mount used
+    // no other way that is drawn as the slot's is.
+    private static string? ModelOf(SlotSettings saved)
+    {
+        var mode = ModeOf(saved);
+        var german = mode == AlignmentMode.GermanPolar;
+        return saved.MountModel is { } chosen
+            ? Models.FirstOrDefault(m =>
+                m.Name == chosen && (german || m.EitherWay && mode == AlignmentMode.AltAz)).Name
+            : german ? Models.FirstOrDefault(m => !m.EitherWay && m.Mount == saved.Model3D.Mount).Name : null;
+    }
 
     /// <summary>The slot as Finish saves it.</summary>
     /// <param name="draft">The wizard's work.</param>
@@ -142,6 +152,7 @@ public static class WizardRules
             AxisTravel = own.AxisTravel,
             SyncLimitDegrees = own.SyncLimitDegrees,
             Model3D = latest.Model3D with { Mount = own.Model3D.Mount },
+            MountModel = draft.ModelName ?? "",
             GuideRates = GuideRatesFor(draft)
         };
         var mode = ModeOf(own);

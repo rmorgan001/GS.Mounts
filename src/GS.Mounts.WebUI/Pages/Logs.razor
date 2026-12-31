@@ -41,7 +41,8 @@
 {
     @if (_view.Around is { } around)
     {
-        <Notice Of="logs.around" About="@(around)">
+        @* Here: it says what the list is narrowed to, and its button is the only way back. *@
+        <Notice Of="logs.around" About="@(around)" Here="true">
             @Text["LogsAround", around.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)]
             <button type="button" class="link" @onclick="() => Show(() => _view.Around = null)" title="@Text["HintLogsAll"]">@Text["All"]</button>
         </Notice>

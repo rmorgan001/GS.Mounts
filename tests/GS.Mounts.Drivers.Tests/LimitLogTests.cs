@@ -53,9 +53,11 @@ public sealed class LimitLogTests(ITestOutputHelper output)
 
         public int Rests => Notes.Count(n => n.Method == "LimitRest");
 
-        // Both lines of one stop, and the time from the one to the other.
+        // Both lines of one stop, and the time from the one to the other. Waited for: with a park the second is written
+        // by the park's thread, which may not have done so when the mount is seen to be parked.
         public (Fields Stop, Fields AtRest, TimeSpan Between) Both(ITestOutputHelper output)
         {
+            SpinWait.SpinUntil(() => _notes.Count >= 2, Limit);
             var notes = _notes.ToArray();
             foreach (var (note, _) in notes) output.WriteLine(note.Message);
             notes.Select(n => (n.Note.Method, n.Note.Level, n.Note.OfMount)).ShouldBe(

@@ -53,11 +53,12 @@ public enum AlertSeverity
 /// <param name="Quiet">Makes no message, notification or tray colour: its owner has already seen it.</param>
 /// <param name="HealthImpact">How it colours its mount's health, as the catalogue has it.</param>
 /// <param name="AcknowledgedUtc">When it was last marked read.</param>
+/// <param name="EndUnseen">Resolved only because the server closed: nobody saw it end.</param>
 public sealed record Alert(
     long Id, string Key, AlertSeverity Severity, int? Slot, string Category, string Message, string? Details,
     DateTime FirstUtc, DateTime LastUtc, int Count = 1, bool Acknowledged = false, bool Resolved = false,
     DateTime? ResolvedUtc = null, bool Lasting = true, bool Quiet = false,
-    HealthImpact HealthImpact = HealthImpact.None, DateTime? AcknowledgedUtc = null)
+    HealthImpact HealthImpact = HealthImpact.None, DateTime? AcknowledgedUtc = null, bool EndUnseen = false)
 {
     /// <summary>
     /// Read, but it has happened since and colours its mount: still listed as unread, and to be read again, though not
@@ -93,19 +94,19 @@ public sealed record Alert(
 /// <param name="OnMountPage">What shows on the pages of the mount in a slot, or null for everything.</param>
 /// <param name="MarkReadOnClose">A notice closed on a page is marked read, or null for yes, as it starts.</param>
 /// <param name="CloseAfterSeconds">
-/// The seconds after which a message at the foot of a page of no mount goes by itself, 0 for never, or null for never.
+/// The seconds after which a message of a level goes by itself, 0 for never; null for the usual.
 /// </param>
 public sealed record AlertPreferences(
     Func<bool> ToastWarnings, Func<int, Settings.PageNoticeSettings>? OnMountPage = null,
-    Func<bool>? MarkReadOnClose = null, Func<int>? CloseAfterSeconds = null)
+    Func<bool>? MarkReadOnClose = null, Func<AlertSeverity, int>? CloseAfterSeconds = null)
 {
     /// <summary>
-    /// The seconds after which a message at the foot of a page goes by itself, 0 for never. Asked each time, as it is
-    /// changed on the settings pages.
+    /// The seconds after which a message goes by itself, on every page alike, 0 for never. Asked each time, as it is
+    /// changed on the settings page.
     /// </summary>
-    /// <param name="mount">The slot of the mount the page is of, or null for a page of no mount.</param>
-    public int ClosingSeconds(int? mount) =>
-        mount is { } slot && OnMountPage is not null ? OnMountPage(slot).CloseAfterSeconds : CloseAfterSeconds?.Invoke() ?? 0;
+    /// <param name="severity">The message's level: information for one that something was done.</param>
+    public int ClosingSeconds(AlertSeverity severity) =>
+        CloseAfterSeconds?.Invoke(severity) ?? new Settings.ServerSettings().ClosesAfter(severity);
 
     /// <summary>
     /// Closing a notice on a page marks it read. Asked each time, as it is changed on the settings page.

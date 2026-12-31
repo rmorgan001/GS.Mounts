@@ -13,7 +13,7 @@
     private NoticeViewModel? _view;
     private NavigationManager? _at;
     private bool _gone;
-    // The clock that closes it by itself, and the words whose time is running.
+    // The clock that closes it by itself, and the words whose time is running, after that time.
     private ITimer? _closing;
     private string? _timed;
 
@@ -26,16 +26,18 @@
     [Parameter]
     public bool Here { get; set; }
 
-    internal bool Showing => _view?.Showing == true;
+    /// <summary>It has not been closed, by its user or by its time.</summary>
+    public bool Showing => _view?.Showing == true;
+
+    // The level of the notice that tells of it, or its own. None for a message that something was done.
+    private AlertSeverity? Severity() => Class.Contains("ok") ? null
+        : Services.LevelOfSaid(Where(), About) ?? Level ?? (Role == "alert" ? AlertSeverity.Warning : null);
 
     internal RenderFragment Box => __builder =>
     {
         if (!Showing) return;
         // In the colour of the notice that tells of it, where one does, as it has on the Notices page.
-        var level = Class.Contains("ok") ? null
-            : Services.LevelOfSaid(Where(), About) ?? Level
-              ?? (Role == "alert" ? AlertSeverity.Warning : null);
-        var colour = level is { } shown ? shown.ToString().ToLowerInvariant() + " " : "";
+        var colour = Severity() is { } shown ? shown.ToString().ToLowerInvariant() + " " : "";
         <div @key="this" class="@($"{Class} {colour}notice")" role="@Role">
             <div>@ChildContent</div>
             <button type="button" class="notice-close" title="@Text["Close"]" aria-label="@Text["Close"]" @onclick="Close">✕</button>
@@ -73,13 +75,6 @@
     [Parameter]
     public EventCallback Dismissed { get; set; }
 
-    /// <summary>
-    /// Stays until closed, whatever time is set: a question that waits for an answer, or words that are needed, such as
-    /// where a file was written.
-    /// </summary>
-    [Parameter]
-    public bool Stays { get; set; }
-
     protected override void OnParametersSet()
     {
         // A page drawn by itself, as a dialog is in a test, has no window to remember for it.
@@ -92,15 +87,16 @@
         SetClosing();
     }
 
-    // A message at the foot that only tells how something went goes by itself. One of something still true (named), a
-    // question, or words that are needed wait to be closed. Drawing it again does not start its time anew.
+    // Every message at the foot goes by the time of its level, with no exceptions: the owner's choice of 2026-12-31, as
+    // those that stay build up unseen. A question that goes is one not agreed to. Drawing it again does not start its
+    // time anew, but for a time that is another: the notice that tells of it can come after it, with its own level.
     private void SetClosing()
     {
-        var seconds = Foot is not null && Dismissed.HasDelegate && Of is null && !Stays
+        var seconds = Foot is not null
             ? (Services.GetService(typeof(AlertPreferences)) as AlertPreferences)
-              ?.ClosingSeconds(PageFailures.MountOf(Where())) ?? 0
+              ?.ClosingSeconds(Severity() ?? AlertSeverity.Info) ?? 0
             : 0;
-        var words = seconds > 0 ? About?.ToString() ?? "" : null;
+        var words = seconds > 0 ? $"{seconds} {About}" : null;
         if (words == _timed) return;
         _closing?.Dispose();
         (_closing, _timed) = (null, words);
@@ -114,7 +110,8 @@
     private async Task CloseByTime(string words)
     {
         if (_gone || words != _timed) return;
-        await Dismissed.InvokeAsync();
+        if (Dismissed.HasDelegate) await Dismissed.InvokeAsync();
+        else _view?.Pass();
         if (!_gone) Foot?.Put(this);
     }
 

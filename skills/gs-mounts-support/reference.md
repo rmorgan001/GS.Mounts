@@ -1,6 +1,6 @@
 # GreenSwamp Mounts support reference
 
-**Applies to:** GreenSwamp Mounts 0.1.18
+**Applies to:** GreenSwamp Mounts 0.1.19
 
 The version is at the top of every page of the program, after a `v`. If the user runs another version, say so:
 names and behaviour here may not match theirs.
@@ -136,7 +136,8 @@ A mount cannot connect without an observing site.
 ### Initial alignment
 
 - The server takes the mount's position from where it stands when it is switched on: start at the home position.
-  (**Ask about the home position when connecting** makes **Connect** ask first.)
+  (**Ask about the home position when connecting** makes **Connect** ask first.) A mount that was switched off or moved
+  by hand has to be at home before it is connected. One that stayed on and was not moved can be connected where it is.
 - Polar alignment: the **Polar** tab has a **Pole-star clock** and **Drift alignment** (needs PHD2, calibrated).
 - Sync: centre a known target, then **GoTo** on the **Actions** card, enter its coordinates and press **Sync**.
   **Largest sync (°)** refuses a sync that would move the position too far; **No sync past meridian** refuses one that
@@ -263,11 +264,12 @@ In the examples below the time, ID and thread numbers are made up; the rest is a
 …|1|Telescope|Server|Warning|…|Alert|Link: The link to GS Mount 1 is poor
 …|1|Telescope|Mount|Warning|…|Log|Link SerialFault
 …|1|Server|Server|Warning|…|SerialRecovery|Started|SerialIo|Serial fault
-…|1|Telescope|Server|Error|…|Alert|Link: Serial fault: the mount was stopped and the connection reopened
+…|1|Telescope|Server|Error|…|Alert|Link: Serial fault: the connection failed. Stopping the mount and reopening the connection
 …|1|Server|Server|Warning|…|SerialRecovery|SerialIoAttempt:1|Restored:False
 …|1|Telescope|Server|Error|…|Alert|Link: The connection to GS Mount 1 was lost
 ```
 
+The serial fault's line is written as the recovery begins: it does not say that the mount has stopped.
 `Restored:True` means the line came back. A serial fault ends any slew and switches tracking off, and the server
 starts neither again, even when the line comes back: check the position, then switch **Tracking** on. (A connected
 program may switch it on itself.) `Link Disconnected` means the connection was given up and the mount disconnected;
@@ -276,7 +278,7 @@ pressing **Disconnect** does not write it.
 After 3 failed requests in a row the mount is **Amber** (link degraded);
 after 10 it is **Red**, the server stops the mount, reopens the connection and confirms the stop. If that fails, or
 the link needed it more than 5 times in 10 minutes, the mount is disconnected and stays disconnected until connected
-again.
+again. `GS Mount 1 has not confirmed that it stopped and may still be moving` means just that: look at the mount.
 
 ### Failing: could not connect
 
@@ -320,6 +322,9 @@ tracking limit** added to it (`none` for other limits), in degrees. `Past` is ho
 | `The pulse would pass the … limit` | A guide pulse was refused |
 | `The target is outside the … limit` | A GoTo or sync was refused |
 | `SideOfPier: East is outside the … limit` | A flip was refused |
+
+After a limit stop the mount's health is **Red** until the mount is tracking again or parked. It does not wait for the
+notice to be read, and the notice stays unread until it is.
 
 ### Tracking and position anomalies
 
@@ -474,6 +479,25 @@ step count jumped, or the curve was imported).
 **Root cause:** the **Client watchdog** is on: it acts when no program calls and the pages are unused.
 
 **Fix:** read the notice and the `Watchdog:` lines. Change or switch off the card on the mount's **Setup**.
+
+### A mount stays **Red** or **Amber** although nothing seems wrong
+
+**Root cause:** a safety stop is not over until the mount is tracking again or parked; disconnecting does not end it. If
+the server was closed before that, or the client watchdog acted, the colour stays until the notice is read.
+
+**Fix:** check the mount, then switch **Tracking** on or press **Park**, and read the notice on the **Notices** page. A
+better colour shows after 30 seconds.
+
+### Messages go before they are read, or stay too long
+
+**Fix:** **Settings**, **Close messages after (seconds)**: a time each for critical, error, warning and information, for
+every page. 0 keeps a message until it is closed. Every notice stays on the **Notices** page.
+
+### The setup wizard shows EQ6-R for another mount
+
+**Root cause:** before 0.1.19 the wizard did not save the model for some mounts.
+
+**Fix:** run the **Setup wizard** once more and choose the model.
 
 ### Start over with new settings
 

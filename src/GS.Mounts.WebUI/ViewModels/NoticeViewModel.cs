@@ -55,6 +55,11 @@ public sealed class NoticeViewModel(ClosedNotices? read = null)
     }
 
     /// <summary>
+    /// Its time is up. Nobody closed it, so it is not remembered: the page come back to says it again, for its time.
+    /// </summary>
+    public void Pass() => Showing = false;
+
+    /// <summary>
     /// It is no longer drawn. Taken off a page that stays, its reason has gone, and the reason come again is news.
     /// Gone with a page that was left, it is still closed when the page is come back to.
     /// </summary>

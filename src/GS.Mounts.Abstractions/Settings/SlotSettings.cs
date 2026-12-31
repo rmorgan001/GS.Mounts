@@ -380,6 +380,12 @@ public sealed record SlotSettings
     /// </summary>
     public bool VoiceWhenPhoneOnly { get; init; } = true;
 
+    /// <summary>
+    /// The mount's model as chosen in the setup wizard, which only the wizard shows; blank for one not in its list, and
+    /// null where it was set up before this was saved.
+    /// </summary>
+    public string? MountModel { get; init; }
+
     /// <summary>How the mount's 3D view looks.</summary>
     public Model3DSettings Model3D { get; init; } = new();
 

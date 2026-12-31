@@ -122,12 +122,13 @@
         if (_toasts is null || _view is null) return;
         Func<AlertSeverity, bool> shows = _ => true;
         int? mount = null;
+        var preferences = Services.GetService(typeof(AlertPreferences)) as AlertPreferences;
         var path = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].Split('/');
         if (path is ["mount", var number, ..] && int.TryParse(number, out var slot)
             && slot is >= 1 and <= SlotSettings.SlotCount)
         {
             mount = slot;
-            if ((Services.GetService(typeof(AlertPreferences)) as AlertPreferences)?.OnMountPage is { } chosen)
+            if (preferences?.OnMountPage is { } chosen)
                 shows = chosen(slot).Shows;
         }
         else if (path is ["notices"])
@@ -135,6 +136,7 @@
             mount = Tab?.Slot;
         }
         (_view.CountsMount, _toasts.Shows) = (mount, shows);
+        if (preferences is not null) _toasts.ClosesAfter = preferences.ClosingSeconds;
     }
 
     // Drawn again only when what shows has changed.

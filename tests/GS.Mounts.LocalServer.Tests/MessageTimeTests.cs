@@ -58,20 +58,20 @@ public sealed class MessageTimeTests : IDisposable
         }
     }
 
-    // A message at the foot of the page at an address, with the times set for the mount's pages and for the others.
+    // A message at the foot of the page at an address, with the time set for warnings and information, or all the times.
     // Say draws the page again, with these words.
     private async Task<Drawn> Message(
-        string path, int mountSeconds, int serverSeconds, string? of = null, bool stays = false, bool here = false)
+        string path, int seconds, string? of = null, bool here = false,
+        ServerSettings? times = null, ClosedNotices? closed = null)
     {
         var services = new ServiceCollection()
             .AddLogging(b => b.ClearProviders())
             .AddLocalization()
             .AddSingleton<IAlertService>(_alerts)
-            .AddSingleton(new ClosedNotices())
+            .AddSingleton(closed ?? new ClosedNotices())
             .AddSingleton<TimeProvider>(_time)
             .AddSingleton(new AlertPreferences(
-                () => true, _ => new PageNoticeSettings { CloseAfterSeconds = mountSeconds },
-                CloseAfterSeconds: () => serverSeconds))
+                () => true, CloseAfterSeconds: (times ?? new ServerSettings { CloseAfterSeconds = seconds }).ClosesAfter))
             .AddSingleton<NavigationManager>(new FixedPage(path))
             .BuildServiceProvider();
         var pages = new TestRenderer(services);
@@ -87,9 +87,11 @@ public sealed class MessageTimeTests : IDisposable
                 builder.AddComponentParameter(1, nameof(Notice.About), words);
                 builder.AddComponentParameter(
                     2, nameof(Notice.ChildContent), (RenderFragment)(content => content.AddContent(0, words)));
-                builder.AddComponentParameter(3, nameof(Notice.Dismissed), new EventCallback(null, (Action)(() => gone = true)));
+                // One with a name closes itself; the page forgets the others.
+                if (of is null)
+                    builder.AddComponentParameter(
+                        3, nameof(Notice.Dismissed), new EventCallback(null, (Action)(() => gone = true)));
                 builder.AddComponentParameter(4, nameof(Notice.Of), of);
-                builder.AddComponentParameter(5, nameof(Notice.Stays), stays);
                 builder.AddComponentParameter(6, nameof(Notice.Here), here);
                 builder.CloseComponent();
             }));
@@ -97,7 +99,7 @@ public sealed class MessageTimeTests : IDisposable
         });
         await Say(Words);
         board.Notices.Count.ShouldBe(here ? 0 : 1);
-        return new Drawn(services, pages, Say, () => gone);
+        return new Drawn(services, pages, Say, () => gone || board.Notices.Any(n => !n.Showing));
     }
 
     // The clock is moved on, and whatever that set going on the page's thread is let finish.
@@ -109,10 +111,10 @@ public sealed class MessageTimeTests : IDisposable
     }
 
     [Fact]
-    public async Task It_goes_after_the_mounts_time_and_its_notice_stays_unread()
+    public async Task It_goes_after_the_time_set_and_its_notice_stays_unread()
     {
-        _alerts.Raise("park", AlertSeverity.Error, 1, "Mount", Words);
-        await using var message = await Message("mount/1/pec", mountSeconds: 15, serverSeconds: 5);
+        _alerts.Raise("park", AlertSeverity.Warning, 1, "Mount", Words);
+        await using var message = await Message("mount/1/pec", 15);
 
         await Pass(message.Pages, 10);
         await message.Say(Words); // a page that draws itself again does not start the time anew
@@ -124,10 +126,61 @@ public sealed class MessageTimeTests : IDisposable
         _alerts.All().ShouldHaveSingleItem().Unread.ShouldBeTrue("nobody has said they read it");
     }
 
+    // The level is that of the notice which tells of the message; the owner's choice of 2026-12-31 is that only a
+    // critical one stays.
+    [Theory]
+    [InlineData(AlertSeverity.Critical, 0)]
+    [InlineData(AlertSeverity.Error, 15)]
+    [InlineData(AlertSeverity.Warning, 15)]
+    [InlineData(AlertSeverity.Info, 15)]
+    [InlineData(AlertSeverity.Critical, 40, 10)]
+    [InlineData(AlertSeverity.Error, 30, 10)]
+    [InlineData(AlertSeverity.Warning, 20, 10)]
+    [InlineData(AlertSeverity.Info, 10, 10)]
+    [InlineData(AlertSeverity.Warning, 20, 10, "settings")] // the same on every page
+    public async Task Each_level_has_its_own_time_at_the_foot_and_in_the_corner(
+        AlertSeverity level, int seconds, int? set = null, string page = "mount/1")
+    {
+        var times = set is null ? new ServerSettings() : new ServerSettings
+        {
+            CloseCriticalAfterSeconds = 40, CloseErrorAfterSeconds = 30, CloseWarningAfterSeconds = 20,
+            CloseAfterSeconds = 10
+        };
+        var corner = new ToastsViewModel(_alerts, _time) { Warnings = true, ClosesAfter = times.ClosesAfter };
+        _alerts.Raise("told", level, PageFailures.MountOf(page), "Mount", Words);
+        corner.Refresh();
+        await using var message = await Message(page, 0, times: times);
+
+        await Pass(message.Pages, seconds > 0 ? seconds - 1 : 3600);
+        corner.Refresh();
+        message.Gone().ShouldBeFalse();
+        // Information makes no message in the corner.
+        corner.Shown.Count.ShouldBe(level == AlertSeverity.Info ? 0 : 1);
+        if (seconds == 0) return;
+        await Pass(message.Pages, 1);
+        corner.Refresh();
+        message.Gone().ShouldBeTrue();
+        corner.Shown.ShouldBeEmpty();
+    }
+
+    // Settings saved while there was one time for all: a user's own goes on for warnings, as for information.
+    [Fact]
+    public void The_one_time_of_before_is_kept_for_warnings()
+    {
+        var saved = System.Text.Json.JsonSerializer.Deserialize<ServerSettings>("""{"CloseAfterSeconds":40}""")!;
+
+        Enum.GetValues<AlertSeverity>().ToDictionary(level => level, saved.ClosesAfter).ShouldBe(
+            new Dictionary<AlertSeverity, int>
+            {
+                [AlertSeverity.Info] = 40, [AlertSeverity.Warning] = 40, [AlertSeverity.Error] = 15,
+                [AlertSeverity.Critical] = 0
+            }, ignoreOrder: true);
+    }
+
     [Fact]
     public async Task Other_words_in_the_same_place_get_their_whole_time()
     {
-        await using var message = await Message("mount/1", mountSeconds: 15, serverSeconds: 15);
+        await using var message = await Message("mount/1", 15);
 
         await Pass(message.Pages, 10);
         await message.Say("The mount would not stop.");
@@ -138,29 +191,17 @@ public sealed class MessageTimeTests : IDisposable
     }
 
     [Fact]
-    public async Task A_page_of_no_mount_goes_by_the_servers_time()
-    {
-        await using var message = await Message("settings", mountSeconds: 0, serverSeconds: 5);
-
-        await Pass(message.Pages, 5);
-        message.Gone().ShouldBeTrue();
-    }
-
-    [Fact]
-    public void Both_setup_pages_keep_the_time_typed()
+    public void The_settings_page_keeps_the_times_typed()
     {
         var server = new ServerSettingsViewModel(new ServerSetup(_h.Settings, _h.Clock, 5050, slots: _h.Slots));
-        server.CloseAfterSeconds.ShouldBe("15");
-        server.CloseAfterSeconds = "30";
+        (server.CloseCriticalAfterSeconds, server.CloseErrorAfterSeconds, server.CloseWarningAfterSeconds,
+            server.CloseAfterSeconds).ShouldBe(("0", "15", "15", "15"));
+        (server.CloseCriticalAfterSeconds, server.CloseErrorAfterSeconds, server.CloseWarningAfterSeconds,
+            server.CloseAfterSeconds) = ("60", "50", "40", "30");
         server.Save().ShouldBeTrue(server.ErrorMessage);
-        _h.Settings.Server.CloseAfterSeconds.ShouldBe(30);
-
-        var mount = new SlotSetupViewModel(new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), 1);
-        mount.Load();
-        mount.NoticeCloseAfterSeconds.ShouldBe("15");
-        mount.NoticeCloseAfterSeconds = "0";
-        mount.Save().ShouldBeTrue(mount.ErrorMessage);
-        _h.Settings.GetSlot(1).PageNotices.CloseAfterSeconds.ShouldBe(0);
+        var on = _h.Settings.Server;
+        (on.CloseCriticalAfterSeconds, on.CloseErrorAfterSeconds, on.CloseWarningAfterSeconds, on.CloseAfterSeconds)
+            .ShouldBe((60, 50, 40, 30));
     }
 
     [Theory]
@@ -170,22 +211,32 @@ public sealed class MessageTimeTests : IDisposable
     [InlineData(601, false)]
     public void The_time_is_none_or_up_to_ten_minutes(int seconds, bool allowed)
     {
-        SettingsValidator.Check(new ServerSettings { CloseAfterSeconds = seconds })
-            .Any(p => p.Path == "closeAfterSeconds").ShouldBe(!allowed);
+        SettingsValidator.Check(new ServerSettings { CloseErrorAfterSeconds = seconds })
+            .Any(p => p.Path == "closeErrorAfterSeconds").ShouldBe(!allowed);
+    }
 
-        var notices = new PageNoticeSettings { CloseAfterSeconds = seconds };
-        SettingsValidator.Check(_h.Settings.GetSlot(1) with { PageNotices = notices })
-            .Any(p => p.Path == "pageNotices.closeAfterSeconds").ShouldBe(!allowed);
+    [Fact]
+    public async Task One_of_something_still_true_goes_too_and_is_said_again_when_the_page_is_come_back_to()
+    {
+        var closed = new ClosedNotices();
+        await using (var message = await Message("mount/1", 15, "mount1.stale", closed: closed))
+        {
+            await Pass(message.Pages, 14);
+            message.Gone().ShouldBeFalse();
+            await Pass(message.Pages, 1);
+            message.Gone().ShouldBeTrue();
+        }
+
+        closed.Has("mount1.stale", Words).ShouldBeFalse();
     }
 
     [Theory]
-    [InlineData(15, "mount1.fault", false, false)] // of something still true
-    [InlineData(15, null, true, false)] // a question, or words that are needed
-    [InlineData(15, null, false, true)] // in a dialog, not at the foot
-    [InlineData(0, null, false, false)] // no time set
-    public async Task These_stay_until_closed(int seconds, string? of, bool stays, bool here)
+    [InlineData(15, null, true)] // in a dialog, not at the foot
+    [InlineData(0, null, false)] // no time set
+    [InlineData(0, "mount1.stale", false)]
+    public async Task These_stay_until_closed(int seconds, string? of, bool here)
     {
-        await using var message = await Message("mount/1", seconds, seconds, of, stays, here);
+        await using var message = await Message("mount/1", seconds, of, here);
 
         await Pass(message.Pages, 3600);
         message.Gone().ShouldBeFalse();

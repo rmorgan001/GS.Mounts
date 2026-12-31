@@ -17,6 +17,7 @@ using System.Globalization;
 using System.Text;
 using GS.Mounts.Abstractions;
 using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
 
 namespace GS.Mounts.WebUI.ViewModels;
 
@@ -312,19 +313,16 @@ public sealed class AlertsViewModel(IAlertService alerts)
 public sealed record Toast(Alert Alert, DateTime? Until);
 
 /// <summary>
-/// The messages in the corner of one page: critical alerts stay until dismissed, errors go after 15 seconds, and
-/// warnings show only if chosen. Three show at once. A repeat updates its message's count and makes no new one.
+/// The messages in the corner of one page: each goes after the time set for its level, or stays until dismissed,
+/// and warnings show only if chosen. Three show at once. A repeat updates its message's count and makes no new one.
 /// <para>
 /// That of a change of version is unlike the others: it is raised before any page is open, and it says that the
-/// settings are not those the user last had. While it is open it shows on every page, first, whatever is chosen, until
-/// it is closed or marked read.
+/// settings are not those the user last had. While it is open every page opened shows it, first, whatever is chosen,
+/// for the time of its level, until it is closed or marked read.
 /// </para>
 /// </summary>
 public sealed class ToastsViewModel(IAlertService alerts, TimeProvider? time = null)
 {
-    /// <summary>How long an error shows.</summary>
-    public static readonly TimeSpan ErrorFor = TimeSpan.FromSeconds(15);
-
     /// <summary>The most shown at once.</summary>
     public const int Most = 3;
 
@@ -340,6 +338,9 @@ public sealed class ToastsViewModel(IAlertService alerts, TimeProvider? time = n
 
     /// <summary>Which levels the page in view shows. A message of another level is kept for a page that does.</summary>
     public Func<AlertSeverity, bool> Shows { get; set; } = _ => true;
+
+    /// <summary>The seconds a message of a level stays 0 for until it is closed.</summary>
+    public Func<AlertSeverity, int> ClosesAfter { get; set; } = new ServerSettings().ClosesAfter;
 
     private static bool Always(Alert alert) => alert.Key == AlertCatalog.SettingsVersionChange && alert.Open;
 
@@ -369,11 +370,10 @@ public sealed class ToastsViewModel(IAlertService alerts, TimeProvider? time = n
             if (known && alert.Severity <= before) continue;
             if (alert.Acknowledged || alert.Quiet || alert.Severity == AlertSeverity.Info
                 || (alert.Severity == AlertSeverity.Warning && !Warnings && !Always(alert))) continue;
-            // In place of any message of it already showing. A critical alert stays, as does that of a change of
-            // version; the others go by themselves.
-            var stays = alert.Severity == AlertSeverity.Critical || Always(alert);
+            // In place of any message of it already showing.
+            var seconds = ClosesAfter(alert.Severity);
             _toasts.RemoveAll(t => t.Alert.Id == alert.Id);
-            _toasts.Add(new Toast(alert, stays ? null : now + ErrorFor));
+            _toasts.Add(new Toast(alert, seconds > 0 ? now.AddSeconds(seconds) : null));
         }
         foreach (var gone in _seen.Keys.Except(all.Select(a => a.Id)).ToList()) _seen.Remove(gone);
     }

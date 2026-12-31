@@ -626,11 +626,6 @@ public sealed class SlotSetupViewModel : ObservableObject
     /// <summary>Warnings show on this mount's pages.</summary>
     public bool NoticeWarning { get; set; }
 
-    /// <summary>
-    /// The seconds after which a message at the foot of this mount's pages goes by itself, as typed; 0 for never.
-    /// </summary>
-    public string NoticeCloseAfterSeconds { get; set; } = "";
-
     // Guiding and go to figures.
     public string MinPulseRa { get; set; } = "";
     public string MinPulseDec { get; set; } = "";
@@ -1075,7 +1070,6 @@ public sealed class SlotSetupViewModel : ObservableObject
         ShowPointsTab = s.ShowPointsTab;
         (NoticeCritical, NoticeError, NoticeWarning) =
             (s.PageNotices.Critical, s.PageNotices.Error, s.PageNotices.Warning);
-        NoticeCloseAfterSeconds = s.PageNotices.CloseAfterSeconds.ToString(CultureInfo.CurrentCulture);
         foreach (var property in CanProperties) CanFlags[property.Name] = (bool)property.GetValue(s.Can)!;
         // An earlier build kept the simulator's own switches with its driver settings; what was switched off shows here.
         if (s.DriverSettings["capabilities"] is JsonObject old)
@@ -1390,8 +1384,7 @@ public sealed class SlotSetupViewModel : ObservableObject
             ShowPointsTab = ShowPointsTab,
             PageNotices = new PageNoticeSettings
             {
-                Critical = NoticeCritical, Error = NoticeError, Warning = NoticeWarning,
-                CloseAfterSeconds = Whole(NoticeCloseAfterSeconds, "The seconds before a message closes")
+                Critical = NoticeCritical, Error = NoticeError, Warning = NoticeWarning
             },
             AltAzIntervalMs = Whole(AltAzInterval, "Altazimuth update interval"),
             MinPulseRaMs = Whole(MinPulseRa, "Least right ascension pulse"),

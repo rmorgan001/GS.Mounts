@@ -104,7 +104,32 @@ public sealed class WizardRulesTests
         done.GuideRates.ShouldBe(saved.GuideRates);
     }
 
-    // The model's name is not saved, only its drawing: the first step is filled from that.
+    // Several models share a drawing, and none is an answer too: what was chosen is what the first step shows again.
+    [Theory]
+    [InlineData("GermanPolar", "AZ-EQ6")]
+    [InlineData("AltAz", "AZ-GTi")]
+    [InlineData("GermanPolar", "Star Adventurer GTi")]
+    [InlineData("GermanPolar", "EQ6-R")]
+    [InlineData("GermanPolar", null)]
+    public void The_model_chosen_in_the_wizard_is_read_back(string mode, string? name)
+    {
+        var saved = Saved(mode: mode);
+
+        var done = WizardRules.ApplyTo(WizardRules.Start(2, saved, Now) with { ModelName = name }, saved, 28.5);
+
+        WizardRules.Start(2, done, Now).ModelName.ShouldBe(name);
+    }
+
+    // Set up with the wizard, then changed on the Setup page to an alignment the model does not have.
+    [Fact]
+    public void A_model_is_not_read_back_for_an_alignment_it_does_not_have()
+    {
+        var saved = Saved(mode: "AltAz") with { MountModel = "Star Adventurer GTi" };
+
+        WizardRules.Start(2, saved, Now).ModelName.ShouldBeNull();
+    }
+
+    // A mount set up before the model's name was saved: the first step is filled from its drawing.
     [Theory]
     [InlineData("GermanPolar", Model3DMount.Eq6rPro, "EQ6-R")]
     [InlineData("GermanPolar", Model3DMount.Heq5Pro, "HEQ5")]

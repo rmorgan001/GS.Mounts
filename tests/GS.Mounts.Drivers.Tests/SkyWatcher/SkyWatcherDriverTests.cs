@@ -726,6 +726,25 @@ public sealed class SkyWatcherDriverTests : IDisposable
         (await PollOnce(driver)).ShouldNotBeNull();
     }
 
+    // The poll of the state service and the read a sync asks for, on two threads: refused, the read failed the sync.
+    [Fact]
+    public async Task A_poll_handled_after_a_later_one_is_not_judged_against_it()
+    {
+        var driver = Advanced();
+        var first = driver.BuildPoll();
+        _link.SubmitGroup([.. first]);
+        var second = driver.BuildPoll();
+        _link.SubmitGroup([.. second]);
+        var early = await Task.WhenAll(first.Select(r => r.Done.Task));
+        var later = await Task.WhenAll(second.Select(r => r.Done.Task));
+        driver.ParsePoll(later);
+
+        var late = () => driver.ParsePoll(early);
+
+        late.ShouldNotThrow();
+        (await PollOnce(driver)).ShouldNotBeNull();
+    }
+
     [Fact]
     public async Task A_refused_stale_reply_leaves_the_last_good_one_to_time_the_next()
     {

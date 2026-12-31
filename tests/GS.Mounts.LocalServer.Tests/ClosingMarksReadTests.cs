@@ -521,7 +521,7 @@ public sealed class ClosingMarksReadTests : IDisposable
         Regex.IsMatch(server, """new AlertPreferences\(\s*\(\) => settings\.Server\.ToastWarnings, """
                               + """slot => settings\.GetSlot\(slot\)\.PageNotices,\s*"""
                               + """\(\) => settings\.Server\.MarkReadOnClose,\s*"""
-                              + """\(\) => settings\.Server\.CloseAfterSeconds\)""").ShouldBeTrue();
+                              + """level => settings\.Server\.ClosesAfter\(level\)\)""").ShouldBeTrue();
     }
 
     private async Task<string> SettingsPage(SupportTools? support = null)

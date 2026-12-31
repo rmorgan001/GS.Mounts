@@ -299,12 +299,27 @@
         if (bar) barSize.observe(bar, { box: 'border-box' });
     }
 
+    // A page's row of buttons stands on its foot, however many messages that has.
+    var foot = null;
+    var footSize = window.ResizeObserver && new ResizeObserver(function () {
+        if (foot && foot.isConnected) root.style.setProperty('--foot-now', foot.offsetHeight + 'px');
+    });
+
+    function watchFoot() {
+        if (!footSize || (foot && foot.isConnected)) return;
+        footSize.disconnect();
+        foot = document.querySelector('.page-foot');
+        if (foot) footSize.observe(foot, { box: 'border-box' });
+    }
+
     // The bar and its theme buttons may be drawn after this script, and drawn again as the page comes to life.
     new MutationObserver(function () {
         watchBar();
+        watchFoot();
         press();
     }).observe(root, { childList: true, subtree: true });
     watchBar();
+    watchFoot();
 
     window.gsmToggleMenu = function () {
         var folded = !root.classList.contains('menu-collapsed');
