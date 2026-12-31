@@ -18,7 +18,7 @@ automatic one; three pairs were joined.
 ## What to do next (2026-12-31)
 
 Release 0.1.19 holds the fixes for what was found in testing up to 0.1.18. The test marked "new after 0.1.17" is for the
-support skill, and needs 0.1.19. These steps start with what could move a mount wrongly, not at the head of the list.
+support skill, and needs 0.1.19. The three marked "new in 0.1.20" need that release. These steps start with what could move a mount wrongly, not at the head of the list.
 
 1. **Nothing to fix before the next tests.** Release 0.1.19 was installed on 2026-12-31 and the seven reports of that day were
    checked: see the table below. All seven are fixed; the last was seen on Mount 6 with its cable pulled.
@@ -34,7 +34,7 @@ support skill, and needs 0.1.19. These steps start with what could move a mount 
    as designed: the positions are turned for a mount set up on that side of the equator, and this one had not been. And a
    deleted park position stays as **Park at** of the meridian limit (an empty box) when that limit is set to **Stop tracking**. It does
    nothing there, and **Park** cannot be saved with it.
-   Both are in `note-park-position-findings.md`. Both are changed after 0.1.19: see the two tests of park positions in
+   Both are in `note-park-position-findings.md`. Both are changed in 0.1.20: see the two tests of park positions in
    section 5.
 4. **Under the sky** (section 6): `mount-night-plan.md`, beside the reports of 2026-12-31, puts the 16 tests in one order, over
    three nights. The most important are "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
@@ -239,15 +239,15 @@ off, what it warned and did, and why.
   are right, and the position was right after connecting 0.4° from home. The health was red while the mount was
   disconnected by the fault, and amber 30 seconds after connecting again, with the critical notice unread. Still to do:
   that it turns green once tracking is on.*
-- [ ] **A short break (new after 0.1.19).** Set **Reconnect attempts** to 8 on the mount's **Setup**, connect, track, then
+- [ ] **A short break (new in 0.1.20).** Set **Reconnect attempts** to 8 on the mount's **Setup**, connect, track, then
   pull the USB cable for about 10 seconds and put it back. A message says that the connection is open again and the mount
   was stopped. Tracking is off, and the mount has not been disconnected.
-- [ ] **A deleted park position (new after 0.1.19).** On **Setup**, not connected: choose **Park** at a position of your own
+- [ ] **A deleted park position (new in 0.1.20).** On **Setup**, not connected: choose **Park** at a position of your own
   for the meridian limit and save. Deleting that position is refused, and the message says to choose another position there
   first. Set the limit back to **Stop tracking**, save, and delete the position. Choose **Park** again: **Park at** says
   "Choose a position". Do the same with the horizon limit and the watchdog; the watchdog's box then says that it uses the
   chosen park position.
-- [ ] **Park after the equator (new after 0.1.19).** With **Ask before parking** ticked and a saved park position chosen,
+- [ ] **Park after the equator (new in 0.1.20).** With **Ask before parking** ticked and a saved park position chosen,
   park, disconnect, choose a site on the other side of the equator, connect and unpark. **Park** now asks with how far each
   axis will move. Cancel. Choose the right site again and connect: the question is the short one again.
 
