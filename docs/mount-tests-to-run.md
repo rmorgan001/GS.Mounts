@@ -34,6 +34,7 @@ support skill, and needs 0.1.19. These steps start with what could move a mount 
    as designed: the positions are turned for a mount set up on that side of the equator, and this one had not been. And a
    deleted park position stays as **Park at** of the meridian limit (an empty box) when that limit is set to **Stop tracking**. It does
    nothing there, and **Park** cannot be saved with it.
+   Both are in `note-park-position-findings.md`.
 4. **Under the sky** (section 6): "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
    The drift alignment entries there marked "new in 0.1.16" can be done the same night.
 5. **Last, the phone** (section 4), and the test in section 5 that ends NINA with phone alerts on.
