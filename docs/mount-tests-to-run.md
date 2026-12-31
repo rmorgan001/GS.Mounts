@@ -212,7 +212,8 @@ the repository and the .NET SDK on the N100.
 ## 4. With a phone
 
 A simulator slot will do, unless the test names the mount. First set up phone access: **Network access** and the PIN in
-Server Settings, a restart, and the mount's **Phone access** box.
+Server Settings, a restart, and the mount's **Phone access** box. `phone-tests-plan.md`, beside the reports
+of 2026-12-31, has these tests, and the one phone test of section 5, as short steps.
 
 *The notes of 2026-12-30 are from the phone's own pages (`/hc/1`) in a browser on the server's computer, at the size of
 a phone, with touches made by a program. No phone was used, so no PIN was asked for. What needs a real finger, keyboard
