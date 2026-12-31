@@ -74,7 +74,8 @@ No mount is needed. A simulator slot will do.
   guide card lies in front of the question "Discard what the wizard has so far?" and covers its buttons in a narrow window.
   See `bug-wizard-card-covers-question.md`. In German, in a browser: the three topics and the tour's step on the menu
   say the same and name the entries as the menu does. In both languages the help begins by saying that the Simulator is
-  the only mount driver, though SkyWatcher can be chosen. The German tours say "Polar" for the tab "Polausrichtung".*
+  the only mount driver, though SkyWatcher can be chosen. The German tours say "Polar" for the tab "Polausrichtung".
+  See `bug-help-driver-and-tab-names.md`.*
 - [ ] **A limit parks the mount where it already stands (new in 0.1.16).** On a simulator slot with a German mount and
   tracking off, on the Setup page untick **Limits On**, see that **Meridian tracking limit** is 0° (or move the mount
   that much further) and press **Save settings**. Move the mount by hand past the west limit with the counterweight up,
