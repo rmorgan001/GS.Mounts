@@ -522,20 +522,31 @@ public sealed class GsServerImport(
         var name = SlotLabel.ChooserName(read.Slot);
         var (was, now) = (SettingsJson.ToNode(before).AsObject(), SettingsJson.ToNode(after).AsObject());
         var touched = was.Select(p => p.Key).Where(k => !JsonNode.DeepEquals(was[k], now[k])).ToList();
-        if ((touched.Contains("park") || touched.Contains("site")) && isSlewing?.Invoke(read.Slot) == true)
-            throw new SettingsException($"{name} is slewing: undo the import once it has stopped");
-        settings.UpdateSlot(read.Slot, slot =>
+        try
         {
-            var current = SettingsJson.ToNode(slot).AsObject();
-            foreach (var key in touched)
+            if ((touched.Contains("park") || touched.Contains("site")) && isSlewing?.Invoke(read.Slot) == true)
+                throw new SettingsException($"{name} is slewing: undo the import once it has stopped");
+            settings.UpdateSlot(read.Slot, slot =>
             {
-                if (!JsonNode.DeepEquals(current[key], now[key]))
-                    throw new SettingsException(
-                        $"{name}'s settings have been changed since this import, so it is not undone");
-                current[key] = was[key]?.DeepClone();
-            }
-            return current.Deserialize<SlotSettings>(SettingsJson.Options)!;
-        });
+                var current = SettingsJson.ToNode(slot).AsObject();
+                var standing = SettingsJson.ToNode(AsImported(slot, after)).AsObject();
+                foreach (var key in touched)
+                {
+                    if (!JsonNode.DeepEquals(standing[key], now[key]))
+                        throw new SettingsException(
+                            $"{name}'s settings have been changed since this import, so it is not undone");
+                    current[key] = was[key]?.DeepClone();
+                }
+                var undone = current.Deserialize<SlotSettings>(SettingsJson.Options)!;
+                // Parked or not as the mount is now. The save refuses another park position for one that is parked.
+                return undone with { Park = undone.Park with { AtPark = slot.Park.AtPark } };
+            });
+        }
+        catch (SettingsException e)
+        {
+            Log(read.Slot, $"Undo of the import from {read.Origin} refused: {e.Message}");
+            throw;
+        }
         read.Done = null;
         read.Parks = parks;
         if (site is { } made)
@@ -551,6 +562,25 @@ public sealed class GsServerImport(
         }
         UiLog.Write(monitor, read.Slot, "UndoImport", read.Origin);
         Log(read.Slot, $"Undone the import from {read.Origin}: {string.Join(", ", touched)} put back");
+    }
+
+    // The slot with what the mount's own work writes among the park settings put back as the import left it: whether
+    // it is parked, and the position chosen by a park that a limit or the watchdog made. Neither is a change made since.
+    private static SlotSettings AsImported(SlotSettings slot, SlotSettings after)
+    {
+        var park = slot.Park with { AtPark = after.Park.AtPark };
+        if (park.Name != after.Park.Name && ParksByItself(slot).Any(name => DefaultPark.Stored(name) == park.Name))
+            park = park with { Name = after.Park.Name };
+        return slot with { Park = park };
+    }
+
+    // The positions that the server parks the mount at without being asked to.
+    private static IEnumerable<string> ParksByItself(SlotSettings slot)
+    {
+        var limits = slot.LimitActions;
+        if (limits is { On: true, Meridian: LimitAction.Park, MeridianPark: { } meridian }) yield return meridian;
+        if (limits is { On: true, Horizon: LimitAction.Park, HorizonPark: { } horizon }) yield return horizon;
+        if (slot.Watchdog is { On: true, GoneAction: GoneAction.Park, ParkName: { } gone }) yield return gone;
     }
 
     private void LogLeftOut(int slot, string origin, ImportReport report)
