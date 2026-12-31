@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-30: 99 tests, 45 passed, 36 run in part, 18 not run. The 26 that had passed earlier were taken out of the
+On 2026-12-30: 99 tests, 45 passed, 42 run in part, 12 not run. The 26 that had passed earlier were taken out of the
 list that day; they and their notes are in this file's history. So are the two tests of updating from 0.1.15 with a
 park position of your own called Default: the automatic tests cover the renaming. The same day six more were taken out
 that repeated another test here or an automatic one, and three pairs were joined. Test with release 0.1.16 or later.
@@ -261,7 +261,8 @@ press **Find home**: the test moves the mount without slewing it.
   connected, after 3.4 seconds. The picture is whole in Day, Dark, Dusk and Night, and as narrow as a phone (in Dark).
   On a fork (Mount 2, Simulator) four cards connected and three not connected, the right ones; connected, the first card
   says "Step 1 of 8" and the second "Step 2 of 4". The picture is whole in a dark and a light set of your own colours
-  too. Still to do: **Read aloud**.*
+  too. **Read aloud** made the server speak within two seconds, went on with the second card, and was silent once
+  switched off; this was measured, not heard. Still to do: listen to it.*
   *In a small window, run in part on the Simulator (Mount 1), 2026-12-30, with a fault: yes, it does. At 375 x 740,
   Setup tour: "GoTo side near the meridian" and "Keep clear of the meridian limit by" all of it, "Observing site" two
   thirds, "Limits" a third. Flips tour: "The meridian limit and the margin" all, and about half of "Which side a GoTo
@@ -443,6 +444,9 @@ while it guides, press Stop in PHD2 first. Put Dec drift back to 2.62 after each
   *Passed on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30, with Dec drift 0.12 in place of 0: azimuth 0.5′, done
   at once; altitude 0.6′ and 0.4′, with refraction given as 3.3′. **Stop**, and slewing away with **Find home**,
   both ended green.*
+  *Its altitude half again, on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: with azimuth done and an altitude
+  error of 3.0′, under the 3.3′ for refraction, the bar, the box after **Stop** and the request for one more azimuth run
+  were as described. Still to be seen on a mount.*
 - [x] **A stage leaves PHD2's calibration alone (new in 0.1.16).** Make PHD2 calibrate again (if it is guiding, press
   Stop in PHD2, loop and choose a star first; then hold Shift and click Guide), and while it does press **Start
   azimuth**: the bar is red and says "PHD2 is not calibrated yet, and GS.Mounts never asks it to calibrate. Calibrate
@@ -594,11 +598,11 @@ See `bug-phone-directions.md`.*
   each warning. Do it a third time and stop the flip in mid-swing with **Abort**: no new warning comes, because the
   counterweight is already below level. The warning also ends when you park, disconnect, untick **Limits On** or set
   **Keep clear of the meridian limit by (min)** to 0: try two of these. Press **Find home** at the end.
-  *Run in part on the Simulator (Mount 1), 2026-12-30, on the screen only, before the phone test was joined to this one:
-  one warning, on time; no second one after a nudge or after Abort in mid-swing. It also ended when **Limits On** was
-  unticked and when the minutes were set to 0. A pop-up did come, on the Notices page though not on the mount’s own
-  page, with **Show warnings as pop-up messages** on in Settings; that box is off unless ticked, so the words above are
-  right.*
+  *Run in part on the Simulator (Mount 1), 2026-12-30: the screen part passed, before the phone test was joined to this
+  one. One warning, on time; no second one after a nudge or after Abort in mid-swing. It ended with **Flip SoP**, and
+  when **Limits On** was unticked or the minutes were set to 0. No pop-up came with **Show warnings as pop-up messages**
+  off in Settings, which is how it is to start with; with it on, one comes on the Notices page, and on the mount's own
+  page only if **Warning** is ticked in its Setup too.*
   *Run in part on the Simulator (Mount 1), 2026-12-30, with a webhook to a listener on this computer in place of a
   phone, and 2 minutes before a repeat. The message came 3 minutes 55 seconds after the slew was started. Left alone, 10
   minutes later the limit's own message came, and none that the warning had cleared. The second time the flip was asked for
@@ -827,9 +831,16 @@ Do these with the clutches loose enough to stop the mount by hand, or be ready a
      of the celestial equator.
   4. After the first 4 or more, ask Claude to read the session log. Each `measurement` line should show `coast=` of a
      few arcseconds, and the RA error should no longer grow by about 5″ a sync.
+  *Run in part on the Simulator (Mount 1), 2026-12-30, with a script that syncs it as if its polar axis were off by a
+  known amount: 12 syncs over 8 h, both sides, declination -15 to 60. Put in: 8.0′ east, 6.0′ high. The card said "Polar axis
+  8.0′ east, 6.0′ high", score 100. Each `measurement` line has `coast=0.0`, and the error did not grow from sync to sync. Syncs
+  sent in J2000 from an axis with no error showed 6.6′ west and 6.1′ high, which is 9.0′ in all. Still to do: under the sky.*
 - [ ] **The direction to move.** When the card says which way to move the polar axis, turn that way, press **Pole
   adjusted** and sync again. The polar error should be smaller. The east–west figure is measured on the sky, so at 28°
   latitude the adjuster has to turn about 14% more than the figure.
+  *Run in part on the Simulator (Mount 1), 2026-12-30, after the run above: the card said to move the axis west and down.
+  With the simulated axis moved that way, **Pole adjusted** and 10 syncs, it said 1.5′ east and 1.1′ high, for 1.5′ and
+  1.0′ put in. Still to do: a real adjuster.*
 
 **PEC, with PHD2 guiding**
 
@@ -852,13 +863,22 @@ Do these with the clutches loose enough to stop the mount by hand, or be ready a
   and it should say you have gone past.
   If PHD2 keeps losing a faint star, the card tries up to three times, says which try it is, and then gives PHD2's own
   reason in small print. Send the log if it happens.
+  *Run in part on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30; its simulated drift was
+  the knob. From 3.9′ (4.4′ at the base), the wrong way gave 7.6′ and "turn the azimuth knob the other way"; well past gave
+  "you have gone past: turn the azimuth knob back a little"; no drift gave Done. With no star to hold, the card tried three
+  times, said which try, and gave PHD2's reason. When PHD2 was closed and started again, the stage paused and went on by
+  itself. Still to do: a real knob.*
 - [ ] After a turn that throws the star out of PHD2's box, **Measure again** should find a new one.
+  *Run in part on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: the star was moved about 50
+  pixels, with PHD2's box at 25. **Measure again** found one there and measured. Still to do: a real knob.*
 - [ ] **Stop** mid-measurement: PHD2's Dec guide mode is back as it was.
   *Run in part on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: PHD2's Dec guide mode went to Off
   for the stage and came back to Auto within a second of **Stop**. Set to North first, it came back to North, both after
   **Stop** and after a stage that ended in red.*
 - [ ] Altitude: note the refraction figure the card gives, and compare with a drift run or plate solve from another
   program.
+  *Run in part on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: at 20° altitude, in the east,
+  the card gives 3.3′. Still to do: the comparison.*
 - [ ] Watch each stage as its slew ends: the stage should go on to measure. It should not end saying the mount has
   moved. *The card takes where the mount is when the slew ends; a position that lagged the end of the slew by over 1°
   would end the stage wrongly.*
@@ -870,7 +890,8 @@ Do these with the clutches loose enough to stop the mount by hand, or be ready a
   not settle instead. Take the cap off and press **Start azimuth**: the stage runs.
   *Run in part on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30, with the camera simulator's
   Cloud % at 100 for the cap: PHD2 looked for a star five times in 9 s, then the bar was red with these words exactly.
-  With Cloud % back at 0, **Start azimuth** ran and measured. The hot pixel was not tried.*
+  With Cloud % back at 0, **Start azimuth** ran and measured. With 8 hot pixels under the cap, PHD2 took them for
+  stars, and after three tries the card said that PHD2 could not hold a star steady.*
 
 **Meridian flips, with an imaging program**
 
@@ -891,6 +912,8 @@ Do these with the clutches loose enough to stop the mount by hand, or be ready a
 
 - [ ] Send the session log. Its `Summary` lines should have the pulse figures and it should have `Health|` lines:
   neither has been seen in a log from a connected mount.
+  *Run in part on the Simulator (Mount 1), 2026-12-30: its session logs have both, the pulse figures at the end of
+  `Summary` lines, for right ascension and declination, and `Health|` lines. Still to do: a real mount's log.*
 
 ## Not in this list
 
