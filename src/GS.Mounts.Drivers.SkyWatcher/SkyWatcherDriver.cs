@@ -84,7 +84,10 @@ public sealed class SkyWatcherDriver
     private (long Micro, long SendStart, long Complete)? _lastRead;
     private int _clockBackwards;
     private int _windowMisses;
-    private MountRequest? _pollRequest;
+    // The position reads of the last polls, by which a reply is matched to its request. More than one: the state service
+    // polls while a sync or a command asks for a fresh read, and their replies may be handled in either order.
+    private readonly Queue<MountRequest> _pollRequests = new();
+    private const int PollsKept = 16;
     private const double ClockSlackMicroseconds = 20_000;
     private const double ClockSlackFraction = 0.001;
     private const int ClockRestartReads = 3;
@@ -393,7 +396,9 @@ public sealed class SkyWatcherDriver
                     PollRequest(Axis.Axis1, 'X', "0001"),
                     PollRequest(Axis.Axis2, 'X', "0001")
                 ];
-            _lastPoll = _pollRequest = poll[0];
+            _lastPoll = poll[0];
+            _pollRequests.Enqueue(poll[0]);
+            if (_pollRequests.Count > PollsKept) _pollRequests.Dequeue();
             return poll;
         }
     }
@@ -528,7 +533,9 @@ public sealed class SkyWatcherDriver
             steps1 = Signed32(both[..8]) / _resolution[0];
             steps2 = Signed32(both[8..16]) / _resolution[1];
             mountMicroseconds = long.Parse(both[16..], NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture);
-            CheckClockMoved(mountMicroseconds.Value, _pollRequest is { } asked && asked.Seq == responses[0].Seq ? asked : null);
+            MountRequest? asked;
+            lock (_pollGate) asked = _pollRequests.FirstOrDefault(r => r.Seq == responses[0].Seq);
+            CheckClockMoved(mountMicroseconds.Value, asked);
             _status[0] = ParseAdvancedStatus(Value(responses[1], 'X'), _status[0]);
             _status[1] = ParseAdvancedStatus(Value(responses[2], 'X'), _status[1]);
         }
