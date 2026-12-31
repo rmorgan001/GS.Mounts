@@ -10,8 +10,8 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-31: 44 tests left, 35 run in part and 9 not run. Test with release 0.1.17 or later. Tests that passed were
-taken out on 2026-12-30 (26) and 2026-12-31 (59). So were two tests of updating from 0.1.15 with a park position of your
+On 2026-12-31: 43 tests left, 34 run in part and 9 not run. Test with release 0.1.17 or later. Tests that passed were
+taken out on 2026-12-30 (26) and 2026-12-31 (60). So were two tests of updating from 0.1.15 with a park position of your
 own called Default, which the automatic tests cover, and on 2026-12-30 six that repeated another test here or an
 automatic one; three pairs were joined.
 
@@ -33,7 +33,7 @@ need the version after 0.1.18, which comes with it. These steps start with what 
    move**).
 3. **At the mount, by day** (section 5): the check that the telescope clears the pier passed on Mount 6 on
    2026-12-31, with flip angles of 15°. Next, with a hand on the power switch, the other entries there marked "new in
-   0.1.16". `mount-day-plan.md` puts the 20 tests that Mount 6 can do by day in one order; 6 are done, 14 are left.
+   0.1.16". `mount-day-plan.md` puts the 20 tests that Mount 6 can do by day in one order; 7 are done, 13 are left.
 4. **Under the sky** (section 6): "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
    The drift alignment entries there marked "new in 0.1.16" can be done the same night.
 5. **Last, the phone** (section 4), and the test in section 5 that ends NINA with phone alerts on.
@@ -298,25 +298,6 @@ No sky is needed. Keep a hand near the power switch for anything that parks or m
   had passed (2 minutes in this run). See `bug-phone-alert-still-happening.md`. With 0.1.18, 2026-12-31, a second
   program ended 12 seconds after the first was reported within a second, and the message ends "(5 times since 05:49)". Still
   to do: a real phone.*
-- [ ] **The watchdog parks at Default** (new in 0.1.16). Keep a hand on the power switch. Before anything else, press
-  **Export settings** on the mount's Setup page, and note how the watchdog is set. On that page tick **Watch the
-  clients of this mount**, set **Then** to **Park the mount** and pick **Default** in the list under it, with the gone
-  time at 5 minutes and the warning at 2, and press **Save settings**. Connect NINA, point the mount well away from
-  its home, leave it tracking and end NINA in Task Manager: the warning says the mount will park, and at about 5
-  minutes it parks at Default. The Notices page, on the mount's own tab (such as **Mount 1**), says "Parked at
-  Default". For the second half, set any limit that parks at a saved position to park at Default, pick **The selected
-  park position** for the watchdog and press **Save settings**. Delete the saved positions. Connect NINA again,
-  unpark, start tracking and end NINA in Task Manager: the warning says the mount will stop tracking because no park
-  position is saved, and the mount stops where it is. Afterwards put the positions, the choice and the limits back
-  with **Import settings** (from a GS Mounts file, with Park and Limits ticked), and set the watchdog as you had it.
-  *Run in part on the Simulator (Mount 1), 2026-12-30, with a PowerShell script in place of NINA: the first half went as
-  described, and the notice says "Parked at Default". The second half too, on Mount 2 (Simulator, a fork) with no saved
-  position: the warning came at 3 minutes, and at 5 tracking stopped, "and no park position is saved". **Import settings**
-  was not used then. The first half with NINA (3.2) went as described, with "Parked at Default". Later **Import settings**
-  from an exported file, with Park and Limits ticked, put the park choice and the limits back; it asks you to unpark
-  first, and it keeps a position the file does not have. On the real mount (Mount 6), 2026-12-31, with NINA 3.2, the first half
-  passed: NINA ended at 08:40:51, the warning came at 08:43:51, and it parked at 08:46:07 with "Parked at Default". Still to
-  do: the second half on a real mount.*
 
 Closing NINA normally stops the mount without parking it. That is intended (decided Dec 23).
 *Cartes du Ciel, on mount 6, 2026-12-23: closed the usual way it disconnects first, so no "exited" notice. With a web
