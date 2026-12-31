@@ -10,7 +10,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-31: 31 tests left, 22 run in part and 9 not run. Test with release 0.1.17 or later. Tests that passed were
+On 2026-12-31: 31 tests left, 23 run in part and 8 not run. Test with release 0.1.17 or later. Tests that passed were
 taken out on 2026-12-30 (26) and 2026-12-31 (76). So were two tests of updating from 0.1.15 with a park position of your
 own called Default, which the automatic tests cover, and on 2026-12-30 six that repeated another test here or an
 automatic one; three pairs were joined.
@@ -43,6 +43,29 @@ support skill, and needs 0.1.19. The three marked "new in 0.1.20" need that rele
 6. **Report what you see as you go.** Each result is recorded here with its date, and a test that passes is taken out.
    Fixes are released together when you ask; a fault that could drive a mount into the pier or the tripod is worth
    releasing at once.
+
+### The automated run on 0.1.20 (2026-12-31)
+
+Scripts that use the installed program as a person or an imaging program would, run one by one on the laptop with Mount 2 as a
+simulator; no real mount was connected. 175 passed, 2 failed and 1 was skipped (PPEC, which the simulator has not). They
+cover the driver, every page, the limits and the mount API, settings and sites in five languages, killed programs and the
+client watchdog, PEC, all 17 tours at four window sizes, and a restart. The scripts and `test-report-0.1.20.md` are in the
+folder of reports `12-31-26-1`. The two failures are mended after 0.1.20 (#148), and
+have still to be seen on the laptop, by running `20-pages.ps1` and `40-settings-sites.ps1` with the next release:
+
+| Report | What it is |
+| --- | --- |
+| `bug-minutes-before-a-repeat-no-message.md` | A wrong value on the **Phone alerts** card is refused, but the card is not drawn again, so the reason does not show |
+| `bug-sites-page-too-wide.md` | In a window 375 wide the table of sites is 116 pixels too wide: **Edit** and **Delete** are off the edge |
+
+The first whole run with `run-all.ps1`, 16:02 to 16:17 the same day (`run-20261231-1602.txt`): 173 passed, 4 failed and 1 was
+skipped. Two failures are those above. The other two passed when the scripts were run one by one, and were mistakes in
+the scripts. Both scripts were corrected and passed when run again by themselves; the whole run was not repeated:
+
+| Test | What is known |
+| --- | --- |
+| Health: red at a limit, and no longer red 45 s after tracking goes on | As designed: a limit alert that was not over when GS Mounts closed keeps the health red until its notice is read. The script now reads the notices of the mount first |
+| Tour: This page, at 768 x 1024 | The menu of tours was not there after the press, once; the other 67 tours passed. The script did not wait until the menu had opened. It now waits for the menu, and presses again |
 
 ### The reports checked on 0.1.19 (2026-12-31)
 
@@ -247,6 +270,8 @@ off, what it warned and did, and why.
   first. Set the limit back to **Stop tracking**, save, and delete the position. Choose **Park** again: **Park at** says
   "Choose a position". Do the same with the horizon limit and the watchdog; the watchdog's box then says that it uses the
   chosen park position.
+  *Run in part by a script on 0.1.20, 2026-12-31: with the meridian limit back at **Stop tracking**, the deleted position is no
+  longer in the settings. Still to do: the message when it is refused, what the box says, the horizon limit and the watchdog.*
 - [ ] **Park after the equator (new in 0.1.20).** With **Ask before parking** ticked and a saved park position chosen,
   park, disconnect, choose a site on the other side of the equator, connect and unpark. **Park** now asks with how far each
   axis will move. Cancel. Choose the right site again and connect: the question is the short one again.
