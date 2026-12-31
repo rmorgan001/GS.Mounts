@@ -126,8 +126,14 @@
             <FieldHelp About="@(Text["AlertMarkReadOnClose"])" Note="@Text["TipMarkReadOnClose"]">
                 <label class="check"><input type="checkbox" name="MarkReadOnClose" @bind="_view.MarkReadOnClose" /> @Text["AlertMarkReadOnClose"]</label>
             </FieldHelp>
-            <FieldHelp About="@(Text["MessageCloseAfter"])" Note="@Text["TipMessageCloseAfterServer"]">
-                <label>@Text["MessageCloseAfter"] <input type="text" inputmode="numeric" name="CloseAfterSeconds" @bind="_view.CloseAfterSeconds" /></label>
+            <FieldHelp About="@(Text["MessageCloseAfter"])" Note="@Text["TipMessageCloseAfter"]">
+                <div role="group" class="close-times" aria-label="@Text["MessageCloseAfter"]">
+                    <p>@Text["MessageCloseAfter"]</p>
+                    <label>@Text["AlertCritical"] <input type="text" inputmode="numeric" name="CloseCriticalAfterSeconds" aria-label="@Text["MessageCloseAfter"]: @Text["AlertCritical"]" @bind="_view.CloseCriticalAfterSeconds" /></label>
+                    <label>@Text["AlertError"] <input type="text" inputmode="numeric" name="CloseErrorAfterSeconds" aria-label="@Text["MessageCloseAfter"]: @Text["AlertError"]" @bind="_view.CloseErrorAfterSeconds" /></label>
+                    <label>@Text["AlertWarning"] <input type="text" inputmode="numeric" name="CloseWarningAfterSeconds" aria-label="@Text["MessageCloseAfter"]: @Text["AlertWarning"]" @bind="_view.CloseWarningAfterSeconds" /></label>
+                    <label>@Text["AlertInfo"] <input type="text" inputmode="numeric" name="CloseAfterSeconds" aria-label="@Text["MessageCloseAfter"]: @Text["AlertInfo"]" @bind="_view.CloseAfterSeconds" /></label>
+                </div>
             </FieldHelp>
             <FieldHelp About="@(Text["AlertNotifyErrors"])" Note="@Text["TipNotifyErrors"]">
                 <label class="check"><input type="checkbox" name="NotifyErrors" @bind="_view.NotifyErrors" /> @Text["AlertNotifyErrors"]</label>

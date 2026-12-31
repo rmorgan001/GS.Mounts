@@ -13,6 +13,11 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 - **The support skill comes with the program:** `gs-mounts-support.zip` is in the program's folder, and
   **Support skill for Claude** in the help shows its path. It is no longer a separate download.
 - **Telescope profiles:** the help speaks of six telescope profiles where it spoke of six mounts.
+- **Each level of message has its own closing time:** **Close messages after (seconds)**, under **Settings**, now has a
+  time each for critical, error, warning and information. They are the same on every page, for the messages in the corner
+  and those at the foot; a mount's **Setup** page has no time of its own any more. To start with,
+  critical and error messages stay until you close them (0), where an error in the corner went after 15 seconds; warnings
+  and information go after 15 seconds, or the time you had set under **Settings**.
 
 ### Fixed
 

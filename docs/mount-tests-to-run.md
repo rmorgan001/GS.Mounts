@@ -158,9 +158,11 @@ meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**.
 
 - [ ] **Messages at the foot close by themselves (new after 0.1.16).** On a simulator mount's **Setup** page press
   **Save**: "Saved" goes from the foot by itself after 15 seconds. Press **Save**, and again 10 seconds later: it then
-  has its whole 15 seconds. Under **Notices**, set **Close messages after (seconds)** to 0 and save: it stays until you
-  close it. Set 5 and save: it goes after 5 seconds. Set 5 on the Notices card of **Settings** too, and save the
-  settings. With 5 set, press **Create support package** on the Overview page, and on **Sites** delete a site that a
+  has its whole 15 seconds. On the Notices card of **Settings**, **Close messages after (seconds)** has four times:
+  critical and error 0, warning and information 15. Set information to 0 and save: "Saved" on the **Setup** page stays
+  until you close it. Set 5 and save: it goes after 5 seconds, on both pages. Cause an error: it stays in the corner until
+  you close it; with 5 set for errors, the next one goes after 5 seconds. With 5 set for all, press
+  **Create support package** on the Overview page, and on **Sites** delete a site that a
   mount uses: the file's place and the question both stay until you close them.
   *Run on the Simulator (Mount 1) with 0.1.18, 2026-12-31, with a fault. The times are right: 15 seconds, 15 again after a
   second **Save** at 10 seconds, 5 with 5 set (on Setup and on Settings), and with 0 it was still there after 22 seconds and
@@ -168,7 +170,8 @@ meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**.
   The fault: on **Setup** the message lies over **Save settings** and the buttons beside it, so they cannot be pressed until
   it goes, unless the page is scrolled to its foot. The second **Save** here was pressed by a script. With 0 set, they stay
   covered until the message is closed. See `bug-message-covers-save.md`. Still to do: again with the
-  version after 0.1.18, which has the fix.*
+  version after 0.1.18, which has the fix, and a time for each
+  level in place of the one on each mount's **Setup** page.*
 - [ ] **The support skill in Claude (new after 0.1.17).** Add `gs-mounts-support.zip` to Claude as the help under
   **Support skill for Claude** says. Each in a new chat: ask how to connect a mount, naming neither the model nor the cable (it
   asks for both before giving steps). Ask the same for an EQ6 Pro on USB (a short list with the names as they are on

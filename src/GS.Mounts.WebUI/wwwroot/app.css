@@ -809,6 +809,9 @@ button.link { padding: 0 .2rem; border: 0; background: transparent; color: var(-
 /* A setting with a button beside it that shows what the setting is for, over what follows. */
 .setting-help { display: flex; align-items: center; gap: 8px; position: relative; }
 .setting-help > :first-child { flex: 1; min-width: 0; }
+.close-times > p { margin: 0 0 4px; }
+.close-times > label { padding-left: 1rem; }
+.setting-help:has(> .close-times) { align-items: flex-start; }
 .setting-help > details.help-tip { flex: none; margin-bottom: 8px; }
 details.help-tip > summary { cursor: pointer; list-style: none; font-weight: 700; width: 1.35rem; height: 1.35rem; font-size: .8rem; }
 details.help-tip > summary::-webkit-details-marker { display: none; }

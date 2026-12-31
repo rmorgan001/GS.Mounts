@@ -236,7 +236,10 @@ public sealed class ReviewOfSupportAndAlertTests : IDisposable
     {
         var time = new ManualTime();
         _alerts.Raise("old", AlertSeverity.Warning, 1, "Snap", "was here");
-        var toasts = new ToastsViewModel(_alerts, time);
+        var toasts = new ToastsViewModel(_alerts, time)
+        {
+            ClosesAfter = new ServerSettings { CloseErrorAfterSeconds = 15 }.ClosesAfter
+        };
         _alerts.Raise("snap", AlertSeverity.Warning, 1, "Snap", "dither failed");
         toasts.Refresh();
         toasts.Shown.ShouldBeEmpty(); // warnings are off

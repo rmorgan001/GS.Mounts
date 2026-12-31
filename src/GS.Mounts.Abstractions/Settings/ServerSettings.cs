@@ -100,10 +100,31 @@ public sealed record ServerSettings
     public bool MarkReadOnClose { get; init; } = true;
 
     /// <summary>
-    /// The seconds after which a message at the foot of a page of no mount, saying something was done or why it was
-    /// not, goes by itself; 0 keeps it until it is closed. A mount's pages have their own, in its settings.
+    /// The seconds after which a message on any page, in the corner or at the foot, goes by itself; 0 keeps it until it
+    /// is closed. This one is for information, and for a message that something was done.
     /// </summary>
     public int CloseAfterSeconds { get; init; } = 15;
+
+    /// <summary>The same for a critical one; it stays to start with.</summary>
+    public int CloseCriticalAfterSeconds { get; init; }
+
+    /// <summary>The same for an error; it stays to start with.</summary>
+    public int CloseErrorAfterSeconds { get; init; }
+
+    /// <summary>
+    /// The same for a warning, or null for the time in <see cref="CloseAfterSeconds"/>, which was once the only one.
+    /// </summary>
+    public int? CloseWarningAfterSeconds { get; init; }
+
+    /// <summary>The seconds after which a message of a level goes by itself; 0 for never.</summary>
+    /// <param name="severity">The message's level.</param>
+    public int ClosesAfter(AlertSeverity severity) => severity switch
+    {
+        AlertSeverity.Critical => CloseCriticalAfterSeconds,
+        AlertSeverity.Error => CloseErrorAfterSeconds,
+        AlertSeverity.Warning => CloseWarningAfterSeconds ?? CloseAfterSeconds,
+        _ => CloseAfterSeconds
+    };
 
     /// <summary>
     /// The master switch for the voice: off, no mount speaks, whatever its own voice setting says. Beeps are not

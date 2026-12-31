@@ -15,6 +15,7 @@
  */
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
+using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 
@@ -43,9 +44,18 @@ public sealed class ServerSettingsViewModel : ObservableObject
     public bool MarkReadOnClose { get; set; } = true;
 
     /// <summary>
-    /// The seconds after which a message at the foot of a page of no mount goes by itself, as typed; 0 for never.
+    /// The seconds after which a message of information goes by itself, as typed; 0 for never.
     /// </summary>
     public string CloseAfterSeconds { get; set; } = "";
+
+    /// <summary>The same for a critical message.</summary>
+    public string CloseCriticalAfterSeconds { get; set; } = "";
+
+    /// <summary>The same for an error.</summary>
+    public string CloseErrorAfterSeconds { get; set; } = "";
+
+    /// <summary>The same for a warning.</summary>
+    public string CloseWarningAfterSeconds { get; set; } = "";
 
     /// <summary>Windows is told of errors.</summary>
     public bool NotifyErrors { get; set; } = true;
@@ -311,7 +321,9 @@ public sealed class ServerSettingsViewModel : ObservableObject
         Language = saved.Language;
         (ToastWarnings, NotifyErrors) = (saved.ToastWarnings, saved.NotifyErrors);
         MarkReadOnClose = saved.MarkReadOnClose;
-        CloseAfterSeconds = saved.CloseAfterSeconds.ToString(CultureInfo.CurrentCulture);
+        string Closes(AlertSeverity level) => saved.ClosesAfter(level).ToString(CultureInfo.CurrentCulture);
+        (CloseCriticalAfterSeconds, CloseErrorAfterSeconds) = (Closes(AlertSeverity.Critical), Closes(AlertSeverity.Error));
+        (CloseWarningAfterSeconds, CloseAfterSeconds) = (Closes(AlertSeverity.Warning), Closes(AlertSeverity.Info));
         (CheckUpdates, IncludePreReleases) = (saved.Updates.CheckDaily, saved.Updates.IncludePreReleases);
         OpenOnStartup = saved.OpenOnStartup;
         StartWithWindows = saved.StartWithWindows;
@@ -350,6 +362,9 @@ public sealed class ServerSettingsViewModel : ObservableObject
         var length = Whole(BeepDuration, "The beep's length");
         var days = Whole(LogRetentionDays, "The days logs are kept");
         var httpsPort = Whole(HttpsPort, "The secure port");
+        var closeCritical = Whole(CloseCriticalAfterSeconds, "The seconds before a message closes");
+        var closeError = Whole(CloseErrorAfterSeconds, "The seconds before a message closes");
+        var closeWarning = Whole(CloseWarningAfterSeconds, "The seconds before a message closes");
         var closeAfter = Whole(CloseAfterSeconds, "The seconds before a message closes");
         var pin = NewPin.Trim();
         return on with
@@ -362,6 +377,9 @@ public sealed class ServerSettingsViewModel : ObservableObject
             Language = Language,
             ToastWarnings = ToastWarnings,
             MarkReadOnClose = MarkReadOnClose,
+            CloseCriticalAfterSeconds = closeCritical,
+            CloseErrorAfterSeconds = closeError,
+            CloseWarningAfterSeconds = closeWarning,
             CloseAfterSeconds = closeAfter,
             NotifyErrors = NotifyErrors,
             Updates = on.Updates with { CheckDaily = CheckUpdates, IncludePreReleases = IncludePreReleases },
