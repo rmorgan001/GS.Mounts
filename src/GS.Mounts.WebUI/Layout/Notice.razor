@@ -26,7 +26,8 @@
     [Parameter]
     public bool Here { get; set; }
 
-    internal bool Showing => _view?.Showing == true;
+    /// <summary>It has not been closed, by its user or by its time.</summary>
+    public bool Showing => _view?.Showing == true;
 
     // The level of the notice that tells of it, or its own. None for a message that something was done.
     private AlertSeverity? Severity() => Class.Contains("ok") ? null
@@ -74,13 +75,6 @@
     [Parameter]
     public EventCallback Dismissed { get; set; }
 
-    /// <summary>
-    /// Stays until closed, whatever time is set: a question that waits for an answer, or words that are needed, such as
-    /// where a file was written.
-    /// </summary>
-    [Parameter]
-    public bool Stays { get; set; }
-
     protected override void OnParametersSet()
     {
         // A page drawn by itself, as a dialog is in a test, has no window to remember for it.
@@ -93,12 +87,12 @@
         SetClosing();
     }
 
-    // A message at the foot that only tells how something went goes by itself. One of something still true (named), a
-    // question, or words that are needed wait to be closed. Drawing it again does not start its time anew, but for a
-    // time that is another: the notice that tells of it can come after it, with a level of its own.
+    // Every message at the foot goes by the time of its level, with no exceptions: the owner's choice of 2026-12-31, as
+    // those that stay build up unseen. A question that goes is one not agreed to. Drawing it again does not start its
+    // time anew, but for a time that is another: the notice that tells of it can come after it, with its own level.
     private void SetClosing()
     {
-        var seconds = Foot is not null && Dismissed.HasDelegate && Of is null && !Stays
+        var seconds = Foot is not null
             ? (Services.GetService(typeof(AlertPreferences)) as AlertPreferences)
               ?.ClosingSeconds(Severity() ?? AlertSeverity.Info) ?? 0
             : 0;
@@ -116,7 +110,8 @@
     private async Task CloseByTime(string words)
     {
         if (_gone || words != _timed) return;
-        await Dismissed.InvokeAsync();
+        if (Dismissed.HasDelegate) await Dismissed.InvokeAsync();
+        else _view?.Pass();
         if (!_gone) Foot?.Put(this);
     }
 

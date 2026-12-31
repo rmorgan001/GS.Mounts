@@ -15,7 +15,7 @@
 }
 @if (_packageMade is { } made)
 {
-    <Notice Class="message ok" Dismissed="@(() => _packageMade = null)" About="@(made)" Stays="true">@made</Notice>
+    <Notice Class="message ok" Dismissed="@(() => _packageMade = null)" About="@(made)">@made</Notice>
 }
 @if (_packageError is { } failed)
 {

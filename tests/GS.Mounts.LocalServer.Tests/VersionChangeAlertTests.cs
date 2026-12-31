@@ -409,7 +409,7 @@ public sealed class VersionChangeAlertTests : IDisposable
             var other = Page(first);
 
             var shown = corner.Shown.ShouldHaveSingleItem();
-            (shown.Alert.Message, shown.Until).ShouldBe(("Put back.", null));
+            shown.Alert.Message.ShouldBe("Put back.");
             corner.Dismiss(shown.Alert.Id, read: true);
             Told();
 
@@ -432,20 +432,25 @@ public sealed class VersionChangeAlertTests : IDisposable
     }
 
     [Fact]
-    public void Its_message_stays_until_it_is_closed_or_marked_read_elsewhere()
+    public void Its_message_goes_by_the_time_for_warnings_and_shows_on_each_page_opened_until_it_is_read()
     {
         using var alerts = Service();
         ChangeOfVersion("Put back.");
         Start(alerts);
         var corner = Page(alerts);
 
-        _time.Advance(TimeSpan.FromHours(12));
+        _time.Advance(TimeSpan.FromSeconds(14));
         corner.Refresh();
         corner.Shown.ShouldHaveSingleItem().Alert.Message.ShouldBe("Put back.");
-
-        alerts.Acknowledge(Said(alerts).Single().Id);
+        _time.Advance(TimeSpan.FromSeconds(1));
         corner.Refresh();
         corner.Shown.ShouldBeEmpty();
+
+        var next = Page(alerts);
+        next.Shown.ShouldHaveSingleItem().Alert.Message.ShouldBe("Put back.");
+        alerts.Acknowledge(Said(alerts).Single().Id);
+        next.Refresh();
+        next.Shown.ShouldBeEmpty();
     }
 
     [Fact]

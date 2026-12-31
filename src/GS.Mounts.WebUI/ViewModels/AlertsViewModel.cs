@@ -313,12 +313,12 @@ public sealed class AlertsViewModel(IAlertService alerts)
 public sealed record Toast(Alert Alert, DateTime? Until);
 
 /// <summary>
-/// The messages in the corner of one page: critical alerts stay until dismissed, errors go after 15 seconds, and
-/// warnings show only if chosen. Three show at once. A repeat updates its message's count and makes no new one.
+/// The messages in the corner of one page: each goes after the time set for its level, or stays until dismissed,
+/// and warnings show only if chosen. Three show at once. A repeat updates its message's count and makes no new one.
 /// <para>
 /// That of a change of version is unlike the others: it is raised before any page is open, and it says that the
-/// settings are not those the user last had. While it is open it shows on every page, first, whatever is chosen, until
-/// it is closed or marked read.
+/// settings are not those the user last had. While it is open every page opened shows it, first, whatever is chosen,
+/// for the time of its level, until it is closed or marked read.
 /// </para>
 /// </summary>
 public sealed class ToastsViewModel(IAlertService alerts, TimeProvider? time = null)
@@ -370,8 +370,8 @@ public sealed class ToastsViewModel(IAlertService alerts, TimeProvider? time = n
             if (known && alert.Severity <= before) continue;
             if (alert.Acknowledged || alert.Quiet || alert.Severity == AlertSeverity.Info
                 || (alert.Severity == AlertSeverity.Warning && !Warnings && !Always(alert))) continue;
-            // In place of any message of it already showing. That of a change of version stays, whatever is set.
-            var seconds = Always(alert) ? 0 : ClosesAfter(alert.Severity);
+            // In place of any message of it already showing.
+            var seconds = ClosesAfter(alert.Severity);
             _toasts.RemoveAll(t => t.Alert.Id == alert.Id);
             _toasts.Add(new Toast(alert, seconds > 0 ? now.AddSeconds(seconds) : null));
         }

@@ -61,14 +61,14 @@ public sealed class MessageTimeTests : IDisposable
     // A message at the foot of the page at an address, with the time set for warnings and information, or all the times.
     // Say draws the page again, with these words.
     private async Task<Drawn> Message(
-        string path, int seconds, string? of = null, bool stays = false, bool here = false,
-        ServerSettings? times = null)
+        string path, int seconds, string? of = null, bool here = false,
+        ServerSettings? times = null, ClosedNotices? closed = null)
     {
         var services = new ServiceCollection()
             .AddLogging(b => b.ClearProviders())
             .AddLocalization()
             .AddSingleton<IAlertService>(_alerts)
-            .AddSingleton(new ClosedNotices())
+            .AddSingleton(closed ?? new ClosedNotices())
             .AddSingleton<TimeProvider>(_time)
             .AddSingleton(new AlertPreferences(
                 () => true, CloseAfterSeconds: (times ?? new ServerSettings { CloseAfterSeconds = seconds }).ClosesAfter))
@@ -87,9 +87,11 @@ public sealed class MessageTimeTests : IDisposable
                 builder.AddComponentParameter(1, nameof(Notice.About), words);
                 builder.AddComponentParameter(
                     2, nameof(Notice.ChildContent), (RenderFragment)(content => content.AddContent(0, words)));
-                builder.AddComponentParameter(3, nameof(Notice.Dismissed), new EventCallback(null, (Action)(() => gone = true)));
+                // One with a name closes itself; the page forgets the others.
+                if (of is null)
+                    builder.AddComponentParameter(
+                        3, nameof(Notice.Dismissed), new EventCallback(null, (Action)(() => gone = true)));
                 builder.AddComponentParameter(4, nameof(Notice.Of), of);
-                builder.AddComponentParameter(5, nameof(Notice.Stays), stays);
                 builder.AddComponentParameter(6, nameof(Notice.Here), here);
                 builder.CloseComponent();
             }));
@@ -97,7 +99,7 @@ public sealed class MessageTimeTests : IDisposable
         });
         await Say(Words);
         board.Notices.Count.ShouldBe(here ? 0 : 1);
-        return new Drawn(services, pages, Say, () => gone);
+        return new Drawn(services, pages, Say, () => gone || board.Notices.Any(n => !n.Showing));
     }
 
     // The clock is moved on, and whatever that set going on the page's thread is let finish.
@@ -213,14 +215,28 @@ public sealed class MessageTimeTests : IDisposable
             .Any(p => p.Path == "closeErrorAfterSeconds").ShouldBe(!allowed);
     }
 
-    [Theory]
-    [InlineData(15, "mount1.fault", false, false)] // of something still true
-    [InlineData(15, null, true, false)] // a question, or words that are needed
-    [InlineData(15, null, false, true)] // in a dialog, not at the foot
-    [InlineData(0, null, false, false)] // no time set
-    public async Task These_stay_until_closed(int seconds, string? of, bool stays, bool here)
+    [Fact]
+    public async Task One_of_something_still_true_goes_too_and_is_said_again_when_the_page_is_come_back_to()
     {
-        await using var message = await Message("mount/1", seconds, of, stays, here);
+        var closed = new ClosedNotices();
+        await using (var message = await Message("mount/1", 15, "mount1.stale", closed: closed))
+        {
+            await Pass(message.Pages, 14);
+            message.Gone().ShouldBeFalse();
+            await Pass(message.Pages, 1);
+            message.Gone().ShouldBeTrue();
+        }
+
+        closed.Has("mount1.stale", Words).ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData(15, null, true)] // in a dialog, not at the foot
+    [InlineData(0, null, false)] // no time set
+    [InlineData(0, "mount1.stale", false)]
+    public async Task These_stay_until_closed(int seconds, string? of, bool here)
+    {
+        await using var message = await Message("mount/1", seconds, of, here);
 
         await Pass(message.Pages, 3600);
         message.Gone().ShouldBeFalse();

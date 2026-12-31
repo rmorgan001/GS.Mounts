@@ -3362,7 +3362,7 @@
   <data name="TipNoticeError" xml:space="preserve"><value>某项功能失败，例如转动或连接失败。</value></data>
   <data name="TipNoticeWarning" xml:space="preserve"><value>功能降级或操作被拒绝。只有在服务器设置中同时勾选“以弹出消息显示警告”时才会弹出。</value></data>
   <data name="MessageCloseAfter" xml:space="preserve"><value>消息自动关闭时间（秒）</value></data>
-  <data name="TipMessageCloseAfter" xml:space="preserve"><value>在每个页面上，角落或底部的消息会在其级别所设的秒数后自行消失：0 到 600，0 表示一直保留到手动关闭。说明某项操作已完成的消息按“信息”计。提问、文件位置、版本更换以及仍然存在的问题，无论如何设置都会保留。到时关闭不会把通知标为已读。</value></data>
+  <data name="TipMessageCloseAfter" xml:space="preserve"><value>在每个页面上，角落或底部的消息会在其级别所设的秒数后自行消失：0 到 600，0 表示一直保留到手动关闭。说明某项操作已完成的消息按“信息”计。到时消失的提问视为取消。到时关闭不会把通知标为已读。</value></data>
   <data name="TourNoticesMountTitle" xml:space="preserve"><value>赤道仪页面上的通知</value></data>
   <data name="TourNoticesMountBody" xml:space="preserve"><value>每台赤道仪的设置页有“通知”卡片：每个级别一个复选框，决定在该赤道仪的页面和独立窗口上弹出哪些通知（任何赤道仪的通知）。初始勾选“严重”和“错误”。这些页面上的角标统计该赤道仪自己的通知（所有级别）。</value></data>
   <data name="PecWhyNotParked" xml:space="preserve"><value>赤道仪连接时未停放。</value></data>

@@ -18,6 +18,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
   and those at the foot; a mount's **Setup** page has no time of its own any more. To start with,
   critical and error messages stay until you close them (0), where an error in the corner went after 15 seconds; warnings
   and information go after 15 seconds, or the time you had set under **Settings**.
+  Questions, the place of a file, a change of version and anything still wrong used to stay whatever was set; now they
+  go by their level too. Every notice is still on the **Notices** page.
 
 ### Fixed
 

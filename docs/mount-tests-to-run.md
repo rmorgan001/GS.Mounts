@@ -163,7 +163,8 @@ meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**.
   until you close it. Set 5 and save: it goes after 5 seconds, on both pages. Cause an error: it stays in the corner until
   you close it; with 5 set for errors, the next one goes after 5 seconds. With 5 set for all, press
   **Create support package** on the Overview page, and on **Sites** delete a site that a
-  mount uses: the file's place and the question both stay until you close them.
+  mount uses: the file's place and the question both go
+  after 5 seconds, and the site is still there.
   *Run on the Simulator (Mount 1) with 0.1.18, 2026-12-31, with a fault. The times are right: 15 seconds, 15 again after a
   second **Save** at 10 seconds, 5 with 5 set (on Setup and on Settings), and with 0 it was still there after 22 seconds and
   closed with its ✕. With 5 set, the support package's place was still there after 12 seconds and the site question after 9.
