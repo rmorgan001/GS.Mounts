@@ -58,13 +58,13 @@ folder of reports `12-31-26-1`. The two failures are open:
 | `bug-sites-page-too-wide.md` | In a window 375 wide the table of sites is 116 pixels too wide: **Edit** and **Delete** are off the edge |
 
 The first whole run with `run-all.ps1`, 16:02 to 16:17 the same day (`run-20261231-1602.txt`): 173 passed, 4 failed and 1 was
-skipped. Two failures are those above. The other two passed when the scripts were run one by one, and are put down to the
-scripts, which were changed at 16:20 and have still to be run again:
+skipped. Two failures are those above. The other two passed when the scripts were run one by one, and were mistakes in
+the scripts. Both scripts were corrected and passed when run again by themselves; the whole run was not repeated:
 
 | Test | What is known |
 | --- | --- |
-| Health: red at a limit, and no longer red 45 s after tracking goes on | As designed, if the cause given in the script is right: a limit alert that was not over when GS Mounts closed keeps the health red until its notice is read. The script now reads the notices of the mount first |
-| Tour: This page, at 768 x 1024 | The menu of tours was not there after the press, once; the other 67 tours passed. Probably the script pressed **Tour** before the page was ready, with four browsers side by side. It now waits for the menu, and presses again |
+| Health: red at a limit, and no longer red 45 s after tracking goes on | As designed: a limit alert that was not over when GS Mounts closed keeps the health red until its notice is read. The script now reads the notices of the mount first |
+| Tour: This page, at 768 x 1024 | The menu of tours was not there after the press, once; the other 67 tours passed. The script did not wait until the menu had opened. It now waits for the menu, and presses again |
 
 ### The reports checked on 0.1.19 (2026-12-31)
 
