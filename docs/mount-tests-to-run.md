@@ -10,8 +10,8 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-31: 46 tests left, 37 run in part and 9 not run. Test with release 0.1.17 or later. Tests that passed were
-taken out on 2026-12-30 (26) and 2026-12-31 (57). So were two tests of updating from 0.1.15 with a park position of your
+On 2026-12-31: 45 tests left, 36 run in part and 9 not run. Test with release 0.1.17 or later. Tests that passed were
+taken out on 2026-12-30 (26) and 2026-12-31 (58). So were two tests of updating from 0.1.15 with a park position of your
 own called Default, which the automatic tests cover, and on 2026-12-30 six that repeated another test here or an
 automatic one; three pairs were joined.
 
@@ -33,7 +33,7 @@ need the version after 0.1.18, which comes with it. These steps start with what 
    move**).
 3. **At the mount, by day** (section 5): the check that the telescope clears the pier passed on Mount 6 on
    2026-12-31, with flip angles of 15°. Next, with a hand on the power switch, the other entries there marked "new in
-   0.1.16". `mount-day-plan.md` puts the 20 tests that Mount 6 can do by day in one order; 4 are done, 16 are left.
+   0.1.16". `mount-day-plan.md` puts the 20 tests that Mount 6 can do by day in one order; 5 are done, 15 are left.
 4. **Under the sky** (section 6): "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
    The drift alignment entries there marked "new in 0.1.16" can be done the same night.
 5. **Last, the phone** (section 4), and the test in section 5 that ends NINA with phone alerts on.
@@ -286,10 +286,6 @@ No sky is needed. Keep a hand near the power switch for anything that parks or m
 
 **Client watchdog**
 
-- [ ] Start a move from NINA and suspend its process: the axis stops at the timeout.
-  *Run in part on the Simulator (Mount 1), 2026-12-30, with a PowerShell script in place of NINA: stopped after 10
-  seconds without a call, as set. With NINA (3.2), suspended while its **S** was held at 4°/s: the stop came 10 seconds after
-  its last call, with a notice that names NINA. Still to do: a real mount.*
 - [ ] With phone alerts on and the mount tracking, end NINA in Task Manager while another program stays connected: a
   warning reaches the phone.
   *Run in part on the Simulator (Mount 1), 2026-12-30, with two PowerShell scripts in place of NINA and the other
