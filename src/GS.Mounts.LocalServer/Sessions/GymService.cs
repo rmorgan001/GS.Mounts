@@ -276,6 +276,27 @@ public sealed class GymService : IDisposable
         }
     }
 
+    /// <summary>Clears the gear map.</summary>
+    /// <exception cref="InvalidOperationException">A run is on: it keeps the map, and would save it again.</exception>
+    public void NewMap()
+    {
+        lock (_gate)
+        {
+            if (_run is not null || _starting) throw new InvalidOperationException(MountSession.GymIsRunning);
+            // No run starts until it is saved.
+            _starting = true;
+        }
+        try
+        {
+            _files.Save(new GearMap());
+        }
+        finally
+        {
+            lock (_gate) _starting = false;
+        }
+        Log(MonitorType.Information, "A new gear map was started");
+    }
+
     /// <summary>The moves of each test in turn, as a run would make them. The mount is told nothing.</summary>
     public IReadOnlyList<GymPlan> Preview(GymRequest request)
     {

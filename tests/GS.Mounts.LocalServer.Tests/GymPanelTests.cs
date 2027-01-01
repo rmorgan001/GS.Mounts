@@ -1,0 +1,200 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Gym;
+using GS.Mounts.LocalServer.Sessions;
+using GS.Mounts.LocalServer.Web;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>What a page can ask of Gym. The rules are the service's, and are tested with it.</summary>
+public sealed class GymPanelTests : IDisposable
+{
+    private static readonly Guid Page = Guid.NewGuid();
+
+    private readonly SessionHarness _h = new();
+
+    public GymPanelTests()
+    {
+        _h.Configure(1, s => s with { ShowGymTab = true });
+        // The cables were checked at some earlier time: without that every other test is skipped.
+        var area = new GymArea();
+        for (var axis1 = -5; axis1 <= 5; axis1++) area.Swept(axis1, -5, 5);
+        new GymFiles(_h.GymFolder, 1).Save(new GymCableRecord(DateTime.UtcNow, new(90, 90), AlignmentMode.GermanPolar,
+            false, new(90, 90), area.Lines()));
+    }
+
+    public void Dispose() => _h.Dispose();
+
+    private MountSession Session => _h.Session(1);
+
+    private IMountPanel Panel(long client = MountPanel.Client) =>
+        new MountPanel(Session, _h.Settings, new PulseHistory(), monitor: _h.Monitor, client: client);
+
+    // Asks at home whether the marks line up, and waits there.
+    private static GymRequest Want(bool agreed = true) => new(Page, [new GymChoice(GymTest.HomeMark)], 1,
+        new GymTicks(true, true, true, true, true), agreed);
+
+    private void Asking()
+    {
+        Session.Connect(MountPanel.Client);
+        Session.Gym.CablesUnchanged();
+        Panel().StartGym(Want()).Select(r => $"{r}").ShouldBeEmpty();
+        SessionHarness.Until(() => Panel().ReadGym().Question == GymQuestion.HomeMark, "the question");
+    }
+
+    private void Ends(GymEnd how)
+    {
+        SessionHarness.Until(() => Session.Gym.Finished.IsCompleted, "the run to end");
+        Panel().ReadGym().End.ShouldBe(how);
+    }
+
+    private List<string> Logged() => [.. _h.Monitor.Records
+        .Where(r => r is { Device: MonitorDevice.Ui, Category: MonitorCategory.Interface, Type: MonitorType.Information })
+        .Select(r => r.Message)];
+
+    [Fact]
+    public void Each_gym_action_is_in_the_log_as_a_ui_action()
+    {
+        Asking();
+        var panel = Panel();
+
+        panel.GymCablesUnchanged();
+        panel.MarkGymSpot();
+        panel.GymHere(Page, true);
+        panel.AnswerGym(true);
+        Ends(GymEnd.Finished);
+        panel.StartNewGymMap();
+        panel.GymLeft(Page);
+        panel.StopGym();
+        // Refused, and asked for all the same.
+        panel.StartGym(Want(agreed: false)).ShouldNotBeEmpty();
+
+        // And not that the page is there, which is said once a second.
+        Logged().ShouldBe(["StartGym|HomeMark Gentle|1", "GymCablesUnchanged", "MarkGymSpot", "AnswerGym|Yes",
+            "StartNewGymMap", "GymLeft", "StopGym", "StartGym|HomeMark Gentle|1"]);
+    }
+
+    [Fact]
+    public void The_page_that_started_a_run_ends_it_by_leaving()
+    {
+        Asking();
+
+        Panel().GymLeft(Guid.NewGuid());
+        Panel().ReadGym().Question.ShouldBe(GymQuestion.HomeMark);
+        Panel().GymLeft(Page);
+
+        Ends(GymEnd.PageLeft);
+    }
+
+    [Fact]
+    public void A_page_that_says_it_is_hidden_pauses_its_run_until_it_is_seen_again()
+    {
+        _h.Configure(1, s => s with { ShowGymTab = true, Gym = new GymSettings { RestSeconds = 0 } });
+        Session.Connect(MountPanel.Client);
+        Session.Gym.CablesUnchanged();
+        var panel = Panel();
+        panel.StartGym(Want() with { Loops = 2 }).ShouldBeEmpty();
+        SessionHarness.Until(() => panel.ReadGym().Question == GymQuestion.HomeMark, "the question");
+
+        panel.GymHere(Page, false);
+        panel.AnswerGym(true);
+        SessionHarness.Until(() => panel.ReadGym().Phase == GymPhase.Paused, "the pause");
+        panel.GymHere(Page, true);
+
+        SessionHarness.Until(() => panel.ReadGym().Question == GymQuestion.HomeMark, "the question again");
+        panel.AnswerGym(true);
+        Ends(GymEnd.Finished);
+    }
+
+    [Fact]
+    public void A_spot_marked_while_an_axis_turns_is_on_the_map()
+    {
+        Session.Connect(MountPanel.Client);
+        Session.Gym.CablesUnchanged();
+        var panel = Panel();
+        // Marked again and again until the run has seen an axis turn, and done once more if it was over before that.
+        SessionHarness.Until(() =>
+        {
+            if (!Session.GymRunning) panel.StartGym(Want() with { Tests = [new GymChoice(GymTest.Axis1Sweep)] });
+            panel.MarkGymSpot();
+            // The map is kept as the run ends.
+            if (panel.ReadGym().Move >= 3) panel.StopGym();
+            return new GymFiles(_h.GymFolder, 1).Map().Marks.Count > 0;
+        }, "a mark", 120);
+    }
+
+    [Fact]
+    public void The_phone_cannot_start_a_run_but_its_stop_ends_one()
+    {
+        var phone = Panel(MountPanel.PhoneClient);
+        Session.Connect(MountPanel.Client);
+        Session.Gym.CablesUnchanged();
+        Should.Throw<NotSupportedException>(() => phone.StartGym(Want()));
+        Session.GymRunning.ShouldBeFalse();
+
+        Asking();
+        Should.Throw<NotSupportedException>(() => phone.AnswerGym(true));
+        Should.Throw<NotSupportedException>(() => phone.GymCablesUnchanged());
+        Should.Throw<NotSupportedException>(() => phone.StartNewGymMap());
+        Panel().ReadGym().Question.ShouldBe(GymQuestion.HomeMark);
+
+        phone.StopGym();
+
+        Ends(GymEnd.Stopped);
+    }
+
+    [Fact]
+    public void Stop_works_when_the_mount_is_not_connected()
+    {
+        Panel().StopGym();
+
+        Panel().ReadGym().Phase.ShouldBe(GymPhase.Idle);
+        Panel().PreviewGym(Want()).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void The_tab_is_for_the_page_and_not_for_the_phone()
+    {
+        Panel().Read().Choices.ShouldNotBeNull().ShowGymTab.ShouldBeTrue();
+        Panel(MountPanel.PhoneClient).Read().Choices.ShouldNotBeNull().ShowGymTab.ShouldBeFalse();
+
+        _h.Configure(1, s => s with { ShowGymTab = false });
+        Panel().Read().Choices.ShouldNotBeNull().ShowGymTab.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void A_new_gear_map_is_empty_and_is_refused_while_a_run_keeps_the_old_one()
+    {
+        var used = new GearMap();
+        used.Turned(Axis.Axis1, 10, 20);
+        var files = new GymFiles(_h.GymFolder, 1);
+        files.Save(used);
+        Asking();
+        Should.Throw<InvalidOperationException>(() => Panel().StartNewGymMap()).Message.ShouldBe("Gym is running");
+        Panel().AnswerGym(true);
+        Ends(GymEnd.Finished);
+        new GymFiles(_h.GymFolder, 1).Map().Times(Axis.Axis1, 15).ShouldBe(1);
+
+        Panel().StartNewGymMap();
+
+        new GymFiles(_h.GymFolder, 1).Map().Times(Axis.Axis1, 15).ShouldBe(0);
+    }
+}
