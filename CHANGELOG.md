@@ -8,6 +8,11 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+### Added
+
+- **A Watchdog button on the Actions card:** it turns the client watchdog on and off without going to Setup. It is the
+  same setting as **Watch the clients of this mount**, and the rest of the watchdog's settings stay as they are.
+
 ## [0.1.21] - 2027-01-01
 
 ### Fixed

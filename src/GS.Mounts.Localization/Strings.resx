@@ -1820,6 +1820,9 @@ Stop the mounts and exit?</value></data>
   <data name="TipWatchdogOn" xml:space="preserve">
     <value>For a mount nobody is watching. Stops a move whose program has gone quiet, and parks the mount when every program and web page has been left alone for a long time. Off means nothing is watched.</value>
   </data>
+  <data name="WatchdogButtonOn" xml:space="preserve"><value>Watchdog on</value></data>
+  <data name="WatchdogButtonOff" xml:space="preserve"><value>Watchdog off</value></data>
+  <data name="HintWatchdogButton" xml:space="preserve"><value>Watch the programs that use this mount, for when nobody is there. What it does is set on the Client watchdog card in Setup.</value></data>
   <data name="WatchdogTimeout" xml:space="preserve">
     <value>Stop a MoveAxis after (seconds)</value>
   </data>

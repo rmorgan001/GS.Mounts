@@ -541,6 +541,9 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     /// <summary>Switches software PEC playback of the chosen curve.</summary>
     public void TogglePec() => Try(() => _panel.SetPecPlayback(!Pec.Playing));
 
+    /// <summary>Turns the client watchdog on or off: the same setting as on the Setup page.</summary>
+    public void ToggleWatchdog() => Try(() => _panel.SetWatchdog(State.Choices?.WatchdogOn != true));
+
     /// <summary>Starts PEC playback of a curve that is probably out of step, as the owner has agreed to.</summary>
     public void StartPecAnyway() => Try(() => _panel.SetPecPlayback(true, true));
 

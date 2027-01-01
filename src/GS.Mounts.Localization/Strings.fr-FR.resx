@@ -1820,6 +1820,9 @@ Arrêter les montures et quitter ?</value></data>
   <data name="TipWatchdogOn" xml:space="preserve">
     <value>Pour une monture que personne ne surveille. Arrête un mouvement dont le programme ne répond plus et gare la monture quand aucun programme ni aucune page web n'a servi depuis longtemps. Désactivé : rien n'est surveillé.</value>
   </data>
+  <data name="WatchdogButtonOn" xml:space="preserve"><value>Surveillance activée</value></data>
+  <data name="WatchdogButtonOff" xml:space="preserve"><value>Surveillance désactivée</value></data>
+  <data name="HintWatchdogButton" xml:space="preserve"><value>Surveiller les programmes qui utilisent cette monture quand personne n'est là. Ce qu'elle fait se règle sur la carte Surveillance des clients de la page de réglage.</value></data>
   <data name="WatchdogTimeout" xml:space="preserve">
     <value>Arrêter un MoveAxis après (secondes)</value>
   </data>

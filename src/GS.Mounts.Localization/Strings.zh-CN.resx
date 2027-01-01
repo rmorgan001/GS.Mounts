@@ -1820,6 +1820,9 @@
   <data name="TipWatchdogOn" xml:space="preserve">
     <value>用于无人看守的赤道仪。某个程序不再响应时停止它的移动;长时间没有任何程序或网页操作时将赤道仪停靠。关闭则不监视任何内容。</value>
   </data>
+  <data name="WatchdogButtonOn" xml:space="preserve"><value>看门狗开启</value></data>
+  <data name="WatchdogButtonOff" xml:space="preserve"><value>看门狗关闭</value></data>
+  <data name="HintWatchdogButton" xml:space="preserve"><value>无人看守时监视使用此赤道仪的程序。具体动作在设置页的“客户端看门狗”卡片中设定。</value></data>
   <data name="WatchdogTimeout" xml:space="preserve">
     <value>MoveAxis 无响应后停止(秒)</value>
   </data>

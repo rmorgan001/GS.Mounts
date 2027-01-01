@@ -64,6 +64,12 @@
                     }
                 </ActionState>
             }
+            @{ var watchdogOn = View.State.Choices?.WatchdogOn == true; }
+            <ActionState Show="watchdogOn" Class="watchdog-switch" Shown="watchdog-on" Hint="@Text["HintWatchdogButton"]" Words="@Text["WatchdogButtonOn"]">
+                <button type="button" class="watchdog-toggle @(watchdogOn ? "on" : "")" @onclick="() => Off(View.ToggleWatchdog)">
+                    @(watchdogOn ? Text["WatchdogButtonOn"] : Text["WatchdogButtonOff"])
+                </button>
+            </ActionState>
             @{
                 // As GSServer, named for how the mount is built.
                 var flip = View.State.Mode switch

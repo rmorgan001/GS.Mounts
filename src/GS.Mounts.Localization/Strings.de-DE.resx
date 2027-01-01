@@ -1820,6 +1820,9 @@ Montierungen anhalten und beenden?</value></data>
   <data name="TipWatchdogOn" xml:space="preserve">
     <value>Für eine Montierung, die niemand beobachtet. Stoppt eine Bewegung, deren Programm verstummt ist, und parkt die Montierung, wenn lange kein Programm und keine Webseite benutzt wurde. Aus bedeutet: nichts wird überwacht.</value>
   </data>
+  <data name="WatchdogButtonOn" xml:space="preserve"><value>Wächter an</value></data>
+  <data name="WatchdogButtonOff" xml:space="preserve"><value>Wächter aus</value></data>
+  <data name="HintWatchdogButton" xml:space="preserve"><value>Die Programme überwachen, die diese Montierung benutzen, wenn niemand da ist. Was der Wächter tut, steht in der Einrichtung auf der Karte Client-Wächter.</value></data>
   <data name="WatchdogTimeout" xml:space="preserve">
     <value>MoveAxis stoppen nach (Sekunden)</value>
   </data>
