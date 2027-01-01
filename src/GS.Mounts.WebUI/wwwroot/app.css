@@ -1794,10 +1794,49 @@ html:has(#hc-lost) #components-reconnect-modal.components-reconnect-show { displ
 .gym-tests li.cannot > span, .gym-tests li.cannot label > span { opacity: .55; }
 .gym-loops input, .gym-range input { width: 5rem; }
 .gym-range label { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; }
-.gym-run progress { width: 100%; accent-color: var(--green); }
+/* Drawn here: the browser's own is white under a red light. */
+.gym-run progress { appearance: none; width: 100%; height: .6rem; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--well); overflow: hidden; }
+.gym-run progress::-webkit-progress-bar { background: var(--well); }
+.gym-run progress::-webkit-progress-value { background: var(--green); }
+.gym-run progress::-moz-progress-bar { background: var(--green); }
 .gym-ask { font-size: 1.2rem; font-weight: 700; }
 .gym-question, .gym-refused, .gym-warning, .gym-wide { border-left: 4px solid var(--level-warning); padding: .4rem .8rem; }
 .gym-results { padding-left: 1.2rem; }
+/* While a run is on, what it does comes before what could be chosen. */
+.gym-choose.gym-on > .gym-chart, .gym-choose.gym-on > .gym-map { order: -1; }
+.gym-rings { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 12px; }
+.gym-ring { text-align: center; min-width: 0; }
+.gym-ring > svg { display: block; width: 100%; max-width: 20rem; margin: 0 auto; }
+.gym-ring h4, .gym-chart h4, .gym-result h4 { margin: .5rem 0 .25rem; }
+.gym-ring p { margin: .2rem 0; }
+.gym-part-used { fill: var(--green); stroke: var(--panel); stroke-width: .5; }
+.gym-part-unused { fill: none; stroke: var(--mare); stroke-width: 1.5; }
+.gym-part-out { fill: none; stroke: var(--mare); stroke-width: 2.5; stroke-dasharray: 1 5; stroke-linecap: round; }
+.gym-now { fill: var(--moon); stroke: var(--moon); stroke-width: 2.5; stroke-linejoin: round; }
+.gym-hub { fill: var(--moon); }
+.gym-spot { fill: none; stroke: var(--yellow); stroke-width: 2.5; stroke-linejoin: round; }
+.gym-spot.repeated { fill: var(--yellow); }
+.gym-spot-width { fill: none; stroke: var(--yellow); stroke-width: 3; }
+.gym-spots { text-align: left; padding-left: 1.2rem; margin: .4rem 0; }
+.gym-key { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: .6rem 0; padding: 0; color: var(--mare); font-size: .85rem; }
+.gym-key li { display: flex; align-items: center; gap: .4rem; }
+.gym-key svg { flex: none; width: 1.9rem; height: 1.5rem; }
+.gym-line1, .gym-line2, .gym-zero { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.gym-line1 { stroke: var(--green); }
+.gym-line2 { stroke: var(--yellow); stroke-dasharray: 7 5; }
+.gym-zero { stroke: var(--line-strong); stroke-width: 1; }
+.gym-plot { display: flex; gap: .5rem; }
+.gym-plot > svg { flex: 1; min-width: 0; height: 7rem; background: var(--well); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.gym-scale { display: flex; flex-direction: column; justify-content: space-between; width: 2.2rem; text-align: right; color: var(--mare); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.gym-times { display: flex; justify-content: space-between; padding-left: 2.7rem; color: var(--mare); font-size: .8rem; }
+.gym-chart-now { color: var(--mare); font-weight: 400; font-variant-numeric: tabular-nums; }
+.gym-result { border-top: 1px solid var(--line); padding: .3rem 0 .5rem; }
+.gym-result ul { margin: .2rem 0; padding-left: 1.2rem; }
+.gym-result table { width: auto; border: 0; border-radius: 0; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.gym-result th, .gym-result td { padding: .15rem .7rem .15rem 0; border: 0; background: none; color: var(--moon); text-align: left; font: inherit; font-size: .85rem; letter-spacing: 0; text-transform: none; }
+.gym-result thead th { color: var(--mare); }
+.gym-past select { max-width: 100%; }
+.gym-marked { margin: .5rem 0 0; }
 /* Stop is 64 pixels high on the screen, whatever the page is zoomed to, and stays in sight. */
 .gym-stop-bar { position: sticky; bottom: 50px; z-index: 1; background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 10px; }
 .gym-stop-bar .gym-stop { width: 100%; min-height: 86px; font-size: 1.8rem; text-transform: uppercase; }

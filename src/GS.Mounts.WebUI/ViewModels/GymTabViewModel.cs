@@ -198,7 +198,7 @@ public sealed class GymTabViewModel(IMountPanel panel, TimeProvider? time = null
         if (Running)
         {
             (_seen, LostRead) = (true, false);
-            _ranged = false;
+            (_ranged, Clearing) = (false, false);
             lock (_gate) _mine |= Mine;
             return;
         }
@@ -311,7 +311,7 @@ public sealed class GymTabViewModel(IMountPanel panel, TimeProvider? time = null
     public void Agree() => Try("StartGym", () =>
     {
         if (Dialog != GymDialog.Start || _asked is not { } asked) return;
-        (Dialog, _asked) = (GymDialog.None, null);
+        (Dialog, _asked, Marked, Picking) = (GymDialog.None, null, null, null);
         lock (_gate)
         {
             // A page that has gone starts nothing.
@@ -351,7 +351,55 @@ public sealed class GymTabViewModel(IMountPanel panel, TimeProvider? time = null
     public void Answer(bool yes) => Try("AnswerGym", () => panel.AnswerGym(yes));
 
     /// <summary>Marks where the axes are now.</summary>
-    public void Mark() => Try("MarkGymSpot", panel.MarkGymSpot);
+    public void Mark() => Try("MarkGymSpot", () => Marked = panel.MarkGymSpot());
+
+    /// <summary>What the last press of Mark this spot marked; none if nothing had moved. Null before it in this run.</summary>
+    public IReadOnlyList<GymMark>? Marked { get; private set; }
+
+    /// <summary>The gear map, as last read.</summary>
+    public GymMapView Map { get; private set; } = GymMapView.Empty;
+
+    /// <summary>The last minutes of the run that is on, or of the last one.</summary>
+    public IReadOnlyList<GymSample> Trace { get; private set; } = [];
+
+    /// <summary>The runs kept, newest first.</summary>
+    public IReadOnlyList<GymPastRun> Runs { get; private set; } = [];
+
+    /// <summary>When the run started whose results the user wants to see; null for the newest.</summary>
+    public DateTime? Picking { get; set; }
+
+    /// <summary>The run whose results are shown, or null if there is none.</summary>
+    public GymPastRun? Shown => Runs.FirstOrDefault(r => r.StartedUtc == Picking) ?? Runs.FirstOrDefault();
+
+    /// <summary>It is asked whether to clear the gear map.</summary>
+    public bool Clearing { get; set; }
+
+    /// <summary>Reads the gear map, the chart and the results again. It may take a moment the first time.</summary>
+    public void ReadGears()
+    {
+        Map = panel.ReadGymMap();
+        Trace = panel.ReadGymTrace();
+        Runs = panel.ReadGymRuns();
+    }
+
+    /// <summary>Starts a new gear map: the old one and its marks are gone.</summary>
+    public void NewMap() => Try("StartNewGymMap", () =>
+    {
+        Clearing = false;
+        panel.StartNewGymMap();
+        ReadGears();
+    });
+
+    /// <summary>The user says that a clutch was released.</summary>
+    public void ClutchReleased() => Try("GymClutchReleased", () =>
+    {
+        panel.GymClutchReleased();
+        ReadGears();
+    });
+
+    /// <summary>The results of a run were saved as a file by the browser.</summary>
+    public void Saved(GymPastRun run) => panel.NoteView("SaveGymResults",
+        run.StartedUtc.ToString("u", System.Globalization.CultureInfo.InvariantCulture));
 
     /// <summary>The browser says that the page is there.</summary>
     public void Here(bool visible) => panel.GymHere(Page, visible);

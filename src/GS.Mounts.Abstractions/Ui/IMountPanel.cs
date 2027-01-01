@@ -537,8 +537,23 @@ public interface IMountPanel
     /// <summary>A page was closed or left: a run that it started ends.</summary>
     void GymLeft(Guid page) { }
 
-    /// <summary>Marks where each axis that turns now is, on the gear map.</summary>
-    void MarkGymSpot() => throw new NotSupportedException("This mount has no Gym");
+    /// <summary>
+    /// Marks where each axis that turns now is, on the gear map; between two moves, those that the last one turned.
+    /// Returns the marks made: none if nothing has moved yet.
+    /// </summary>
+    IReadOnlyList<GymMark> MarkGymSpot() => throw new NotSupportedException("This mount has no Gym");
+
+    /// <summary>The gear map as it is now. The mount is asked nothing.</summary>
+    GymMapView ReadGymMap() => GymMapView.Empty;
+
+    /// <summary>The last minutes of the run that is on, or of the last one, oldest first.</summary>
+    IReadOnlyList<GymSample> ReadGymTrace() => [];
+
+    /// <summary>The runs kept, newest first.</summary>
+    IReadOnlyList<GymPastRun> ReadGymRuns() => [];
+
+    /// <summary>The user says that a clutch was released, so that the gear map may no longer line up.</summary>
+    void GymClutchReleased() => throw new NotSupportedException("This mount has no Gym");
 
     /// <summary>
     /// The moves of each test as a run would make them. The mount is told nothing. Empty with no mount connected.

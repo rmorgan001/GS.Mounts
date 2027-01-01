@@ -89,6 +89,16 @@ internal sealed class SessionGymMount(MountSession session, SessionServices serv
     public void SetTracking(bool on) => Command(layer => layer.Tracking = on);
 
     /// <inheritdoc/>
+    public (AxisPosition Encoders, AxisPosition Counts)? ReadEncoders()
+    {
+        if (_held is not { Driver: Abstractions.Drivers.IAxisEncoders encoders } mount) return null;
+        if (encoders.ReadEncoderDegrees(Axis.Axis1) is not { } axis1 || encoders.ReadEncoderDegrees(Axis.Axis2) is not { } axis2)
+            return null;
+        var counts = mount.State.Current;
+        return (new(axis1, axis2), new(counts.Axis1.Degrees, counts.Axis2.Degrees));
+    }
+
+    /// <inheritdoc/>
     public void StopNow() => session.EmergencyStop();
 
     /// <inheritdoc/>

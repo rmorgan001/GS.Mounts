@@ -52,6 +52,22 @@ public sealed class GymService : IDisposable
     // An axis has arrived when it is this near, in degrees.
     private const double Arrived = 0.1;
 
+    // An axis that is slower does not turn: its position only wavers by a step or so. In degrees a second.
+    private const double Turning = 0.01;
+
+    // An encoder that has gone this much further from the motor counts has drifted, in degrees.
+    private const double Drifted = 0.1;
+
+    // The position is read a few times a second, so that a speed is taken over a longer time than that.
+    private static readonly TimeSpan SpeedOver = TimeSpan.FromSeconds(0.5);
+
+    // Too short a time for a speed, in seconds: when the position was read is not known that well.
+    private const double Glimpse = 0.3;
+
+    // What the chart is drawn from: five minutes.
+    private static readonly TimeSpan SampleEvery = TimeSpan.FromSeconds(0.5);
+    private const int MostSamples = 600;
+
     // The run must end.
     private sealed class RunEndedException(GymEnd end, GymReason? why = null) : Exception
     {
@@ -91,7 +107,16 @@ public sealed class GymService : IDisposable
         public TaskCompletionSource<bool>? Answer;
         public AxisPosition At;
         public AxisPosition Speed;
+        public readonly Queue<(long When, AxisPosition At)> Track = new();
+        // The fastest of the move that is made, and then of the last one: a noise may be marked just after it.
+        public AxisPosition Fastest, LastSpeed;
+        // Since when each axis has turned the way it does, and did in the last move.
+        public readonly (bool Positive, DateTime Since)[] Passes = new (bool, DateTime)[2];
+        public (bool Positive, DateTime Since)[] LastPasses = new (bool, DateTime)[2];
         public long SeenAt;
+        // Only the run's own task uses these.
+        public (AxisPosition Encoders, AxisPosition Counts)? FirstEncoders;
+        public AxisPosition EncodersOff;
     }
 
     private readonly Lock _gate = new();
@@ -107,6 +132,8 @@ public sealed class GymService : IDisposable
     private bool _starting, _disposed;
     private object? _cablesAnsweredFor;
     private GymState _state = new();
+    private readonly List<GymSample> _trace = [];
+    private (PointingOptions Options, GymRange Range, IReadOnlyList<bool> Axis1, IReadOnlyList<bool> Axis2)? _reach;
     private Task _finished = Task.CompletedTask;
 
     /// <summary>Creates it. Nothing is asked of the mount.</summary>
@@ -267,23 +294,85 @@ public sealed class GymService : IDisposable
         });
     }
 
-    /// <summary>Marks the place where each axis that turns now is.</summary>
-    public void MarkSpot()
+    /// <summary>
+    /// Marks the place where each axis that turns now is. Between two moves it marks those that the last one turned:
+    /// whoever hears something presses a moment later. Returns the marks: none without a run or before its first move.
+    /// </summary>
+    public IReadOnlyList<GymMark> MarkSpot()
     {
+        var marks = new List<GymMark>();
         lock (_gate)
         {
-            if (_run is not { } run) return;
+            if (_run is not { } run) return marks;
+            static bool Turns(double speed) => Math.Abs(speed) >= Turning;
+            var (speeds, passes) = Turns(run.Speed.Axis1Degrees) || Turns(run.Speed.Axis2Degrees)
+                ? (run.Speed, run.Passes) : (run.LastSpeed, run.LastPasses);
             foreach (var (axis, at, speed) in ((Axis, double, double)[])
-                     [(Axis.Axis1, run.At.Axis1Degrees, run.Speed.Axis1Degrees),
-                         (Axis.Axis2, run.At.Axis2Degrees, run.Speed.Axis2Degrees)])
+                     [(Axis.Axis1, run.At.Axis1Degrees, speeds.Axis1Degrees),
+                         (Axis.Axis2, run.At.Axis2Degrees, speeds.Axis2Degrees)])
             {
-                if (speed == 0) continue;
+                if (!Turns(speed)) continue;
                 // As wide as it turns in the second it takes to react.
-                run.Map.Mark(new GymMark(axis, at, Math.Abs(speed), speed > 0, Math.Abs(speed), _state.Loop,
-                    _time.GetUtcNow().UtcDateTime));
+                marks.Add(new GymMark(axis, at, Math.Abs(speed), speed > 0, Math.Abs(speed), _state.Loop,
+                    _time.GetUtcNow().UtcDateTime, passes[(int)axis].Since));
             }
+            marks.ForEach(run.Map.Mark);
         }
+        foreach (var mark in marks)
+        {
+            Log(MonitorType.Information, string.Create(CultureInfo.InvariantCulture,
+                $"Marked|{mark.Axis}|{mark.Degrees:0.00}|{(mark.Positive ? "+" : "-")}{mark.Speed:0.00}|{mark.Loop}"));
+        }
+        return marks;
     }
+
+    /// <summary>
+    /// The degrees of the gear map may no longer be those of the same teeth. It keeps what it has, and says so until a
+    /// new one is started.
+    /// </summary>
+    public void MapMayBeOff(GymMapDoubt why)
+    {
+        lock (_gate) _run?.Map.MayBeOff(why);
+        _files.MapMayBeOff(why);
+        Log(MonitorType.Information, $"The gear map may no longer line up|{why}");
+    }
+
+    /// <summary>The gear map as it is now, a run's while one is on. The mount is asked nothing.</summary>
+    public GymMapView ReadMap()
+    {
+        GearMap map;
+        GymRange range;
+        lock (_gate)
+            (map, range) = _run is { } run ? (run.Map.Copy(), run.Range) : (_files.Map(), _settings().Gym.Range);
+        var (axis1, axis2) = Reach(range);
+        return new(new(map.AllTimes(Axis.Axis1), axis1), new(map.AllTimes(Axis.Axis2), axis2), map.Marks, map.Doubt);
+    }
+
+    // What is in reach. It takes a moment to work out, and a page asks often, so the last answer is kept.
+    private (IReadOnlyList<bool>?, IReadOnlyList<bool>?) Reach(GymRange range)
+    {
+        if (_mount.InForce() is not { } options) return (null, null);
+        lock (_gate)
+        {
+            if (_reach is { } known && known.Options == options && known.Range == range) return (known.Axis1, known.Axis2);
+        }
+        var limits = GymLimits.From(options);
+        if (limits.Origin() is not { } origin) return (null, null);
+        var world = new GymWorld(limits, range, new GymArea(), new GearMap(), origin, _options.Speeds);
+        var (axis1, axis2) = (GearMap.InReach(Axis.Axis1, world), GearMap.InReach(Axis.Axis2, world));
+        lock (_gate) _reach = (options, range, axis1, axis2);
+        return (axis1, axis2);
+    }
+
+    /// <summary>The last minutes of the run that is on, or of the last one, oldest first.</summary>
+    public IReadOnlyList<GymSample> Trace()
+    {
+        lock (_gate) return [.. _trace];
+    }
+
+    /// <summary>The runs kept, newest first.</summary>
+    public IReadOnlyList<GymPastRun> Runs() =>
+        [.. _files.Runs().Reverse().Select(r => new GymPastRun(r.StartedUtc, r.EndedUtc, r.End, r.Tests))];
 
     /// <summary>Clears the gear map.</summary>
     /// <exception cref="InvalidOperationException">A run is on: it keeps the map, and would save it again.</exception>
@@ -401,6 +490,7 @@ public sealed class GymService : IDisposable
         lock (_gate)
         {
             _run = run;
+            _trace.Clear();
             // What was known of the cables no longer holds, whatever becomes of the check.
             if (request.Afresh && Checks(request)) _cablesAnsweredFor = null;
             _state = new GymState
@@ -524,6 +614,7 @@ public sealed class GymService : IDisposable
 
     private async Task Tests(Run run)
     {
+        run.FirstEncoders = ReadEncoders();
         var loops = Math.Max(1, run.Request.Loops);
         for (var loop = 1; loop <= loops; loop++)
         {
@@ -618,6 +709,7 @@ public sealed class GymService : IDisposable
                         if (await Ask(run, GymQuestion.HomeMark, Watch()).ConfigureAwait(false)) break;
                         // Every limit would then be in the wrong place, so the user decides whether to go on.
                         markOff = true;
+                        MapMayBeOff(GymMapDoubt.Clutch);
                         Change(s => s with { Why = new GymReason("GymMarkOff") });
                         if (!await Ask(run, GymQuestion.GoOn, Watch()).ConfigureAwait(false))
                             throw new RunEndedException(GymEnd.Stopped, new GymReason("GymMarkOff"));
@@ -649,10 +741,44 @@ public sealed class GymService : IDisposable
             figures[$"{axis}InReach"] = used.DegreesInReach;
             reached &= used.DegreesUsed * 100 >= used.DegreesInReach * choice.TargetPercent;
         }
-        return Result(choice, loop, markOff ? GymOutcome.Warn
+        var drift = Encoders(run, figures);
+        var failed = choice.Test == GymTest.FillGaps && !reached;
+        return Result(choice, loop, markOff || (drift is not null && !failed) ? GymOutcome.Warn
             : asked ? GymOutcome.Confirmed
             : choice.Test != GymTest.FillGaps ? GymOutcome.Completed
-            : reached ? GymOutcome.Pass : GymOutcome.Fail, markOff ? new GymReason("GymMarkOff") : null, figures);
+            : reached ? GymOutcome.Pass : GymOutcome.Fail, markOff ? new GymReason("GymMarkOff") : drift, figures);
+    }
+
+    private (AxisPosition Encoders, AxisPosition Counts)? ReadEncoders()
+    {
+        try
+        {
+            return _mount.ReadEncoders();
+        }
+        catch (Exception e)
+        {
+            // They are a help, and not worth a run. A mount that is gone is seen at the next look.
+            Log(MonitorType.Warning, $"The encoders could not be read: {e.Message}");
+            return null;
+        }
+    }
+
+    // How far the encoders have gone from the motor counts since the run began. Returns what to say if that has grown.
+    private GymReason? Encoders(Run run, Dictionary<string, double> figures)
+    {
+        if (run.FirstEncoders is not { } first || ReadEncoders() is not { } now) return null;
+        GymReason? grown = null;
+        foreach (var axis in (Axis[])[Axis.Axis1, Axis.Axis2])
+        {
+            double Of(AxisPosition p) => axis == Axis.Axis1 ? p.Axis1Degrees : p.Axis2Degrees;
+            // An encoder may start again after a whole turn.
+            var off = Math.IEEERemainder(Of(now.Encoders) - Of(first.Encoders) - (Of(now.Counts) - Of(first.Counts)), 360);
+            figures[$"{axis}EncoderOff"] = Math.Round(off, 3);
+            if (Math.Abs(off) <= Math.Abs(Of(run.EncodersOff)) + Drifted) continue;
+            grown ??= new GymReason("GymEncoderOff" + axis, Math.Round(Math.Abs(off), 2));
+            run.EncodersOff = axis == Axis.Axis1 ? run.EncodersOff with { Axis1Degrees = off } : run.EncodersOff with { Axis2Degrees = off };
+        }
+        return grown;
     }
 
     // Back the way it came until what is known to be clear leads to the origin, and then there.
@@ -689,6 +815,7 @@ public sealed class GymService : IDisposable
         Change(s => s with { Phase = GymPhase.Moving, Question = GymQuestion.None, Why = null });
         Log(MonitorType.Data, $"Move|{move.Way}|{info.At}|{move.To}");
         var sent = _time.GetTimestamp();
+        Begins(run, move.To);
         Task moving;
         try
         {
@@ -727,10 +854,43 @@ public sealed class GymService : IDisposable
         {
             run.Map.Turned(Axis.Axis1, run.Stand.Axis1Degrees, move.To.Axis1Degrees);
             run.Map.Turned(Axis.Axis2, run.Stand.Axis2Degrees, move.To.Axis2Degrees);
-            run.Speed = default;
+            Ended(run, info.At, move.To, Since(sent).TotalSeconds);
         }
         run.Stand = move.To;
         return null;
+    }
+
+    // The speed of the move that has ended is kept for a mark that comes late. One that led nowhere changes nothing.
+    private static void Ended(Run run, AxisPosition at, AxisPosition to, double seconds)
+    {
+        var (axis1, axis2) = (to.Axis1Degrees - run.Stand.Axis1Degrees, to.Axis2Degrees - run.Stand.Axis2Degrees);
+        // At least as fast as the whole way in the whole time: a short move may be over before it was seen.
+        double Of(double way, double fastest) => Math.Abs(way) <= Arrived || seconds <= 0 ? 0 : Faster(way / seconds, fastest);
+        if (Math.Abs(axis1) > Arrived || Math.Abs(axis2) > Arrived)
+        {
+            (run.LastSpeed, run.LastPasses) =
+                (new(Of(axis1, run.Fastest.Axis1Degrees), Of(axis2, run.Fastest.Axis2Degrees)), [.. run.Passes]);
+        }
+        run.At = at;
+        run.Speed = default;
+        run.Track.Clear();
+    }
+
+    // An axis that turns the other way from now on begins a new pass.
+    private void Begins(Run run, AxisPosition to)
+    {
+        lock (_gate)
+        {
+            run.Track.Clear();
+            (run.Speed, run.Fastest) = (default, default);
+            foreach (var (axis, way) in ((Axis, double)[])
+                     [(Axis.Axis1, to.Axis1Degrees - run.Stand.Axis1Degrees), (Axis.Axis2, to.Axis2Degrees - run.Stand.Axis2Degrees)])
+            {
+                ref var pass = ref run.Passes[(int)axis];
+                if (Math.Abs(way) > Arrived && (pass.Since == default || pass.Positive != way > 0))
+                    pass = (way > 0, _time.GetUtcNow().UtcDateTime);
+            }
+        }
     }
 
     // All that has to be so before a move. Waits for what will come right, and ends the run for what will not.
@@ -906,16 +1066,30 @@ public sealed class GymService : IDisposable
         lock (_gate)
         {
             if (run.Visible && Since(run.Heard) > _options.PageSilence) throw new RunEndedException(GymEnd.PageLost);
-            var seconds = _time.GetElapsedTime(run.SeenAt, now).TotalSeconds;
-            if (seconds > 0)
+            if (now != run.SeenAt || run.Track.Count == 0)
             {
-                run.Speed = new((info!.At.Axis1Degrees - run.At.Axis1Degrees) / seconds,
-                    (info.At.Axis2Degrees - run.At.Axis2Degrees) / seconds);
-                (run.At, run.SeenAt) = (info.At, now);
+                (run.At, run.SeenAt) = (info!.At, now);
+                run.Track.Enqueue((now, info.At));
+                while (run.Track.Count > 2 && _time.GetElapsedTime(run.Track.ElementAt(1).When, now) >= SpeedOver) run.Track.Dequeue();
+                var (when, from) = run.Track.Peek();
+                var seconds = _time.GetElapsedTime(when, now).TotalSeconds;
+                run.Speed = seconds < Glimpse ? default : new((info.At.Axis1Degrees - from.Axis1Degrees) / seconds,
+                    (info.At.Axis2Degrees - from.Axis2Degrees) / seconds);
+                run.Fastest = new(Faster(run.Fastest.Axis1Degrees, run.Speed.Axis1Degrees),
+                    Faster(run.Fastest.Axis2Degrees, run.Speed.Axis2Degrees));
+            }
+            var at = (_time.GetUtcNow().UtcDateTime - run.Started).TotalSeconds;
+            if (_trace.Count == 0 || at - _trace[^1].Seconds >= SampleEvery.TotalSeconds)
+            {
+                if (_trace.Count >= MostSamples) _trace.RemoveRange(0, _trace.Count - MostSamples + 1);
+                _trace.Add(new(at, run.At.Axis1Degrees, run.At.Axis2Degrees, Math.Abs(run.Speed.Axis1Degrees),
+                    Math.Abs(run.Speed.Axis2Degrees)));
             }
         }
         return info!;
     }
+
+    private static double Faster(double a, double b) => Math.Abs(b) > Math.Abs(a) ? b : a;
 
     // ---- Small things ------------------------------------------------------------------------------------
 

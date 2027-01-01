@@ -3461,6 +3461,57 @@ Fermare le montature e uscire?</value></data>
   <data name="GymSettingChanged" xml:space="preserve"><value>È stata modificata un’impostazione importante per la sicurezza: {0}</value></data>
   <data name="GymSettingUsedChanged" xml:space="preserve"><value>È stata modificata un’impostazione usata da questo test: {0}</value></data>
   <data name="GymMarkOff" xml:space="preserve"><value>I segni alla posizione iniziale non sono allineati. Una frizione può essere slittata, o i motori possono aver perso passi. I limiti potrebbero allora essere nel punto sbagliato.</value></data>
+  <data name="GymMapTitle" xml:space="preserve"><value>Ingranaggi principali</value></data>
+  <data name="GymMapNote" xml:space="preserve"><value>L’ingranaggio principale è quello grande di ogni asse. L’anello mostra i suoi 360 gradi.</value></data>
+  <data name="GymMapOff" xml:space="preserve"><value>Questa mappa potrebbe non corrispondere più agli ingranaggi.</value></data>
+  <data name="GymDoubtNotParked" xml:space="preserve"><value>La montatura è stata collegata senza essere parcheggiata.</value></data>
+  <data name="GymDoubtAutoHome" xml:space="preserve"><value>Un auto home ha impostato la posizione.</value></data>
+  <data name="GymDoubtJumped" xml:space="preserve"><value>La posizione è saltata.</value></data>
+  <data name="GymDoubtSynced" xml:space="preserve"><value>Un sync o ReSync ha spostato la posizione di oltre 1°.</value></data>
+  <data name="GymDoubtClutch" xml:space="preserve"><value>Una frizione è stata allentata o è slittata.</value></data>
+  <data name="GymMapUsed" xml:space="preserve"><value>{0}° usati su {1}° raggiungibili ({2}%)</value></data>
+  <data name="GymMapWhole" xml:space="preserve"><value>{0}% dell’intero ingranaggio</value></data>
+  <data name="GymMapNoMount" xml:space="preserve"><value>Collega la montatura per vedere cosa è raggiungibile.</value></data>
+  <data name="GymPartUsed" xml:space="preserve"><value>da {0}° a {1}°: usato {2} volte</value></data>
+  <data name="GymPartUnused" xml:space="preserve"><value>da {0}° a {1}°: raggiungibile, non ancora usato</value></data>
+  <data name="GymPartOut" xml:space="preserve"><value>da {0}° a {1}°: non raggiungibile</value></data>
+  <data name="GymPartNow" xml:space="preserve"><value>L’asse è a {0}°</value></data>
+  <data name="GymKeyUsed" xml:space="preserve"><value>usato: una volta, da 2 a 4 volte, 5 o più</value></data>
+  <data name="GymKeyUnused" xml:space="preserve"><value>raggiungibile, non ancora usato</value></data>
+  <data name="GymKeyOut" xml:space="preserve"><value>non raggiungibile</value></data>
+  <data name="GymKeyNow" xml:space="preserve"><value>dove si trova l’asse</value></data>
+  <data name="GymKeySpot" xml:space="preserve"><value>il tuo segno</value></data>
+  <data name="GymKeyRepeated" xml:space="preserve"><value>segnato di nuovo nello stesso punto</value></data>
+  <data name="GymSpot" xml:space="preserve"><value>Segnato a {0}°</value></data>
+  <data name="GymSpotRepeated" xml:space="preserve"><value>{0}°, segnato {1} volte: sempre lo stesso punto: guarda qui l’ingranaggio</value></data>
+  <data name="GymMapClear" xml:space="preserve"><value>Iniziare una nuova mappa? L’uso e i tuoi segni andranno persi per sempre.</value></data>
+  <data name="GymNewMap" xml:space="preserve"><value>Nuova mappa</value></data>
+  <data name="GymClutch" xml:space="preserve"><value>Frizione allentata</value></data>
+  <data name="HintGymNewMap" xml:space="preserve"><value>Cancella la mappa degli ingranaggi e i suoi segni</value></data>
+  <data name="HintGymKeepMap" xml:space="preserve"><value>Mantiene la mappa com’è</value></data>
+  <data name="HintGymClutch" xml:space="preserve"><value>Segnala sulla mappa che potrebbe non corrispondere più agli ingranaggi</value></data>
+  <data name="GymMarked" xml:space="preserve"><value>Segnato: {0}</value></data>
+  <data name="GymNothingToMark" xml:space="preserve"><value>Nulla si è ancora mosso: non c’è niente da segnare.</value></data>
+  <data name="GymChartTitle" xml:space="preserve"><value>Gli assi in questa sessione</value></data>
+  <data name="GymChartAngle" xml:space="preserve"><value>Angolo dal bordo sinistro del grafico (°)</value></data>
+  <data name="GymChartSpeed" xml:space="preserve"><value>Velocità (°/s)</value></data>
+  <data name="GymRun" xml:space="preserve"><value>Sessione</value></data>
+  <data name="GymSave" xml:space="preserve"><value>Salva come CSV</value></data>
+  <data name="HintGymSave" xml:space="preserve"><value>Salva i risultati di questa sessione in un file per foglio di calcolo</value></data>
+  <data name="GymNoTests" xml:space="preserve"><value>Questa sessione è finita prima di qualsiasi prova.</value></data>
+  <data name="GymPassMark" xml:space="preserve"><value>Soglia: {0}% di ciò che è raggiungibile.</value></data>
+  <data name="GymAxisUsed" xml:space="preserve"><value>{0}: finora usati {1}° su {2}° raggiungibili</value></data>
+  <data name="GymTook" xml:space="preserve"><value>Durata</value></data>
+  <data name="GymEncoderLine" xml:space="preserve"><value>{0}: scarto tra encoder e conteggio motore</value></data>
+  <data name="GymLeast" xml:space="preserve"><value>Minimo</value></data>
+  <data name="GymAverage" xml:space="preserve"><value>Media</value></data>
+  <data name="GymMost" xml:space="preserve"><value>Massimo</value></data>
+  <data name="GymTrend" xml:space="preserve"><value>Nei cicli</value></data>
+  <data name="GymGrows" xml:space="preserve"><value>cresce</value></data>
+  <data name="GymSteady" xml:space="preserve"><value>stabile</value></data>
+  <data name="GymCounts" xml:space="preserve"><value>Queste cifre provengono dal conteggio dei motori della montatura.</value></data>
+  <data name="GymEncoderOffAxis1" xml:space="preserve"><value>L’encoder del primo asse e il conteggio del motore si sono scostati di {0}°. Una frizione forse slitta, o il motore perde passi.</value></data>
+  <data name="GymEncoderOffAxis2" xml:space="preserve"><value>L’encoder del secondo asse e il conteggio del motore si sono scostati di {0}°. Una frizione forse slitta, o il motore perde passi.</value></data>
   <data name="TabGym" xml:space="preserve"><value>Gym</value></data>
   <data name="TipShowGymTab" xml:space="preserve"><value>Mostra la scheda Gym, che di giorno fa lavorare ingranaggi e motori della montatura mentre le stai accanto. Spenta all’inizio; spegnendola, una sessione in corso si ferma.</value></data>
   <data name="GymChoose" xml:space="preserve"><value>1. Scegli un allenamento</value></data>

@@ -41,6 +41,10 @@ public sealed class GymTabPageTests
         public GymState State { get; set; } = new() { CablesAnswered = true, CablesCheckedUtc = DateTime.UtcNow };
         public IReadOnlyList<GymReason> WhyNot { get; set; } = [];
         public ConcurrentQueue<string> Asked { get; } = new();
+        public GymMapView Map { get; set; } = GymMapView.Empty;
+        public IReadOnlyList<GymSample> Trace { get; set; } = [];
+        public IReadOnlyList<GymPastRun> Runs { get; set; } = [];
+        public IReadOnlyList<GymMark> Marks { get; set; } = [];
 
         protected override object? Invoke(MethodInfo? method, object?[]? with)
         {
@@ -55,6 +59,13 @@ public sealed class GymTabPageTests
                     Asked.Enqueue("start");
                     State = State with { Phase = GymPhase.Moving, Page = ((GymRequest)with![0]!).Page };
                     return Array.Empty<GymReason>();
+                case nameof(IMountPanel.ReadGymMap): return Map;
+                case nameof(IMountPanel.ReadGymTrace): return Trace;
+                case nameof(IMountPanel.ReadGymRuns): return Runs;
+                case nameof(IMountPanel.MarkGymSpot): return Marks;
+                case nameof(IMountPanel.StartNewGymMap):
+                case nameof(IMountPanel.GymClutchReleased):
+                case nameof(IMountPanel.NoteView):
                 case nameof(IMountPanel.StopGym):
                 case nameof(IMountPanel.GymLeft):
                 case nameof(IMountPanel.AnswerGym):
@@ -342,8 +353,122 @@ public sealed class GymTabPageTests
             .. Enum.GetValues<GymOutcome>().Select(o => "GymOutcome" + o),
             .. Enum.GetValues<GymQuestion>().Where(q => q != GymQuestion.None).Select(q => "GymQuestion" + q),
             .. Enum.GetValues<GymSide>().Select(s => "GymSide" + s),
+            .. Enum.GetValues<GymMapDoubt>().Where(d => d != GymMapDoubt.None).Select(d => "GymDoubt" + d),
+            "GymEncoderOffAxis1", "GymEncoderOffAxis2",
             "GymPhaseResting", "GymPhasePaused", "GymPhaseEnding"
         ];
         keys.Where(k => texts.GetString(k, CultureInfo.InvariantCulture) is null).ShouldBeEmpty();
+    }
+
+    // ---- The gear map and the results ----------------------------------------------------------------------
+
+    private static readonly DateTime Began = new(2027, 1, 1, 20, 0, 0, DateTimeKind.Utc);
+
+    private static GymMark Heard(int pass) =>
+        new(Axis.Axis1, 91, 2, true, 2, 1, Began.AddMinutes(pass), Began.AddMinutes(pass));
+
+    private static GymMapView Used(GymMapDoubt doubt = GymMapDoubt.None, params GymMark[] marks)
+    {
+        var times = new int[360];
+        Array.Fill(times, 2, 85, 5);
+        bool[] reach = [.. Enumerable.Range(0, 360).Select(d => d is >= 80 and < 100)];
+        return new(new(times, reach), new(new int[360], reach), marks, doubt);
+    }
+
+    private static async Task<string> Once(TestRenderer pages, string what)
+    {
+        var given = System.Diagnostics.Stopwatch.StartNew();
+        while (true)
+        {
+            var html = await Html(pages);
+            if (html.Contains(what, StringComparison.Ordinal)) return html;
+            if (given.Elapsed > TimeSpan.FromSeconds(30)) throw new TimeoutException($"Waited for {what}");
+            await Task.Delay(20);
+        }
+    }
+
+    // Under a red light every colour is the same red.
+    [Fact]
+    public async Task The_ring_tells_its_parts_apart_without_colour()
+    {
+        Panel.Map = Used(GymMapDoubt.None, Heard(1), Heard(2));
+        await using var pages = Pages();
+        await Show(pages);
+
+        // Not for a mark: the signs of the key are there before the map is.
+        var html = await Once(pages, "used 2 times");
+
+        // Each has a shape or a stroke of its own in the style sheet, and its words on the ring.
+        html.ShouldContain("85° to 90°: used 2 times");
+        html.ShouldContain("80° to 85°: in reach, not used yet");
+        html.ShouldContain("100° to 360°: not in reach");
+        html.ShouldContain("5° of 20° in reach used (25%)");
+        html.ShouldContain("1% of the whole gear");
+        html.ShouldContain("the same place each time: look at the gear here");
+        var css = await File.ReadAllTextAsync(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "wwwroot", "app.css"));
+        string Rule(string name) => css.Split(name + " {", 2)[1].Split('}', 2)[0];
+        Rule(".gym-part-used").ShouldNotContain("fill: none");
+        Rule(".gym-part-unused").ShouldContain("fill: none");
+        Rule(".gym-part-unused").ShouldNotContain("dasharray");
+        Rule(".gym-part-out").ShouldContain("dasharray");
+        Rule(".gym-line2").ShouldContain("dasharray");
+        pages.Failures.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task A_map_in_doubt_says_why_and_is_cleared_only_after_a_yes()
+    {
+        Panel.Map = Used(GymMapDoubt.Synced);
+        await using var pages = Pages();
+        await Show(pages);
+        (await Once(pages, "gym-doubt")).ShouldContain("moved the position by more than 1°");
+
+        await pages.Press(Button("gym-new-map"));
+        Panel.Asked.ShouldNotContain("StartNewGymMap");
+        await pages.Press(Button("gym-clear-no"));
+        Panel.Asked.ShouldNotContain("StartNewGymMap");
+        await pages.Press(Button("gym-new-map"));
+        await pages.Press(Button("gym-clear-yes"));
+
+        Panel.Asked.ShouldContain("StartNewGymMap");
+        pages.Failures.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Each_press_of_mark_this_spot_is_answered()
+    {
+        Panel.State = Panel.State with { Phase = GymPhase.Moving, Page = Guid.NewGuid() };
+        await using var pages = Pages();
+        await Show(pages);
+
+        await pages.Press(Button("gym-mark"));
+        (await Html(pages)).ShouldContain("Nothing has moved yet");
+        Panel.Marks = [Heard(1)];
+        await pages.Press(Button("gym-mark"));
+
+        (await Html(pages)).ShouldContain("Marked: Right ascension 90°");
+        pages.Failures.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task The_results_of_any_kept_run_can_be_seen_and_saved()
+    {
+        GymPastRun Run(int minute, double seconds) => new(Began.AddMinutes(minute), Began.AddMinutes(minute + 1), GymEnd.Finished,
+            [new(new GymChoice(GymTest.Axis1Sweep), 1, GymOutcome.Completed, null, new Dictionary<string, double> { ["Seconds"] = seconds })]);
+        Panel.Runs = [Run(10, 75), Run(0, 61)];
+        await using var pages = Pages();
+        await Show(pages);
+        (await Once(pages, "gym-past")).ShouldContain("1:15");
+        (await Html(pages)).ShouldContain("These figures come from the mount's own motor counts.");
+
+        await pages.Press(e => e.Single(x => x["name"] == "gym-run"), "onchange",
+            new ChangeEventArgs { Value = Began.Ticks.ToString(CultureInfo.InvariantCulture) });
+
+        (await Html(pages)).ShouldContain("1:01");
+        var link = (await pages.Read()).Elements.Single(e => e.Name == "a" && e.Is("export"));
+        var saved = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(link["href"]!.Split("base64,")[1]));
+        saved.ShouldContain("Axis1Sweep,Gentle,Completed,,,61,");
+        link["download"]!.ShouldStartWith("GS.Mounts-Gym-Mount1-2027");
+        pages.Failures.ShouldBeEmpty();
     }
 }

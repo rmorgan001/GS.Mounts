@@ -185,6 +185,18 @@ public sealed class GymServiceTests : IDisposable
 
         public ManualResetEventSlim LetStop { get; } = new(true);
         public void StopGently() => Stop("brake");
+        /// <summary>What the encoders read for where the mount stands; null without them.</summary>
+        public Func<AxisPosition, AxisPosition>? Encoders { get; set; }
+        public (AxisPosition Encoders, AxisPosition Counts)? ReadEncoders()
+        {
+            if (Encoders is not { } read) return null;
+            lock (_gate)
+            {
+                // Asked only of a mount that stands still.
+                (time.GetUtcNow() >= _ends).ShouldBeTrue();
+                return (read(At), At);
+            }
+        }
         public void SetTracking(bool on) => Told.Enqueue(on ? "tracking on" : "tracking off");
     }
 
@@ -1069,5 +1081,191 @@ public sealed class GymServiceTests : IDisposable
         // 5 degrees out in 2.8 seconds. The clock may go on while the run reads it, so not every one is right.
         marks.ShouldContain(m => m.Positive && m.Degrees > 90 && Math.Abs(m.Speed - 5 / 2.8) < 0.05);
         marks.ShouldContain(m => !m.Positive);
+    }
+
+    // Whoever hears something presses a moment later, and the axis may stand still by then.
+    [Fact]
+    public void A_mark_made_between_two_moves_counts_for_the_move_just_made()
+    {
+        Checked();
+        Started(Want(GymTest.Axis1Sweep, GymTest.HomeMark));
+        Asked(GymQuestion.HomeMark);
+
+        var marks = _gym.MarkSpot();
+
+        var mark = marks.ShouldHaveSingleItem();
+        mark.Axis.ShouldBe(Axis.Axis1);
+        mark.Degrees.ShouldBe(90, 0.1);
+        mark.Width.ShouldBeGreaterThan(0);
+        _gym.Stop();
+        Ends(GymEnd.Stopped);
+        _files.Map().Marks.ShouldBe(marks);
+    }
+
+    [Fact]
+    public void Before_the_first_move_there_is_nothing_to_mark()
+    {
+        Checked();
+        _gym.MarkSpot().ShouldBeEmpty();
+        Started(Want(GymTest.HomeMark));
+        Asked(GymQuestion.HomeMark);
+
+        _gym.MarkSpot().ShouldBeEmpty();
+
+        _gym.Answer(true);
+        Ends(GymEnd.Finished);
+    }
+
+    [Fact]
+    public void Marks_on_the_way_out_and_on_the_way_back_are_of_different_passes()
+    {
+        Checked();
+        Started(Want(GymTest.Axis1Sweep));
+        Until(() =>
+        {
+            _gym.MarkSpot();
+            return _gym.Finished.IsCompleted;
+        }, "the end");
+
+        var marks = _files.Map().Marks;
+        foreach (var pass in marks.GroupBy(m => m.Pass)) pass.Select(m => m.Positive).Distinct().Count().ShouldBe(1);
+        // From the middle to one end, to the other end, and back to the middle.
+        marks.Select(m => m.Pass).Distinct().Count().ShouldBe(3);
+    }
+
+    // ---- The gear map ------------------------------------------------------------------------------------
+
+    [Fact]
+    public void A_finished_run_has_used_the_degrees_of_its_plan()
+    {
+        Checked();
+        var request = Want(GymTest.Axis1Sweep, GymTest.Axis2Sweep);
+        var planned = new GearMap();
+        var at = Home;
+        foreach (var move in _gym.Preview(request).SelectMany(p => p.Moves))
+        {
+            planned.Turned(Axis.Axis1, at.Axis1Degrees, move.To.Axis1Degrees);
+            planned.Turned(Axis.Axis2, at.Axis2Degrees, move.To.Axis2Degrees);
+            at = move.To;
+        }
+
+        Started(request);
+        Ends(GymEnd.Finished);
+
+        var map = _gym.ReadMap();
+        map.Axis1.Times.ShouldBe(planned.AllTimes(Axis.Axis1));
+        map.Axis2.Times.ShouldBe(planned.AllTimes(Axis.Axis2));
+        map.Axis1.Times.Count(t => t > 0).ShouldBe(10);
+        map.Axis1.InReach.ShouldNotBeNull().Count(r => r).ShouldBe(10);
+        map.Doubt.ShouldBe(GymMapDoubt.None);
+        _gym.Runs().ShouldHaveSingleItem().Tests[1].Figures["Axis1Used"].ShouldBe(10);
+    }
+
+    [Fact]
+    public void What_is_in_reach_follows_the_range_and_is_unknown_without_a_mount()
+    {
+        _gym.ReadMap().Axis1.InReach.ShouldNotBeNull().Count(r => r).ShouldBe(10);
+        Range(8);
+        _gym.ReadMap().Axis1.InReach.ShouldNotBeNull().Count(r => r).ShouldBe(16);
+        _mount.Options = null;
+        _gym.ReadMap().Axis1.InReach.ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_doubt_that_comes_during_a_run_is_on_the_map_it_saves_until_a_new_one_is_started()
+    {
+        Checked();
+        Started(Want(GymTest.Axis1Sweep));
+        Moved(2);
+
+        _gym.MapMayBeOff(GymMapDoubt.Jumped);
+        Ends(GymEnd.Finished);
+
+        _gym.ReadMap().Doubt.ShouldBe(GymMapDoubt.Jumped);
+        _gym.ReadMap().Axis1.Times.Sum().ShouldBeGreaterThan(0);
+        _gym.NewMap();
+        _gym.ReadMap().Doubt.ShouldBe(GymMapDoubt.None);
+        _gym.ReadMap().Axis1.Times.Sum().ShouldBe(0);
+    }
+
+    [Fact]
+    public void A_home_mark_that_is_off_puts_the_map_in_doubt()
+    {
+        Checked();
+        Started(Want(GymTest.Axis1Sweep, GymTest.HomeMark));
+        Asked(GymQuestion.HomeMark);
+        _gym.Answer(false);
+        Asked(GymQuestion.GoOn);
+        _gym.Answer(true);
+        Ends(GymEnd.Finished);
+
+        _gym.ReadMap().Doubt.ShouldBe(GymMapDoubt.Clutch);
+    }
+
+    [Fact]
+    public void The_chart_follows_the_axes_and_stays_after_the_run()
+    {
+        Checked();
+        Started(Want(GymTest.Axis1Sweep));
+        Ends(GymEnd.Finished);
+
+        var trace = _gym.Trace();
+
+        trace.Select(s => s.Seconds).ShouldBeInOrder();
+        trace.Max(s => s.Axis1Degrees).ShouldBeGreaterThan(93);
+        trace.Min(s => s.Axis1Degrees).ShouldBeLessThan(87);
+        trace.ShouldAllBe(s => s.Axis2Degrees == 90 && s.Axis2Speed == 0);
+        trace.Max(s => s.Axis1Speed).ShouldBeGreaterThan(0);
+        // Another run begins another chart.
+        Started(Want(GymTest.HomeMark));
+        Asked(GymQuestion.HomeMark);
+        _gym.Trace().ShouldAllBe(s => s.Axis1Degrees == 90);
+    }
+
+    // ---- Encoders ----------------------------------------------------------------------------------------
+
+    [Fact]
+    public void An_encoder_that_drifts_from_the_motor_counts_is_a_warning()
+    {
+        Checked();
+        // Each time it is read axis 2 has slipped a little more.
+        var slipped = 0.0;
+        _mount.Encoders = at => new(at.Axis1Degrees + 7, at.Axis2Degrees + 359.9 + (slipped += 0.06));
+
+        Started(Want(GymTest.Axis1Sweep) with { Loops = 4 });
+        Ends(GymEnd.Finished);
+
+        var results = _gym.Read().Results;
+        // 0.06, 0.12, 0.18 and 0.24: a word at the second, which is more than a tenth, and the next a tenth after that.
+        results.Select(r => r.Outcome).ShouldBe([GymOutcome.Completed, GymOutcome.Warn, GymOutcome.Completed, GymOutcome.Warn]);
+        results[1].Why.ShouldNotBeNull().Key.ShouldBe("GymEncoderOffAxis2");
+        results[3].Figures["Axis2EncoderOff"].ShouldBe(0.24, 0.001);
+        results[3].Figures["Axis1EncoderOff"].ShouldBe(0, 0.001);
+    }
+
+    [Fact]
+    public void Encoders_that_agree_are_shown_and_a_mount_without_them_has_no_such_figure()
+    {
+        Checked();
+        _mount.Encoders = at => new(at.Axis1Degrees, at.Axis2Degrees);
+        Started(Want(GymTest.Axis1Sweep));
+        Ends(GymEnd.Finished);
+        _gym.Read().Results[0].Outcome.ShouldBe(GymOutcome.Completed);
+        _gym.Read().Results[0].Figures.ShouldContainKey("Axis1EncoderOff");
+
+        _mount.Encoders = null;
+        Started(Want(GymTest.Axis1Sweep));
+        Ends(GymEnd.Finished);
+        _gym.Read().Results[0].Figures.ShouldNotContainKey("Axis1EncoderOff");
+    }
+
+    [Fact]
+    public void Encoders_that_cannot_be_read_do_not_end_the_run()
+    {
+        Checked();
+        _mount.Encoders = _ => throw new TimeoutException("No answer");
+        Started(Want(GymTest.Axis1Sweep));
+        Ends(GymEnd.Finished);
+        _gym.Read().Results[0].Outcome.ShouldBe(GymOutcome.Completed);
     }
 }

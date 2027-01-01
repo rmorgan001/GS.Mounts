@@ -46,7 +46,8 @@ Start with the mount unloaded, the clutches locked and a hand on the power switc
 ## 5. Options (only on mounts that report the capability)
 
 19. pPEC on and off from the API; training start and stop.
-20. Encoders on; encoder count changes as the axis turns.
+20. Encoders on; encoder count changes as the axis turns, and by as much as the step count does (Gym takes the two to be
+    of one scale).
 21. Full current at low speed on and off; polar LED brightness.
 22. Snap ports: port 1 and 2 on and off with a multimeter or camera.
 22a. ST-4 guide rate (setup, advanced): leave it at the default "Mount's own" and connect (the log shows no `:P`). Choose 0.25, reconnect

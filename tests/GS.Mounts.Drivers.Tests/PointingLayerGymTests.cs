@@ -193,7 +193,9 @@ public sealed class PointingLayerGymTests
         ["SyncToTarget"] = h => h.Layer.SyncToTarget(),
         ["SyncToAltAz"] = h => h.Layer.SyncToAltAz(new HorizontalCoordinates(180, 60)),
         ["SetUpMeridianTest"] = h => h.Layer.SetUpMeridianTest(parkWest: true, 20, null),
-        ["Tracking on"] = h => h.Layer.Tracking = true
+        ["Tracking on"] = h => h.Layer.Tracking = true,
+        ["RightAscensionRate"] = h => h.Layer.RightAscensionRate = 0.1,
+        ["DeclinationRate"] = h => h.Layer.DeclinationRate = 1
     };
 
     public static TheoryData<string> Movers => [.. Commands.Keys];

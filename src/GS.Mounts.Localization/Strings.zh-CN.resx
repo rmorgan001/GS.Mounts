@@ -3461,6 +3461,57 @@
   <data name="GymSettingChanged" xml:space="preserve"><value>更改了一项影响安全的设置：{0}</value></data>
   <data name="GymSettingUsedChanged" xml:space="preserve"><value>更改了此测试使用的一项设置：{0}</value></data>
   <data name="GymMarkOff" xml:space="preserve"><value>原点处的标记未对齐。离合器可能打滑，或电机丢步。此时限制的位置可能不正确。</value></data>
+  <data name="GymMapTitle" xml:space="preserve"><value>主齿轮</value></data>
+  <data name="GymMapNote" xml:space="preserve"><value>主齿轮是每个轴上的大齿轮。圆环显示其 360 度。</value></data>
+  <data name="GymMapOff" xml:space="preserve"><value>此图可能已不再与齿轮对应。</value></data>
+  <data name="GymDoubtNotParked" xml:space="preserve"><value>赤道仪连接时未处于停放状态。</value></data>
+  <data name="GymDoubtAutoHome" xml:space="preserve"><value>自动归位设置了位置。</value></data>
+  <data name="GymDoubtJumped" xml:space="preserve"><value>位置发生了跳变。</value></data>
+  <data name="GymDoubtSynced" xml:space="preserve"><value>同步或重新同步使位置移动超过 1°。</value></data>
+  <data name="GymDoubtClutch" xml:space="preserve"><value>离合器被松开或打滑。</value></data>
+  <data name="GymMapUsed" xml:space="preserve"><value>可达 {1}° 中已用 {0}°（{2}%）</value></data>
+  <data name="GymMapWhole" xml:space="preserve"><value>占整个齿轮的 {0}%</value></data>
+  <data name="GymMapNoMount" xml:space="preserve"><value>连接赤道仪以查看可达范围。</value></data>
+  <data name="GymPartUsed" xml:space="preserve"><value>{0}° 至 {1}°：已用 {2} 次</value></data>
+  <data name="GymPartUnused" xml:space="preserve"><value>{0}° 至 {1}°：可达，尚未使用</value></data>
+  <data name="GymPartOut" xml:space="preserve"><value>{0}° 至 {1}°：不可达</value></data>
+  <data name="GymPartNow" xml:space="preserve"><value>轴位于 {0}°</value></data>
+  <data name="GymKeyUsed" xml:space="preserve"><value>已用：1 次、2 至 4 次、5 次以上</value></data>
+  <data name="GymKeyUnused" xml:space="preserve"><value>可达，尚未使用</value></data>
+  <data name="GymKeyOut" xml:space="preserve"><value>不可达</value></data>
+  <data name="GymKeyNow" xml:space="preserve"><value>轴的当前位置</value></data>
+  <data name="GymKeySpot" xml:space="preserve"><value>您的标记</value></data>
+  <data name="GymKeyRepeated" xml:space="preserve"><value>同一位置再次标记</value></data>
+  <data name="GymSpot" xml:space="preserve"><value>标记于 {0}°</value></data>
+  <data name="GymSpotRepeated" xml:space="preserve"><value>{0}°，已标记 {1} 次：每次都在同一位置：请检查此处的齿轮</value></data>
+  <data name="GymMapClear" xml:space="preserve"><value>开始新图？使用记录和您的标记将永久删除。</value></data>
+  <data name="GymNewMap" xml:space="preserve"><value>开始新图</value></data>
+  <data name="GymClutch" xml:space="preserve"><value>离合器曾松开</value></data>
+  <data name="HintGymNewMap" xml:space="preserve"><value>清除齿轮图及其标记</value></data>
+  <data name="HintGymKeepMap" xml:space="preserve"><value>保留现有图</value></data>
+  <data name="HintGymClutch" xml:space="preserve"><value>在图上注明它可能已不再与齿轮对应</value></data>
+  <data name="GymMarked" xml:space="preserve"><value>已标记：{0}</value></data>
+  <data name="GymNothingToMark" xml:space="preserve"><value>尚未有任何移动，因此没有可标记的内容。</value></data>
+  <data name="GymChartTitle" xml:space="preserve"><value>本次运行中的各轴</value></data>
+  <data name="GymChartAngle" xml:space="preserve"><value>相对图表左端的角度 (°)</value></data>
+  <data name="GymChartSpeed" xml:space="preserve"><value>速度 (°/s)</value></data>
+  <data name="GymRun" xml:space="preserve"><value>运行</value></data>
+  <data name="GymSave" xml:space="preserve"><value>另存为 CSV</value></data>
+  <data name="HintGymSave" xml:space="preserve"><value>将本次运行的结果保存为电子表格文件</value></data>
+  <data name="GymNoTests" xml:space="preserve"><value>此次运行在完成任何测试之前就结束了。</value></data>
+  <data name="GymPassMark" xml:space="preserve"><value>合格标准：可达范围的 {0}%。</value></data>
+  <data name="GymAxisUsed" xml:space="preserve"><value>{0}：可达 {2}° 中至今已用 {1}°</value></data>
+  <data name="GymTook" xml:space="preserve"><value>用时</value></data>
+  <data name="GymEncoderLine" xml:space="preserve"><value>{0}：编码器与电机计数之差</value></data>
+  <data name="GymLeast" xml:space="preserve"><value>最小</value></data>
+  <data name="GymAverage" xml:space="preserve"><value>平均</value></data>
+  <data name="GymMost" xml:space="preserve"><value>最大</value></data>
+  <data name="GymTrend" xml:space="preserve"><value>随循环变化</value></data>
+  <data name="GymGrows" xml:space="preserve"><value>增大</value></data>
+  <data name="GymSteady" xml:space="preserve"><value>稳定</value></data>
+  <data name="GymCounts" xml:space="preserve"><value>这些数值来自赤道仪自身的电机计数。</value></data>
+  <data name="GymEncoderOffAxis1" xml:space="preserve"><value>第一轴的编码器与电机计数已相差 {0}°。离合器可能打滑，或电机丢步。</value></data>
+  <data name="GymEncoderOffAxis2" xml:space="preserve"><value>第二轴的编码器与电机计数已相差 {0}°。离合器可能打滑，或电机丢步。</value></data>
   <data name="TabGym" xml:space="preserve"><value>Gym</value></data>
   <data name="TipShowGymTab" xml:space="preserve"><value>显示 Gym 页：白天您站在赤道仪旁时，让其齿轮和电机活动。默认关闭；关闭时会停止正在进行的运行。</value></data>
   <data name="GymChoose" xml:space="preserve"><value>1. 选择训练</value></data>

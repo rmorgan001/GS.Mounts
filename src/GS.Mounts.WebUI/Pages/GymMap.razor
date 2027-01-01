@@ -1,0 +1,133 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.Core.Domain
+@using GS.Mounts.Core.Gym
+@using GS.Mounts.WebUI.ViewModels
+@using System.Globalization
+
+@* What has been used of the two main gears. Each part has a shape of its own: under a red light there are no colours. *@
+<section class="gym-card gym-map">
+    <h3>@Text["GymMapTitle"]</h3>
+    <p class="gym-note">@Text["GymMapNote"]</p>
+    @if (View.Map.Doubt != GymMapDoubt.None)
+    {
+        <p class="gym-warning gym-doubt" role="note">@Text["GymMapOff"] @Text["GymDoubt" + View.Map.Doubt]</p>
+    }
+    <div class="gym-rings">
+        @foreach (var axis in (Axis[])[Axis.Axis1, Axis.Axis2])
+        {
+            var gear = axis == Axis.Axis1 ? View.Map.Axis1 : View.Map.Axis2;
+            var figures = GearRing.Figures(gear);
+            var spots = GearRing.Spots(View.Map.Marks, axis);
+            var name = GymText.AxisName(Text, axis, Mode);
+            var said = figures is null ? Text["GymMapNoMount"].Value
+                : Text["GymMapUsed", figures.DegreesUsed, figures.DegreesInReach, Percent(figures.DegreesUsed, figures.DegreesInReach)].Value;
+            <div class="gym-ring">
+                <h4>@name</h4>
+                <svg viewBox="-112 -112 224 224" role="img" aria-label="@($"{name}: {said}")">
+                    @foreach (var stretch in GearRing.Stretches(gear))
+                    {
+                        var d = stretch.Part == GearPart.OutOfReach
+                            ? GearRing.Arc(stretch.From, stretch.To, GearRing.Inner)
+                            : GearRing.Band(stretch.From, stretch.To, GearRing.Inner,
+                                stretch.Part == GearPart.Used ? GearRing.Height(stretch.Times) : GearRing.Outer);
+                        <path class="@Class(stretch.Part)" d="@d"><title>@Text[stretch.Part switch
+                            {
+                                GearPart.Used => "GymPartUsed",
+                                GearPart.Unused => "GymPartUnused",
+                                _ => "GymPartOut"
+                            }, stretch.From, stretch.To, stretch.Times]</title></path>
+                    }
+                    @foreach (var spot in spots)
+                    {
+                        <path class="gym-spot-width" d="@GearRing.Arc(spot.Degrees - spot.Width / 2, spot.Degrees + spot.Width / 2, 95)" />
+                        <path class="@(spot.Repeated ? "gym-spot repeated" : "gym-spot")" d="@Sign(spot)"><title>@Say(spot)</title></path>
+                    }
+                    @if (At(axis) is { } at)
+                    {
+                        <path class="gym-now" d="@($"M0 0L{GearRing.Point(at, 56)}M{GearRing.Point(at - 7, 50)}L{GearRing.Point(at, 62)}L{GearRing.Point(at + 7, 50)}Z")"><title>@Text["GymPartNow", Number(at)]</title></path>
+                        <circle class="gym-hub" r="4" />
+                    }
+                </svg>
+                <p class="gym-used">@said</p>
+                @if (figures is not null)
+                {
+                    <p class="gym-whole">@Text["GymMapWhole", Percent(figures.DegreesUsed, GearMap.Parts)]</p>
+                }
+                @if (spots.Count > 0)
+                {
+                    <ul class="gym-spots">
+                        @foreach (var spot in spots)
+                        {
+                            <li>@Say(spot)</li>
+                        }
+                    </ul>
+                }
+            </div>
+        }
+    </div>
+    <ul class="gym-key">
+        <li><svg viewBox="0 0 30 24" aria-hidden="true"><path class="gym-part-used" d="M0 24V16H10V24ZM10 24V8H20V24ZM20 24V0H30V24Z" /></svg>@Text["GymKeyUsed"]</li>
+        <li><svg viewBox="0 0 30 24" aria-hidden="true"><path class="gym-part-unused" d="M1 2H29V22H1Z" /></svg>@Text["GymKeyUnused"]</li>
+        <li><svg viewBox="0 0 30 24" aria-hidden="true"><path class="gym-part-out" d="M0 12H30" /></svg>@Text["GymKeyOut"]</li>
+        <li><svg viewBox="0 0 30 24" aria-hidden="true"><path class="gym-now" d="M0 12H16M14 5L28 12L14 19Z" /></svg>@Text["GymKeyNow"]</li>
+        <li><svg viewBox="0 0 30 24" aria-hidden="true"><path class="gym-spot" d="M8 4H22L15 19Z" /></svg>@Text["GymKeySpot"]</li>
+        <li><svg viewBox="0 0 30 24" aria-hidden="true"><path class="gym-spot repeated" d="M15 2L25 12L15 22L5 12Z" /></svg>@Text["GymKeyRepeated"]</li>
+    </ul>
+    @if (View.Clearing)
+    {
+        <div class="gym-question gym-clear" role="alert">
+            <p>@Text["GymMapClear"]</p>
+            <div class="row">
+                <button type="button" class="gym-clear-yes" title="@Text["HintGymNewMap"]" disabled="@View.Running" @onclick="() => Act(View.NewMap)">@Text["GymNewMap"]</button>
+                <button type="button" class="gym-clear-no" title="@Text["HintGymKeepMap"]" @onclick="() => View.Clearing = false">@Text["Cancel"]</button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <button type="button" class="gym-new-map" title="@Text["HintGymNewMap"]" disabled="@View.Running" @onclick="() => View.Clearing = true">@Text["GymNewMap"]</button>
+            <button type="button" class="gym-clutch" title="@Text["HintGymClutch"]" @onclick="() => Act(View.ClutchReleased)">@Text["GymClutch"]</button>
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public GymTabViewModel View { get; set; } = default!;
+
+    [Parameter]
+    public AlignmentMode? Mode { get; set; }
+
+    [Parameter]
+    public MountSnapshot? Mount { get; set; }
+
+    [Parameter, EditorRequired]
+    public Func<Action, Task> Act { get; set; } = default!;
+
+    private double? At(Axis axis) => Mount is null ? null
+        : GearRing.Round(axis == Axis.Axis1 ? Mount.Axis1.Degrees : Mount.Axis2.Degrees);
+
+    private static string Class(GearPart part) => part switch
+    {
+        GearPart.Used => "gym-part-used",
+        GearPart.Unused => "gym-part-unused",
+        _ => "gym-part-out"
+    };
+
+    // A triangle that points at its place, or a diamond for one that was marked again.
+    private static string Sign(GearSpot spot) => spot.Repeated
+        ? $"M{GearRing.Point(spot.Degrees, 92)}L{GearRing.Point(spot.Degrees + 5, 101)}L{GearRing.Point(spot.Degrees, 110)}L{GearRing.Point(spot.Degrees - 5, 101)}Z"
+        : $"M{GearRing.Point(spot.Degrees, 94)}L{GearRing.Point(spot.Degrees + 4, 106)}L{GearRing.Point(spot.Degrees - 4, 106)}Z";
+
+    private string Say(GearSpot spot) => spot.Repeated
+        ? Text["GymSpotRepeated", Number(spot.Degrees), spot.Marks] : Text["GymSpot", Number(spot.Degrees)];
+
+    private static string Number(double degrees) => degrees.ToString("0", CultureInfo.CurrentCulture);
+
+    // Never 100 before it is all done, nor 0 once something is.
+    private static int Percent(int part, int whole) => whole == 0 || part == 0 ? 0
+        : part >= whole ? 100 : Math.Clamp((int)Math.Round(part * 100.0 / whole), 1, 99);
+}

@@ -325,10 +325,23 @@ public sealed class MountPanel(
         session.Gym.Left(page);
     }
 
-    public void MarkGymSpot()
+    public IReadOnlyList<GymMark> MarkGymSpot()
     {
         Ui("MarkGymSpot");
-        session.Gym.MarkSpot();
+        return session.Gym.MarkSpot();
+    }
+
+    public GymMapView ReadGymMap() => session.Gym.ReadMap();
+
+    public IReadOnlyList<GymSample> ReadGymTrace() => session.Gym.Trace();
+
+    public IReadOnlyList<GymPastRun> ReadGymRuns() => session.Gym.Runs();
+
+    public void GymClutchReleased()
+    {
+        Ui("GymClutchReleased");
+        RequireNotPhone();
+        session.Gym.MapMayBeOff(GymMapDoubt.Clutch);
     }
 
     public IReadOnlyList<GymPlan> PreviewGym(GymRequest request) => session.Gym.Preview(request);

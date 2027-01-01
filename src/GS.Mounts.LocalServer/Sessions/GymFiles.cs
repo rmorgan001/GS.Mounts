@@ -82,7 +82,8 @@ internal sealed class GymFiles(string? folder, int slot, IMonitor? monitor = nul
 
     private sealed record Content<T>(int Format, T Value);
 
-    private sealed record MapContent(IReadOnlyList<int> Axis1, IReadOnlyList<int> Axis2, IReadOnlyList<GymMark> Marks);
+    private sealed record MapContent(IReadOnlyList<int> Axis1, IReadOnlyList<int> Axis2, IReadOnlyList<GymMark> Marks,
+        GymMapDoubt Doubt = GymMapDoubt.None);
 
     private readonly Lock _gate = new();
     // Each is read once, and then kept here: a file another program holds does not change what is known.
@@ -123,25 +124,45 @@ internal sealed class GymFiles(string? folder, int slot, IMonitor? monitor = nul
     {
         lock (_gate)
         {
-            if (_map is null)
-            {
-                GearMap? kept = null;
-                Read<MapContent>("map", content => kept = GearMap.From(content.Axis1, content.Axis2, content.Marks));
-                _map = kept ?? new GearMap();
-            }
-            return _map.Copy();
+            return KeptMap().Copy();
         }
     }
 
-    /// <summary>Keeps a copy of a gear map in place of the last.</summary>
+    private GearMap KeptMap()
+    {
+        if (_map is null)
+        {
+            GearMap? kept = null;
+            Read<MapContent>("map", content => kept = GearMap.From(content.Axis1, content.Axis2, content.Marks, content.Doubt));
+            _map = kept ?? new GearMap();
+        }
+        return _map;
+    }
+
+    /// <summary>Keeps a copy of a gear map in place of the last, whose doubt it takes over.</summary>
     public void Save(GearMap map)
     {
         lock (_gate)
         {
-            _map = map.Copy();
-            Write("map", new MapContent(_map.AllTimes(Axis.Axis1), _map.AllTimes(Axis.Axis2), _map.Marks));
+            var copy = map.Copy();
+            // Nothing for an empty one: a new map is in no doubt.
+            if (copy.Doubt == GymMapDoubt.None) copy.MayBeOff(KeptMap().Doubt);
+            _map = copy;
+            WriteMap();
         }
     }
+
+    /// <summary>The map that is kept may no longer line up with the gears.</summary>
+    public void MapMayBeOff(GymMapDoubt why)
+    {
+        lock (_gate)
+        {
+            if (KeptMap().MayBeOff(why)) WriteMap();
+        }
+    }
+
+    private void WriteMap() => Write("map",
+        new MapContent(_map!.AllTimes(Axis.Axis1), _map.AllTimes(Axis.Axis2), _map.Marks, _map.Doubt));
 
     /// <summary>The last runs, oldest first.</summary>
     public IReadOnlyList<GymRunRecord> Runs()

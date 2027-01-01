@@ -25,8 +25,14 @@ namespace GS.Mounts.Core.Gym;
 /// <param name="Speed">How fast, in degrees a second.</param>
 /// <param name="Loop">The loop of the run.</param>
 /// <param name="Utc">When.</param>
+/// <param name="Pass">When the axis began to turn this way: marks of one pass have the same.</param>
 public sealed record GymMark(
-    Axis Axis, double Degrees, double Width, bool Positive, double Speed, int Loop, DateTime Utc);
+    Axis Axis, double Degrees, double Width, bool Positive, double Speed, int Loop, DateTime Utc,
+    DateTime Pass = default)
+{
+    /// <summary>The middle of what the axis passed in the time it takes to react, which is behind where it was.</summary>
+    public double Middle => Degrees - (Positive ? Width : -Width) / 2;
+}
 
 /// <summary>How much of a main gear has been used.</summary>
 /// <param name="DegreesUsed">The degrees in reach that have been used at least once.</param>
@@ -56,8 +62,10 @@ public sealed class GearMap
     /// <param name="axis1">The times each part of axis 1's gear was used.</param>
     /// <param name="axis2">The same of axis 2's.</param>
     /// <param name="marks">The spots marked.</param>
+    /// <param name="doubt">Why it may no longer line up.</param>
     /// <exception cref="FormatException">They are not those of a map.</exception>
-    public static GearMap From(IReadOnlyList<int> axis1, IReadOnlyList<int> axis2, IReadOnlyList<GymMark> marks)
+    public static GearMap From(IReadOnlyList<int> axis1, IReadOnlyList<int> axis2, IReadOnlyList<GymMark> marks,
+        GymMapDoubt doubt = GymMapDoubt.None)
     {
         foreach (var times in (IReadOnlyList<int>[])[axis1, axis2])
         {
@@ -65,11 +73,22 @@ public sealed class GearMap
         }
         if (marks.Any(m => m is null || !double.IsFinite(m.Degrees) || !double.IsFinite(m.Width) || !double.IsFinite(m.Speed)))
             throw new FormatException("A mark has an angle, a width and a speed");
-        return new([[.. axis1], [.. axis2]], [.. marks]);
+        return new([[.. axis1], [.. axis2]], [.. marks]) { Doubt = doubt };
     }
 
     /// <summary>The times each part of an axis's gear was used, from part 0.</summary>
     public IReadOnlyList<int> AllTimes(Axis axis) => [.. _times[(int)axis]];
+
+    /// <summary>Why it may no longer line up with the gears. What it has is kept all the same.</summary>
+    public GymMapDoubt Doubt { get; private set; }
+
+    /// <summary>It may no longer line up. Nothing for a map with nothing on it. Says whether that is news.</summary>
+    public bool MayBeOff(GymMapDoubt why)
+    {
+        if (why == GymMapDoubt.None || why == Doubt || (_marks.Count == 0 && _times.All(t => t.All(n => n == 0)))) return false;
+        Doubt = why;
+        return true;
+    }
 
     /// <summary>The spots marked, oldest first.</summary>
     public IReadOnlyList<GymMark> Marks => _marks;
@@ -105,11 +124,19 @@ public sealed class GearMap
     /// </summary>
     public GearFigures Figures(Axis axis, GymWorld world)
     {
-        var inReach = GymPlanner.Lines(world, axis, null)
-            .SelectMany(line => Passed(line.Low, line.High)).Select(Index).ToHashSet();
-        return new(inReach.Count(part => Times(axis, part) > 0), inReach.Count);
+        var inReach = InReach(axis, world);
+        return new(Enumerable.Range(0, Parts).Count(part => inReach[part] && Times(axis, part) > 0), inReach.Count(r => r));
+    }
+
+    /// <summary>Which parts of a gear the limits and the range leave to a full sweep, from part 0.</summary>
+    public static IReadOnlyList<bool> InReach(Axis axis, GymWorld world)
+    {
+        var inReach = new bool[Parts];
+        foreach (var line in GymPlanner.Lines(world, axis, null))
+            foreach (var part in Passed(line.Low, line.High)) inReach[Index(part)] = true;
+        return inReach;
     }
 
     /// <summary>A copy that goes its own way.</summary>
-    public GearMap Copy() => new([[.. _times[0]], [.. _times[1]]], [.. _marks]);
+    public GearMap Copy() => new([[.. _times[0]], [.. _times[1]]], [.. _marks]) { Doubt = Doubt };
 }

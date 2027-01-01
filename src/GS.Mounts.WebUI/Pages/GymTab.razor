@@ -24,10 +24,13 @@
     {
         <Notice Role="alert" Dismissed="_view.ErrorRead" About="@error">@error</Notice>
     }
-    <div class="gym-choose">
+    <div class="gym-choose @(_view.Running ? "gym-on" : "")">
         <GymWorkouts View="_view" Mode="State.Mode" />
         <GymChecks View="_view" Mode="State.Mode" />
         <GymRangeCard View="_view" Mode="State.Mode" Act="Do" />
+        <GymChart View="_view" Mode="State.Mode" />
+        <GymMap View="_view" Mode="State.Mode" Mount="State.Snapshot" Act="Do" />
+        <GymResults View="_view" Mode="State.Mode" Slot="Slot" />
     </div>
     @* Beside what is chosen, and in sight while that is scrolled. *@
     <div class="gym-live">
@@ -111,7 +114,7 @@
             </ul>
         }
     </section>
-    <GymStopBar View="_view" Act="Do" />
+    <GymStopBar View="_view" Mode="State.Mode" Act="Do" />
     </div>
     @if (_view.Dialog != GymDialog.None)
     {
@@ -123,12 +126,15 @@
     // How often the tests are looked at again: a limit may have been changed in another window.
     private static readonly TimeSpan LookEvery = TimeSpan.FromSeconds(10);
 
+    // How often the gear map and the chart are drawn anew.
+    private static readonly TimeSpan ReadEvery = TimeSpan.FromSeconds(1);
+
     private GymTabViewModel _view = default!;
     private DotNetObjectReference<GymTab>? _self;
     private GymState run => _view.State;
     private bool _open;
-    private int _looking;
-    private long _looked;
+    private int _looking, _reading;
+    private long _looked, _read;
     private (bool, bool, GymRange)? _lookedFor;
 
     [Parameter, EditorRequired]
@@ -156,6 +162,31 @@
         _view.Refresh();
         Previewed?.Invoke(_view.Preview);
         LookAgain();
+        ReadAgain();
+    }
+
+    // Away from the page too: what is in reach takes a moment to work out after a change.
+    private void ReadAgain()
+    {
+        if (!_open || System.Diagnostics.Stopwatch.GetElapsedTime(_read) < ReadEvery) return;
+        if (Interlocked.Exchange(ref _reading, 1) == 1) return;
+        _read = System.Diagnostics.Stopwatch.GetTimestamp();
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                _view.ReadGears();
+                await InvokeAsync(StateHasChanged);
+            }
+            catch (Exception)
+            {
+                // The mount or the page may just have gone. The next look tries again.
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _reading, 0);
+            }
+        });
     }
 
     // On a thread of its own: planning a wide range takes a moment.
@@ -187,6 +218,7 @@
     {
         if (!firstRender) return;
         _open = true;
+        ReadAgain();
         _self = DotNetObjectReference.Create(this);
         try
         {

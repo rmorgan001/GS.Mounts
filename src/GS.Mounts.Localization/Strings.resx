@@ -3461,6 +3461,57 @@ Stop the mounts and exit?</value></data>
   <data name="GymSettingChanged" xml:space="preserve"><value>A setting that matters to safety was changed: {0}</value></data>
   <data name="GymSettingUsedChanged" xml:space="preserve"><value>A setting this test uses was changed: {0}</value></data>
   <data name="GymMarkOff" xml:space="preserve"><value>The marks at home do not line up. A clutch may have slipped, or the motors lost steps. The limits may then be in the wrong place.</value></data>
+  <data name="GymMapTitle" xml:space="preserve"><value>Main gears</value></data>
+  <data name="GymMapNote" xml:space="preserve"><value>The main gear is the large gear on each axis. The ring shows its 360 degrees.</value></data>
+  <data name="GymMapOff" xml:space="preserve"><value>This map may no longer line up with the gears.</value></data>
+  <data name="GymDoubtNotParked" xml:space="preserve"><value>The mount was connected and was not parked.</value></data>
+  <data name="GymDoubtAutoHome" xml:space="preserve"><value>An auto home set the position.</value></data>
+  <data name="GymDoubtJumped" xml:space="preserve"><value>The position jumped.</value></data>
+  <data name="GymDoubtSynced" xml:space="preserve"><value>A sync or ReSync moved the position by more than 1°.</value></data>
+  <data name="GymDoubtClutch" xml:space="preserve"><value>A clutch was released or slipped.</value></data>
+  <data name="GymMapUsed" xml:space="preserve"><value>{0}° of {1}° in reach used ({2}%)</value></data>
+  <data name="GymMapWhole" xml:space="preserve"><value>{0}% of the whole gear</value></data>
+  <data name="GymMapNoMount" xml:space="preserve"><value>Connect the mount to see what is in reach.</value></data>
+  <data name="GymPartUsed" xml:space="preserve"><value>{0}° to {1}°: used {2} times</value></data>
+  <data name="GymPartUnused" xml:space="preserve"><value>{0}° to {1}°: in reach, not used yet</value></data>
+  <data name="GymPartOut" xml:space="preserve"><value>{0}° to {1}°: not in reach</value></data>
+  <data name="GymPartNow" xml:space="preserve"><value>The axis is at {0}°</value></data>
+  <data name="GymKeyUsed" xml:space="preserve"><value>used: once, 2 to 4 times, 5 or more</value></data>
+  <data name="GymKeyUnused" xml:space="preserve"><value>in reach, not used yet</value></data>
+  <data name="GymKeyOut" xml:space="preserve"><value>not in reach</value></data>
+  <data name="GymKeyNow" xml:space="preserve"><value>where the axis is</value></data>
+  <data name="GymKeySpot" xml:space="preserve"><value>your mark</value></data>
+  <data name="GymKeyRepeated" xml:space="preserve"><value>marked again at the same place</value></data>
+  <data name="GymSpot" xml:space="preserve"><value>Marked at {0}°</value></data>
+  <data name="GymSpotRepeated" xml:space="preserve"><value>{0}°, marked {1} times: the same place each time: look at the gear here</value></data>
+  <data name="GymMapClear" xml:space="preserve"><value>Start a new map? What was used and your marks are then gone for good.</value></data>
+  <data name="GymNewMap" xml:space="preserve"><value>Start a new map</value></data>
+  <data name="GymClutch" xml:space="preserve"><value>A clutch was released</value></data>
+  <data name="HintGymNewMap" xml:space="preserve"><value>Clears the gear map and its marks</value></data>
+  <data name="HintGymKeepMap" xml:space="preserve"><value>Keeps the map as it is</value></data>
+  <data name="HintGymClutch" xml:space="preserve"><value>Says on the map that it may no longer line up with the gears</value></data>
+  <data name="GymMarked" xml:space="preserve"><value>Marked: {0}</value></data>
+  <data name="GymNothingToMark" xml:space="preserve"><value>Nothing has moved yet, so there is nothing to mark.</value></data>
+  <data name="GymChartTitle" xml:space="preserve"><value>The axes in this run</value></data>
+  <data name="GymChartAngle" xml:space="preserve"><value>Angle from the left edge of the chart (°)</value></data>
+  <data name="GymChartSpeed" xml:space="preserve"><value>Speed (°/s)</value></data>
+  <data name="GymRun" xml:space="preserve"><value>Run</value></data>
+  <data name="GymSave" xml:space="preserve"><value>Save as CSV</value></data>
+  <data name="HintGymSave" xml:space="preserve"><value>Saves the results of this run as a file for a spreadsheet</value></data>
+  <data name="GymNoTests" xml:space="preserve"><value>This run ended before any test was done.</value></data>
+  <data name="GymPassMark" xml:space="preserve"><value>Pass mark: {0}% of what is in reach.</value></data>
+  <data name="GymAxisUsed" xml:space="preserve"><value>{0}: {1}° of {2}° in reach used so far</value></data>
+  <data name="GymTook" xml:space="preserve"><value>Time</value></data>
+  <data name="GymEncoderLine" xml:space="preserve"><value>{0}: encoder and motor counts apart</value></data>
+  <data name="GymLeast" xml:space="preserve"><value>Least</value></data>
+  <data name="GymAverage" xml:space="preserve"><value>Average</value></data>
+  <data name="GymMost" xml:space="preserve"><value>Most</value></data>
+  <data name="GymTrend" xml:space="preserve"><value>Over the loops</value></data>
+  <data name="GymGrows" xml:space="preserve"><value>grows</value></data>
+  <data name="GymSteady" xml:space="preserve"><value>steady</value></data>
+  <data name="GymCounts" xml:space="preserve"><value>These figures come from the mount's own motor counts.</value></data>
+  <data name="GymEncoderOffAxis1" xml:space="preserve"><value>The encoder of the first axis and the motor counts have drifted {0}° apart. A clutch may slip, or the motor loses steps.</value></data>
+  <data name="GymEncoderOffAxis2" xml:space="preserve"><value>The encoder of the second axis and the motor counts have drifted {0}° apart. A clutch may slip, or the motor loses steps.</value></data>
   <data name="TabGym" xml:space="preserve"><value>Gym</value></data>
   <data name="TipShowGymTab" xml:space="preserve"><value>Shows the Gym tab, which works the gears and motors of the mount by day while you stand beside it. Off to start with; switched off, a run stops.</value></data>
   <data name="GymChoose" xml:space="preserve"><value>1. Choose a workout</value></data>

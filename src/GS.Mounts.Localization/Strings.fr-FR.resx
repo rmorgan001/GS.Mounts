@@ -3461,6 +3461,57 @@ Arrêter les montures et quitter ?</value></data>
   <data name="GymSettingChanged" xml:space="preserve"><value>Un réglage important pour la sécurité a été modifié : {0}</value></data>
   <data name="GymSettingUsedChanged" xml:space="preserve"><value>Un réglage utilisé par ce test a été modifié : {0}</value></data>
   <data name="GymMarkOff" xml:space="preserve"><value>Les repères à l’origine ne sont pas alignés. Un embrayage a peut-être glissé, ou les moteurs ont perdu des pas. Les limites peuvent alors être mal placées.</value></data>
+  <data name="GymMapTitle" xml:space="preserve"><value>Grandes roues</value></data>
+  <data name="GymMapNote" xml:space="preserve"><value>La grande roue est celle de chaque axe. L’anneau montre ses 360 degrés.</value></data>
+  <data name="GymMapOff" xml:space="preserve"><value>Cette carte ne correspond peut-être plus aux roues.</value></data>
+  <data name="GymDoubtNotParked" xml:space="preserve"><value>La monture a été connectée sans être parquée.</value></data>
+  <data name="GymDoubtAutoHome" xml:space="preserve"><value>Un auto home a fixé la position.</value></data>
+  <data name="GymDoubtJumped" xml:space="preserve"><value>La position a sauté.</value></data>
+  <data name="GymDoubtSynced" xml:space="preserve"><value>Un sync ou ReSync a déplacé la position de plus de 1°.</value></data>
+  <data name="GymDoubtClutch" xml:space="preserve"><value>Un embrayage a été desserré ou a glissé.</value></data>
+  <data name="GymMapUsed" xml:space="preserve"><value>{0}° utilisés sur {1}° accessibles ({2} %)</value></data>
+  <data name="GymMapWhole" xml:space="preserve"><value>{0} % de toute la roue</value></data>
+  <data name="GymMapNoMount" xml:space="preserve"><value>Connectez la monture pour voir ce qui est accessible.</value></data>
+  <data name="GymPartUsed" xml:space="preserve"><value>{0}° à {1}° : utilisé {2} fois</value></data>
+  <data name="GymPartUnused" xml:space="preserve"><value>{0}° à {1}° : accessible, pas encore utilisé</value></data>
+  <data name="GymPartOut" xml:space="preserve"><value>{0}° à {1}° : hors de portée</value></data>
+  <data name="GymPartNow" xml:space="preserve"><value>L’axe est à {0}°</value></data>
+  <data name="GymKeyUsed" xml:space="preserve"><value>utilisé : une fois, 2 à 4 fois, 5 ou plus</value></data>
+  <data name="GymKeyUnused" xml:space="preserve"><value>accessible, pas encore utilisé</value></data>
+  <data name="GymKeyOut" xml:space="preserve"><value>hors de portée</value></data>
+  <data name="GymKeyNow" xml:space="preserve"><value>position de l’axe</value></data>
+  <data name="GymKeySpot" xml:space="preserve"><value>votre repère</value></data>
+  <data name="GymKeyRepeated" xml:space="preserve"><value>marqué de nouveau au même endroit</value></data>
+  <data name="GymSpot" xml:space="preserve"><value>Marqué à {0}°</value></data>
+  <data name="GymSpotRepeated" xml:space="preserve"><value>{0}°, marqué {1} fois : toujours le même endroit : regardez la roue ici</value></data>
+  <data name="GymMapClear" xml:space="preserve"><value>Commencer une nouvelle carte ? L’utilisation et vos repères seront perdus définitivement.</value></data>
+  <data name="GymNewMap" xml:space="preserve"><value>Nouvelle carte</value></data>
+  <data name="GymClutch" xml:space="preserve"><value>Embrayage desserré</value></data>
+  <data name="HintGymNewMap" xml:space="preserve"><value>Efface la carte des roues et ses repères</value></data>
+  <data name="HintGymKeepMap" xml:space="preserve"><value>Garde la carte telle quelle</value></data>
+  <data name="HintGymClutch" xml:space="preserve"><value>Indique sur la carte qu’elle ne correspond peut-être plus aux roues</value></data>
+  <data name="GymMarked" xml:space="preserve"><value>Marqué : {0}</value></data>
+  <data name="GymNothingToMark" xml:space="preserve"><value>Rien n’a encore bougé : il n’y a rien à marquer.</value></data>
+  <data name="GymChartTitle" xml:space="preserve"><value>Les axes pendant cette séance</value></data>
+  <data name="GymChartAngle" xml:space="preserve"><value>Angle depuis le bord gauche du graphique (°)</value></data>
+  <data name="GymChartSpeed" xml:space="preserve"><value>Vitesse (°/s)</value></data>
+  <data name="GymRun" xml:space="preserve"><value>Séance</value></data>
+  <data name="GymSave" xml:space="preserve"><value>Enregistrer en CSV</value></data>
+  <data name="HintGymSave" xml:space="preserve"><value>Enregistre les résultats de cette séance dans un fichier pour tableur</value></data>
+  <data name="GymNoTests" xml:space="preserve"><value>Cette séance s’est terminée avant tout test.</value></data>
+  <data name="GymPassMark" xml:space="preserve"><value>Seuil de réussite : {0} % de ce qui est accessible.</value></data>
+  <data name="GymAxisUsed" xml:space="preserve"><value>{0} : {1}° utilisés jusqu’ici sur {2}° accessibles</value></data>
+  <data name="GymTook" xml:space="preserve"><value>Durée</value></data>
+  <data name="GymEncoderLine" xml:space="preserve"><value>{0} : écart entre encodeur et compte moteur</value></data>
+  <data name="GymLeast" xml:space="preserve"><value>Minimum</value></data>
+  <data name="GymAverage" xml:space="preserve"><value>Moyenne</value></data>
+  <data name="GymMost" xml:space="preserve"><value>Maximum</value></data>
+  <data name="GymTrend" xml:space="preserve"><value>Au fil des boucles</value></data>
+  <data name="GymGrows" xml:space="preserve"><value>augmente</value></data>
+  <data name="GymSteady" xml:space="preserve"><value>stable</value></data>
+  <data name="GymCounts" xml:space="preserve"><value>Ces chiffres viennent du compte moteur de la monture elle-même.</value></data>
+  <data name="GymEncoderOffAxis1" xml:space="preserve"><value>L’encodeur du premier axe et le compte moteur se sont écartés de {0}°. Un embrayage glisse peut-être, ou le moteur perd des pas.</value></data>
+  <data name="GymEncoderOffAxis2" xml:space="preserve"><value>L’encodeur du second axe et le compte moteur se sont écartés de {0}°. Un embrayage glisse peut-être, ou le moteur perd des pas.</value></data>
   <data name="TabGym" xml:space="preserve"><value>Gym</value></data>
   <data name="TipShowGymTab" xml:space="preserve"><value>Affiche l’onglet Gym, qui fait travailler de jour les engrenages et les moteurs de la monture pendant que vous restez à côté. Désactivé au départ ; le désactiver arrête une séance en cours.</value></data>
   <data name="GymChoose" xml:space="preserve"><value>1. Choisissez une séance</value></data>

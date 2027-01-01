@@ -1,0 +1,46 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.Core.Domain
+@using GS.Mounts.Core.Gym
+@using GS.Mounts.WebUI.ViewModels
+@using System.Globalization
+
+@* Where both axes are and how fast they turn, while a run is on and after it. Axis 2 is the broken line. *@
+@if (View.Trace is { Count: > 1 } trace)
+{
+    var last = trace[^1];
+    <section class="gym-card gym-chart">
+        <h3>@Text["GymChartTitle"]</h3>
+        <ul class="gym-key">
+            <li><svg viewBox="0 0 30 24" aria-hidden="true"><path class="gym-line1" d="M0 12H30" /></svg>@GymText.AxisName(Text, Axis.Axis1, Mode)</li>
+            <li><svg viewBox="0 0 30 24" aria-hidden="true"><path class="gym-line2" d="M0 12H30" /></svg>@GymText.AxisName(Text, Axis.Axis2, Mode)</li>
+        </ul>
+        @foreach (var (name, chart, now) in ((string, GymTrace, string)[])
+                  [("GymChartAngle", GymTrace.Angles(trace, trace[0]), $"{Number(last.Axis1Degrees - trace[0].Axis1Degrees)}°, {Number(last.Axis2Degrees - trace[0].Axis2Degrees)}°"),
+                      ("GymChartSpeed", GymTrace.Speeds(trace), $"{Number(last.Axis1Speed)}°/s, {Number(last.Axis2Speed)}°/s")])
+        {
+            <h4>@Text[name] <span class="gym-chart-now">@now</span></h4>
+            <div class="gym-plot">
+                <div class="gym-scale" aria-hidden="true"><span>@chart.Top.ToString("0", CultureInfo.CurrentCulture)</span><span>@chart.Bottom.ToString("0", CultureInfo.CurrentCulture)</span></div>
+                <svg viewBox="0 0 @GymTrace.Width @GymTrace.Height" preserveAspectRatio="none" role="img" aria-label="@($"{Text[name]}: {now}")">
+                    <path class="gym-zero" d="@(string.Create(CultureInfo.InvariantCulture, $"M0 {chart.Top / (chart.Top - chart.Bottom) * GymTrace.Height:0.#}H{GymTrace.Width}"))" />
+                    <path class="gym-line1" d="@chart.Axis1" />
+                    <path class="gym-line2" d="@chart.Axis2" />
+                </svg>
+            </div>
+        }
+        <div class="gym-times" aria-hidden="true"><span>@GymText.Time(TimeSpan.FromSeconds(trace[0].Seconds))</span><span>@GymText.Time(TimeSpan.FromSeconds(last.Seconds))</span></div>
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public GymTabViewModel View { get; set; } = default!;
+
+    [Parameter]
+    public AlignmentMode? Mode { get; set; }
+
+    // Never a minus before a zero.
+    private static string Number(double value) => (Math.Round(value, 1) + 0.0).ToString("0.0", CultureInfo.CurrentCulture);
+}

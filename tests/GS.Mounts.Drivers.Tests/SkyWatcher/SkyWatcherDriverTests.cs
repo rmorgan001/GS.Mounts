@@ -1378,6 +1378,7 @@ public sealed class SkyWatcherDriverTests : IDisposable
         driver.SetPPec(false);
         driver.SetPolarLedLevel(128);
         driver.ReadEncoderCount(Axis.Axis2).ShouldBe(12345);
+        driver.ReadEncoderDegrees(Axis.Axis2).ShouldBe(12345 * 360.0 / driver.StepsPerRevolution(Axis.Axis2));
 
         _mount.Commands(":W").ShouldBe([":W1000000", ":W1030000"]);
         _mount.Commands(":V").ShouldBe([":V180"]);

@@ -18,6 +18,7 @@ using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Gym;
+using GS.Mounts.Drivers.Tests.SkyWatcher;
 using GS.Mounts.LocalServer.Sessions;
 using GS.Mounts.LocalServer.Web;
 using Shouldly;
@@ -82,6 +83,7 @@ public sealed class GymPanelTests : IDisposable
         panel.AnswerGym(true);
         Ends(GymEnd.Finished);
         panel.StartNewGymMap();
+        panel.GymClutchReleased();
         panel.GymLeft(Page);
         panel.StopGym();
         // Refused, and asked for all the same.
@@ -89,7 +91,7 @@ public sealed class GymPanelTests : IDisposable
 
         // And not that the page is there, which is said once a second.
         Logged().ShouldBe(["StartGym|HomeMark Gentle|1", "GymCablesUnchanged", "MarkGymSpot", "AnswerGym|Yes",
-            "StartNewGymMap", "GymLeft", "StopGym", "StartGym|HomeMark Gentle|1"]);
+            "StartNewGymMap", "GymClutchReleased", "GymLeft", "StopGym", "StartGym|HomeMark Gentle|1"]);
     }
 
     [Fact]
@@ -196,5 +198,113 @@ public sealed class GymPanelTests : IDisposable
         Panel().StartNewGymMap();
 
         new GymFiles(_h.GymFolder, 1).Map().Times(Axis.Axis1, 15).ShouldBe(0);
+    }
+
+    // ---- When the gear map may no longer line up -----------------------------------------------------------
+
+    private GymMapDoubt Doubt => Panel().ReadGymMap().Doubt;
+
+    // Used in an earlier session. The connection is not parked, so that alone puts it in doubt: a new map is begun on
+    // it, and what comes after is then the only reason there can be.
+    private void Mapped()
+    {
+        var map = new GearMap();
+        map.Turned(Axis.Axis1, 90, 95);
+        new GymFiles(_h.GymFolder, 1).Save(map);
+        Session.Connect(MountPanel.Client);
+        SessionHarness.Until(() => Doubt == GymMapDoubt.NotParked, "the connection to put it in doubt");
+        Session.Gym.NewMap();
+        Panel().GymCablesUnchanged();
+        Panel().StartGym(Want() with { Tests = [new GymChoice(GymTest.Axis1Sweep)], Within = new GymRange(3, 3, 0, 0) })
+            .Select(r => $"{r}").ShouldBeEmpty();
+        Ends(GymEnd.Finished);
+        Used.ShouldBeGreaterThan(0);
+        Doubt.ShouldBe(GymMapDoubt.None);
+    }
+
+    private int Used => Panel().ReadGymMap().Axis1.Times.Sum();
+
+    [Fact]
+    public void After_a_position_jump_the_map_says_it_may_not_line_up_and_keeps_what_it_has()
+    {
+        Mapped();
+        var used = Used;
+
+        _h.Simulator.Controller(1).LosePower();
+
+        SessionHarness.Until(() => Doubt == GymMapDoubt.Jumped, "the jump to put it in doubt");
+        Used.ShouldBe(used);
+        Panel().StartNewGymMap();
+        Doubt.ShouldBe(GymMapDoubt.None);
+        Used.ShouldBe(0);
+    }
+
+    [Fact]
+    public void A_sync_of_more_than_a_degree_puts_it_in_doubt_and_so_do_small_ones_that_add_up()
+    {
+        Mapped();
+        void Sync(double degrees) => Session.Command(layer =>
+        {
+            var at = Session.Mount.State.Current.RaDec;
+            layer.SyncToCoordinates(at with { DeclinationDegrees = at.DeclinationDegrees - degrees });
+        });
+
+        // Otherwise a sync to coordinates is refused.
+        Session.Command(layer => layer.Tracking = true);
+        Sync(0.6);
+        Sync(0.6);
+
+        SessionHarness.Until(() => Doubt == GymMapDoubt.Synced, "the syncs to put it in doubt");
+        // They are told of in order, so that the first would have been told of by now as well.
+        _h.Monitor.Records.Count(r => r.Message.EndsWith("line up|Synced", StringComparison.Ordinal)).ShouldBe(1);
+    }
+
+    [Fact]
+    public void A_clutch_that_the_user_says_was_released_puts_it_in_doubt()
+    {
+        Mapped();
+
+        Panel().GymClutchReleased();
+
+        Doubt.ShouldBe(GymMapDoubt.Clutch);
+    }
+
+    [Fact]
+    public void A_run_over_a_session_is_read_by_the_page_with_its_map_chart_and_results()
+    {
+        Mapped();
+
+        var map = Panel().ReadGymMap();
+        map.Axis1.Times.Count(t => t > 0).ShouldBe(6);
+        map.Axis1.InReach.ShouldNotBeNull().Count(r => r).ShouldBeGreaterThan(6);
+        Panel().ReadGymTrace().Count.ShouldBeGreaterThan(1);
+        Panel().ReadGymRuns().ShouldHaveSingleItem().Tests.ShouldHaveSingleItem().Figures["Axis1Used"].ShouldBe(6);
+    }
+
+    // The driver's count, through the session: the fake's encoders stand still, whatever the motors count.
+    [Theory]
+    [InlineData("0F7000", true)]
+    [InlineData("0E6000", false)]
+    public void A_mount_says_what_its_encoders_read_if_it_has_them(string capabilities, bool has)
+    {
+        var fake = new FakeSkyWatcher();
+        (fake.Axis1.Capabilities, fake.Axis2.Capabilities) = (capabilities, capabilities);
+        using var h = new SessionHarness(new FakeSkyWatcherFactory(fake));
+        h.Settings.Save(SessionHarness.Simulated(4) with { DriverId = "SkyWatcher" });
+        h.Slots[4].Connect(MountPanel.Client);
+        var mount = new SessionGymMount(h.Slots[4], h.Services);
+        mount.ReadEncoders().ShouldBeNull("it is not held for a run");
+        using var hold = mount.Hold();
+
+        var read = mount.ReadEncoders();
+
+        if (!has)
+        {
+            read.ShouldBeNull();
+            return;
+        }
+        var degrees = 12345 * 360.0 / ((Core.Actuators.IAxisActuator)h.Slots[4].Mount.Driver).StepsPerRevolution(Axis.Axis1);
+        read.ShouldNotBeNull().Encoders.Axis1Degrees.ShouldBe(degrees, 1e-9);
+        read.Value.Counts.Axis1Degrees.ShouldBe(h.Slots[4].Mount.State.Current.Axis1.Degrees, 0.01);
     }
 }

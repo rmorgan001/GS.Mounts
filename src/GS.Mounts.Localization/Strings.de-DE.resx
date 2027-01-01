@@ -3461,6 +3461,57 @@ Montierungen anhalten und beenden?</value></data>
   <data name="GymSettingChanged" xml:space="preserve"><value>Eine sicherheitsrelevante Einstellung wurde geändert: {0}</value></data>
   <data name="GymSettingUsedChanged" xml:space="preserve"><value>Eine Einstellung, die dieser Test verwendet, wurde geändert: {0}</value></data>
   <data name="GymMarkOff" xml:space="preserve"><value>Die Markierungen an der Ausgangsposition stimmen nicht überein. Eine Kupplung ist vielleicht gerutscht, oder die Motoren haben Schritte verloren. Die Grenzen liegen dann womöglich falsch.</value></data>
+  <data name="GymMapTitle" xml:space="preserve"><value>Hauptzahnräder</value></data>
+  <data name="GymMapNote" xml:space="preserve"><value>Das Hauptzahnrad ist das große Zahnrad jeder Achse. Der Ring zeigt seine 360 Grad.</value></data>
+  <data name="GymMapOff" xml:space="preserve"><value>Diese Karte passt vielleicht nicht mehr zu den Zahnrädern.</value></data>
+  <data name="GymDoubtNotParked" xml:space="preserve"><value>Die Montierung wurde verbunden und war nicht geparkt.</value></data>
+  <data name="GymDoubtAutoHome" xml:space="preserve"><value>Eine automatische Home-Suche hat die Position gesetzt.</value></data>
+  <data name="GymDoubtJumped" xml:space="preserve"><value>Die Position ist gesprungen.</value></data>
+  <data name="GymDoubtSynced" xml:space="preserve"><value>Ein Sync oder ReSync hat die Position um mehr als 1° verschoben.</value></data>
+  <data name="GymDoubtClutch" xml:space="preserve"><value>Eine Klemmung wurde gelöst oder ist gerutscht.</value></data>
+  <data name="GymMapUsed" xml:space="preserve"><value>{0}° von {1}° erreichbaren genutzt ({2} %)</value></data>
+  <data name="GymMapWhole" xml:space="preserve"><value>{0} % des ganzen Zahnrads</value></data>
+  <data name="GymMapNoMount" xml:space="preserve"><value>Verbinden Sie die Montierung, um zu sehen, was erreichbar ist.</value></data>
+  <data name="GymPartUsed" xml:space="preserve"><value>{0}° bis {1}°: {2}-mal genutzt</value></data>
+  <data name="GymPartUnused" xml:space="preserve"><value>{0}° bis {1}°: erreichbar, noch nicht genutzt</value></data>
+  <data name="GymPartOut" xml:space="preserve"><value>{0}° bis {1}°: nicht erreichbar</value></data>
+  <data name="GymPartNow" xml:space="preserve"><value>Die Achse steht bei {0}°</value></data>
+  <data name="GymKeyUsed" xml:space="preserve"><value>genutzt: einmal, 2- bis 4-mal, 5-mal oder öfter</value></data>
+  <data name="GymKeyUnused" xml:space="preserve"><value>erreichbar, noch nicht genutzt</value></data>
+  <data name="GymKeyOut" xml:space="preserve"><value>nicht erreichbar</value></data>
+  <data name="GymKeyNow" xml:space="preserve"><value>wo die Achse steht</value></data>
+  <data name="GymKeySpot" xml:space="preserve"><value>Ihre Markierung</value></data>
+  <data name="GymKeyRepeated" xml:space="preserve"><value>an derselben Stelle wieder markiert</value></data>
+  <data name="GymSpot" xml:space="preserve"><value>Markiert bei {0}°</value></data>
+  <data name="GymSpotRepeated" xml:space="preserve"><value>{0}°, {1}-mal markiert: jedes Mal dieselbe Stelle: sehen Sie sich das Zahnrad hier an</value></data>
+  <data name="GymMapClear" xml:space="preserve"><value>Eine neue Karte beginnen? Die Nutzung und Ihre Markierungen sind dann endgültig gelöscht.</value></data>
+  <data name="GymNewMap" xml:space="preserve"><value>Neue Karte beginnen</value></data>
+  <data name="GymClutch" xml:space="preserve"><value>Klemmung wurde gelöst</value></data>
+  <data name="HintGymNewMap" xml:space="preserve"><value>Löscht die Zahnradkarte und ihre Markierungen</value></data>
+  <data name="HintGymKeepMap" xml:space="preserve"><value>Behält die Karte, wie sie ist</value></data>
+  <data name="HintGymClutch" xml:space="preserve"><value>Vermerkt auf der Karte, dass sie vielleicht nicht mehr zu den Zahnrädern passt</value></data>
+  <data name="GymMarked" xml:space="preserve"><value>Markiert: {0}</value></data>
+  <data name="GymNothingToMark" xml:space="preserve"><value>Es hat sich noch nichts bewegt, also gibt es nichts zu markieren.</value></data>
+  <data name="GymChartTitle" xml:space="preserve"><value>Die Achsen in diesem Lauf</value></data>
+  <data name="GymChartAngle" xml:space="preserve"><value>Winkel ab dem linken Rand des Diagramms (°)</value></data>
+  <data name="GymChartSpeed" xml:space="preserve"><value>Geschwindigkeit (°/s)</value></data>
+  <data name="GymRun" xml:space="preserve"><value>Lauf</value></data>
+  <data name="GymSave" xml:space="preserve"><value>Als CSV speichern</value></data>
+  <data name="HintGymSave" xml:space="preserve"><value>Speichert die Ergebnisse dieses Laufs als Datei für eine Tabellenkalkulation</value></data>
+  <data name="GymNoTests" xml:space="preserve"><value>Dieser Lauf endete, bevor ein Test gemacht war.</value></data>
+  <data name="GymPassMark" xml:space="preserve"><value>Bestanden ab: {0} % des Erreichbaren.</value></data>
+  <data name="GymAxisUsed" xml:space="preserve"><value>{0}: bisher {1}° von {2}° erreichbaren genutzt</value></data>
+  <data name="GymTook" xml:space="preserve"><value>Dauer</value></data>
+  <data name="GymEncoderLine" xml:space="preserve"><value>{0}: Abstand zwischen Encoder und Motorzählung</value></data>
+  <data name="GymLeast" xml:space="preserve"><value>Kleinster</value></data>
+  <data name="GymAverage" xml:space="preserve"><value>Mittel</value></data>
+  <data name="GymMost" xml:space="preserve"><value>Größter</value></data>
+  <data name="GymTrend" xml:space="preserve"><value>Über die Runden</value></data>
+  <data name="GymGrows" xml:space="preserve"><value>nimmt zu</value></data>
+  <data name="GymSteady" xml:space="preserve"><value>gleich</value></data>
+  <data name="GymCounts" xml:space="preserve"><value>Diese Zahlen stammen aus der eigenen Motorzählung der Montierung.</value></data>
+  <data name="GymEncoderOffAxis1" xml:space="preserve"><value>Der Encoder der ersten Achse und die Motorzählung sind um {0}° auseinandergelaufen. Eine Klemmung rutscht vielleicht, oder der Motor verliert Schritte.</value></data>
+  <data name="GymEncoderOffAxis2" xml:space="preserve"><value>Der Encoder der zweiten Achse und die Motorzählung sind um {0}° auseinandergelaufen. Eine Klemmung rutscht vielleicht, oder der Motor verliert Schritte.</value></data>
   <data name="TabGym" xml:space="preserve"><value>Gym</value></data>
   <data name="TipShowGymTab" xml:space="preserve"><value>Zeigt den Gym-Reiter, der bei Tag Getriebe und Motoren der Montierung bewegt, während Sie daneben stehen. Anfangs aus; ausgeschaltet stoppt ein laufender Durchgang.</value></data>
   <data name="GymChoose" xml:space="preserve"><value>1. Training wählen</value></data>

@@ -76,4 +76,10 @@ public interface IGymMount
 
     /// <summary>Turns tracking on or off.</summary>
     void SetTracking(bool on);
+
+    /// <summary>
+    /// What the encoders on the axes read, in degrees, and where the motor counts say the axes are at that moment; null
+    /// without encoders. Asks the mount, so only while it stands still.
+    /// </summary>
+    (AxisPosition Encoders, AxisPosition Counts)? ReadEncoders() => null;
 }

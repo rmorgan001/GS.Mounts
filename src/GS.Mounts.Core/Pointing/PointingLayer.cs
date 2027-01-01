@@ -1192,6 +1192,7 @@ public sealed class PointingLayer : IDisposable
         {
             Require(Can.CanSetRightAscensionRate, nameof(RightAscensionRate));
             RequireOffset(value, nameof(RightAscensionRate));
+            RequireNotHeld();
             ChangeRates(() => _raOffset = value);
         }
     }
@@ -1204,6 +1205,7 @@ public sealed class PointingLayer : IDisposable
         {
             Require(Can.CanSetDeclinationRate, nameof(DeclinationRate));
             RequireOffset(value, nameof(DeclinationRate));
+            RequireNotHeld();
             ChangeRates(() => _decOffset = value);
         }
     }

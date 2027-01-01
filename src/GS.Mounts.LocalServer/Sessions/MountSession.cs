@@ -19,6 +19,7 @@ using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Actuators;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Gym;
 using GS.Mounts.Core.Pointing;
 
 using GS.Mounts.Abstractions.Settings;
@@ -392,6 +393,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     // the connection is not seen until it is made.
     private void StartStepCount(bool atPark)
     {
+        if (!atPark) GymMapMayBeOff(GymMapDoubt.NotParked);
         Task saved;
         lock (_stepGate) saved = _stepCountSaved;
         // What the last connection left to be saved comes first.
@@ -413,14 +415,26 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     private void WatchStepCount(ActiveMount mount)
     {
         var layer = mount.Layer;
+        var shifted = new double[2];
         layer.CounterWritten += (_, write) =>
         {
+            bool far;
+            lock (shifted)
+            {
+                // Many small syncs the same way come to as much as a large one.
+                ref var sum = ref shifted[(int)write.Axis];
+                sum += (write.StepsAfter - write.StepsBefore) * 360.0 / ((IAxisActuator)mount.Driver).StepsPerRevolution(write.Axis);
+                far = Math.Abs(sum) > 1;
+                if (far) sum = 0;
+            }
+            if (far) GymMapMayBeOff(GymMapDoubt.Synced);
             if (write.Axis == Core.Domain.Axis.Axis1)
                 SaveStepCount(s => s.Pec with { StepOffset = s.Pec.StepOffset + write.StepsAfter - write.StepsBefore });
         };
         // An auto home sets the count afresh, from the home sensor: it now counts from the sensor's place.
         layer.AutoHomeCompleted += (_, _) =>
         {
+            GymMapMayBeOff(GymMapDoubt.AutoHome);
             var before = "";
             SaveStepCount(s =>
             {
@@ -447,12 +461,33 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         {
             // Counted before the position that shows the jump is given out, for the PEC engine to see no later than it.
             Interlocked.Increment(ref _stepCountJumps);
+            GymMapMayBeOff(GymMapDoubt.Jumped);
             SaveStepCount(
                 s => Renewed(s, PecLineageEnding.Jumped),
                 _ => Log(MonitorType.Warning,
                     "PEC: the mount's position jumped with no write of the step count by the server; the count is " +
                     "taken to have started afresh, and curves made before it are out of step with the worm"));
         };
+    }
+
+    private Task _gymMapSaved = Task.CompletedTask;
+
+    // Gym's map of the main gears counts from the same place, and doubts itself for the same reasons. Written one after
+    // another on a thread of its own: whoever tells of it may hold what the disk would keep waiting.
+    private void GymMapMayBeOff(GymMapDoubt why)
+    {
+        lock (_stepGate)
+            _gymMapSaved = _gymMapSaved.ContinueWith(_ =>
+            {
+                try
+                {
+                    Gym.MapMayBeOff(why);
+                }
+                catch (Exception e)
+                {
+                    Log(MonitorType.Warning, $"Gym: the map could not be told of {why}: {e.Message}");
+                }
+            }, TaskScheduler.Default);
     }
 
     // A step count that starts afresh, with what made it do so noted against what it counted from until now.
