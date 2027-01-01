@@ -50,8 +50,8 @@ Scripts that use the installed program as a person or an imaging program would, 
 simulator; no real mount was connected. 175 passed, 2 failed and 1 was skipped (PPEC, which the simulator has not). They
 cover the driver, every page, the limits and the mount API, settings and sites in five languages, killed programs and the
 client watchdog, PEC, all 17 tours at four window sizes, and a restart. The scripts and `test-report-0.1.20.md` are in the
-folder of reports `12-31-26-1`. The two failures are mended after 0.1.20 (#148), and
-have still to be seen on the laptop, by running `20-pages.ps1` and `40-settings-sites.ps1` with the next release:
+folder of reports `12-31-26-1`. The two failures are mended in 0.1.21 (#148), and
+have still to be seen on the laptop, by running `20-pages.ps1` and `40-settings-sites.ps1` with that release:
 
 | Report | What it is |
 | --- | --- |
