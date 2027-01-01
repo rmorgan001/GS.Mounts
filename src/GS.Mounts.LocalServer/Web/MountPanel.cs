@@ -285,6 +285,8 @@ public sealed class MountPanel(
 
     public GymState ReadGym() => session.Gym.Read();
 
+    public IReadOnlyList<GymReason> WhyNotGym(GymRequest request) => session.Gym.WhyNot(request);
+
     public IReadOnlyList<GymReason> StartGym(GymRequest request)
     {
         var tests = request.OnlyToOrigin ? "ToStart" : string.Join(",", request.Tests.Select(t => $"{t.Test} {t.Way}"));

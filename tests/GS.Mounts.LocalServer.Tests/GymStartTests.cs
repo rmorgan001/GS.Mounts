@@ -54,7 +54,7 @@ public sealed class GymStartTests
     public void A_run_with_nothing_against_it_may_start()
     {
         GymStart.Refusals(Good).ShouldBeEmpty();
-        GymStart.Warnings(Good).ShouldBeEmpty();
+        GymStart.Warnings(Good.Mount, Good.InForce).ShouldBeEmpty();
     }
 
     public static TheoryData<string, GymStartFacts> Refused => new()
@@ -85,6 +85,10 @@ public sealed class GymStartTests
         { "GymTicksMissing", Ticked(t => t with { LikeTheModel = false }) },
         { "GymNotAgreed", Good with { Agreed = false } },
         { "GymCablesNotAnswered", Good with { CablesAnswered = false } },
+        {
+            "GymCablesNotAnswered",
+            Good with { CablesAnswered = false, Tests = [new GymChoice(GymTest.Axis1Sweep), new GymChoice(GymTest.CableCheck)] }
+        },
         { "GymLimitParks", Testing(GymTest.Tracking, o => o with { MeridianAction = LimitAction.Park }) },
         { "GymLimitParks", Testing(GymTest.StarPattern, o => o with { HorizonAction = LimitAction.Park }) }
     };
@@ -113,6 +117,8 @@ public sealed class GymStartTests
     [
         // The cable check is what answers the question.
         Good with { CablesAnswered = false, Tests = [new GymChoice(GymTest.CableCheck)] },
+        // And the tests after it keep to what it cleared.
+        Good with { CablesAnswered = false, Tests = [new GymChoice(GymTest.CableCheck), new GymChoice(GymTest.Axis1Sweep)] },
         // A limit that parks matters only to the tests that track.
         Testing(GymTest.Axis2Sweep, o => o with { MeridianAction = LimitAction.Park }),
         With(m => m with { At = new(120.005, 60) }),
@@ -133,11 +139,11 @@ public sealed class GymStartTests
         var horizon = Good with { InForce = Options with { MinimumAltitudeDegrees = null } };
         var supply = With(m => m with { SupplyLow = true });
 
-        GymStart.Warnings(horizon).ShouldHaveSingleItem().Key.ShouldBe("GymWarnNoHorizon");
-        GymStart.Warnings(supply).ShouldHaveSingleItem().Key.ShouldBe("GymWarnSupply");
+        GymStart.Warnings(horizon.Mount, horizon.InForce).ShouldHaveSingleItem().Key.ShouldBe("GymWarnNoHorizon");
+        GymStart.Warnings(supply.Mount, supply.InForce).ShouldHaveSingleItem().Key.ShouldBe("GymWarnSupply");
         GymStart.Refusals(horizon).ShouldBeEmpty();
         GymStart.Refusals(supply).ShouldBeEmpty();
-        GymStart.Warnings(Good with { Mount = null, InForce = null }).ShouldBeEmpty();
+        GymStart.Warnings(null, null).ShouldBeEmpty();
     }
 
     // LanguageTests sees to the other languages.

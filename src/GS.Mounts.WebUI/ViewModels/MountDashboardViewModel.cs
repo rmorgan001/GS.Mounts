@@ -1034,6 +1034,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         "stats" => State.Choices?.ShowStatsTab != false,
         // Off unless chosen in Setup.
         "pec" => State.Choices?.ShowPecTab == true,
+        "gym" => State.Choices?.ShowGymTab == true,
         "polar" => State.Choices?.ShowPolarTab != false,
         // Only while the pointing model runs.
         "points" => State.Choices is { ShowPointsTab: true, PointingOn: true },

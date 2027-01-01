@@ -169,6 +169,15 @@ public sealed class GymService : IDisposable
         }
     }
 
+    /// <summary>Every reason why a run would be refused now, were the risks agreed to. Nothing is started.</summary>
+    public IReadOnlyList<GymReason> WhyNot(GymRequest request)
+    {
+        if (Running) return [new GymReason("GymRunning")];
+        var options = _mount.InForce();
+        return GymStart.Refusals(FactsOf(request with { Agreed = true }, _mount.Info(), options,
+            options is null ? null : GymLimits.From(options).Origin()));
+    }
+
     /// <summary>Stops the mount at once and ends the run. It waits for nothing that the run does.</summary>
     public void Stop() => End(GymEnd.Stopped);
 
@@ -304,8 +313,9 @@ public sealed class GymService : IDisposable
         var limits = GymLimits.From(options);
         if (limits.Origin() is not { } origin) return [];
         var range = RangeOf(request);
-        var (area, map) = (AreaFor(options, origin) ?? new GymArea(), _files.Map());
-        var from = _mount.Info() is { Linked: true, Stale: false } info && range.Holds(origin, info.At) ? info.At : origin;
+        var info = _mount.Info();
+        var (area, map) = (AreaOf(request, options, origin, info), _files.Map());
+        var from = info is { Linked: true, Stale: false } && range.Holds(origin, info.At) ? info.At : origin;
         var plans = new List<GymPlan>();
         foreach (var test in request.Tests)
         {
@@ -331,12 +341,20 @@ public sealed class GymService : IDisposable
         var cable = options is not null && GymLimits.From(options).Origin() is { } origin && AreaFor(options, origin) is not null
             ? _files.Cable()
             : null;
+        var range = _settings().Gym.Range;
+        IReadOnlyList<GymSide> sides = options is not { Geometry: var geometry } ? [] :
+        [
+            GymSides.Of(geometry, Axis.Axis1, false), GymSides.Of(geometry, Axis.Axis1, true),
+            GymSides.Of(geometry, Axis.Axis2, false), GymSides.Of(geometry, Axis.Axis2, true)
+        ];
+        var warnings = GymStart.Warnings(info, options);
+        var answered = Answered(info);
         lock (_gate)
         {
             return _state with
             {
-                CablesCheckedUtc = cable?.CheckedUtc,
-                CablesAnswered = info is not null && ReferenceEquals(info.Connection, _cablesAnsweredFor)
+                CablesCheckedUtc = cable?.CheckedUtc, CablesAnswered = answered, Range = range, Sides = sides,
+                Warnings = warnings
             };
         }
     }
@@ -360,14 +378,10 @@ public sealed class GymService : IDisposable
         var options = _mount.InForce();
         var limits = options is null ? null : GymLimits.From(options);
         var origin = limits?.Origin();
-        bool answered;
-        lock (_gate) answered = info is not null && ReferenceEquals(info.Connection, _cablesAnsweredFor);
-        var range = RangeOf(request);
-        var facts = new GymStartFacts(info, options, range, options is null ? info?.At : origin, request.Ticks,
-            request.Agreed, request.OnlyToOrigin ? [] : request.Tests, answered, request.OnlyToOrigin);
-        if (GymStart.Refusals(facts) is { Count: > 0 } refusals) return refusals;
+        if (GymStart.Refusals(FactsOf(request, info, options, origin)) is { Count: > 0 } refusals) return refusals;
 
-        var area = AreaFor(options!, origin!.Value) ?? new GymArea();
+        var range = RangeOf(request);
+        var area = AreaOf(request, options!, origin!.Value, info);
         var world = new GymWorld(limits!, range, area, _files.Map(), origin.Value, _options.Speeds);
         if (request.OnlyToOrigin && GymPlanner.ToOrigin(world, info!.At) is null) return [new GymReason("GymNoWayBack")];
 
@@ -387,6 +401,8 @@ public sealed class GymService : IDisposable
         lock (_gate)
         {
             _run = run;
+            // What was known of the cables no longer holds, whatever becomes of the check.
+            if (request.Afresh && Checks(request)) _cablesAnsweredFor = null;
             _state = new GymState
             {
                 Phase = GymPhase.Moving, Loops = Math.Max(1, request.Loops), Tests = request.Tests.Count,
@@ -399,10 +415,31 @@ public sealed class GymService : IDisposable
         return [];
     }
 
-    private GymRange RangeOf(GymRequest request) =>
-        request.Wider is { } wider && request.Tests.Any(t => t.Test == GymTest.CableCheck)
-            ? wider
-            : _settings().Gym.Range;
+    private GymStartFacts FactsOf(
+        GymRequest request, GymMountInfo? info, PointingOptions? options, AxisPosition? origin) =>
+        new(info, options, RangeOf(request), options is null ? info?.At : origin, request.Ticks, request.Agreed,
+            request.OnlyToOrigin ? [] : request.Tests, Answered(info), request.OnlyToOrigin);
+
+    private bool Answered(GymMountInfo? info)
+    {
+        lock (_gate) return info is not null && ReferenceEquals(info.Connection, _cablesAnsweredFor);
+    }
+
+    private GymRange RangeOf(GymRequest request)
+    {
+        var range = request.Wider is { } wider && Checks(request) ? wider : _settings().Gym.Range;
+        return request.Within is not { } within
+            ? range
+            : new(Math.Min(range.Axis1Minus, within.Axis1Minus), Math.Min(range.Axis1Plus, within.Axis1Plus),
+                Math.Min(range.Axis2Minus, within.Axis2Minus), Math.Min(range.Axis2Plus, within.Axis2Plus));
+    }
+
+    private static bool Checks(GymRequest request) => request.Tests.Any(t => t.Test == GymTest.CableCheck);
+
+    // What is clear as a run begins. Nothing is for a cable check that is made because something changed, or may have:
+    // it would find nothing left to do, and say that all is well.
+    private GymArea AreaOf(GymRequest request, PointingOptions options, AxisPosition origin, GymMountInfo? info) =>
+        Checks(request) && (request.Afresh || !Answered(info)) ? new GymArea() : AreaFor(options, origin) ?? new GymArea();
 
     private GymArea? AreaFor(PointingOptions options, AxisPosition origin) => _files.Cable()?.AreaFor(
         options.HomePosition, options.Geometry.Mode, options.Geometry.LatitudeDegrees < 0, origin);

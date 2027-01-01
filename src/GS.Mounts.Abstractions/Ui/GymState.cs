@@ -141,8 +141,10 @@ public enum GymQuestion
 /// <param name="Agreed">The user agreed to the risks, for this start.</param>
 /// <param name="Wider">The range that the cable check is to clear; null for the one that is saved.</param>
 /// <param name="OnlyToOrigin">Only the trip to where a run starts, in short hops. No test is done.</param>
+/// <param name="Within">The run keeps to this as well, for a workout that is smaller than the saved range. Not saved.</param>
+/// <param name="Afresh">The cable check forgets what it cleared before: something on the mount has changed.</param>
 public sealed record GymRequest(Guid Page, IReadOnlyList<GymChoice> Tests, int Loops, GymTicks Ticks, bool Agreed,
-    GymRange? Wider = null, bool OnlyToOrigin = false);
+    GymRange? Wider = null, bool OnlyToOrigin = false, GymRange? Within = null, bool Afresh = false);
 
 /// <summary>A run as a page shows it. After one has ended it says how.</summary>
 public sealed record GymState
@@ -191,6 +193,18 @@ public sealed record GymState
 
     /// <summary>It is known, since the mount was connected, that nothing has changed since then.</summary>
     public bool CablesAnswered { get; init; }
+
+    /// <summary>The range that is saved.</summary>
+    public GymRange Range { get; init; } = GymRange.Start;
+
+    /// <summary>
+    /// The ways that the four figures of <see cref="Range"/> go, in their order. Empty while the mount's settings are
+    /// not known.
+    /// </summary>
+    public IReadOnlyList<GymSide> Sides { get; init; } = [];
+
+    /// <summary>What the user is told of before a start, and may go on all the same.</summary>
+    public IReadOnlyList<GymReason> Warnings { get; init; } = [];
 
     /// <summary>The page that started the run.</summary>
     public Guid? Page { get; init; }

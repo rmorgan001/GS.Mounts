@@ -614,6 +614,7 @@ public sealed class SlotSetupViewModel : ObservableObject
     /// <summary>The PEC tab, and its button on the Actions card, are shown.</summary>
     public bool ShowPecTab { get; set; }
     public bool ShowPolarTab { get; set; } = true;
+    public bool ShowGymTab { get; set; }
 
     public bool ShowPointsTab { get; set; } = true;
 
@@ -1070,7 +1071,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         (ConfirmPark, ConfirmFindHome, HomeWarning, DisableKeysOnGoTo) = (s.ConfirmPark, s.ConfirmFindHome, s.HomeWarning, s.DisableKeysOnGoTo);
         (ShowChartsTab, ShowSnapTab, ShowModelTab, ShowStatsTab) = (s.ShowChartsTab, s.ShowSnapTab, s.ShowModelTab, s.ShowStatsTab);
         (ShowPecTab, ShowPolarTab) = (s.ShowPecTab, s.ShowPolarTab);
-        ShowPointsTab = s.ShowPointsTab;
+        (ShowPointsTab, ShowGymTab) = (s.ShowPointsTab, s.ShowGymTab);
         (NoticeCritical, NoticeError, NoticeWarning) =
             (s.PageNotices.Critical, s.PageNotices.Error, s.PageNotices.Warning);
         foreach (var property in CanProperties) CanFlags[property.Name] = (bool)property.GetValue(s.Can)!;
@@ -1385,6 +1386,7 @@ public sealed class SlotSetupViewModel : ObservableObject
             ShowPecTab = ShowPecTab,
             ShowPolarTab = ShowPolarTab,
             ShowPointsTab = ShowPointsTab,
+            ShowGymTab = ShowGymTab,
             PageNotices = new PageNoticeSettings
             {
                 Critical = NoticeCritical, Error = NoticeError, Warning = NoticeWarning

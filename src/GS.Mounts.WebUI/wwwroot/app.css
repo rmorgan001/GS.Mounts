@@ -1764,3 +1764,38 @@ table.horizon-rows input { width: 7rem; }
 html:has(#hc-lost) #components-reconnect-modal.components-reconnect-show { display: none; }
 .lost-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem 1rem; padding: .8rem 1rem; background: var(--panel); color: var(--moon); border-bottom: 4px solid #c03030; box-shadow: 0 14px 40px rgba(0, 0, 0, .6); font-weight: 700; text-align: center; }
 .lost-bar p { margin: 0; }
+
+/* ===== The Gym tab ===== */
+.cards.dash > .gym-tab { flex: 1 1 100%; display: grid; grid-template-columns: minmax(18rem, 24rem) 1fr; gap: 12px; align-items: start; }
+.gym-choose { display: flex; flex-direction: column; gap: 12px; }
+.gym-live { position: sticky; top: calc(var(--header-height) / .75 + 12px); z-index: 20; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.gym-run { max-height: 45vh; overflow: auto; }
+.gym-tab label.check { display: flex; justify-content: flex-start; align-items: flex-start; gap: .5rem; }
+.gym-tab label.check input { flex: none; width: auto; margin-top: .25em; }
+.gym-tab section { margin: 0; box-sizing: border-box; }
+.gym-tab fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.gym-tab .gym-note, .gym-tab small { color: var(--mare); font-size: .85rem; }
+.gym-tab .gym-note { margin: 0 0 .5rem; }
+.gym-tab small { display: block; }
+.gym-tests { list-style: none; margin: .5rem 0; padding: 0; }
+.gym-tests li.cannot > span, .gym-tests li.cannot label > span { opacity: .55; }
+.gym-loops input, .gym-range input { width: 5rem; }
+.gym-range label { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; }
+.gym-run progress { width: 100%; accent-color: var(--green); }
+.gym-ask { font-size: 1.2rem; font-weight: 700; }
+.gym-question, .gym-refused, .gym-warning, .gym-wide { border-left: 4px solid var(--level-warning); padding: .4rem .8rem; }
+.gym-results { padding-left: 1.2rem; }
+/* Stop is 64 pixels high on the screen, whatever the page is zoomed to, and stays in sight. */
+.gym-stop-bar { background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 10px; }
+.gym-stop-bar .gym-stop { width: 100%; min-height: 86px; font-size: 1.8rem; text-transform: uppercase; }
+.gym-stop-bar .row { margin-top: 10px; }
+.confirm.gym-dialog { width: min(40rem, 100%); max-height: 100%; overflow: auto; }
+.confirm.gym-dialog p, .confirm.gym-dialog li { font-size: .95rem; font-weight: 400; }
+.gym-lost { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; background: var(--red); color: var(--red-ink); font-size: 1.8rem; font-weight: 700; text-align: center; }
+.cards.dash > .gym-tab { position: relative; }
+@media (max-width: 800px) {
+    .cards.dash > .gym-tab { display: flex; flex-direction: column; align-items: stretch; padding-bottom: 230px; }
+    .gym-live { order: -1; position: static; }
+    .gym-run { max-height: none; }
+    .gym-stop-bar { position: fixed; left: 0; right: 0; bottom: 42px; z-index: 20; border-radius: 0; }
+}

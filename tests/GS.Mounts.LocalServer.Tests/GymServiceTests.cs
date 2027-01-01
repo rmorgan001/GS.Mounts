@@ -362,6 +362,84 @@ public sealed class GymServiceTests : IDisposable
         Ends(GymEnd.Finished);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_cable_check_made_because_something_changed_goes_everywhere_again(bool sameConnection)
+    {
+        Checked();
+        // Nothing is left to look at: that is how a check ends that nobody had a reason for.
+        Started(Want(GymTest.CableCheck));
+        Ends(GymEnd.Finished);
+        _mount.Moves.ShouldBe(0);
+
+        if (!sameConnection) _mount.Base = _mount.Base with { Connection = new object() };
+        var check = Want(GymTest.CableCheck) with { Afresh = sameConnection };
+        _gym.Preview(check).ShouldHaveSingleItem().Moves.ShouldNotBeEmpty();
+        Started(check);
+        Moved();
+        _gym.Read().CablesAnswered.ShouldBeFalse("nobody knows yet whether the cables are clear");
+        Ends(GymEnd.Finished);
+
+        _gym.Read().CablesAnswered.ShouldBeTrue();
+        Cleared().IsClear(new(5, 5)).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_check_made_afresh_that_is_stopped_leaves_only_what_it_cleared()
+    {
+        Checked();
+        Started(Want(GymTest.CableCheck) with { Afresh = true });
+        Moved();
+        _gym.Stop();
+        Ends(GymEnd.Stopped);
+
+        Cleared().IsClear(new(-5, -5)).ShouldBeFalse();
+        _gym.Start(Want(GymTest.Axis1Sweep)).ShouldHaveSingleItem().Key.ShouldBe("GymCablesNotAnswered");
+    }
+
+    [Fact]
+    public void A_workout_smaller_than_the_range_keeps_within_it_and_the_range_stays_as_it_is()
+    {
+        Checked();
+        var small = Want(GymTest.CableCheck, GymTest.Axis1Sweep) with { Within = new GymRange(2, 30, 30, 30) };
+        var plan = _gym.Preview(small)[1];
+        plan.Moves.Min(m => m.To.Axis1Degrees).ShouldBe(Home.Axis1Degrees - 2);
+        plan.Moves.Max(m => m.To.Axis1Degrees).ShouldBe(Home.Axis1Degrees + 5, "the range still holds");
+
+        Started(small);
+        Ends(GymEnd.Finished);
+
+        _gym.Read().Range.ShouldBe(new GymRange(5, 5, 5, 5));
+    }
+
+    [Fact]
+    public void What_a_start_would_be_refused_for_can_be_asked_without_starting()
+    {
+        Checked();
+        _gym.WhyNot(Want(GymTest.Axis1Sweep) with { Agreed = false }).ShouldBeEmpty();
+        _gym.WhyNot(Want(GymTest.Axis1Sweep) with { Ticks = Ticks with { CablesFree = false } })
+            .ShouldHaveSingleItem().Key.ShouldBe("GymTicksMissing");
+        (_gym.Running, _mount.Told.Count, _mount.Held).ShouldBe((false, 0, false));
+
+        Started(Want(GymTest.HomeMark));
+        Asked(GymQuestion.HomeMark);
+        _gym.WhyNot(Want(GymTest.Axis1Sweep)).ShouldHaveSingleItem().Key.ShouldBe("GymRunning");
+    }
+
+    [Fact]
+    public void The_page_is_told_the_range_its_ways_and_the_warnings()
+    {
+        _mount.Options = Options with { MinimumAltitudeDegrees = null };
+
+        var state = _gym.Read();
+
+        state.Range.ShouldBe(new GymRange(5, 5, 5, 5));
+        state.Sides.ShouldBe([GymSide.East, GymSide.West, GymSides.Of(Options.Geometry, Axis.Axis2, false),
+            GymSides.Of(Options.Geometry, Axis.Axis2, true)]);
+        state.Warnings.ShouldHaveSingleItem().Key.ShouldBe("GymWarnNoHorizon");
+    }
+
     [Fact]
     public void The_agreement_is_logged_and_asked_for_at_every_start()
     {

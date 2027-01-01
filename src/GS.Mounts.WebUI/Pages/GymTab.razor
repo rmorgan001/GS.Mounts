@@ -1,0 +1,225 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@implements IAsyncDisposable
+@inject IStringLocalizer<Strings> Text
+@inject GS.Mounts.WebUI.ConnectionWatch Browser
+@inject IJSRuntime Script
+@using Microsoft.JSInterop
+@using GS.Mounts.WebUI.Layout
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.Core.Domain
+@using GS.Mounts.Core.Gym
+@using GS.Mounts.WebUI.ViewModels
+
+@* Gym: works the gears and motors of the mount while somebody stands beside it. The run is the server's; this page
+   starts it, shows it, answers for the user, and says that it is there. *@
+<div class="gym-tab">
+    @if (_view.Lost)
+    {
+        <section class="gym-lost" role="alertdialog" aria-label="@Text["GymPowerOff"]">
+            <p>@Text["GymPowerOff"]</p>
+            <button type="button" title="@Text["HintGymLostRead"]" @onclick="() => _view.LostRead = true">@Text["Close"]</button>
+        </section>
+    }
+    @if (_view.Error is { } error)
+    {
+        <Notice Role="alert" Dismissed="_view.ErrorRead" About="@error">@error</Notice>
+    }
+    <div class="gym-choose">
+        <GymWorkouts View="_view" Mode="State.Mode" />
+        <GymChecks View="_view" Mode="State.Mode" />
+        <GymRangeCard View="_view" Mode="State.Mode" Act="Do" />
+    </div>
+    @* Beside what is chosen, and in sight while that is scrolled. *@
+    <div class="gym-live">
+    <section class="gym-run" aria-live="polite">
+        @if (_view.Refusals.Count > 0)
+        {
+            <div class="gym-refused" role="alert">
+                <p>@Text["GymCannotStart"]</p>
+                <ul>
+                    @foreach (var reason in _view.Refusals)
+                    {
+                        <li>@GymText.Of(Text, reason)</li>
+                    }
+                </ul>
+                @if (_view.CanGoToOrigin)
+                {
+                    <button type="button" class="gym-origin" title="@Text["HintGymToStart"]" disabled="@(!_view.CanStart)" @onclick="() => Do(() => _view.Press(GymAim.Origin))">@Text["GymToStart"]</button>
+                }
+            </div>
+        }
+        @if (_view.Running)
+        {
+            <h3>@(run.Test is { } test ? GymText.Test(Text, test.Test, State.Mode) : Text["GymToStart"].Value)</h3>
+            @if (run.Tests > 0)
+            {
+                <p>@Text["GymProgress", run.TestNumber, run.Tests, run.Loop, run.Loops]</p>
+            }
+            <progress value="@run.Move" max="@Math.Max(1, run.Moves)" aria-label="@Text["GymMoveOf", run.Move, run.Moves]"></progress>
+            <p>@Text["GymMoveOf", run.Move, run.Moves] · @Text["GymLeftTime", GymText.Time(run.Left)]</p>
+            @if (run.Question == GymQuestion.None && run.Phase is (GymPhase.Resting or GymPhase.Paused or GymPhase.Ending))
+            {
+                <p class="gym-phase">@Text["GymPhase" + run.Phase]</p>
+            }
+            @if (run.Question != GymQuestion.None)
+            {
+                <div class="gym-question" role="alert">
+                    @if (run.Why is { } why)
+                    {
+                        <p>@GymText.Of(Text, why)</p>
+                    }
+                    <p class="gym-ask">@Text["GymQuestion" + run.Question]</p>
+                    @if (_view.Mine)
+                    {
+                        <div class="row">
+                            <button type="button" class="gym-yes" title="@Text["HintGymYes"]" @onclick="() => Do(() => _view.Answer(true))">@Text["GymYes"]</button>
+                            <button type="button" class="gym-no" title="@Text["HintGymNo"]" @onclick="() => Do(() => _view.Answer(false))">@Text["GymNo"]</button>
+                        </div>
+                    }
+                </div>
+            }
+            @if (!_view.Mine)
+            {
+                <p>@Text["GymElsewhere"]</p>
+            }
+        }
+        else if (run.End != GymEnd.None)
+        {
+            <h3>@Text["GymEnd" + run.End]</h3>
+            @if (run.Why is { } why)
+            {
+                <p>@GymText.Of(Text, why)</p>
+            }
+        }
+        else
+        {
+            <p>@Text["GymWatchIt"]</p>
+        }
+        @if (run.Results.Count > 0)
+        {
+            <ul class="gym-results" aria-label="@Text["GymResults"]">
+                @foreach (var result in run.Results.TakeLast(12))
+                {
+                    <li>@GymText.Test(Text, result.Choice.Test, State.Mode) (@result.Loop): <strong>@Text["GymOutcome" + result.Outcome]</strong>
+                        @if (result.Why is { } said)
+                        {
+                            @(" " + GymText.Of(Text, said))
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+    <GymStopBar View="_view" Act="Do" />
+    </div>
+    @if (_view.Dialog != GymDialog.None)
+    {
+        <GymStartDialog @key="_view.Dialog" View="_view" Mode="State.Mode" Act="Do" />
+    }
+</div>
+
+@code {
+    // How often the tests are looked at again: a limit may have been changed in another window.
+    private static readonly TimeSpan LookEvery = TimeSpan.FromSeconds(10);
+
+    private GymTabViewModel _view = default!;
+    private DotNetObjectReference<GymTab>? _self;
+    private GymState run => _view.State;
+    private bool _open;
+    private int _looking;
+    private long _looked;
+    private (bool, bool, GymRange)? _lookedFor;
+
+    [Parameter, EditorRequired]
+    public int Slot { get; set; }
+
+    [Parameter, EditorRequired]
+    public MountPanelState State { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public IMountPanel Panel { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        _view = new GymTabViewModel(Panel);
+        Browser.Lost += _view.Left;
+    }
+
+    protected override void OnParametersSet()
+    {
+        _view.Refresh();
+        LookAgain();
+    }
+
+    // On a thread of its own: planning a wide range takes a moment.
+    private void LookAgain()
+    {
+        if (!_open || _view.Running) return;
+        var now = (_view.State.CablesAnswered, _view.Fast, _view.State.Range);
+        if (_lookedFor == now && System.Diagnostics.Stopwatch.GetElapsedTime(_looked) < LookEvery) return;
+        if (Interlocked.Exchange(ref _looking, 1) == 1) return;
+        (_lookedFor, _looked) = (now, System.Diagnostics.Stopwatch.GetTimestamp());
+        _ = Task.Run(() =>
+        {
+            try
+            {
+                _view.Look();
+            }
+            catch (Exception)
+            {
+                // The mount may just have gone. The start says what is wrong.
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _looking, 0);
+            }
+        });
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _open = true;
+        _self = DotNetObjectReference.Create(this);
+        try
+        {
+            await Script.InvokeVoidAsync("gsmGym.open", _self);
+        }
+        catch (Exception e) when (e is JSException or JSDisconnectedException or OperationCanceledException)
+        {
+            // Nothing says then that the page is there, and a run ends by itself.
+        }
+    }
+
+    /// <summary>The browser says that the page is there.</summary>
+    [JSInvokable]
+    public void Here(bool visible) => _view.Here(visible);
+
+    /// <summary>Escape was pressed.</summary>
+    [JSInvokable]
+    public Task Escape() => Do(_view.Escape);
+
+    // Commands wait for the mount, so they run away from the dispatcher that handles the page's clicks.
+    private async Task Do(Action command)
+    {
+        await Task.Run(command);
+        _view.Refresh();
+        StateHasChanged();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        Browser.Lost -= _view.Left;
+        _view.Gone();
+        if (_self is null) return;
+        try
+        {
+            await Script.InvokeVoidAsync("gsmGym.close");
+        }
+        catch (Exception e) when (e is JSException or JSDisconnectedException or OperationCanceledException)
+        {
+            // The browser has gone, and its timer with it.
+        }
+        _self.Dispose();
+    }
+}

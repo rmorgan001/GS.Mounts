@@ -3461,5 +3461,111 @@ Stop the mounts and exit?</value></data>
   <data name="GymSettingChanged" xml:space="preserve"><value>A setting that matters to safety was changed: {0}</value></data>
   <data name="GymSettingUsedChanged" xml:space="preserve"><value>A setting this test uses was changed: {0}</value></data>
   <data name="GymMarkOff" xml:space="preserve"><value>The marks at home do not line up. A clutch may have slipped, or the motors lost steps. The limits may then be in the wrong place.</value></data>
+  <data name="TabGym" xml:space="preserve"><value>Gym</value></data>
+  <data name="TipShowGymTab" xml:space="preserve"><value>Shows the Gym tab, which works the gears and motors of the mount by day while you stand beside it. Off to start with; switched off, a run stops.</value></data>
+  <data name="GymChoose" xml:space="preserve"><value>1. Choose a workout</value></data>
+  <data name="GymWorkoutGentle" xml:space="preserve"><value>Gentle start</value></data>
+  <data name="GymWorkoutGentleNote" xml:space="preserve"><value>The cable check, then a slow sweep of each axis, no more than 30° each way.</value></data>
+  <data name="GymWorkoutFull" xml:space="preserve"><value>Full gear workout</value></data>
+  <data name="GymWorkoutFullNote" xml:space="preserve"><value>As much of each main gear as your range and the limits allow.</value></data>
+  <data name="GymWorkoutOwn" xml:space="preserve"><value>Pick from all tests</value></data>
+  <data name="GymWorkoutOwnNote" xml:space="preserve"><value>Tick the tests you want. They run in this order.</value></data>
+  <data name="GymTestCableCheck" xml:space="preserve"><value>Cable check</value></data>
+  <data name="GymTestHomeMark" xml:space="preserve"><value>Tape marks at home</value></data>
+  <data name="GymTestSweep" xml:space="preserve"><value>{0}: full sweep</value></data>
+  <data name="GymTestBothSweep" xml:space="preserve"><value>Both axes together</value></data>
+  <data name="GymTestFillGaps" xml:space="preserve"><value>The least-used parts of the gears</value></data>
+  <data name="GymFast" xml:space="preserve"><value>Sweep at full speed, not in short slow hops</value></data>
+  <data name="GymLoops" xml:space="preserve"><value>Loops</value></data>
+  <data name="GymChecks" xml:space="preserve"><value>2. Check the mount</value></data>
+  <data name="GymTickCables" xml:space="preserve"><value>Cables are free through the whole movement.</value></data>
+  <data name="GymTickPier" xml:space="preserve"><value>The telescope clears the pier and the tripod.</value></data>
+  <data name="GymTickBase" xml:space="preserve"><value>The telescope clears the base and the tripod.</value></data>
+  <data name="GymTickTight" xml:space="preserve"><value>The clutches are tight and the mount is balanced.</value></data>
+  <data name="GymTickPower" xml:space="preserve"><value>I can reach the power switch.</value></data>
+  <data name="GymTickModel" xml:space="preserve"><value>The mount looks the same as the 3D model. Every limit depends on this.</value></data>
+  <data name="GymRangeTitle" xml:space="preserve"><value>Range and cables</value></data>
+  <data name="GymRangeNote" xml:space="preserve"><value>How far each axis may turn from where a run starts. A new range counts once the cable check has been through it.</value></data>
+  <data name="GymRangeCheck" xml:space="preserve"><value>Check this range</value></data>
+  <data name="GymCablesAgain" xml:space="preserve"><value>Check all cables again</value></data>
+  <data name="GymCablesOn" xml:space="preserve"><value>The cables were last checked on {0}.</value></data>
+  <data name="GymCablesNever" xml:space="preserve"><value>The cables have not been checked yet with the mount as it is. A run begins with that.</value></data>
+  <data name="GymWide" xml:space="preserve"><value>Past 90° cables can wind up. Take off the telescope, the counterweights and the cables first. The gears then work without their usual load.</value></data>
+  <data name="GymSideEast" xml:space="preserve"><value>east</value></data>
+  <data name="GymSideWest" xml:space="preserve"><value>west</value></data>
+  <data name="GymSideNorth" xml:space="preserve"><value>north</value></data>
+  <data name="GymSideSouth" xml:space="preserve"><value>south</value></data>
+  <data name="GymSideUp" xml:space="preserve"><value>up</value></data>
+  <data name="GymSideDown" xml:space="preserve"><value>down</value></data>
+  <data name="GymSideClockwise" xml:space="preserve"><value>clockwise</value></data>
+  <data name="GymSideAnticlockwise" xml:space="preserve"><value>anticlockwise</value></data>
+  <data name="GymCannotStart" xml:space="preserve"><value>Gym did not start:</value></data>
+  <data name="GymToStart" xml:space="preserve"><value>Go to the starting place</value></data>
+  <data name="GymOriginNote" xml:space="preserve"><value>Only the trip to the starting place, in short hops, with a question every 15°. No test is done.</value></data>
+  <data name="GymProgress" xml:space="preserve"><value>Test {0} of {1}, loop {2} of {3}</value></data>
+  <data name="GymMoveOf" xml:space="preserve"><value>Move {0} of {1}</value></data>
+  <data name="GymLeftTime" xml:space="preserve"><value>Time left in this test: {0}</value></data>
+  <data name="GymPhaseResting" xml:space="preserve"><value>Resting before the next loop</value></data>
+  <data name="GymPhasePaused" xml:space="preserve"><value>Paused until this page is in sight again</value></data>
+  <data name="GymPhaseEnding" xml:space="preserve"><value>Ending</value></data>
+  <data name="GymQuestionStillClear" xml:space="preserve"><value>Are the cables and the telescope still clear?</value></data>
+  <data name="GymQuestionHomeMark" xml:space="preserve"><value>Do the tape marks at home line up?</value></data>
+  <data name="GymQuestionStillWatching" xml:space="preserve"><value>Are you still watching?</value></data>
+  <data name="GymQuestionGoOn" xml:space="preserve"><value>Go on?</value></data>
+  <data name="GymYes" xml:space="preserve"><value>Yes</value></data>
+  <data name="GymNo" xml:space="preserve"><value>No</value></data>
+  <data name="GymElsewhere" xml:space="preserve"><value>Another page started this run. Here you can only watch and stop it.</value></data>
+  <data name="GymWatchIt" xml:space="preserve"><value>Stay with the mount and watch it the whole time.</value></data>
+  <data name="GymResults" xml:space="preserve"><value>Results</value></data>
+  <data name="GymStopHint" xml:space="preserve"><value>Stops the mount at once. During a run Escape does the same.</value></data>
+  <data name="GymStartHint" xml:space="preserve"><value>Asks about the risks first. Make the five checks before it.</value></data>
+  <data name="GymMarkSpot" xml:space="preserve"><value>Mark this spot</value></data>
+  <data name="GymMarkHint" xml:space="preserve"><value>Notes where the axes are now, for a place that sounds or feels wrong.</value></data>
+  <data name="GymPowerOff" xml:space="preserve"><value>Gym can’t reach the mount. Turn off its power now if it is still moving.</value></data>
+  <data name="GymChanged" xml:space="preserve"><value>Has anything on the mount changed since the cables were checked on {0}? Telescope, camera, cables, counterweights, tripod or pier.</value></data>
+  <data name="GymNothingChanged" xml:space="preserve"><value>Nothing has changed</value></data>
+  <data name="GymCheckAgain" xml:space="preserve"><value>Check again</value></data>
+  <data name="GymLeftOut" xml:space="preserve"><value>Left out:</value></data>
+  <data name="GymTurns" xml:space="preserve"><value>In one loop {0} turns {1}° in all, {2} {3}°.</value></data>
+  <data name="GymTakes" xml:space="preserve"><value>Time without the questions: about {0}. Loops: {1}.</value></data>
+  <data name="GymRisksTitle" xml:space="preserve"><value>Motorized and mechanical risks.</value></data>
+  <data name="GymRisks" xml:space="preserve"><value>This workout makes many movements. Stay with the mount and watch it the whole time.</value></data>
+  <data name="GymAgreement" xml:space="preserve"><value>I understand that motorized mounts, counterweights and tripods have moving parts, pinch points and tip-over hazards. By continuing I agree to keep hands, loose clothing and cables clear of moving motors and gears, and to protect the equipment by turning off its power if something goes wrong.</value></data>
+  <data name="GymAgree" xml:space="preserve"><value>I agree, start</value></data>
+  <data name="GymEndFinished" xml:space="preserve"><value>Finished</value></data>
+  <data name="GymEndStopped" xml:space="preserve"><value>The mount was stopped</value></data>
+  <data name="GymEndSlept" xml:space="preserve"><value>Stopped: the computer went to sleep</value></data>
+  <data name="GymEndLeftPath" xml:space="preserve"><value>Stopped: the mount left the path that was checked</value></data>
+  <data name="GymEndPastLimit" xml:space="preserve"><value>Stopped: a limit was in the way</value></data>
+  <data name="GymEndNotMoving" xml:space="preserve"><value>Stopped: an axis was told to move and did not</value></data>
+  <data name="GymEndStale" xml:space="preserve"><value>Stopped: the mount’s position was no longer up to date</value></data>
+  <data name="GymEndFault" xml:space="preserve"><value>Stopped: the mount reported a fault</value></data>
+  <data name="GymEndLinkLost" xml:space="preserve"><value>Ended: the mount could not be reached</value></data>
+  <data name="GymEndOtherClient" xml:space="preserve"><value>Stopped: another program connected to the mount</value></data>
+  <data name="GymEndPageLost" xml:space="preserve"><value>Stopped: the page was no longer heard from</value></data>
+  <data name="GymEndPageLeft" xml:space="preserve"><value>Stopped: the page was closed or left</value></data>
+  <data name="GymEndTooLong" xml:space="preserve"><value>Stopped: a move took far too long</value></data>
+  <data name="GymEndSettingChanged" xml:space="preserve"><value>Stopped: a safety setting was changed</value></data>
+  <data name="GymEndNotWatching" xml:space="preserve"><value>Stopped: nobody answered</value></data>
+  <data name="GymEndNotClear" xml:space="preserve"><value>Stopped: the cables or the telescope were not clear</value></data>
+  <data name="GymEndTabOff" xml:space="preserve"><value>Stopped: the Gym tab was turned off</value></data>
+  <data name="GymEndClosing" xml:space="preserve"><value>Stopped: the program was closing</value></data>
+  <data name="GymOutcomeCompleted" xml:space="preserve"><value>Completed</value></data>
+  <data name="GymOutcomePass" xml:space="preserve"><value>Pass</value></data>
+  <data name="GymOutcomeWarn" xml:space="preserve"><value>Warning</value></data>
+  <data name="GymOutcomeFail" xml:space="preserve"><value>Fail</value></data>
+  <data name="GymOutcomeSkipped" xml:space="preserve"><value>Skipped</value></data>
+  <data name="GymOutcomeStopped" xml:space="preserve"><value>Stopped</value></data>
+  <data name="GymOutcomeConfirmed" xml:space="preserve"><value>You confirmed</value></data>
+  <data name="HintGymRangeCheck" xml:space="preserve"><value>Runs the cable check over the range in the boxes, and saves the range when it is finished. Make the five checks first.</value></data>
+  <data name="HintGymCablesAgain" xml:space="preserve"><value>Runs the cable check over the whole saved range, also where the cables were clear before. Make the five checks first.</value></data>
+  <data name="HintGymUnchanged" xml:space="preserve"><value>The earlier cable check still counts. Choose this only if you are sure.</value></data>
+  <data name="HintGymCheckAgain" xml:space="preserve"><value>The run begins with the cable check, slowly and from the beginning.</value></data>
+  <data name="HintGymAgree" xml:space="preserve"><value>Starts moving the mount at once.</value></data>
+  <data name="HintGymCancel" xml:space="preserve"><value>Starts nothing. Escape does the same.</value></data>
+  <data name="HintGymLostRead" xml:space="preserve"><value>Closes this message. It does nothing to the mount.</value></data>
+  <data name="HintGymToStart" xml:space="preserve"><value>Asks about the risks, then takes the mount to the starting place in short hops. Make the five checks first.</value></data>
+  <data name="HintGymYes" xml:space="preserve"><value>The run goes on.</value></data>
+  <data name="HintGymNo" xml:space="preserve"><value>No movement is made after this, unless you are asked whether to go on and say yes.</value></data>
   <data name="WatchdogStateHeldGym" xml:space="preserve"><value>Watchdog: waiting for Gym</value></data>
 </root>

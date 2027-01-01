@@ -514,6 +514,11 @@ public interface IMountPanel
     /// <summary>How a run of Gym stands, or how the last one ended.</summary>
     GymState ReadGym() => new();
 
+    /// <summary>
+    /// Every reason why a run of Gym would be refused now, were the risks agreed to. Nothing is started.
+    /// </summary>
+    IReadOnlyList<GymReason> WhyNotGym(GymRequest request) => [];
+
     /// <summary>Starts a run of Gym. Returns every reason why not; none if it has started.</summary>
     IReadOnlyList<GymReason> StartGym(GymRequest request) => throw new NotSupportedException("This mount has no Gym");
 

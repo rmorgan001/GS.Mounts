@@ -69,7 +69,8 @@ public static class GymStart
         {
             If(known && facts.Origin is { } origin && !facts.Range.Holds(origin, mount.At), "GymOutsideRange");
             If(facts.Tests.Count == 0, "GymNothingChosen");
-            If(!facts.CablesAnswered && facts.Tests.Any(t => t.Test != GymTest.CableCheck), "GymCablesNotAnswered");
+            // The cable check answers it, if it comes first: the tests after it keep to what it cleared.
+            If(!facts.CablesAnswered && facts.Tests is [{ Test: not GymTest.CableCheck }, ..], "GymCablesNotAnswered");
         }
         If(!facts.Ticks.All, "GymTicksMissing");
         If(!facts.Agreed, "GymNotAgreed");
@@ -80,11 +81,11 @@ public static class GymStart
     private static bool Tracks(GymTest test) => test is >= GymTest.Tracking and <= GymTest.StarPattern;
 
     /// <summary>What the user is told of first, and may go on all the same.</summary>
-    public static IReadOnlyList<GymReason> Warnings(GymStartFacts facts)
+    public static IReadOnlyList<GymReason> Warnings(GymMountInfo? mount, PointingOptions? inForce)
     {
         var reasons = new List<GymReason>();
-        if (facts.InForce is { MinimumAltitudeDegrees: null }) reasons.Add(new GymReason("GymWarnNoHorizon"));
-        if (facts.Mount is { SupplyLow: true }) reasons.Add(new GymReason("GymWarnSupply"));
+        if (inForce is { MinimumAltitudeDegrees: null }) reasons.Add(new GymReason("GymWarnNoHorizon"));
+        if (mount is { SupplyLow: true }) reasons.Add(new GymReason("GymWarnSupply"));
         return reasons;
     }
 }
