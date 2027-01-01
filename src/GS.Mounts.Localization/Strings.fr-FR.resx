@@ -3568,4 +3568,8 @@ Arrêter les montures et quitter ?</value></data>
   <data name="HintGymYes" xml:space="preserve"><value>La séance continue.</value></data>
   <data name="HintGymNo" xml:space="preserve"><value>Plus aucun mouvement ensuite, sauf si l’on vous demande de continuer et que vous répondez oui.</value></data>
   <data name="WatchdogStateHeldGym" xml:space="preserve"><value>Surveillance : attend Gym</value></data>
+  <data name="GymPreview" xml:space="preserve"><value>Aperçu : la monture ne bouge pas</value></data>
+  <data name="GymShowFirst" xml:space="preserve"><value>Montrer d’abord</value></data>
+  <data name="HintGymShowFirst" xml:space="preserve"><value>Joue l’entraînement sur le modèle 3D. La monture reste immobile ; elle doit être à l’arrêt, suivi désactivé.</value></data>
+  <data name="GymModelNote" xml:space="preserve"><value>Le modèle montre où la monture dit être. Il ne peut pas montrer un câble accroché ou un embrayage qui patine. Surveillez la monture.</value></data>
 </root>

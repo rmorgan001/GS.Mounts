@@ -3568,4 +3568,8 @@
   <data name="HintGymYes" xml:space="preserve"><value>运行继续。</value></data>
   <data name="HintGymNo" xml:space="preserve"><value>此后不再移动，除非询问您是否继续并且您回答“是”。</value></data>
   <data name="WatchdogStateHeldGym" xml:space="preserve"><value>看门狗：等待 Gym</value></data>
+  <data name="GymPreview" xml:space="preserve"><value>预览：赤道仪没有移动</value></data>
+  <data name="GymShowFirst" xml:space="preserve"><value>先演示</value></data>
+  <data name="HintGymShowFirst" xml:space="preserve"><value>在 3D 模型上演示训练。赤道仪保持不动；它必须静止，并且已关闭跟踪。</value></data>
+  <data name="GymModelNote" xml:space="preserve"><value>模型显示的是赤道仪自报的位置。它无法显示被勾住的线缆或打滑的离合器。请看着赤道仪。</value></data>
 </root>

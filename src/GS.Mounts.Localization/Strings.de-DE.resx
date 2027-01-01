@@ -3568,4 +3568,8 @@ Montierungen anhalten und beenden?</value></data>
   <data name="HintGymYes" xml:space="preserve"><value>Der Durchgang geht weiter.</value></data>
   <data name="HintGymNo" xml:space="preserve"><value>Danach bewegt sich nichts mehr, außer Sie werden gefragt, ob es weitergehen soll, und sagen Ja.</value></data>
   <data name="WatchdogStateHeldGym" xml:space="preserve"><value>Überwachung: wartet auf Gym</value></data>
+  <data name="GymPreview" xml:space="preserve"><value>Vorschau: Die Montierung bewegt sich nicht</value></data>
+  <data name="GymShowFirst" xml:space="preserve"><value>Zuerst zeigen</value></data>
+  <data name="HintGymShowFirst" xml:space="preserve"><value>Spielt das Training am 3D-Modell ab. Die Montierung bleibt stehen. Sie darf sich dabei nicht bewegen, und die Nachführung muss aus sein.</value></data>
+  <data name="GymModelNote" xml:space="preserve"><value>Das Modell zeigt, wo die Montierung nach eigener Angabe steht. Ein hängendes Kabel oder eine rutschende Kupplung kann es nicht zeigen. Behalten Sie die Montierung im Auge.</value></data>
 </root>

@@ -31,6 +31,7 @@
     </div>
     @* Beside what is chosen, and in sight while that is scrolled. *@
     <div class="gym-live">
+    <p class="gym-note gym-model-note">@Text["GymModelNote"]</p>
     <section class="gym-run" aria-live="polite">
         @if (_view.Refusals.Count > 0)
         {
@@ -139,6 +140,10 @@
     [Parameter, EditorRequired]
     public IMountPanel Panel { get; set; } = default!;
 
+    /// <summary>Told what the 3D model is to show in place of the mount, or null for the mount.</summary>
+    [Parameter]
+    public Action<GymPreview?>? Previewed { get; set; }
+
     protected override void OnInitialized()
     {
         _view = new GymTabViewModel(Panel);
@@ -147,7 +152,9 @@
 
     protected override void OnParametersSet()
     {
+        _view.Watch(State.Snapshot);
         _view.Refresh();
+        Previewed?.Invoke(_view.Preview);
         LookAgain();
     }
 
@@ -204,6 +211,7 @@
     {
         await Task.Run(command);
         _view.Refresh();
+        Previewed?.Invoke(_view.Preview);
         StateHasChanged();
     }
 
@@ -211,6 +219,7 @@
     {
         Browser.Lost -= _view.Left;
         _view.Gone();
+        Previewed?.Invoke(null);
         if (_self is null) return;
         try
         {

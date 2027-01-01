@@ -55,7 +55,9 @@ public enum GymDialog
 }
 
 /// <summary>What the Gym tab shows and does for one page. It is that page to the server: a run ends with it.</summary>
-public sealed class GymTabViewModel(IMountPanel panel)
+/// <param name="panel">The mount.</param>
+/// <param name="time">The time, for the preview; null for the computer's.</param>
+public sealed class GymTabViewModel(IMountPanel panel, TimeProvider? time = null)
 {
     /// <summary>The tests there are so far, in the order of the design.</summary>
     public static IReadOnlyList<GymTest> Tests { get; } =
@@ -64,7 +66,12 @@ public sealed class GymTabViewModel(IMountPanel panel)
     /// <summary>The most loops.</summary>
     public const int MostLoops = 100;
 
+    // More than the last digits of a position that stands still wander, in degrees.
+    private const double Moved = 0.05;
+
     private readonly Lock _gate = new();
+    private MountSnapshot? _mount;
+    private int _asking;
     private GymRequest? _asked;
     private GymAim _aim;
     private bool _afresh, _mine, _gone;
@@ -104,6 +111,9 @@ public sealed class GymTabViewModel(IMountPanel panel)
 
     /// <summary>Why the last start was refused.</summary>
     public IReadOnlyList<GymReason> Refusals { get; private set; } = [];
+
+    /// <summary>What the 3D model shows in place of the mount, or null.</summary>
+    public GymPreview? Preview { get; private set; }
 
     /// <summary>A command failed.</summary>
     public string? Error { get; private set; }
@@ -184,6 +194,7 @@ public sealed class GymTabViewModel(IMountPanel panel)
     public void Refresh()
     {
         State = panel.ReadGym();
+        if (Running || Preview is { Over: true }) EndPreview();
         if (Running)
         {
             (_seen, LostRead) = (true, false);
@@ -207,6 +218,59 @@ public sealed class GymTabViewModel(IMountPanel panel)
         Array.Clear(Ticked);
     }
 
+    /// <summary>Tells it how the mount stands. One that moves, or is no longer there, ends a preview.</summary>
+    public void Watch(MountSnapshot? mount)
+    {
+        _mount = mount;
+        if (Preview is { } shown && (mount is null || Moves(mount) || GymPreview.Turn(shown.From, At(mount)) > Moved))
+            EndPreview();
+    }
+
+    /// <summary>Plays the chosen workout on the 3D model. The mount is told nothing.</summary>
+    public void ShowFirst() => Try("PreviewGym", () =>
+    {
+        EndPreview();
+        int asking;
+        lock (_gate) asking = _asking;
+        Refusals = [];
+        if (Running || _mount is not { } mount) return;
+        if (Moves(mount))
+        {
+            Refusals = [new GymReason("GymMoving")];
+            return;
+        }
+        var request = Wish(GymAim.Workout, false);
+        if (request.Tests.Count == 0)
+        {
+            Refusals = [new GymReason("GymNothingChosen")];
+            return;
+        }
+        var plans = panel.PreviewGym(request);
+        if (plans.Count > 0 && plans.All(p => p.CannotRun is not null))
+        {
+            Refusals = Hindrances(plans);
+            return;
+        }
+        var preview = new GymPreview(plans, At(mount), time ?? TimeProvider.System);
+        // Planning takes a moment, and Start, Stop or the mount itself may have come in it.
+        lock (_gate)
+        {
+            if (asking == _asking && !_gone && _mount is { } now && !Moves(now)) Preview = preview;
+        }
+    });
+
+    private void EndPreview()
+    {
+        lock (_gate) (Preview, _asking) = (null, _asking + 1);
+    }
+
+    private static bool Moves(MountSnapshot mount) => mount.Slew != SlewState.None || mount.Tracking;
+
+    private static AxisPosition At(MountSnapshot mount) => new(mount.Axis1.Degrees, mount.Axis2.Degrees);
+
+    private static IReadOnlyList<GymReason> Hindrances(IReadOnlyList<GymPlan> plans) =>
+        [.. plans.Select(p => p.CannotRun!).DistinctBy(r => (r.Key, string.Join('|', r.Figures)))];
+
     /// <summary>Works out which tests cannot run as things stand. It may take a moment, and asks nothing of the mount.</summary>
     public void Look()
     {
@@ -217,6 +281,7 @@ public sealed class GymTabViewModel(IMountPanel panel)
     /// <summary>Start was pressed: asks what has to be asked first.</summary>
     public void Press(GymAim aim) => Try("Gym", () =>
     {
+        EndPreview();
         (Refusals, _aim, _afresh) = ([], aim, aim == GymAim.Cables);
         State = panel.ReadGym();
         if (!CanStart) return;
@@ -271,6 +336,7 @@ public sealed class GymTabViewModel(IMountPanel panel)
     public void Stop()
     {
         Close();
+        EndPreview();
         Try("StopGym", panel.StopGym);
     }
 
@@ -302,6 +368,7 @@ public sealed class GymTabViewModel(IMountPanel panel)
     public void Gone()
     {
         lock (_gate) _gone = true;
+        EndPreview();
         Left();
     }
 
@@ -314,23 +381,23 @@ public sealed class GymTabViewModel(IMountPanel panel)
     private void Prepare()
     {
         Dialog = GymDialog.None;
-        var request = Wish();
+        var request = Wish(_aim, _afresh);
         Refusals = panel.WhyNotGym(request);
         if (Refusals.Count > 0) return;
         Plans = _aim == GymAim.Origin ? [] : panel.PreviewGym(request);
         // With nothing that can run there is nothing to agree to.
         if (Plans.Count > 0 && Plans.All(p => p.CannotRun is not null))
         {
-            Refusals = [.. Plans.Select(p => p.CannotRun!).DistinctBy(r => (r.Key, string.Join('|', r.Figures)))];
+            Refusals = Hindrances(Plans);
             return;
         }
         (_asked, Dialog) = (request, GymDialog.Start);
     }
 
-    private GymRequest Wish()
+    private GymRequest Wish(GymAim aim, bool afresh)
     {
-        var request = new GymRequest(Page, [Choice(GymTest.CableCheck)], 1, Ticks, false, Afresh: _afresh);
-        switch (_aim)
+        var request = new GymRequest(Page, [Choice(GymTest.CableCheck)], 1, Ticks, false, Afresh: afresh);
+        switch (aim)
         {
             case GymAim.Cables:
                 return request;
@@ -341,7 +408,7 @@ public sealed class GymTabViewModel(IMountPanel panel)
         }
         var tests = Chosen.Select(Choice).ToList();
         // Without one the run would have nowhere to go.
-        if (tests.Count > 0 && tests[0].Test != GymTest.CableCheck && (_afresh || State.CablesCheckedUtc is null))
+        if (tests.Count > 0 && tests[0].Test != GymTest.CableCheck && (afresh || State.CablesCheckedUtc is null))
             tests.Insert(0, Choice(GymTest.CableCheck));
         return request with
         {

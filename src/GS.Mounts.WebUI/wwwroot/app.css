@@ -1766,10 +1766,23 @@ html:has(#hc-lost) #components-reconnect-modal.components-reconnect-show { displ
 .lost-bar p { margin: 0; }
 
 /* ===== The Gym tab ===== */
-.cards.dash > .gym-tab { flex: 1 1 100%; display: grid; grid-template-columns: minmax(18rem, 24rem) 1fr; gap: 12px; align-items: start; }
-.gym-choose { display: flex; flex-direction: column; gap: 12px; }
-.gym-live { position: sticky; top: calc(var(--header-height) / .75 + 12px); z-index: 20; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-.gym-run { max-height: 45vh; overflow: auto; }
+/* The 3D model is the page's, not the tab's, so that it is not loaded again. The tab's parts are laid out round it. The
+   model gives way in a low window, and then what is said of the run scrolls, so that Stop is in sight without scrolling. */
+.cards.dash.tab-gym { --gym-top: calc(var(--header-height) / .75 + 12px); --gym-model: max(13rem, min(50vh, 100vh / .75 - 700px)); position: relative; display: grid; grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr); gap: 12px; align-items: start; }
+.tab-gym > .gym-tab { display: contents; }
+.tab-gym .gym-tab > * { grid-column: 1 / -1; }
+.cards.dash.tab-gym > section.model3d-card { grid-area: 2 / 2; position: sticky; top: var(--gym-top); z-index: 20; height: var(--gym-model); min-height: 0; order: 0 !important; }
+.tab-gym .model3d-card .flip { min-height: 0; }
+.model3d-card .model3d-preview { position: absolute; top: .55rem; left: .55rem; right: .55rem; z-index: 1; margin: 0; padding: .4rem .7rem; border-radius: var(--radius-sm); background: var(--level-warning); color: var(--level-warning-ink); font-weight: 700; text-align: center; pointer-events: none; }
+.tab-gym .gym-tab > .gym-choose { grid-area: 2 / 1; display: flex; flex-direction: column; gap: 12px; }
+.tab-gym .gym-tab > .gym-live { grid-area: 2 / 2; position: sticky; top: calc(var(--gym-top) + var(--gym-model) + 8px); z-index: 20; box-sizing: border-box; min-width: 0; max-height: calc(100vh / .75 - var(--gym-model) - 300px); margin-top: calc(var(--gym-model) + 8px); display: flex; flex-direction: column; gap: 8px; }
+.gym-live > * { flex: none; }
+.gym-live > .gym-run { flex: 0 1 auto; min-height: 5rem; overflow: auto; }
+.gym-tab .gym-model-note { margin: 0; }
+/* A question comes first, so that its buttons are not below the edge in a low window. */
+.gym-live > .gym-run:has(.gym-question) { display: flex; flex-direction: column; min-height: 10rem; }
+.gym-run > * { flex: none; }
+.gym-run > .gym-question { order: -1; margin-bottom: .6rem; }
 .gym-tab label.check { display: flex; justify-content: flex-start; align-items: flex-start; gap: .5rem; }
 .gym-tab label.check input { flex: none; width: auto; margin-top: .25em; }
 .gym-tab section { margin: 0; box-sizing: border-box; }
@@ -1786,16 +1799,15 @@ html:has(#hc-lost) #components-reconnect-modal.components-reconnect-show { displ
 .gym-question, .gym-refused, .gym-warning, .gym-wide { border-left: 4px solid var(--level-warning); padding: .4rem .8rem; }
 .gym-results { padding-left: 1.2rem; }
 /* Stop is 64 pixels high on the screen, whatever the page is zoomed to, and stays in sight. */
-.gym-stop-bar { background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 10px; }
+.gym-stop-bar { position: sticky; bottom: 50px; z-index: 1; background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 10px; }
 .gym-stop-bar .gym-stop { width: 100%; min-height: 86px; font-size: 1.8rem; text-transform: uppercase; }
 .gym-stop-bar .row { margin-top: 10px; }
 .confirm.gym-dialog { width: min(40rem, 100%); max-height: 100%; overflow: auto; }
 .confirm.gym-dialog p, .confirm.gym-dialog li { font-size: .95rem; font-weight: 400; }
 .gym-lost { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; background: var(--red); color: var(--red-ink); font-size: 1.8rem; font-weight: 700; text-align: center; }
-.cards.dash > .gym-tab { position: relative; }
 @media (max-width: 800px) {
-    .cards.dash > .gym-tab { display: flex; flex-direction: column; align-items: stretch; padding-bottom: 230px; }
-    .gym-live { order: -1; position: static; }
-    .gym-run { max-height: none; }
+    .cards.dash.tab-gym { display: flex; flex-flow: column nowrap; align-items: stretch; padding-bottom: 230px; }
+    .cards.dash.tab-gym > section.model3d-card { order: -2 !important; position: relative; top: auto; flex: none; height: 20rem; }
+    .tab-gym .gym-tab > .gym-live { order: -1; position: static; max-height: none; margin-top: 0; }
     .gym-stop-bar { position: fixed; left: 0; right: 0; bottom: 42px; z-index: 20; border-radius: 0; }
 }

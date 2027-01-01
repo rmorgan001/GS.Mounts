@@ -167,7 +167,7 @@ public sealed class Model3DSync(
         var geometry = new AxisGeometry(new GeometryOptions(arrangement, at)
             { NorthernDeclinationMirrored = northernDeclinationMirrored });
         var axes = home ?? DefaultPositions.Home(geometry);
-        return Model3DScene.Pose(arrangement, at, axes, geometry.SideOfPier(geometry.MountToApp(axes)), chosen,
-            northernDeclinationMirrored);
+        return Model3DScene.Pose(arrangement, at, axes,
+            Model3DScene.SideAt(arrangement, at, axes, northernDeclinationMirrored), chosen, northernDeclinationMirrored);
     }
 }

@@ -3568,4 +3568,8 @@ Fermare le montature e uscire?</value></data>
   <data name="HintGymYes" xml:space="preserve"><value>La sessione continua.</value></data>
   <data name="HintGymNo" xml:space="preserve"><value>Dopo non si muove più nulla, a meno che ti si chieda se continuare e tu risponda sì.</value></data>
   <data name="WatchdogStateHeldGym" xml:space="preserve"><value>Sorveglianza: attende Gym</value></data>
+  <data name="GymPreview" xml:space="preserve"><value>Anteprima: la montatura non si muove</value></data>
+  <data name="GymShowFirst" xml:space="preserve"><value>Prima mostrami</value></data>
+  <data name="HintGymShowFirst" xml:space="preserve"><value>Riproduce l’allenamento sul modello 3D. La montatura resta ferma; deve essere ferma e con l’inseguimento spento.</value></data>
+  <data name="GymModelNote" xml:space="preserve"><value>Il modello mostra dove la montatura dice di essere. Non può mostrare un cavo impigliato o una frizione che slitta. Guarda la montatura.</value></data>
 </root>

@@ -3568,4 +3568,8 @@ Stop the mounts and exit?</value></data>
   <data name="HintGymYes" xml:space="preserve"><value>The run goes on.</value></data>
   <data name="HintGymNo" xml:space="preserve"><value>No movement is made after this, unless you are asked whether to go on and say yes.</value></data>
   <data name="WatchdogStateHeldGym" xml:space="preserve"><value>Watchdog: waiting for Gym</value></data>
+  <data name="GymPreview" xml:space="preserve"><value>Preview: the mount is not moving</value></data>
+  <data name="GymShowFirst" xml:space="preserve"><value>Show me first</value></data>
+  <data name="HintGymShowFirst" xml:space="preserve"><value>Plays the workout on the 3D model. The mount stays still, and has to stand still with tracking off.</value></data>
+  <data name="GymModelNote" xml:space="preserve"><value>The model shows where the mount says it is. It can’t show a snagged cable or a slipping clutch. Watch the mount.</value></data>
 </root>

@@ -41,7 +41,12 @@
     <div class="flip">
         <div class="face front" inert="@_turned">
             <canvas @ref="_canvas" class="model3d-canvas" aria-label="@Text["Model3D"]"></canvas>
-            @if (Settings.Coordinates == CoordinatesLayout.Grid)
+            @if (Preview is not null)
+            {
+                @* Where the mount is, and whether it tracks, would be taken for what the model shows. *@
+                <p class="model3d-preview" role="status">@Text["GymPreview"]</p>
+            }
+            else if (Settings.Coordinates == CoordinatesLayout.Grid)
             {
                 @* Everything in one panel on an edge; the viewer moves the model into the room beside it. *@
                 <aside class="coord-grid @PanelPlace @(State.Stale ? "stale" : "")"
@@ -237,6 +242,10 @@
         _ => Settings.ShowGuiding
     };
 
+    /// <summary>Axis angles to show in place of the reported ones. The card says so, and hides the coordinates.</summary>
+    [Parameter]
+    public AxisPosition? Preview { get; set; }
+
     /// <summary>Offer the window of its own.</summary>
     [Parameter]
     public bool Breakout { get; set; }
@@ -286,10 +295,14 @@
                 _sync = new Model3DSync(new Browser(_module, _viewer), settings, mode, latitude, () => DateTime.UtcNow);
                 _failed = null;
             }
-            await _sync.Apply(Settings, Mode, Latitude,
-                State.Snapshot is { } now
-                    ? (new AxisPosition(now.Axis1.Degrees, now.Axis2.Degrees), now.SideOfPier)
-                    : null,
+            // The coordinates' panel is not there during a preview, so the model keeps no room for it.
+            await _sync.Apply(
+                Preview is null ? Settings : Settings with { Coordinates = CoordinatesLayout.ButtonOnly }, Mode, Latitude,
+                Preview is { } shown
+                    ? (shown, Model3DScene.SideAt(Mode, Latitude, shown, State.NorthernDeclinationMirrored))
+                    : State.Snapshot is { } now
+                        ? (new AxisPosition(now.Axis1.Degrees, now.Axis2.Degrees), now.SideOfPier)
+                        : null,
                 _home, _heading, _panel,
                 State.NorthernDeclinationMirrored,
                 Model3DScene.Polar(View.PolarError, Settings, Mode, Text["Model3DPolarPole"].Value,

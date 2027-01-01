@@ -92,12 +92,12 @@ else
                 </SwitchablePanel>
             }
 
-            @* One viewer for both tabs that show it, so that it is not loaded again in going between them. *@
-            @if (!setup && (Shown == MountBar.Model || (Shown == MountBar.Main && can is not null)))
+            @* One viewer for the tabs that show it, so that it is not loaded again in going between them. *@
+            @if (!setup && (Shown is MountBar.Model or MountBar.Gym || (Shown == MountBar.Main && can is not null)))
             {
-                @* Its switch is on the Main tab: the model's own tab always shows it. *@
-                <SwitchablePanel PanelId="@PanelLayout.Model3D" Always="@(Shown == MountBar.Model)">
-                    <Model3DCard Slot="Slot" View="_view" Breakout="true" />
+                @* Its switch is on the Main tab: the model's own tab and Gym always show it. *@
+                <SwitchablePanel PanelId="@PanelLayout.Model3D" Always="@(Shown != MountBar.Main)">
+                    <Model3DCard Slot="Slot" View="_view" Breakout="true" Preview="@(Shown == MountBar.Gym ? _preview?.At() : null)" />
                 </SwitchablePanel>
             }
 
@@ -126,7 +126,7 @@ else
 
             @if (Shown == MountBar.Gym)
             {
-                <GymTab @key="Slot" Slot="Slot" State="state" Panel="_panel!" />
+                <GymTab @key="Slot" Slot="Slot" State="state" Panel="_panel!" Previewed="shown => _preview = shown" />
             }
 
             @if (Shown == MountBar.Points)
@@ -201,6 +201,8 @@ else
     private GS.Mounts.Abstractions.Ui.IMountPanel? _panel;
     private ChartsViewModel? _charts;
     private PanelLayout? _layout;
+    // What the model shows on the Gym tab in place of the mount.
+    private GymPreview? _preview;
     // The mount whose layout has been asked of the browser.
     private int _layoutOf;
 
