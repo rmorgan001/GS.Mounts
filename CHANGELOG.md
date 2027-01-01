@@ -8,6 +8,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+## [0.1.21] - 2027-01-01
+
 ### Fixed
 
 - **A wrong value on the Phone alerts card:** **Save settings** refused it without a word, for example letters in “Minutes

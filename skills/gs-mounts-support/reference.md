@@ -1,6 +1,6 @@
 # GreenSwamp Mounts support reference
 
-**Applies to:** GreenSwamp Mounts 0.1.20
+**Applies to:** GreenSwamp Mounts 0.1.21
 
 The version is at the top of every page of the program, after a `v`. If the user runs another version, say so:
 names and behaviour here may not match theirs.
@@ -466,7 +466,9 @@ Read the message: `outside the horizon limit` (**Lowest altitude**), an hour ang
 
 **Fix:** **Settings**: **Network access** ticked and a PIN, then restart the server. The mount's **Setup**: **Phone
 access** ticked. Open the address in the QR code on the **Phone access** card, or use the computer's name. Five wrong PINs shut a phone out for five
-minutes; type the PIN again on **Settings** and save to let it in.
+minutes; type the PIN again on **Settings** and save to let it in. A new PIN sends every phone away until it is typed
+there. Before 0.1.21 a new PIN took effect even when the save was refused for another value on the page: if phones were
+shut out after a refused save, the PIN in force is the one that was typed then.
 
 ### Phone direction buttons go the wrong way since 0.1.17
 
