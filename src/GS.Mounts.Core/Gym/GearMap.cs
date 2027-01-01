@@ -52,6 +52,25 @@ public sealed class GearMap
 
     private GearMap(int[][] times, List<GymMark> marks) => (_times, _marks) = (times, marks);
 
+    /// <summary>The map of counts and marks kept from an earlier one.</summary>
+    /// <param name="axis1">The times each part of axis 1's gear was used.</param>
+    /// <param name="axis2">The same of axis 2's.</param>
+    /// <param name="marks">The spots marked.</param>
+    /// <exception cref="FormatException">They are not those of a map.</exception>
+    public static GearMap From(IReadOnlyList<int> axis1, IReadOnlyList<int> axis2, IReadOnlyList<GymMark> marks)
+    {
+        foreach (var times in (IReadOnlyList<int>[])[axis1, axis2])
+        {
+            if (times.Count != Parts || times.Any(t => t < 0)) throw new FormatException("A gear has 360 counts of 0 or more");
+        }
+        if (marks.Any(m => m is null || !double.IsFinite(m.Degrees) || !double.IsFinite(m.Width) || !double.IsFinite(m.Speed)))
+            throw new FormatException("A mark has an angle, a width and a speed");
+        return new([[.. axis1], [.. axis2]], [.. marks]);
+    }
+
+    /// <summary>The times each part of an axis's gear was used, from part 0.</summary>
+    public IReadOnlyList<int> AllTimes(Axis axis) => [.. _times[(int)axis]];
+
     /// <summary>The spots marked, oldest first.</summary>
     public IReadOnlyList<GymMark> Marks => _marks;
 

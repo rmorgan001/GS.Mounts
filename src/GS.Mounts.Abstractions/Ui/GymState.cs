@@ -13,6 +13,8 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Core.Gym;
+
 namespace GS.Mounts.Abstractions.Ui;
 
 /// <summary>How a run of Gym ended.</summary>
@@ -70,3 +72,31 @@ public sealed record GymTicks(
     /// <summary>All five are made.</summary>
     public bool All => CablesFree && ClearsPier && TightAndBalanced && PowerInReach && LikeTheModel;
 }
+
+/// <summary>How a test of Gym came out.</summary>
+public enum GymOutcome
+{
+    /// <summary>It was done, and has nothing to pass or fail.</summary>
+    Completed,
+    /// <summary>Its figure is within the pass mark.</summary>
+    Pass,
+    /// <summary>Its figure is within twice the pass mark.</summary>
+    Warn,
+    /// <summary>Its figure is further out.</summary>
+    Fail,
+    /// <summary>It was not done, or not all of it: a move was refused.</summary>
+    Skipped,
+    /// <summary>It was ended before it was done.</summary>
+    Stopped,
+    /// <summary>The user looked and said that it was right.</summary>
+    Confirmed
+}
+
+/// <summary>What came of one test.</summary>
+/// <param name="Choice">The test.</param>
+/// <param name="Loop">The loop of the run, from 1.</param>
+/// <param name="Outcome">How it came out.</param>
+/// <param name="Why">What there is to say of it, or null.</param>
+/// <param name="Figures">What was measured, each by a name of its own.</param>
+public sealed record GymTestRecord(
+    GymChoice Choice, int Loop, GymOutcome Outcome, GymReason? Why, IReadOnlyDictionary<string, double> Figures);

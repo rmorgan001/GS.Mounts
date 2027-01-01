@@ -108,6 +108,11 @@ public sealed record SessionServices
     /// <summary>Where each slot's drift alignment notes what it is to put back in PHD2; null keeps it in memory only.</summary>
     public string? DriftFolder { get; init; }
 
+    /// <summary>
+    /// Where each slot's Gym keeps its cable check, its gear map and its runs; null keeps them in memory only.
+    /// </summary>
+    public string? GymFolder { get; init; }
+
     /// <summary>Connects a drift alignment to PHD2; null connects to PHD2's event server, as tests do not.</summary>
     public Func<Abstractions.Settings.DriftSettings, CancellationToken, Task<Infrastructure.Phd.IPhdGuide>>? ConnectPhd { get; init; }
 

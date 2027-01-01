@@ -104,6 +104,41 @@ public sealed class GymAreaTests
     }
 
     [Fact]
+    public void An_area_comes_back_from_its_lines()
+    {
+        var area = new GymArea();
+        area.Swept(-180, -180, 180);
+        area.Swept(15, -30, 10);
+        area.Swept(15, 12, 12);
+
+        area.Lines().ShouldBe(["-180 -180 180", "15 -30 10", "15 12 12"]);
+        GymArea.From(area.Lines()).Lines().ShouldBe(area.Lines());
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("15 -30")]
+    [InlineData("15 -30 10 20")]
+    [InlineData("15 30 10")]
+    [InlineData("15 -30 181")]
+    [InlineData("181 0 1")]
+    [InlineData("15 a 10")]
+    [InlineData("15 1.5 10")]
+    public void A_line_that_is_not_a_sweep_is_refused(string line) =>
+        Should.Throw<FormatException>(() => GymArea.From(["0 0 1", line]));
+
+    [Fact]
+    public void An_area_can_be_counted_from_another_origin()
+    {
+        var area = new GymArea();
+        area.Swept(10, -5, 20);
+        area.Swept(-180, 0, 0);
+
+        area.CountedFrom(3, 10).Lines().ShouldBe(["7 -15 10"]);
+        area.CountedFrom(-170, 0).Lines().ShouldBe(["-10 0 0", "180 -5 20"]);
+    }
+
+    [Fact]
     public void A_copy_goes_its_own_way()
     {
         var area = new GymArea();

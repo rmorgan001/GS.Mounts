@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Globalization;
 using GS.Mounts.Core.Domain;
 
 namespace GS.Mounts.Core.Gym;
@@ -90,11 +91,64 @@ public sealed class GymArea
         return false;
     }
 
+    /// <summary>
+    /// The sweeps as text, each "axis 1, first and last degree of axis 2", for <see cref="From"/>.
+    /// </summary>
+    public IReadOnlyList<string> Lines()
+    {
+        var lines = new List<string>();
+        for (var axis1 = -GymRange.Widest; axis1 <= GymRange.Widest; axis1++)
+        {
+            for (var first = -GymRange.Widest; first <= GymRange.Widest; first++)
+            {
+                if (!Passed(axis1, first)) continue;
+                var last = first;
+                while (Passed(axis1, last + 1)) last++;
+                lines.Add(string.Create(CultureInfo.InvariantCulture, $"{axis1} {first} {last}"));
+                first = last;
+            }
+        }
+        return lines;
+    }
+
+    /// <summary>The area that <see cref="Lines"/> was taken from. Throws if any line is not one of its.</summary>
+    /// <exception cref="FormatException">A line is not a sweep.</exception>
+    public static GymArea From(IEnumerable<string> lines)
+    {
+        var area = new GymArea();
+        foreach (var line in lines)
+        {
+            var parts = line.Split(' ').Select(part =>
+                int.TryParse(part, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var degrees)
+                && Holds(degrees) ? degrees : (int?)null).ToArray();
+            if (parts is not [{ } axis1, { } first, { } last] || first > last)
+                throw new FormatException($"'{line}' is not a sweep");
+            area.Swept(axis1, first, last);
+        }
+        return area;
+    }
+
+    /// <summary>
+    /// The same places counted from another origin, by whole degrees. What is then over 180 degrees away is left out.
+    /// </summary>
+    /// <param name="axis1">How far the new origin is from this one's, on axis 1.</param>
+    /// <param name="axis2">The same on axis 2.</param>
+    public GymArea CountedFrom(int axis1, int axis2)
+    {
+        var moved = new bool[Size, Size];
+        for (var x = -GymRange.Widest; x <= GymRange.Widest; x++)
+        {
+            for (var y = -GymRange.Widest; y <= GymRange.Widest; y++)
+                moved[x + GymRange.Widest, y + GymRange.Widest] = Passed(x + axis1, y + axis2);
+        }
+        return new(moved);
+    }
+
     /// <summary>A copy that goes its own way.</summary>
     public GymArea Copy() => new((bool[,])_swept.Clone());
 
     private bool Passed(int axis1, int axis2) =>
-        Holds(axis1) && _swept[axis1 + GymRange.Widest, axis2 + GymRange.Widest];
+        Holds(axis1) && Holds(axis2) && _swept[axis1 + GymRange.Widest, axis2 + GymRange.Widest];
 
     private static bool Holds(int offset) => offset is >= -GymRange.Widest and <= GymRange.Widest;
 }
