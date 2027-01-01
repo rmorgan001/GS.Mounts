@@ -305,6 +305,14 @@ off, what it warned and did, and why.
   *Run in part on the Simulator (Mount 1), 2026-12-30: the first note is as given. The same on Mount 6,
   2026-12-31, with a curve made on it. Still to do: the hand control.*
 
+**Gym: the trial of the slow hops**
+
+A bare mount, a hand on the power switch. The script and how to run it: `Tools/gym-hop-trial/README.md`.
+
+- [ ] The script with the **Basic** command set: how fast, how evenly, any knock at a start or an end.
+- [ ] The same with **Advanced**, if the mount has it.
+- [ ] Two tape marks on an axis. Pull the USB cable in the middle of a hop: the axis stops by itself within that hop.
+
 ## 6. At the mount, under the sky
 
 **Points: a sync run**
