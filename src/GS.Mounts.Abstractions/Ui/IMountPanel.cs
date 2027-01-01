@@ -201,10 +201,12 @@ public sealed record WatchdogClient(string? Name, int SecondsAgo);
 /// <param name="ShowPecTab">The PEC tab, and the PEC button on the Actions card, are shown.</param>
 /// <param name="ShowPointsTab">The Points tab is shown.</param>
 /// <param name="PointingOn">The mount's pointing model is running, so there is something for the Points tab to show.</param>
+/// <param name="WatchdogOn">The client watchdog is switched on for the mount.</param>
 public sealed record PanelChoices(
     bool ConfirmPark, bool ConfirmFindHome, bool HomeWarning, bool DisableKeysOnGoTo, bool ShowChartsTab = true,
     bool ShowSnapTab = true, bool ShowModelTab = true, bool ShowStatsTab = true, bool ParkedOnReturn = false,
-    bool ShowPecTab = false, bool ShowPolarTab = true, bool ShowPointsTab = true, bool PointingOn = false);
+    bool ShowPecTab = false, bool ShowPolarTab = true, bool ShowPointsTab = true, bool PointingOn = false,
+    bool WatchdogOn = false);
 
 /// <summary>A mount's periodic error correction.</summary>
 /// <param name="On">The correction is on.</param>
@@ -476,6 +478,9 @@ public interface IMountPanel
 
     /// <summary>Moves the played curve along the worm, -180 to 180 degrees.</summary>
     void SetPecPhaseShift(double degrees) => throw new NotSupportedException("This mount has no software PEC");
+
+    /// <summary>Switches the client watchdog, as the box on the Setup page does; its other settings stay.</summary>
+    void SetWatchdog(bool on) => throw new NotSupportedException();
 
     /// <summary>Switches periodic error correction, and keeps the choice for later connections.</summary>
     void SetPPec(bool on) => throw new NotSupportedException("This mount has no pPEC");

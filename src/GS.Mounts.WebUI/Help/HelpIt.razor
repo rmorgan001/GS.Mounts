@@ -833,7 +833,7 @@
 
     <section id="watchdog">
         <h2>Controllo dei client</h2>
-        <p>Per una montatura senza nessuno accanto. La scheda <strong>Controllo dei client</strong> nella pagina di impostazione della montatura ha due regole, disattivate finché non attivi la scheda, e modificabili a montatura connessa.</p>
+        <p>Per una montatura senza nessuno accanto. La scheda <strong>Controllo dei client</strong> nella pagina di impostazione della montatura ha due regole, disattivate finché non attivi la scheda, e modificabili a montatura connessa. Anche il pulsante <strong>Sorveglianza</strong> nella scheda Azioni la attiva e la disattiva: è la stessa impostazione, quindi resta come la lasciate. Attivata, sorveglia dalla prossima chiamata di un programma. Disattivata mentre parcheggia la montatura, completa comunque il parcheggio; solo <strong>Ferma</strong> lo interrompe.</p>
         <dl>
             <dt>Un movimento il cui programma tace</dt>
             <dd>Quando un programma avvia il movimento di un asse (MoveAxis) e poi non fa chiamate per <strong>Ferma un MoveAxis dopo</strong> secondi (10 per impostazione predefinita), l’asse viene fermato e un allarme critico lo segnala. Un programma che continua a chiamare, anche solo per leggere la posizione, non viene mai fermato. Se il programma si disconnette o si perde, l’asse si ferma subito. I movimenti della pulsantiera, del gamepad o di queste pagine non sono controllati. Se la montatura non conferma di essersi fermata, i due assi vengono fermati e un allarme critico chiede di controllare.</dd>

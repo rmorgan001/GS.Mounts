@@ -840,7 +840,7 @@
 
     <section id="watchdog">
         <h2>Client-Wächter</h2>
-        <p>Für eine Montierung, die niemand beobachtet. Die Karte <strong>Client-Wächter</strong> auf der Einrichtungsseite der Montierung hat zwei Regeln, beide anfangs aus, bis Sie die Karte einschalten, und auch bei verbundener Montierung änderbar.</p>
+        <p>Für eine Montierung, die niemand beobachtet. Die Karte <strong>Client-Wächter</strong> auf der Einrichtungsseite der Montierung hat zwei Regeln, beide anfangs aus, bis Sie die Karte einschalten, und auch bei verbundener Montierung änderbar. Die Schaltfläche <strong>Wächter</strong> auf der Karte Aktionen schaltet ihn ebenfalls ein und aus: Es ist dieselbe Einstellung, sie bleibt also, wie Sie sie lassen. Eingeschaltet wacht er ab dem nächsten Aufruf eines Programms. Ausgeschaltet, während er die Montierung parkt, bringt er das Parken noch zu Ende; nur <strong>Stopp</strong> beendet es.</p>
         <dl>
             <dt>Eine Bewegung, deren Programm verstummt ist</dt>
             <dd>Startet ein Programm eine Achsbewegung (MoveAxis) und ruft dann <strong>MoveAxis stoppen nach</strong> Sekunden nichts mehr auf (standardmäßig 10), wird die Achse gestoppt und eine kritische Meldung zeigt es an. Ein Programm, das weiter aufruft, auch nur um die Position zu lesen, wird nie gestoppt. Trennt sich das Programm oder geht es verloren, stoppt die Achse sofort. Bewegungen der Handsteuerung, des Gamepads oder dieser Seiten werden nicht überwacht. Bestätigt die Montierung das Anhalten nicht, werden beide Achsen gestoppt und eine kritische Meldung bittet um Kontrolle.</dd>

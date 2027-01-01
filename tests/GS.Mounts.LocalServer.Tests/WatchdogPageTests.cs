@@ -153,6 +153,29 @@ public sealed class WatchdogPageTests : IDisposable
         (await Card()).ShouldNotContain(note);
     }
 
+    // The button on the Actions card and the box in Setup are one setting.
+    [Fact]
+    public async Task The_button_on_the_actions_card_switches_the_saved_setting_and_leaves_the_rest()
+    {
+        var others = new WatchdogSettings { GoneMinutes = 45, GoneAction = GoneAction.StopTracking, WarnMinutes = 10 };
+        _h.Configure(1, s => s with { Watchdog = others });
+        _h.Slots[1].Connect(1);
+        var page = new MountDashboardViewModel(new SlotDirectory(_h.Slots, _h.Settings).Panel(1));
+        page.Refresh();
+
+        page.ToggleWatchdog();
+
+        _h.Settings.GetSlot(1).Watchdog.ShouldBe(others with { On = true });
+        View().WatchdogOn.ShouldBeTrue();
+        Regex.Match(await Page("/mount/1"), "<button[^>]*class=\"watchdog-toggle on\"[^>]*>(.*?)</button>",
+            RegexOptions.Singleline).Groups[1].Value.Trim().ShouldBe("Watchdog on");
+
+        page.Refresh();
+        page.ToggleWatchdog();
+
+        _h.Settings.GetSlot(1).Watchdog.ShouldBe(others);
+    }
+
     [Fact]
     public void Default_is_saved_by_its_name()
     {
@@ -289,13 +312,13 @@ public sealed class WatchdogPageTests : IDisposable
         return WebUtility.HtmlDecode(drawn);
     }
 
-    private async Task<string> Page()
+    private async Task<string> Page(string address = "/mount/1/setup")
     {
         var port = TestPort.Next();
         await using var host = await WebUiHost.StartAsync(port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor,
             new CircuitTracker(_h.Clock), setup: Setup);
         using var client = new HttpClient { BaseAddress = host.Address };
-        return WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1/setup"));
+        return WebUtility.HtmlDecode(await client.GetStringAsync(address));
     }
 
     [Fact]

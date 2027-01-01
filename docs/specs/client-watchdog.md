@@ -106,6 +106,8 @@ The first four are in the phone alerts' **Faults** group (my call), so they reac
 
 **Status line:** on the slot's state bar, the clients ("Clients: 2 s ago, 1 s ago") and what the watchdog is doing: armed with what it will do and after how long, what it is doing while its own park or stop is under way, held off and by what, why it is not armed, or what it did and how long ago. Armed, it is an amber shield with the computer's time it will act ("Watchdog armed · parks at 20:27"), or, while a program has called in the last 10 seconds, how long a quiet it waits for; the same shield is on the phone's hand control and beside the mount on the Overview (the owner's choice, Dec 23). While the warning is open it is "Parking in 4:12" with a **Keep going** button that counts as web UI activity.
 
+**Button on the Actions card (added Jan 1, 2027, the owner's wish):** **Watchdog on** / **Watchdog off**, below PEC, shown whenever the mount is connected. It changes `On` itself, so it and the box in Setup always agree, and it asks nothing first. A switch for the session alone was not taken: Setup would say on while the watchdog was off. Turned on, nothing is armed until a program calls; turned off during its own park, the park goes on. The phone's Actions page does not have it.
+
 ## Approaches
 
 1. **One watchdog per session on its own timer, reading stamps the call wrappers write** (chosen; it is the owner's design). Cheap on the call path, testable with a fake clock, and a hung client cannot stall it.

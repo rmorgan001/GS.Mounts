@@ -1820,6 +1820,9 @@ Fermare le montature e uscire?</value></data>
   <data name="TipWatchdogOn" xml:space="preserve">
     <value>Per una montatura senza nessuno accanto. Ferma un movimento il cui programma tace e parcheggia la montatura quando per molto tempo nessun programma né pagina web è stato usato. Disattivato: non si controlla nulla.</value>
   </data>
+  <data name="WatchdogButtonOn" xml:space="preserve"><value>Sorveglianza attiva</value></data>
+  <data name="WatchdogButtonOff" xml:space="preserve"><value>Sorveglianza disattivata</value></data>
+  <data name="HintWatchdogButton" xml:space="preserve"><value>Sorveglia i programmi che usano questa montatura quando non c'è nessuno. Che cosa fa si imposta nella scheda Controllo dei client della pagina di impostazione.</value></data>
   <data name="WatchdogTimeout" xml:space="preserve">
     <value>Ferma un MoveAxis dopo (secondi)</value>
   </data>
