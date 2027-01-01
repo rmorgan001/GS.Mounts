@@ -16,6 +16,7 @@
 using GS.Mounts.Abstractions;
 using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Gym;
 
 using GS.Mounts.Abstractions.Drivers;
 
@@ -87,6 +88,25 @@ public static class SettingsValidator
         {
             pulses.RaDuration, pulses.RaRejected, pulses.RaPhd, pulses.DecDuration, pulses.DecRejected, pulses.DecPhd
         }.All(CanBeDrawn);
+
+    private static IEnumerable<SettingsProblem> GymProblems(GymSettings? gym)
+    {
+        if (gym is null)
+        {
+            yield return new("gym", "The Gym tab's settings are missing");
+            yield break;
+        }
+        static bool Fits(int side) => side is >= 0 and <= GymRange.Widest;
+        if (gym.Range is not { } range || !Fits(range.Axis1Minus) || !Fits(range.Axis1Plus)
+            || !Fits(range.Axis2Minus) || !Fits(range.Axis2Plus))
+            yield return new("gym.range", $"The range for Gym must be 0 to {GymRange.Widest} degrees each way");
+        if (gym.WatchMinutes is < GymSettings.LeastWatchMinutes or > GymSettings.MostWatchMinutes)
+            yield return new("gym.watchMinutes",
+                $"Gym must ask whether you are watching every {GymSettings.LeastWatchMinutes} to {GymSettings.MostWatchMinutes} minutes");
+        if (gym.RestSeconds is < 0 or > GymSettings.MostRestSeconds)
+            yield return new("gym.restSeconds",
+                $"The rest between loops of Gym must be 0 to {GymSettings.MostRestSeconds} seconds");
+    }
 
     // The Polar tab's two cards. Each is checked on its own so that the message says which one is wrong.
     private static IEnumerable<SettingsProblem> PolarProblems(PolarSettings? polar)
@@ -347,6 +367,7 @@ public static class SettingsValidator
                     yield return new($"pec.lineagesEnded[{i}]",
                         "What ended a step count for PEC needs what the count counted from, and a reason there is");
         foreach (var problem in PolarProblems(slot.Polar)) yield return problem;
+        foreach (var problem in GymProblems(slot.Gym)) yield return problem;
         if (slot.DecBacklashSteps is < 0 or > SlotSettings.LargestBacklashSteps)
             yield return new("decBacklashSteps",
                 $"Declination backlash must be 0 to {SlotSettings.LargestBacklashSteps} steps");

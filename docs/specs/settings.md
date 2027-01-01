@@ -77,6 +77,11 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
   without them reads as `keepCurrent`, 5 and 10, with nothing said. A version that does not know them keeps them as they
   are, like any field it does not know. An option this version does not know, or a number out of range, is reset to its
   default alone and logged: the rest of the slot is kept. A change applies to a connected mount's next GoTo.
+- `showGymTab` and `gym` (added 2027-01-01, with no new schema version; [gym-tab.md](gym-tab.md)): whether the Gym tab
+  shows, and `{ range { axis1Minus, axis1Plus, axis2Minus, axis2Plus }, watchMinutes, restSeconds }`: the degrees each
+  axis may turn each way (0 to 180), the minutes between "Are you still watching?" (5 to 30) and the rest between loops
+  (0 to 600 seconds). A file without them reads as off, 30 each way, 15 and 10, with nothing said. A value out of range
+  is reset to its default alone and logged; the four sides of the range are one value.
 - The built-in park position, Default (added 2026-12-29): it is worked out for the mount and never saved, so no park
   position is saved under its name, in any letter case. `park.name` null is Default; a limit or the watchdog holds the
   word `Default`. A save that brings a position of that name gives it the lowest free number (`Default1` and so on),
