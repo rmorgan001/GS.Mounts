@@ -3452,4 +3452,10 @@ Stop the mounts and exit?</value></data>
   <data name="GymNoRoomHourAngleWest" xml:space="preserve"><value>The meridian limit in the west leaves no room to turn from {0}°.</value></data>
   <data name="GymNoRoomAxis1" xml:space="preserve"><value>The travel of the first axis leaves no room to turn from {0}°.</value></data>
   <data name="GymNoRoomAxis2" xml:space="preserve"><value>The travel of the second axis leaves no room to turn from {0}°.</value></data>
+  <data name="GymRunning" xml:space="preserve"><value>Gym is already running on this mount.</value></data>
+  <data name="GymCouldNotStart" xml:space="preserve"><value>Gym could not start: {0}</value></data>
+  <data name="GymNoWayBack" xml:space="preserve"><value>Gym can find no safe way to its starting place from here. Move the mount towards home yourself.</value></data>
+  <data name="GymSettingChanged" xml:space="preserve"><value>A setting that matters to safety was changed: {0}</value></data>
+  <data name="GymSettingUsedChanged" xml:space="preserve"><value>A setting this test uses was changed: {0}</value></data>
+  <data name="GymMarkOff" xml:space="preserve"><value>The marks at home do not line up. A clutch may have slipped, or the motors lost steps. The limits may then be in the wrong place.</value></data>
 </root>

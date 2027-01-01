@@ -132,6 +132,27 @@ public static class GymPlanner
         return route.Travel(world.Origin, AskEvery) ? route.Moves : null;
     }
 
+    /// <summary>
+    /// A gentle way from one place to another that keeps to what is clear, straight or by way of the origin. Null if
+    /// there is none.
+    /// </summary>
+    public static IReadOnlyList<GymMove>? Between(GymWorld world, AxisPosition from, AxisPosition to)
+    {
+        var route = new Route(world, false, GymWay.Gentle, from);
+        return route.Travel(to) || (route.Travel(world.Origin) && route.Travel(to)) ? route.Moves : null;
+    }
+
+    /// <summary>What to say of a move that was refused.</summary>
+    /// <param name="answer">What the check of its path found.</param>
+    /// <param name="from">Where it was to begin.</param>
+    public static GymReason Reason(GymPathAnswer answer, AxisPosition from)
+    {
+        // Of the axis that the place refused is further along.
+        var axis2 = answer.Where is { } at
+                    && Math.Abs(at.Axis2Degrees - from.Axis2Degrees) > Math.Abs(at.Axis1Degrees - from.Axis1Degrees);
+        return Why(answer, axis2 ? from.Axis2Degrees : from.Axis1Degrees);
+    }
+
     /// <summary>About how long a move takes, with the pause after it.</summary>
     public static TimeSpan TimeOf(GymSpeeds speeds, GymWay way, AxisPosition from, AxisPosition to)
     {

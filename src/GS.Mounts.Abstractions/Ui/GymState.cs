@@ -100,3 +100,98 @@ public enum GymOutcome
 /// <param name="Figures">What was measured, each by a name of its own.</param>
 public sealed record GymTestRecord(
     GymChoice Choice, int Loop, GymOutcome Outcome, GymReason? Why, IReadOnlyDictionary<string, double> Figures);
+
+/// <summary>What a run is doing.</summary>
+public enum GymPhase
+{
+    /// <summary>There is none.</summary>
+    Idle,
+    /// <summary>The mount moves, or is about to.</summary>
+    Moving,
+    /// <summary>A question waits for its answer, and the mount stands still.</summary>
+    Asking,
+    /// <summary>The rest between two loops.</summary>
+    Resting,
+    /// <summary>It waits for the page to be seen again, or for the user to go on.</summary>
+    Paused,
+    /// <summary>It is ending.</summary>
+    Ending
+}
+
+/// <summary>A question to the user.</summary>
+public enum GymQuestion
+{
+    /// <summary>None.</summary>
+    None,
+    /// <summary>Whether the cables and the telescope are still clear.</summary>
+    StillClear,
+    /// <summary>Whether the tape marks at home line up.</summary>
+    HomeMark,
+    /// <summary>Whether anyone is still watching.</summary>
+    StillWatching,
+    /// <summary>Whether to go on, after what <see cref="GymState.Why"/> says.</summary>
+    GoOn
+}
+
+/// <summary>What a page asks for when it starts a run.</summary>
+/// <param name="Page">The page: the run ends with it.</param>
+/// <param name="Tests">The tests, in order.</param>
+/// <param name="Loops">How many times they are all done.</param>
+/// <param name="Ticks">What the user ticked.</param>
+/// <param name="Agreed">The user agreed to the risks, for this start.</param>
+/// <param name="Wider">The range that the cable check is to clear; null for the one that is saved.</param>
+/// <param name="OnlyToOrigin">Only the trip to where a run starts, in short hops. No test is done.</param>
+public sealed record GymRequest(Guid Page, IReadOnlyList<GymChoice> Tests, int Loops, GymTicks Ticks, bool Agreed,
+    GymRange? Wider = null, bool OnlyToOrigin = false);
+
+/// <summary>A run as a page shows it. After one has ended it says how.</summary>
+public sealed record GymState
+{
+    /// <summary>What it is doing.</summary>
+    public GymPhase Phase { get; init; }
+
+    /// <summary>How the last run ended.</summary>
+    public GymEnd End { get; init; }
+
+    /// <summary>What there is to say of the end, or of why it waits.</summary>
+    public GymReason? Why { get; init; }
+
+    /// <summary>The question that waits.</summary>
+    public GymQuestion Question { get; init; }
+
+    /// <summary>The test being done.</summary>
+    public GymChoice? Test { get; init; }
+
+    /// <summary>Its place in the list, from 1.</summary>
+    public int TestNumber { get; init; }
+
+    /// <summary>The tests in the list.</summary>
+    public int Tests { get; init; }
+
+    /// <summary>The loop, from 1.</summary>
+    public int Loop { get; init; }
+
+    /// <summary>The loops asked for.</summary>
+    public int Loops { get; init; }
+
+    /// <summary>The move of the test being made, from 1.</summary>
+    public int Move { get; init; }
+
+    /// <summary>The moves it has.</summary>
+    public int Moves { get; init; }
+
+    /// <summary>About how long the rest of the test takes, without the questions.</summary>
+    public TimeSpan Left { get; init; }
+
+    /// <summary>What came of each test so far.</summary>
+    public IReadOnlyList<GymTestRecord> Results { get; init; } = [];
+
+    /// <summary>When the cables were last checked; null if never, or not for the mount as it is.</summary>
+    public DateTime? CablesCheckedUtc { get; init; }
+
+    /// <summary>It is known, since the mount was connected, that nothing has changed since then.</summary>
+    public bool CablesAnswered { get; init; }
+
+    /// <summary>The page that started the run.</summary>
+    public Guid? Page { get; init; }
+}

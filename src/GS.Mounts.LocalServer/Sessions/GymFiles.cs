@@ -46,7 +46,7 @@ public sealed record GymCableRecord(DateTime CheckedUtc, AxisPosition Home, Alig
         var (axis1, axis2) = ((int)Math.Round(origin.Axis1Degrees - Origin.Axis1Degrees),
             (int)Math.Round(origin.Axis2Degrees - Origin.Axis2Degrees));
         return Same(origin, new(Origin.Axis1Degrees + axis1, Origin.Axis2Degrees + axis2))
-            ? GymArea.From(Cleared).CountedFrom(axis1, axis2)
+            ? (axis1, axis2) == (0, 0) ? GymArea.From(Cleared) : GymArea.From(Cleared).CountedFrom(axis1, axis2)
             : null;
     }
 }

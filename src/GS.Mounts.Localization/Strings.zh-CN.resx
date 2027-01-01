@@ -3452,4 +3452,10 @@
   <data name="GymNoRoomHourAngleWest" xml:space="preserve"><value>西侧中天限制使其无法从 {0}° 转动。</value></data>
   <data name="GymNoRoomAxis1" xml:space="preserve"><value>第一轴的行程使其无法从 {0}° 转动。</value></data>
   <data name="GymNoRoomAxis2" xml:space="preserve"><value>第二轴的行程使其无法从 {0}° 转动。</value></data>
+  <data name="GymRunning" xml:space="preserve"><value>Gym 已在此赤道仪上运行。</value></data>
+  <data name="GymCouldNotStart" xml:space="preserve"><value>Gym 无法启动：{0}</value></data>
+  <data name="GymNoWayBack" xml:space="preserve"><value>Gym 找不到从此处到起始位置的安全路径。请自行将赤道仪移向原点。</value></data>
+  <data name="GymSettingChanged" xml:space="preserve"><value>更改了一项影响安全的设置：{0}</value></data>
+  <data name="GymSettingUsedChanged" xml:space="preserve"><value>更改了此测试使用的一项设置：{0}</value></data>
+  <data name="GymMarkOff" xml:space="preserve"><value>原点处的标记未对齐。离合器可能打滑，或电机丢步。此时限制的位置可能不正确。</value></data>
 </root>

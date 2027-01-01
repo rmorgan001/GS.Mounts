@@ -3452,4 +3452,10 @@ Arrêter les montures et quitter ?</value></data>
   <data name="GymNoRoomHourAngleWest" xml:space="preserve"><value>La limite du méridien à l’ouest ne laisse aucune place pour tourner depuis {0}°.</value></data>
   <data name="GymNoRoomAxis1" xml:space="preserve"><value>La course du premier axe ne laisse aucune place pour tourner depuis {0}°.</value></data>
   <data name="GymNoRoomAxis2" xml:space="preserve"><value>La course du second axe ne laisse aucune place pour tourner depuis {0}°.</value></data>
+  <data name="GymRunning" xml:space="preserve"><value>Gym est déjà en cours sur cette monture.</value></data>
+  <data name="GymCouldNotStart" xml:space="preserve"><value>Gym n’a pas pu démarrer : {0}</value></data>
+  <data name="GymNoWayBack" xml:space="preserve"><value>Gym ne trouve aucun chemin sûr vers son point de départ. Déplacez vous-même la monture vers l’origine.</value></data>
+  <data name="GymSettingChanged" xml:space="preserve"><value>Un réglage important pour la sécurité a été modifié : {0}</value></data>
+  <data name="GymSettingUsedChanged" xml:space="preserve"><value>Un réglage utilisé par ce test a été modifié : {0}</value></data>
+  <data name="GymMarkOff" xml:space="preserve"><value>Les repères à l’origine ne sont pas alignés. Un embrayage a peut-être glissé, ou les moteurs ont perdu des pas. Les limites peuvent alors être mal placées.</value></data>
 </root>

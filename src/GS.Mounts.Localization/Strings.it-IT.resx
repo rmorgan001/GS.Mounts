@@ -3452,4 +3452,10 @@ Fermare le montature e uscire?</value></data>
   <data name="GymNoRoomHourAngleWest" xml:space="preserve"><value>Il limite del meridiano a ovest non lascia spazio per ruotare da {0}°.</value></data>
   <data name="GymNoRoomAxis1" xml:space="preserve"><value>La corsa del primo asse non lascia spazio per ruotare da {0}°.</value></data>
   <data name="GymNoRoomAxis2" xml:space="preserve"><value>La corsa del secondo asse non lascia spazio per ruotare da {0}°.</value></data>
+  <data name="GymRunning" xml:space="preserve"><value>Gym è già in esecuzione su questa montatura.</value></data>
+  <data name="GymCouldNotStart" xml:space="preserve"><value>Gym non ha potuto iniziare: {0}</value></data>
+  <data name="GymNoWayBack" xml:space="preserve"><value>Gym non trova un percorso sicuro verso il punto di partenza. Sposta tu la montatura verso la posizione iniziale.</value></data>
+  <data name="GymSettingChanged" xml:space="preserve"><value>È stata modificata un’impostazione importante per la sicurezza: {0}</value></data>
+  <data name="GymSettingUsedChanged" xml:space="preserve"><value>È stata modificata un’impostazione usata da questo test: {0}</value></data>
+  <data name="GymMarkOff" xml:space="preserve"><value>I segni alla posizione iniziale non sono allineati. Una frizione può essere slittata, o i motori possono aver perso passi. I limiti potrebbero allora essere nel punto sbagliato.</value></data>
 </root>
