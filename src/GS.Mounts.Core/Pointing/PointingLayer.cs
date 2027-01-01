@@ -179,6 +179,9 @@ public sealed class PointingLayer : IDisposable
     private long _halts;
     private int _stopsUnderWay;
     private long _limitHalts;
+    private long _stopCount;
+    // Whoever alone may move the mount, or null. Looked at with _commands held, and let go of without it.
+    private Hold? _hold;
     // The parks that limits have asked for, and those since made or let go: for a test to wait on.
     private int _limitParksAsked;
     private int _limitParksSettled;
@@ -208,6 +211,7 @@ public sealed class PointingLayer : IDisposable
         public Stopping(PointingLayer layer)
         {
             _layer = layer;
+            Interlocked.Increment(ref layer._stopCount);
             Interlocked.Increment(ref layer._stopsUnderWay);
             Interlocked.Increment(ref layer._halts);
         }
@@ -646,6 +650,16 @@ public sealed class PointingLayer : IDisposable
     /// <summary>The pointing state of a position already read.</summary>
     public PierSide SideOfPierAt(AxisPosition at) => _geometry.SideOfPier(_geometry.MountToApp(at));
 
+    /// <summary>
+    /// How many stops there have been: higher once any has begun, whoever asked for it, a limit's and a fault's too. One
+    /// stop may count as more than one. A motion that gets where it was sent does not count, nor does one that another
+    /// command takes the place of.
+    /// </summary>
+    public long StopCount => Interlocked.Read(ref _stopCount);
+
+    /// <summary>Changed options are waiting for the mount to be at rest: those in use are not the last given.</summary>
+    public bool OptionsPending => Volatile.Read(ref _next) is not null;
+
     /// <summary>A guide pulse is in progress on an axis.</summary>
     public bool IsPulsing(Axis axis) => _pulses.IsPulsing(axis) || AltAzPulsing(axis);
 
@@ -819,7 +833,9 @@ public sealed class PointingLayer : IDisposable
         // Anything asked of the mount since the limit was reached comes first.
         bool Overtaken() => _closed || _motion is not null || MovingByCommand || _tracking || _parking.AtPark
                             || _fault != fault || Interlocked.Read(ref _halts) != halts
-                            || Volatile.Read(ref _stopsUnderWay) > 0 || !Can.CanPark;
+                            || Volatile.Read(ref _stopsUnderWay) > 0 || !Can.CanPark
+                            // The limit has stopped the mount; where it goes next is the holder's to say.
+                            || HeldByAnother is not null;
         ThreadPool.QueueUserWorkItem(_ =>
         {
             try
@@ -1069,6 +1085,8 @@ public sealed class PointingLayer : IDisposable
     public void ReportFault(string message, FaultKind kind = FaultKind.Other)
     {
         string fault;
+        // Before the motion ends, so that whoever sees it end sees why.
+        Interlocked.Increment(ref _stopCount);
         if (_motion is { } motion)
         {
             // One already told to stop was ended by that.
@@ -1940,7 +1958,17 @@ public sealed class PointingLayer : IDisposable
                 $"The rate must be within {_options.MaximumAxisRate} degrees per second");
         lock (_commands)
         {
-            RequireIdle(nameof(MoveAxis));
+            if (degreesPerSecond != 0)
+            {
+                RequireIdle(nameof(MoveAxis));
+            }
+            else
+            {
+                // A stop is anyone's to ask for, whoever holds the mount.
+                RequireOpen();
+                _parking.RequireUnparked(nameof(MoveAxis));
+                RequireParkOver(nameof(MoveAxis));
+            }
             var index = (int)axis;
             if (degreesPerSecond == _moveRates[index]) return;
             // Before anything is cleared or ended: a refused move changes nothing.
@@ -2056,6 +2084,34 @@ public sealed class PointingLayer : IDisposable
     }
 
     /// <summary>
+    /// Starts a move of both axes to mount angles and returns once they are moving. Tracking goes off, and the mount is
+    /// not parked when it is there. Refused if the angles are past a limit; the way there is not checked.
+    /// </summary>
+    public Task MoveAxesTo(AxisPosition target)
+    {
+        foreach (var degrees in (double[])[target.Axis1Degrees, target.Axis2Degrees])
+        {
+            if (!double.IsFinite(degrees))
+                throw new ArgumentOutOfRangeException(nameof(target), degrees, "The angle must be a number");
+        }
+        lock (_commands)
+        {
+            RequireIdle(nameof(MoveAxesTo));
+            var current = _position();
+            // As for a move of one axis.
+            static bool Wound(double from, double to) => Math.Abs(to - from) > 180 || Math.Abs(to) > 360;
+            if (_options.Geometry.Mode == AlignmentMode.GermanPolar
+                && (Wound(current.Axis1Degrees, target.Axis1Degrees) || Wound(current.Axis2Degrees, target.Axis2Degrees)))
+                throw Unreachable(null);
+            if ((_geometry.AxisPassed(target)
+                 ?? Measure(target, tracking: false).WorseThan(Measure(current, tracking: false))) is { } limit)
+                throw Unreachable(limit);
+            ApplyTracking(false);
+            return Slew(SlewState.MoveAxis, SlewGoal.Axes(target), null);
+        }
+    }
+
+    /// <summary>
     /// Adds a rate to one equatorial or altazimuth axis for a time. Refused if it would end further past a limit.
     /// </summary>
     public void PulseAxis(Axis axis, double degreesPerSecond, int milliseconds)
@@ -2093,6 +2149,7 @@ public sealed class PointingLayer : IDisposable
         lock (_commands)
         {
             RequireOpen();
+            RequireNotHeld();
             if (_parking.Slewing && _motion is { State: SlewState.Park } running) return running.Task;
             if (_parking.AtPark) return Task.CompletedTask;
             var to = _parkPosition;
@@ -2124,6 +2181,7 @@ public sealed class PointingLayer : IDisposable
                 // A park that is refused is told of to nobody, and leaves the position as it was.
                 Require(Can.CanPark, nameof(Park));
                 RequireOpen();
+                RequireNotHeld();
                 // Before the park and before the position is set, as for a park at a limit.
                 if (name is not null) RaiseParkingAtNamed(name);
                 _parkPosition = usual ? UsualParkPosition : position;
@@ -2946,6 +3004,8 @@ public sealed class PointingLayer : IDisposable
     // Stops tracking and moving, and returns the message to report. Called with _apply held.
     private string StopWithFault(string message, FaultKind kind = FaultKind.Other)
     {
+        // Not _halts: the park that a limit asks for would take this stop for one that came after it.
+        Interlocked.Increment(ref _stopCount);
         FaultKind = kind;
         ClearMotionState();
         TryStopBoth();
@@ -3107,11 +3167,54 @@ public sealed class PointingLayer : IDisposable
         if (!capability) throw new CapabilityException(member);
     }
 
-    // Every command that could move the mount or change its state comes through here, holding _commands.
+    // Every command that could move the mount or change its state comes through here, holding _commands. Park and ParkAt,
+    // which may be given during a park, see to the hold themselves.
     private void RequireNotParking(string name)
     {
         RequireOpen();
+        RequireNotHeld();
+        RequireParkOver(name);
+    }
+
+    private void RequireParkOver(string name)
+    {
         if (_parking.Slewing) throw new InvalidOperationException($"{name}: the mount is parking");
+    }
+
+    private Hold? HeldByAnother => Volatile.Read(ref _hold) is { } hold && hold.Caller != Caller.Now ? hold : null;
+
+    private void RequireNotHeld()
+    {
+        if (HeldByAnother is { } hold) throw new InvalidOperationException(hold.Words);
+    }
+
+    /// <summary>
+    /// Keeps the mount for one caller until disposed: every other caller's moves, parks and syncs are refused with the
+    /// words given, and a limit that is reached stops the mount without parking it. Stops are never refused, whoever
+    /// asks. The holder's own calls are made under <see cref="Pointing.Caller.Named"/>. Refused while the mount is
+    /// moving, parked or held.
+    /// </summary>
+    /// <param name="caller">Who may move the mount, as <see cref="Pointing.Caller"/> names it.</param>
+    /// <param name="words">What the others are told.</param>
+    public IDisposable HoldFor(string caller, string words)
+    {
+        lock (_commands)
+        {
+            RequireStill(nameof(HoldFor));
+            if (_hold is { } other) throw new InvalidOperationException(other.Words);
+            var hold = new Hold(this, caller, words);
+            Volatile.Write(ref _hold, hold);
+            return hold;
+        }
+    }
+
+    private sealed class Hold(PointingLayer layer, string caller, string words) : IDisposable
+    {
+        public string Caller => caller;
+        public string Words => words;
+
+        // Waits for nothing, and leaves alone a hold that came after it.
+        public void Dispose() => Interlocked.CompareExchange(ref layer._hold, null, this);
     }
 
     private void RequireIdle(string name)
