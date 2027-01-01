@@ -179,7 +179,10 @@ public enum WatchdogHold
     PecCapture,
 
     /// <summary>A drift alignment that is running by itself.</summary>
-    DriftAlignment
+    DriftAlignment,
+
+    /// <summary>A run of Gym.</summary>
+    Gym
 }
 
 /// <summary>One ASCOM client as the state bar shows it.</summary>

@@ -719,69 +719,15 @@ internal sealed class MountConnection : IDisposable
                 TimeSpan.FromMilliseconds(settings.PollIntervalIdleMs));
             Mount.State.SetPositionJumpAllowance(settings.PositionJumpAllowanceDegrees);
             var now = _requested!;
-            var kept = settings with
-            {
-                Site = new ObservingSite(now.Site.LatitudeDegrees, now.Site.LongitudeDegrees,
-                    now.Site.ElevationMetres, now.Site.TemperatureC)
-            };
-            var resolved = Resolved(settings);
-            if (resolved is null)
+            var wanted = Wanted(settings, now, keepSite);
+            if (wanted.Site == SiteTaken.None)
                 Warn(AlertCatalog.SiteNone(_slot), "There is no site; the mount keeps the one it has, with the other settings");
-            var saved = PointingOptionsFactory.From(resolved ?? kept, now.Geometry.Mode, now.Capabilities,
-                northernDeclinationMirrored: now.Geometry.NorthernDeclinationMirrored);
-            var site = resolved is null ? now.Site : saved.Site;
-            // The mount's angles run the other way across the equator.
-            if (site.LatitudeDegrees < 0 != now.Site.LatitudeDegrees < 0)
-            {
+            else if (wanted.Site == SiteTaken.OtherHemisphere)
                 Warn(AlertCatalog.SiteHemisphere(_slot),
                     "The new site is in the other hemisphere and applies when the mount next connects");
-                site = now.Site;
-                // The default park position too is worked out for the geometry in use.
-                saved = PointingOptionsFactory.From(kept, now.Geometry.Mode, now.Capabilities,
-                    northernDeclinationMirrored: now.Geometry.NorthernDeclinationMirrored);
-            }
-            else if (keepSite && site != now.Site)
-            {
+            else if (wanted.Site == SiteTaken.Kept)
                 Log(MonitorType.Information, "The new site applies when the drift alignment has ended");
-                site = now.Site;
-                saved = PointingOptionsFactory.From(kept, now.Geometry.Mode, now.Capabilities,
-                    northernDeclinationMirrored: now.Geometry.NorthernDeclinationMirrored);
-            }
-            var next = now with
-            {
-                Site = site,
-                Geometry = now.Geometry with
-                {
-                    LatitudeDegrees = site.LatitudeDegrees,
-                    HourAngleLimitEastDegrees = saved.Geometry.HourAngleLimitEastDegrees,
-                    HourAngleLimitWestDegrees = saved.Geometry.HourAngleLimitWestDegrees,
-                    GotoSideNearMeridian = saved.Geometry.GotoSideNearMeridian,
-                    KeepSideMaxMoveDegrees = saved.Geometry.KeepSideMaxMoveDegrees,
-                    AxisLimitXDegrees = saved.Geometry.AxisLimitXDegrees,
-                    LowerLimitYDegrees = saved.Geometry.LowerLimitYDegrees,
-                    UpperLimitYDegrees = saved.Geometry.UpperLimitYDegrees
-                },
-                ParkPosition = saved.ParkPosition,
-                // Turned with the park positions when a mount parked across the equator is unparked.
-                HomePosition = saved.HomePosition,
-                TrackAfterUnpark = saved.TrackAfterUnpark,
-                MinimumAltitudeDegrees = saved.MinimumAltitudeDegrees,
-                SyncLimitDegrees = saved.SyncLimitDegrees,
-                NoSyncPastMeridian = saved.NoSyncPastMeridian,
-                Refraction = saved.Refraction,
-                DecBacklashSteps = saved.DecBacklashSteps,
-                LimitsOn = saved.LimitsOn,
-                TrackingLimitDegrees = saved.TrackingLimitDegrees,
-                TrackingLimitMarginMinutes = saved.TrackingLimitMarginMinutes,
-                MeridianAction = saved.MeridianAction,
-                MeridianPark = saved.MeridianPark,
-                HorizonAction = saved.HorizonAction,
-                HorizonPark = saved.HorizonPark,
-                HorizonLimitsSlews = saved.HorizonLimitsSlews,
-                BaseRates = saved.BaseRates,
-                GuideRateRightAscensionDegreesPerSecond = saved.GuideRateRightAscensionDegreesPerSecond,
-                GuideRateDeclinationDegreesPerSecond = saved.GuideRateDeclinationDegreesPerSecond
-            };
+            var next = wanted.Options;
             var changed = next != now;
             if (changed)
             {
@@ -793,10 +739,93 @@ internal sealed class MountConnection : IDisposable
             if (!changed) return;
             // A fork's park position at home goes with the latitude, as its home does. A parked mount's waits until it
             // is unparked.
-            if (site.LatitudeDegrees != now.Site.LatitudeDegrees && !Mount.Layer.AtPark && !Mount.Layer.Slewing)
-                FollowHemisphere(site.LatitudeDegrees, now.Geometry.NorthernDeclinationMirrored);
+            if (next.Site.LatitudeDegrees != now.Site.LatitudeDegrees && !Mount.Layer.AtPark && !Mount.Layer.Slewing)
+                FollowHemisphere(next.Site.LatitudeDegrees, now.Geometry.NorthernDeclinationMirrored);
         }
     });
+
+    // What becomes of the saved site.
+    private enum SiteTaken
+    {
+        // It is taken up, if it is another.
+        Saved,
+        // There is none: the mount keeps the one it has.
+        None,
+        // It waits for the next connection.
+        OtherHemisphere,
+        // It waits for a drift alignment to end.
+        Kept
+    }
+
+    // The options that these settings make of those the mount has now. Nothing is changed or said.
+    private (PointingOptions Options, SiteTaken Site) Wanted(SlotSettings settings, PointingOptions now, bool keepSite)
+    {
+        var kept = settings with
+        {
+            Site = new ObservingSite(now.Site.LatitudeDegrees, now.Site.LongitudeDegrees,
+                now.Site.ElevationMetres, now.Site.TemperatureC)
+        };
+        PointingOptions From(SlotSettings of) => PointingOptionsFactory.From(of, now.Geometry.Mode, now.Capabilities,
+            northernDeclinationMirrored: now.Geometry.NorthernDeclinationMirrored);
+
+        var resolved = Resolved(settings);
+        var saved = From(resolved ?? kept);
+        // The mount's angles run the other way across the equator.
+        var taken = resolved is null ? SiteTaken.None
+            : saved.Site.LatitudeDegrees < 0 != now.Site.LatitudeDegrees < 0 ? SiteTaken.OtherHemisphere
+            : keepSite && saved.Site != now.Site ? SiteTaken.Kept
+            : SiteTaken.Saved;
+        // The default park position too is worked out for the geometry in use.
+        if (taken is SiteTaken.OtherHemisphere or SiteTaken.Kept) saved = From(kept);
+        var site = taken == SiteTaken.Saved ? saved.Site : now.Site;
+        return (now with
+        {
+            Site = site,
+            Geometry = now.Geometry with
+            {
+                LatitudeDegrees = site.LatitudeDegrees,
+                HourAngleLimitEastDegrees = saved.Geometry.HourAngleLimitEastDegrees,
+                HourAngleLimitWestDegrees = saved.Geometry.HourAngleLimitWestDegrees,
+                GotoSideNearMeridian = saved.Geometry.GotoSideNearMeridian,
+                KeepSideMaxMoveDegrees = saved.Geometry.KeepSideMaxMoveDegrees,
+                AxisLimitXDegrees = saved.Geometry.AxisLimitXDegrees,
+                LowerLimitYDegrees = saved.Geometry.LowerLimitYDegrees,
+                UpperLimitYDegrees = saved.Geometry.UpperLimitYDegrees
+            },
+            ParkPosition = saved.ParkPosition,
+            // Turned with the park positions when a mount parked across the equator is unparked.
+            HomePosition = saved.HomePosition,
+            TrackAfterUnpark = saved.TrackAfterUnpark,
+            MinimumAltitudeDegrees = saved.MinimumAltitudeDegrees,
+            SyncLimitDegrees = saved.SyncLimitDegrees,
+            NoSyncPastMeridian = saved.NoSyncPastMeridian,
+            Refraction = saved.Refraction,
+            DecBacklashSteps = saved.DecBacklashSteps,
+            LimitsOn = saved.LimitsOn,
+            TrackingLimitDegrees = saved.TrackingLimitDegrees,
+            TrackingLimitMarginMinutes = saved.TrackingLimitMarginMinutes,
+            MeridianAction = saved.MeridianAction,
+            MeridianPark = saved.MeridianPark,
+            HorizonAction = saved.HorizonAction,
+            HorizonPark = saved.HorizonPark,
+            HorizonLimitsSlews = saved.HorizonLimitsSlews,
+            BaseRates = saved.BaseRates,
+            GuideRateRightAscensionDegreesPerSecond = saved.GuideRateRightAscensionDegreesPerSecond,
+            GuideRateDeclinationDegreesPerSecond = saved.GuideRateDeclinationDegreesPerSecond
+        }, taken);
+    }
+
+    /// <summary>
+    /// The options the mount is being moved by, if they are what the saved settings make: null while a change waits to
+    /// be taken up, for the mount to be at rest or for the next connection. Waits for nothing.
+    /// </summary>
+    public PointingOptions? InForce()
+    {
+        if (_mount is not { } mount || mount.Layer.OptionsPending) return null;
+        var inUse = mount.Layer.Options;
+        var wanted = Wanted(_services.Settings.GetSlot(_slot), inUse, keepSite: false);
+        return wanted.Site != SiteTaken.OtherHemisphere && wanted.Options == inUse ? inUse : null;
+    }
 
     // The settings with the site's present values in place of a link, or null if there is no site to be had.
     private SlotSettings? Resolved(SlotSettings settings) =>

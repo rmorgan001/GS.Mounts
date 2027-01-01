@@ -181,6 +181,12 @@ public sealed class ConnectionRegistry
         get { lock (_clients) return _clients.Count(id => id > 0); }
     }
 
+    /// <summary>A client other than this one is connected.</summary>
+    public bool AnyBut(long client)
+    {
+        lock (_clients) return _clients.Any(id => id != client);
+    }
+
     public bool Contains(long client)
     {
         lock (_clients) return _clients.Contains(client);

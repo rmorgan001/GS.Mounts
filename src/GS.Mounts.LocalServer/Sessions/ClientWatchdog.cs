@@ -360,6 +360,7 @@ public sealed class ClientWatchdog : IDisposable
         WatchdogState.Held => hold switch
         {
             WatchdogHold.AutoHome => "auto home is running",
+            WatchdogHold.Gym => "Gym is running",
             WatchdogHold.PecCapture => "a PEC capture is running",
             _ => "a drift alignment is running"
         },

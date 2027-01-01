@@ -145,6 +145,40 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         }
     }
 
+    /// <summary>What whoever wants the mount is told while Gym has it.</summary>
+    internal const string GymIsRunning = "Gym is running";
+
+    private GymService? _gym;
+
+    /// <summary>The slot's Gym, made the first time it is asked for.</summary>
+    public GymService Gym
+    {
+        get
+        {
+            lock (_gate)
+            {
+                ObjectDisposedException.ThrowIf(_disposed, this);
+                return _gym ??= new GymService(slot, () => services.Settings.GetSlot(slot),
+                    new SessionGymMount(this, services), new GymFiles(services.GymFolder, slot, services.Monitor),
+                    range => services.Settings.UpdateSlot(slot, s => s with { Gym = s.Gym with { Range = range } }),
+                    services.Monitor, services.Time, services.GymTimes);
+            }
+        }
+    }
+
+    /// <summary>A run of Gym is on: nothing else may use the mount.</summary>
+    public bool GymRunning => Volatile.Read(ref _gym)?.Running == true;
+
+    /// <summary>For what would use the mount without asking the pointing layer, whose hold does not reach it.</summary>
+    /// <exception cref="InvalidOperationException">Gym is running.</exception>
+    public void RequireNoGym()
+    {
+        if (GymRunning) throw new InvalidOperationException(GymIsRunning);
+    }
+
+    /// <summary>The options in force, or null while what is saved waits to be taken up, or with no mount.</summary>
+    internal PointingOptions? OptionsInForce => _connection?.InForce();
+
     internal void DriftMeasured(DriftReading reading) => ActiveOrNull?.PointingModel?.SetDriftReference(
         reading.Stage.ToString(),
         new PointingModel.Models.DriftReference(
@@ -213,6 +247,8 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     {
         Interlocked.Increment(ref _sleeps);
         _held = $"{SlotLabel.ChooserName(slot)} takes no commands while the computer sleeps";
+        // So that a run says it ended by this, and not by the stop below. It too stops the mount first.
+        Volatile.Read(ref _gym)?.End(GymEnd.Slept);
         if (_connection is not { } connection) return;
         try
         {
@@ -527,6 +563,12 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         SitePushes.ForgetIfEnded();
         var settings = services.Settings.GetSlot(slot);
         WatchClients(settings.Watchdog);
+        // Before the mount has them: a run that they end is not to make another move by them. Neither is waited for.
+        if (Volatile.Read(ref _gym) is { } gym)
+        {
+            if (settings.ShowGymTab) gym.SettingsSaved();
+            else if (gym.Running) Task.Run(() => gym.End(GymEnd.TabOff));
+        }
         ApplyToMount();
         // PEC switched off stops a curve playing; nothing else can then switch it off. Not waited for here.
         PecEngine? pec;
@@ -793,13 +835,16 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         Task closing;
         PecEngine? pec;
         DriftAlignService? drift;
+        GymService? gym;
         Infrastructure.Health.MountHealthService? health;
         lock (_gate)
         {
             if (_disposed) return;
             _disposed = true;
-            (pec, health, drift) = (_pec, _health, _drift);
+            (pec, health, drift, gym) = (_pec, _health, _drift, _gym);
         }
+        // First, as it may have the mount moving.
+        gym?.Dispose();
         // PHD2's declination guide mode is put back before the mount is closed.
         drift?.Dispose();
         // Outside the gate: the PEC engine saves settings under its own lock, and saving ends in a call that wants

@@ -3461,4 +3461,5 @@
   <data name="GymSettingChanged" xml:space="preserve"><value>更改了一项影响安全的设置：{0}</value></data>
   <data name="GymSettingUsedChanged" xml:space="preserve"><value>更改了此测试使用的一项设置：{0}</value></data>
   <data name="GymMarkOff" xml:space="preserve"><value>原点处的标记未对齐。离合器可能打滑，或电机丢步。此时限制的位置可能不正确。</value></data>
+  <data name="WatchdogStateHeldGym" xml:space="preserve"><value>看门狗：等待 Gym</value></data>
 </root>

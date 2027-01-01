@@ -597,6 +597,9 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
         if (Session.DriftRunning)
             throw new ASCOM.InvalidOperationException(
                 $"The site of {SlotLabel.ChooserName(Slot)} cannot be changed while a drift alignment runs");
+        if (Session.GymRunning)
+            throw new ASCOM.InvalidOperationException(
+                $"The site of {SlotLabel.ChooserName(Slot)} cannot be changed: {MountSession.GymIsRunning}");
         Session.RequireNotHeld();
         // The name is put on as it is saved, and not in the change: the checks above compare the name too.
         Session.SitePushes.Change(InstanceId, Context.Settings, Present, change);

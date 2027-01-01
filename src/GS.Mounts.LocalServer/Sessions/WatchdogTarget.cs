@@ -60,6 +60,7 @@ public sealed class WatchdogTarget(
     /// <inheritdoc/>
     public WatchdogHold Hold =>
         mount.Layer.Motions.AutoHome ? WatchdogHold.AutoHome
+        : session.GymRunning ? WatchdogHold.Gym
         : session.PecCapturing ? WatchdogHold.PecCapture
         : session.DriftPhaseNow is { } phase && Holds(phase) ? WatchdogHold.DriftAlignment
         : WatchdogHold.None;

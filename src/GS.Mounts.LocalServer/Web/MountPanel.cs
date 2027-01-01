@@ -187,6 +187,7 @@ public sealed class MountPanel(
         Ui("StartSnap", $"{port}");
         var mount = session.Mount;
         session.RequireNotHeld();
+        session.RequireNoGym();
         var snap = mount.Snap ?? throw new NotSupportedException("This mount has no snap ports");
         snap.Start(port, settings.GetSlot(session.Slot).Snap);
         // Sleep or shutdown may have begun while the start was on its way, after the sequences were ended.
@@ -229,6 +230,7 @@ public sealed class MountPanel(
     public void SetPPecTraining(bool on)
     {
         Ui("SetPPecTraining", $"{on}");
+        if (on) session.RequireNoGym();
         if (on) session.RequireNoSoftwarePec();
         var correction = Correction();
         if (on && session.Mount.Layer.Tracking != true) throw new InvalidOperationException("Tracking must be on first");
@@ -289,6 +291,7 @@ public sealed class MountPanel(
     public void StartDrift(DriftStage stage)
     {
         Ui("StartDrift", stage.ToString());
+        session.RequireNoGym();
         // Refused for a moment while PHD2 is put back, by the card's button or by the stage that has just ended; said,
         // as the button may look free.
         if (!session.Drift.Start(stage) && session.Drift.PuttingBack)
@@ -603,12 +606,14 @@ public sealed class MountPanel(
     public void StartPecCapture(PecSource source, int cycles, bool tonight = false)
     {
         Ui("StartPecCapture", $"{source}|{cycles}{(tonight ? "|Tonight" : "")}");
+        session.RequireNoGym();
         session.Pec.StartCapture(source, cycles, tonight);
     }
 
     public void StartPecResync(PecSource source, double turns)
     {
         Ui("StartPecResync", $"{source}|{turns.ToString(System.Globalization.CultureInfo.InvariantCulture)}");
+        session.RequireNoGym();
         session.Pec.StartResync(source, turns);
     }
 

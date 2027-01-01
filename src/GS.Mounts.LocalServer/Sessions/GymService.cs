@@ -326,7 +326,7 @@ public sealed class GymService : IDisposable
         lock (_gate) _disposed = true;
         End(GymEnd.Closing);
         // A command that hangs must not hold up the closing.
-        Finished.Wait(TimeSpan.FromSeconds(2));
+        Finished.Wait(TimeSpan.FromSeconds(10));
     }
 
     // ---- Starting ----------------------------------------------------------------------------------------

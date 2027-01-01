@@ -37,6 +37,9 @@ public sealed class RecordingMonitor : IMonitor
     public ConcurrentQueue<(MonitorDevice Device, MonitorCategory Category, MonitorType Type, string Method,
         string Message)> Records { get; } = new();
 
+    /// <summary>Told each message on the thread that logs it, which a test can hold up there.</summary>
+    public Action<string>? Heard { get; set; }
+
     public bool Wants(MonitorDevice device, MonitorCategory category, MonitorType type) => true;
 
     public void Log(MonitorDevice device, MonitorCategory category, MonitorType type, int slot, string message,
@@ -44,6 +47,7 @@ public sealed class RecordingMonitor : IMonitor
     {
         Records.Enqueue((device, category, type, method, message));
         Entries.Enqueue((type, slot, message));
+        Heard?.Invoke(message);
     }
 
     public void Pulse(PulseEntry pulse) => Pulses.Enqueue(pulse);
@@ -76,6 +80,9 @@ public sealed class SessionHarness : IDisposable
     private readonly HighResolutionWaiter _waiter;
 
     public MountClock Clock { get; } = new();
+    /// <summary>Where the slots' Gym keeps what it knows.</summary>
+    public string GymFolder => Path.Combine(_folder, "Gym");
+
     public string SettingsFile => Path.Combine(_folder, "settings.json");
     public SettingsService Settings { get; }
     public RecordingMonitor Monitor { get; } = new();
@@ -124,7 +131,9 @@ public sealed class SessionHarness : IDisposable
             Sites = Sites, Settings = Settings, Clock = Clock, Time = Clock, Waiter = _waiter, Celestial = new SameCoordinates(),
             Monitor = Monitor, LinkLog = new NoLinkLog(), Claims = new TransportClaims(), Drivers = [Simulator, .. more],
             PecFolder = Path.Combine(_folder, "Pec"), PointingModelFolder = Path.Combine(_folder, "PointingModels"),
-            Alerts = Alerts, Processes = Processes,
+            Alerts = Alerts, Processes = Processes, GymFolder = GymFolder,
+            // A page the tests speak for is not lost because the computer is busy, nor a move late.
+            GymTimes = new GymOptions { PageSilence = TimeSpan.FromMinutes(10), Settle = TimeSpan.FromSeconds(30) },
             // Always the tests' own: left out, a drift alignment would connect to PHD2's event server.
             ConnectPhd = (settings, token) => Phd is { } phd
                 ? phd(settings, token)

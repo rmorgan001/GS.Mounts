@@ -64,6 +64,7 @@ public sealed class GymServiceTests : IDisposable
     public void Dispose()
     {
         _mount.Let.Set();
+        _mount.LetStop.Set();
         _gym.Dispose();
     }
 
@@ -176,7 +177,13 @@ public sealed class GymServiceTests : IDisposable
 
         /// <summary>A stop from somewhere else.</summary>
         public void StopElsewhere() => Stop("other stop");
-        public void StopNow() => Stop("stop");
+        public void StopNow()
+        {
+            LetStop.Wait();
+            Stop("stop");
+        }
+
+        public ManualResetEventSlim LetStop { get; } = new(true);
         public void StopGently() => Stop("brake");
         public void SetTracking(bool on) => Told.Enqueue(on ? "tracking on" : "tracking off");
     }
@@ -721,6 +728,23 @@ public sealed class GymServiceTests : IDisposable
         _mount.Told.ShouldContain("stop");
         // It did not get to the end of the move.
         Far(_mount.Stand, Home).ShouldBeInRange(1, 4.9);
+    }
+
+    // Whoever saves may hold what the stop waits for.
+    [Fact]
+    public async Task Saving_a_setting_does_not_wait_for_the_stop()
+    {
+        Checked();
+        Started(Want(GymTest.HomeMark));
+        Asked(GymQuestion.HomeMark);
+        _mount.Save("Limits", "b");
+        _mount.LetStop.Reset();
+
+        await Task.Run(_gym.SettingsSaved).WaitAsync(TimeSpan.FromSeconds(30));
+
+        _mount.Told.ShouldNotContain("stop");
+        _mount.LetStop.Set();
+        Ends(GymEnd.SettingChanged);
     }
 
     // Nothing told the run of it: it looks for itself before each move.

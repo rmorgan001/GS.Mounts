@@ -3461,4 +3461,5 @@ Stop the mounts and exit?</value></data>
   <data name="GymSettingChanged" xml:space="preserve"><value>A setting that matters to safety was changed: {0}</value></data>
   <data name="GymSettingUsedChanged" xml:space="preserve"><value>A setting this test uses was changed: {0}</value></data>
   <data name="GymMarkOff" xml:space="preserve"><value>The marks at home do not line up. A clutch may have slipped, or the motors lost steps. The limits may then be in the wrong place.</value></data>
+  <data name="WatchdogStateHeldGym" xml:space="preserve"><value>Watchdog: waiting for Gym</value></data>
 </root>

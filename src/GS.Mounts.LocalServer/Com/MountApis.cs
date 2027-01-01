@@ -195,6 +195,8 @@ public abstract class MountApiComBase : ComObjectBase, IMountApi
             var mount = Mount;
             RequireWritable();
             Session.RequireNotHeld();
+            // It does not go through the pointing layer, which would refuse it.
+            Session.RequireNoGym();
             if (!Settings.AllowRawCommands)
                 throw new InvalidOperationException($"Raw commands are not allowed on {SlotLabel.ChooserName(Slot)}");
             if (string.IsNullOrEmpty(payload)) throw new ArgumentException("There is nothing to send");
@@ -233,6 +235,7 @@ public abstract class MountApiComBase : ComObjectBase, IMountApi
     {
         var mount = Mount;
         RequireWritable();
+        Session.RequireNoGym();
         return mount.Driver.Extension!;
     });
 

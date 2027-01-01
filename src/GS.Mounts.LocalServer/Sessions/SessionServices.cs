@@ -113,6 +113,9 @@ public sealed record SessionServices
     /// </summary>
     public string? GymFolder { get; init; }
 
+    /// <summary>The times a run of Gym keeps to. A test on a busy computer gives it longer ones.</summary>
+    internal GymOptions? GymTimes { get; init; }
+
     /// <summary>Connects a drift alignment to PHD2; null connects to PHD2's event server, as tests do not.</summary>
     public Func<Abstractions.Settings.DriftSettings, CancellationToken, Task<Infrastructure.Phd.IPhdGuide>>? ConnectPhd { get; init; }
 

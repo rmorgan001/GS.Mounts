@@ -3461,4 +3461,5 @@ Arrêter les montures et quitter ?</value></data>
   <data name="GymSettingChanged" xml:space="preserve"><value>Un réglage important pour la sécurité a été modifié : {0}</value></data>
   <data name="GymSettingUsedChanged" xml:space="preserve"><value>Un réglage utilisé par ce test a été modifié : {0}</value></data>
   <data name="GymMarkOff" xml:space="preserve"><value>Les repères à l’origine ne sont pas alignés. Un embrayage a peut-être glissé, ou les moteurs ont perdu des pas. Les limites peuvent alors être mal placées.</value></data>
+  <data name="WatchdogStateHeldGym" xml:space="preserve"><value>Surveillance : attend Gym</value></data>
 </root>
