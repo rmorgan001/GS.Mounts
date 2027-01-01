@@ -95,7 +95,7 @@ public sealed class MountPanel(
             new PanelChoices(slot.ConfirmPark, slot.ConfirmFindHome, slot.HomeWarning, slot.DisableKeysOnGoTo,
                 slot.ShowChartsTab, slot.ShowSnapTab, slot.ShowModelTab, slot.ShowStatsTab,
                 slot.Park.AtPark && !session.StartsAtHome, slot.ShowPecTab, slot.ShowPolarTab,
-                slot.ShowPointsTab, mount?.PointingModel?.Result is not null),
+                slot.ShowPointsTab, mount?.PointingModel?.Result is not null, slot.Watchdog.On),
             slot.Spiral, mount?.Layer.HomePosition,
             // A connected mount knows its own type; otherwise it is the saved one's.
             mount is null ? DefaultPark.PositionOf(slot, latitude) : mount.Layer.UsualParkPosition,
@@ -205,6 +205,12 @@ public sealed class MountPanel(
     {
         Ui("StopSnap", $"{port}");
         session.ActiveOrNull?.Snap?.Stop(port);
+    }
+
+    public void SetWatchdog(bool on)
+    {
+        Ui("SetWatchdog", $"{on}");
+        settings.UpdateSlot(session.Slot, slot => slot with { Watchdog = slot.Watchdog with { On = on } });
     }
 
     public void SetPPec(bool on)

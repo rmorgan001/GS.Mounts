@@ -813,7 +813,7 @@
 
     <section id="watchdog">
         <h2>Client watchdog</h2>
-        <p>For a mount nobody is watching. The <strong>Client watchdog</strong> card on the mount’s Setup page has two rules, both off until you turn the card on, and changeable while the mount is connected.</p>
+        <p>For a mount nobody is watching. The <strong>Client watchdog</strong> card on the mount’s Setup page has two rules, both off until you turn the card on, and changeable while the mount is connected. The <strong>Watchdog</strong> button on the Actions card turns it on and off too: it is the same setting, so it stays as you leave it. Turned on, it watches from the next call a program makes. Turned off while it is parking the mount, it still finishes the park; only Stop ends that.</p>
         <dl>
             <dt>A move whose program has gone quiet</dt>
             <dd>When a program starts an axis moving (MoveAxis) and then makes no call for <strong>Stop a MoveAxis after</strong> seconds (10 by default), the axis is stopped and a Critical alert says so. A program that keeps calling, even only to read the position, is never stopped. If the program disconnects, or is lost, the axis stops at once. Moves from the hand control, the gamepad or these pages are not watched. If the mount does not confirm that it has stopped, both axes are stopped and a Critical alert asks you to check it.</dd>
