@@ -1,0 +1,59 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.Core.Domain
+@using GS.Mounts.Core.Gym
+@using GS.Mounts.WebUI.ViewModels
+
+@* What to do: a ready-made workout or tests picked one by one. *@
+<section class="gym-card">
+    <h3>@Text["GymChoose"]</h3>
+    <fieldset disabled="@View.Running">
+        @foreach (var workout in Enum.GetValues<GymWorkout>())
+        {
+            <label class="check"><input type="radio" name="gym-workout" checked="@(View.Workout == workout)" @onchange="() => View.Workout = workout" />
+                <span>@Text["GymWorkout" + workout]</span></label>
+            <p class="gym-note">@Text["GymWorkout" + workout + "Note"]</p>
+        }
+        <ul class="gym-tests">
+            @foreach (var test in View.Workout == GymWorkout.Own ? GymTabViewModel.Tests : View.Chosen)
+            {
+                var cannot = View.Cannot.GetValueOrDefault(test);
+                <li class="@(cannot is null ? null : "cannot")">
+                    @if (View.Workout == GymWorkout.Own)
+                    {
+                        <label class="check"><input type="checkbox" name="@("gym-" + test)" checked="@View.Picked.Contains(test)" disabled="@(cannot is not null && !View.Picked.Contains(test))"
+                                                    @onchange="e => Pick(test, e.Value is true)" /> <span>@GymText.Test(Text, test, Mode)</span></label>
+                    }
+                    else
+                    {
+                        <span>@GymText.Test(Text, test, Mode)</span>
+                    }
+                    @if (cannot is not null)
+                    {
+                        <small>@GymText.Of(Text, cannot)</small>
+                    }
+                </li>
+            }
+        </ul>
+        @if (View.Workout != GymWorkout.Gentle)
+        {
+            <label class="check"><input type="checkbox" name="gym-fast" @bind="View.Fast" /> <span>@Text["GymFast"]</span></label>
+        }
+        <label class="gym-loops">@Text["GymLoops"] <input type="number" name="gym-loops" min="1" max="@GymTabViewModel.MostLoops" @bind="View.Loops" /></label>
+    </fieldset>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public GymTabViewModel View { get; set; } = default!;
+
+    [Parameter]
+    public AlignmentMode? Mode { get; set; }
+
+    private void Pick(GymTest test, bool on)
+    {
+        if (on) View.Picked.Add(test);
+        else View.Picked.Remove(test);
+    }
+}

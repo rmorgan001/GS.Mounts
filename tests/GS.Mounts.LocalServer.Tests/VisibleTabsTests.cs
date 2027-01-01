@@ -82,6 +82,32 @@ public sealed class VisibleTabsTests : IDisposable
     }
 
     [Fact]
+    public void The_gym_tab_is_off_until_it_is_chosen()
+    {
+        new SlotSettings { Slot = 1 }.ShowGymTab.ShouldBeFalse();
+        new MountDashboardViewModel(Directory.Panel(1)).TabShown("gym").ShouldBeFalse();
+
+        _h.Configure(1, s => s with { ShowGymTab = true });
+
+        new MountDashboardViewModel(Directory.Panel(1)).TabShown("gym").ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Setup_switches_the_gym_tab_and_leaves_its_range_alone()
+    {
+        var range = new Core.Gym.GymRange(10, 20, 40, 50);
+        _h.Configure(1, s => s with { Gym = new GymSettings { Range = range } });
+        var view = Setup();
+        view.ShowGymTab.ShouldBeFalse();
+        view.ShowGymTab = true;
+
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+
+        (_h.Settings.GetSlot(1).ShowGymTab, _h.Settings.GetSlot(1).Gym.Range).ShouldBe((true, range));
+        Setup().ShowGymTab.ShouldBeTrue();
+    }
+
+    [Fact]
     public void Setup_switches_the_pec_tab()
     {
         var view = Setup();

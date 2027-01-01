@@ -1,0 +1,48 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.Core.Domain
+@using GS.Mounts.Core.Gym
+@using GS.Mounts.WebUI.ViewModels
+
+@* How far each axis may turn, and the check of the cables that a range needs. *@
+<section class="gym-card">
+    <h3>@Text["GymRangeTitle"]</h3>
+    <p>@(View.State.CablesCheckedUtc is { } when ? Text["GymCablesOn", when.ToLocalTime().ToString("d")] : Text["GymCablesNever"])</p>
+    <p class="gym-note">@Text["GymRangeNote"]</p>
+    <fieldset disabled="@View.Running">
+        <div class="gym-range">
+            @for (var i = 0; i < View.State.Sides.Count; i++)
+            {
+                var side = i;
+                <label>@GymText.AxisName(Text, side < 2 ? Axis.Axis1 : Axis.Axis2, Mode), @Text["GymSide" + View.State.Sides[side]] (°)
+                    <input type="number" name="@("gym-range-" + side)" min="0" max="@GymRange.Widest" value="@View.Wanted[side]" @onchange="e => Turn(side, e.Value)" /></label>
+            }
+        </div>
+        @if (View.RangeWide)
+        {
+            <p class="gym-wide" role="note">@Text["GymWide"]</p>
+        }
+        <div class="row">
+            <button type="button" class="gym-check-range" title="@Text["HintGymRangeCheck"]" disabled="@(!View.CanStart || !View.RangeChanged)" @onclick="() => Act(() => View.Press(GymAim.Range))">@Text["GymRangeCheck"]</button>
+            <button type="button" class="gym-check-cables" title="@Text["HintGymCablesAgain"]" disabled="@(!View.CanStart)" @onclick="() => Act(() => View.Press(GymAim.Cables))">@Text["GymCablesAgain"]</button>
+        </div>
+    </fieldset>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public GymTabViewModel View { get; set; } = default!;
+
+    [Parameter]
+    public AlignmentMode? Mode { get; set; }
+
+    [Parameter, EditorRequired]
+    public Func<Action, Task> Act { get; set; } = default!;
+
+    private void Turn(int side, object? typed)
+    {
+        if (int.TryParse(typed?.ToString(), System.Globalization.CultureInfo.InvariantCulture, out var degrees))
+            View.Wanted[side] = Math.Clamp(degrees, 0, GymRange.Widest);
+    }
+}

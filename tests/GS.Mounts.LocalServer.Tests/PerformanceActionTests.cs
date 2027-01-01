@@ -50,6 +50,16 @@ public sealed class PerformanceActionTests : IDisposable
         return telescope;
     }
 
+    // Health is found once a second, and may have been found last while the mount was still connecting: that has one check
+    // to show, and stands until the next.
+    private static JsonElement HealthOnceConnected(ITelescopeV4 telescope)
+    {
+        JsonElement checks = default;
+        SessionHarness.Until(() => (checks = Json(telescope.Action("gs.health", ""))).GetArrayLength() > 5,
+            "every check of a connected mount");
+        return checks;
+    }
+
     private static JsonElement Json(string text) => JsonDocument.Parse(text).RootElement;
 
     [Fact]
@@ -127,9 +137,8 @@ public sealed class PerformanceActionTests : IDisposable
     {
         var telescope = Connected();
 
-        var checks = Json(telescope.Action("gs.health", ""));
+        var checks = HealthOnceConnected(telescope);
 
-        checks.GetArrayLength().ShouldBeGreaterThan(5);
         foreach (var check in checks.EnumerateArray())
         {
             check.GetProperty("name").GetString().ShouldNotBeNullOrEmpty();
@@ -185,7 +194,7 @@ public sealed class PerformanceActionTests : IDisposable
         int Timed() => Json(telescope.Action("gs.pulsetimings", "")).GetProperty("ra").GetProperty("count").GetInt32();
         SessionHarness.Until(() => Timed() == 1, "the pulse to be timed", 30);
         _h.Process.Sample();
-        var checks = Json(telescope.Action("gs.health", "")).GetArrayLength();
+        var checks = HealthOnceConnected(telescope).GetArrayLength();
         checks.ShouldBeGreaterThan(5);
 
         // Reading takes nothing away: the fiftieth time each still tells what it told the first.

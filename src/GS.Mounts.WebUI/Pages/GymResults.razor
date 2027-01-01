@@ -1,0 +1,127 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.Core.Domain
+@using GS.Mounts.Core.Gym
+@using GS.Mounts.WebUI.ViewModels
+@using System.Globalization
+@using System.Text
+
+@* What came of the last runs. *@
+@if (View.Shown is { } run)
+{
+    <section class="gym-card gym-past">
+        <h3>@Text["GymResults"]</h3>
+        <div class="row">
+            <label>@Text["GymRun"]
+                <select name="gym-run" @onchange="e => Pick(e.Value)">
+                    @foreach (var past in View.Runs)
+                    {
+                        <option value="@past.StartedUtc.Ticks.ToString(CultureInfo.InvariantCulture)" selected="@(past.StartedUtc == run.StartedUtc)">@past.StartedUtc.ToLocalTime().ToString("g") · @Text["GymEnd" + past.End]</option>
+                    }
+                </select></label>
+            <a class="button export" title="@Text["HintGymSave"]" download="@File(run)" href="@Csv(run)" @onclick="() => View.Saved(run)">@Text["GymSave"]</a>
+        </div>
+        @if (run.Tests.Count == 0)
+        {
+            <p>@Text["GymNoTests"]</p>
+        }
+        @foreach (var result in GymResult.Of(run.Tests))
+        {
+            <div class="gym-result">
+                <h4>@GymText.Test(Text, result.Choice.Test, Mode): @string.Join(", ", result.Outcomes.Select(Outcome))</h4>
+                @foreach (var reason in result.Reasons)
+                {
+                    <p>@GymText.Of(Text, reason)</p>
+                }
+                @if (result.Choice.Test == GymTest.FillGaps && result.Last.Count > 0)
+                {
+                    <p>@Text["GymPassMark", result.Choice.TargetPercent]</p>
+                }
+                <ul>
+                    @foreach (var axis in (Axis[])[Axis.Axis1, Axis.Axis2])
+                    {
+                        if (result.Last.TryGetValue(axis + "Used", out var used) && result.Last.TryGetValue(axis + "InReach", out var reach))
+                        {
+                            <li>@Text["GymAxisUsed", GymText.AxisName(Text, axis, Mode), used, reach]</li>
+                        }
+                    }
+                </ul>
+                @if (result.Spreads.Count > 0)
+                {
+                    <table>
+                        @if (result.Spreads[0].Loops > 1)
+                        {
+                            <thead><tr><th></th><th scope="col">@Text["GymLeast"]</th><th scope="col">@Text["GymAverage"]</th><th scope="col">@Text["GymMost"]</th><th scope="col">@Text["GymTrend"]</th></tr></thead>
+                        }
+                        <tbody>
+                            @foreach (var spread in result.Spreads)
+                            {
+                                <tr>
+                                    <th scope="row">@Name(spread.Name)</th>
+                                    @if (result.Spreads[0].Loops > 1)
+                                    {
+                                        <td>@Value(spread.Name, spread.Least)</td>
+                                        <td>@Value(spread.Name, spread.Average)</td>
+                                        <td>@Value(spread.Name, spread.Most)</td>
+                                        <td>@(spread.Loops < 3 ? "–" : spread.Grows ? Text["GymGrows"] : Text["GymSteady"])</td>
+                                    }
+                                    else
+                                    {
+                                        <td>@Value(spread.Name, spread.Most)</td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        }
+        <p class="gym-note">@Text["GymCounts"]</p>
+    </section>
+}
+
+@code {
+    private (DateTime Run, string Link)? _csv;
+
+    [Parameter, EditorRequired]
+    public GymTabViewModel View { get; set; } = default!;
+
+    [Parameter]
+    public AlignmentMode? Mode { get; set; }
+
+    [Parameter, EditorRequired]
+    public int Slot { get; set; }
+
+    private void Pick(object? ticks)
+    {
+        if (long.TryParse(ticks?.ToString(), CultureInfo.InvariantCulture, out var started))
+            View.Picking = View.Runs.FirstOrDefault(r => r.StartedUtc.Ticks == started)?.StartedUtc;
+    }
+
+    private string Outcome((GymOutcome Outcome, int Times) outcome) =>
+        Text["GymOutcome" + outcome.Outcome] + (outcome.Times > 1 ? $" ×{outcome.Times}" : "");
+
+    private string Name(string figure) => figure switch
+    {
+        GymResult.Seconds => Text["GymTook"],
+        _ => Text["GymEncoderLine", GymText.AxisName(Text, figure.StartsWith("Axis1", StringComparison.Ordinal) ? Axis.Axis1 : Axis.Axis2, Mode)]
+    };
+
+    private static string Value(string figure, double value) => figure == GymResult.Seconds
+        ? GymText.Time(TimeSpan.FromSeconds(value)) : value.ToString("0.00", CultureInfo.CurrentCulture) + "°";
+
+    private string File(GymPastRun run) => string.Create(CultureInfo.InvariantCulture,
+        $"GS.Mounts-Gym-Mount{Slot}-{run.StartedUtc.ToLocalTime():yyyyMMdd-HHmmss}.csv");
+
+    // Made once for a run: the page is drawn several times a second.
+    private string Csv(GymPastRun run)
+    {
+        if (_csv?.Run != run.StartedUtc)
+        {
+            _csv = (run.StartedUtc, "data:text/csv;charset=utf-8;base64,"
+                + Convert.ToBase64String([.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(GymResult.Csv(run))]));
+        }
+        return _csv.Value.Link;
+    }
+}

@@ -18,6 +18,7 @@ using GS.Mounts.Abstractions.Link;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Gym;
 using GS.Mounts.Core.Pointing;
 
 namespace GS.Mounts.Abstractions.Ui;
@@ -179,7 +180,10 @@ public enum WatchdogHold
     PecCapture,
 
     /// <summary>A drift alignment that is running by itself.</summary>
-    DriftAlignment
+    DriftAlignment,
+
+    /// <summary>A run of Gym.</summary>
+    Gym
 }
 
 /// <summary>One ASCOM client as the state bar shows it.</summary>
@@ -202,11 +206,12 @@ public sealed record WatchdogClient(string? Name, int SecondsAgo);
 /// <param name="ShowPointsTab">The Points tab is shown.</param>
 /// <param name="PointingOn">The mount's pointing model is running, so there is something for the Points tab to show.</param>
 /// <param name="WatchdogOn">The client watchdog is switched on for the mount.</param>
+/// <param name="ShowGymTab">The Gym tab is shown. Never on the phone.</param>
 public sealed record PanelChoices(
     bool ConfirmPark, bool ConfirmFindHome, bool HomeWarning, bool DisableKeysOnGoTo, bool ShowChartsTab = true,
     bool ShowSnapTab = true, bool ShowModelTab = true, bool ShowStatsTab = true, bool ParkedOnReturn = false,
     bool ShowPecTab = false, bool ShowPolarTab = true, bool ShowPointsTab = true, bool PointingOn = false,
-    bool WatchdogOn = false);
+    bool WatchdogOn = false, bool ShowGymTab = false);
 
 /// <summary>A mount's periodic error correction.</summary>
 /// <param name="On">The correction is on.</param>
@@ -505,6 +510,58 @@ public interface IMountPanel
 
     /// <summary>Ends the stage, puts PHD2's declination guide mode back and stops any slew it began.</summary>
     void StopDrift() { }
+
+    /// <summary>How a run of Gym stands, or how the last one ended.</summary>
+    GymState ReadGym() => new();
+
+    /// <summary>
+    /// Every reason why a run of Gym would be refused now, were the risks agreed to. Nothing is started.
+    /// </summary>
+    IReadOnlyList<GymReason> WhyNotGym(GymRequest request) => [];
+
+    /// <summary>Starts a run of Gym. Returns every reason why not; none if it has started.</summary>
+    IReadOnlyList<GymReason> StartGym(GymRequest request) => throw new NotSupportedException("This mount has no Gym");
+
+    /// <summary>Stops the mount at once and ends the run. Stops the mount too when there is no run.</summary>
+    void StopGym() => throw new NotSupportedException("This mount has no Gym");
+
+    /// <summary>Answers the question that a run of Gym asks.</summary>
+    void AnswerGym(bool yes) => throw new NotSupportedException("This mount has no Gym");
+
+    /// <summary>The user says that nothing on the mount has changed since the cables were checked.</summary>
+    void GymCablesUnchanged() => throw new NotSupportedException("This mount has no Gym");
+
+    /// <summary>The page that started a run is there, and can be seen or not. Said once a second, and not logged.</summary>
+    void GymHere(Guid page, bool visible) { }
+
+    /// <summary>A page was closed or left: a run that it started ends.</summary>
+    void GymLeft(Guid page) { }
+
+    /// <summary>
+    /// Marks where each axis that turns now is, on the gear map; between two moves, those that the last one turned.
+    /// Returns the marks made: none if nothing has moved yet.
+    /// </summary>
+    IReadOnlyList<GymMark> MarkGymSpot() => throw new NotSupportedException("This mount has no Gym");
+
+    /// <summary>The gear map as it is now. The mount is asked nothing.</summary>
+    GymMapView ReadGymMap() => GymMapView.Empty;
+
+    /// <summary>The last minutes of the run that is on, or of the last one, oldest first.</summary>
+    IReadOnlyList<GymSample> ReadGymTrace() => [];
+
+    /// <summary>The runs kept, newest first.</summary>
+    IReadOnlyList<GymPastRun> ReadGymRuns() => [];
+
+    /// <summary>The user says that a clutch was released, so that the gear map may no longer line up.</summary>
+    void GymClutchReleased() => throw new NotSupportedException("This mount has no Gym");
+
+    /// <summary>
+    /// The moves of each test as a run would make them. The mount is told nothing. Empty with no mount connected.
+    /// </summary>
+    IReadOnlyList<GymPlan> PreviewGym(GymRequest request) => [];
+
+    /// <summary>Clears the gear map. Refused while a run is on.</summary>
+    void StartNewGymMap() => throw new NotSupportedException("This mount has no Gym");
 
     /// <summary>Tries again to put PHD2's declination guide mode back where an earlier drift alignment could not.</summary>
     void RestoreDriftGuiding() { }

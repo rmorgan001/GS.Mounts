@@ -73,6 +73,7 @@ public sealed class PageTakenDownTests : IDisposable
     [InlineData("/mount/1")]
     [InlineData("/mount/1?tab=polar")]
     [InlineData("/mount/1?tab=points")]
+    [InlineData("/mount/1?tab=gym")]
     [InlineData("/mount/1/setup")]
     [InlineData("/mount/1/wizard")]
     [InlineData("/mount/1/actions")]
@@ -92,6 +93,7 @@ public sealed class PageTakenDownTests : IDisposable
     [InlineData("/hc/1/settings")]
     public async Task No_page_logs_an_error_when_its_answer_has_gone(string path)
     {
+        _h.Configure(1, s => s with { ShowGymTab = true });
         // A connected mount has the most to say: the setup page then opens with a message on it.
         _h.Slots[1].Connect(1);
         var port = TestPort.Next();
@@ -100,8 +102,9 @@ public sealed class PageTakenDownTests : IDisposable
             setup: new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), sites: _h.Sites, alerts: _h.Alerts,
             settings: _h.Settings);
 
-        await ReadToItsEnd(host.Address, path);
+        var page = await ReadToItsEnd(host.Address, path);
 
+        page.Contains("gym-stop-bar").ShouldBe(path.EndsWith("=gym"));
         _h.Monitor.Entries.Where(e => e.Type == MonitorType.Error).Select(e => e.Message).ShouldBeEmpty();
     }
 

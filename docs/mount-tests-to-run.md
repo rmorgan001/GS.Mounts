@@ -305,6 +305,17 @@ off, what it warned and did, and why.
   *Run in part on the Simulator (Mount 1), 2026-12-30: the first note is as given. The same on Mount 6,
   2026-12-31, with a curve made on it. Still to do: the hand control.*
 
+**Gym: the trial of the slow hops**
+
+A bare mount, a hand on the power switch. The script and how to run it: `Tools/gym-hop-trial/README.md`.
+
+*Run on Mount 6, 2027-01-01, by day, with nothing on it. Basic, both axes: 2.5° hops reach 2.06° a second, 0.45° hops 0.82°.
+Every hop ended where it was sent, the tape marks lined up again, and the short hops sounded smooth. Advanced, axis 1 only,
+2.5° hops: the same speed.*
+
+- [ ] The 0.45° hops with the **Advanced** command set: `-HopDegrees 0.45 -Hops 10`. How fast, and any knock.
+- [ ] Two tape marks on an axis. Pull the USB cable in the middle of a hop: the axis stops by itself within that hop.
+
 ## 6. At the mount, under the sky
 
 **Points: a sync run**

@@ -426,7 +426,9 @@ internal static class Server
                 Episodes = new Infrastructure.Health.HealthEpisodeLog(clock),
                 PecFolder = location.DataFolder is { } dataFolder ? Path.Combine(dataFolder, "Pec") : null,
                 PointingModelFolder = location.DataFolder is { } pointingFolder ? Path.Combine(pointingFolder, "PointingModels") : null,
-                DriftFolder = location.DataFolder is { } driftFolder ? Path.Combine(driftFolder, "Drift") : null
+                DriftFolder = location.DataFolder is { } driftFolder ? Path.Combine(driftFolder, "Drift") : null,
+                // Not in the backup sets: a cable check carried to another computer would not be of its cables.
+                GymFolder = location.DataFolder is { } gymFolder ? Path.Combine(gymFolder, "Gym") : null
             });
             mounts = slots;
             using var watching = new AlertWatcher(slots, settings, sites, alerts, clockSync).Start();

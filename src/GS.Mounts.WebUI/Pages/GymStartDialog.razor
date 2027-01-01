@@ -1,0 +1,77 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.Core.Domain
+@using GS.Mounts.Core.Gym
+@using GS.Mounts.WebUI.ViewModels
+
+@* What is asked before a run: whether anything has changed, and then the risks, at every start. The careful answer has
+   the keyboard, so that Enter starts nothing. Escape is the tab's. *@
+<div class="confirm-backdrop">
+    @if (View.Dialog == GymDialog.Changed)
+    {
+        var question = Text["GymChanged", View.State.CablesCheckedUtc?.ToLocalTime().ToString("d") ?? ""];
+        <div class="confirm gym-dialog" role="alertdialog" aria-modal="true" aria-label="@question">
+            <p>@question</p>
+            <div class="row">
+                <button type="button" class="gym-unchanged" title="@Text["HintGymUnchanged"]" @onclick="() => Act(View.NothingChanged)">@Text["GymNothingChanged"]</button>
+                <button type="button" class="gym-again" title="@Text["HintGymCheckAgain"]" @ref="_careful" @onclick="() => Act(View.CheckAgain)">@Text["GymCheckAgain"]</button>
+                <button type="button" title="@Text["HintGymCancel"]" @onclick="View.Close">@Text["Cancel"]</button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="confirm gym-dialog" role="alertdialog" aria-modal="true" aria-label="@Text["GymRisksTitle"]">
+            @if (View.Plans.Count > 0)
+            {
+                var (axis1, axis2) = View.Turns;
+                <ul class="gym-plan">
+                    @foreach (var plan in View.Plans)
+                    {
+                        <li>@GymText.Test(Text, plan.Choice.Test, Mode)
+                            @if (plan.CannotRun is { } cannot)
+                            {
+                                <small>@Text["GymLeftOut"] @GymText.Of(Text, cannot)</small>
+                            }
+                        </li>
+                    }
+                </ul>
+                <p class="gym-figures">@Text["GymTurns", GymText.AxisName(Text, Axis.Axis1, Mode), Math.Round(axis1), GymText.AxisName(Text, Axis.Axis2, Mode), Math.Round(axis2)]
+                    @Text["GymTakes", GymText.Time(View.Takes), View.AskedLoops]</p>
+            }
+            else
+            {
+                <p>@Text["GymOriginNote"]</p>
+            }
+            @foreach (var warning in View.State.Warnings)
+            {
+                <p class="gym-warning" role="note">@GymText.Of(Text, warning)</p>
+            }
+            <p><strong>@Text["GymRisksTitle"]</strong> @Text["GymRisks"]</p>
+            <p>@Text["GymAgreement"]</p>
+            <div class="row">
+                <button type="button" class="go gym-agree" title="@Text["HintGymAgree"]" @onclick="() => Act(View.Agree)">@Text["GymAgree"]</button>
+                <button type="button" class="gym-cancel" title="@Text["HintGymCancel"]" @ref="_careful" @onclick="View.Close">@Text["Cancel"]</button>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private ElementReference _careful;
+
+    [Parameter, EditorRequired]
+    public GymTabViewModel View { get; set; } = default!;
+
+    [Parameter]
+    public AlignmentMode? Mode { get; set; }
+
+    [Parameter, EditorRequired]
+    public Func<Action, Task> Act { get; set; } = default!;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await _careful.FocusAsync();
+    }
+}

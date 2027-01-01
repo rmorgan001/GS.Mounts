@@ -49,6 +49,9 @@ public static class Caller
     /// <summary>A person at the gamepad.</summary>
     public const string Gamepad = "Gamepad";
 
+    /// <summary>A run of the Gym tab.</summary>
+    public const string Gym = "Gym";
+
     [ThreadStatic] private static string? _now;
 
     /// <summary>Who the present call is for.</summary>

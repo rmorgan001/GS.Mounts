@@ -25,6 +25,7 @@ using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Actuators;
 using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Gym;
 using GS.Mounts.Core.Pointing;
 using GS.Mounts.LocalServer.Sessions;
 
@@ -95,7 +96,7 @@ public sealed class MountPanel(
             new PanelChoices(slot.ConfirmPark, slot.ConfirmFindHome, slot.HomeWarning, slot.DisableKeysOnGoTo,
                 slot.ShowChartsTab, slot.ShowSnapTab, slot.ShowModelTab, slot.ShowStatsTab,
                 slot.Park.AtPark && !session.StartsAtHome, slot.ShowPecTab, slot.ShowPolarTab,
-                slot.ShowPointsTab, mount?.PointingModel?.Result is not null, slot.Watchdog.On),
+                slot.ShowPointsTab, mount?.PointingModel?.Result is not null, slot.Watchdog.On, slot.ShowGymTab && client != PhoneClient),
             slot.Spiral, mount?.Layer.HomePosition,
             // A connected mount knows its own type; otherwise it is the saved one's.
             mount is null ? DefaultPark.PositionOf(slot, latitude) : mount.Layer.UsualParkPosition,
@@ -187,6 +188,7 @@ public sealed class MountPanel(
         Ui("StartSnap", $"{port}");
         var mount = session.Mount;
         session.RequireNotHeld();
+        session.RequireNoGym();
         var snap = mount.Snap ?? throw new NotSupportedException("This mount has no snap ports");
         snap.Start(port, settings.GetSlot(session.Slot).Snap);
         // Sleep or shutdown may have begun while the start was on its way, after the sequences were ended.
@@ -229,6 +231,7 @@ public sealed class MountPanel(
     public void SetPPecTraining(bool on)
     {
         Ui("SetPPecTraining", $"{on}");
+        if (on) session.RequireNoGym();
         if (on) session.RequireNoSoftwarePec();
         var correction = Correction();
         if (on && session.Mount.Layer.Tracking != true) throw new InvalidOperationException("Tracking must be on first");
@@ -280,6 +283,82 @@ public sealed class MountPanel(
 
     public DriftState ReadDrift() => session.Drift.Read();
 
+    public GymState ReadGym() => session.Gym.Read();
+
+    public IReadOnlyList<GymReason> WhyNotGym(GymRequest request) => session.Gym.WhyNot(request);
+
+    public IReadOnlyList<GymReason> StartGym(GymRequest request)
+    {
+        var tests = request.OnlyToOrigin ? "ToStart" : string.Join(",", request.Tests.Select(t => $"{t.Test} {t.Way}"));
+        Ui("StartGym", Invariant($"{tests}|{request.Loops}"));
+        RequireNotPhone();
+        var refusals = session.Gym.Start(request);
+        if (refusals.Count == 0) SetGoing();
+        return refusals;
+    }
+
+    public void StopGym()
+    {
+        Ui("StopGym");
+        session.Gym.Stop();
+    }
+
+    public void AnswerGym(bool yes)
+    {
+        Ui("AnswerGym", yes ? "Yes" : "No");
+        RequireNotPhone();
+        session.Gym.Answer(yes);
+    }
+
+    public void GymCablesUnchanged()
+    {
+        Ui("GymCablesUnchanged");
+        RequireNotPhone();
+        session.Gym.CablesUnchanged();
+    }
+
+    public void GymHere(Guid page, bool visible) => session.Gym.Here(page, visible);
+
+    public void GymLeft(Guid page)
+    {
+        Ui("GymLeft");
+        session.Gym.Left(page);
+    }
+
+    public IReadOnlyList<GymMark> MarkGymSpot()
+    {
+        Ui("MarkGymSpot");
+        return session.Gym.MarkSpot();
+    }
+
+    public GymMapView ReadGymMap() => session.Gym.ReadMap();
+
+    public IReadOnlyList<GymSample> ReadGymTrace() => session.Gym.Trace();
+
+    public IReadOnlyList<GymPastRun> ReadGymRuns() => session.Gym.Runs();
+
+    public void GymClutchReleased()
+    {
+        Ui("GymClutchReleased");
+        RequireNotPhone();
+        session.Gym.MapMayBeOff(GymMapDoubt.Clutch);
+    }
+
+    public IReadOnlyList<GymPlan> PreviewGym(GymRequest request) => session.Gym.Preview(request);
+
+    public void StartNewGymMap()
+    {
+        Ui("StartNewGymMap");
+        RequireNotPhone();
+        session.Gym.NewMap();
+    }
+
+    // Whoever runs Gym stands by the mount with the page open: the phone may only stop it.
+    private void RequireNotPhone()
+    {
+        if (client == PhoneClient) throw new NotSupportedException("Gym is run from the mount's page, not from the phone");
+    }
+
     public void RestoreDriftGuiding()
     {
         Ui("RestoreDriftGuiding");
@@ -289,6 +368,7 @@ public sealed class MountPanel(
     public void StartDrift(DriftStage stage)
     {
         Ui("StartDrift", stage.ToString());
+        session.RequireNoGym();
         // Refused for a moment while PHD2 is put back, by the card's button or by the stage that has just ended; said,
         // as the button may look free.
         if (!session.Drift.Start(stage) && session.Drift.PuttingBack)
@@ -603,12 +683,14 @@ public sealed class MountPanel(
     public void StartPecCapture(PecSource source, int cycles, bool tonight = false)
     {
         Ui("StartPecCapture", $"{source}|{cycles}{(tonight ? "|Tonight" : "")}");
+        session.RequireNoGym();
         session.Pec.StartCapture(source, cycles, tonight);
     }
 
     public void StartPecResync(PecSource source, double turns)
     {
         Ui("StartPecResync", $"{source}|{turns.ToString(System.Globalization.CultureInfo.InvariantCulture)}");
+        session.RequireNoGym();
         session.Pec.StartResync(source, turns);
     }
 

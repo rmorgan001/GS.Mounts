@@ -31,7 +31,7 @@ namespace GS.Mounts.Drivers.SkyWatcher;
 /// </summary>
 public sealed class SkyWatcherDriver
     : IAxisMountDriver, IHomeSensor, ISnapPorts, IMountInformation, ISupplyVoltage, IGoToPulse, IFirmwareReport, IRawCommandGuard,
-        IStopSafety, IPPec, ITrackingOffset
+        IStopSafety, IPPec, ITrackingOffset, IAxisEncoders
 {
     // Counter zero is 0x800000 on the wire.
     private const long Datum = 0x800000;
@@ -300,6 +300,14 @@ public sealed class SkyWatcherDriver
 
     /// <summary>An axis's encoder count (<c>:d</c>).</summary>
     public long ReadEncoderCount(Axis axis) => Number(Ask(axis, 'd'));
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// The count is taken to be in the steps of the position, as the controllers take one for the other when the
+    /// encoders are on. Not yet checked on a mount that has them: docs/SKYWATCHER-REAL-MOUNT-TESTS.md, test 20.
+    /// </remarks>
+    public double? ReadEncoderDegrees(Axis axis) =>
+        CanDualEncoders ? ReadEncoderCount(axis) * 360.0 / StepsPerRevolution(axis) : null;
 
     /// <inheritdoc />
     public bool PulsesByGoTo(Axis axis) => _settings.GoToDecPulse && axis == Axis.Axis2;

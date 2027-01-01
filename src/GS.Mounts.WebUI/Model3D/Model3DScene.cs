@@ -256,6 +256,15 @@ public static class Model3DScene
         return Transform(mode, latitude, primary, secondary, settings);
     }
 
+    /// <summary>The pointing state the mount has with its axes at these angles.</summary>
+    public static PierSide SideAt(
+        AlignmentMode mode, double latitude, AxisPosition mount, bool northernDeclinationMirrored = false)
+    {
+        var geometry = new AxisGeometry(new GeometryOptions(mode, latitude)
+            { NorthernDeclinationMirrored = northernDeclinationMirrored });
+        return geometry.SideOfPier(geometry.MountToApp(mount));
+    }
+
     private static (double X, double Y, double Z, double YCentre) Transform(
         AlignmentMode mode, double latitude, double ax, double ay, Model3DSettings settings)
     {

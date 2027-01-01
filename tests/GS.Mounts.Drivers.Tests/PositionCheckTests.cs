@@ -244,6 +244,36 @@ public sealed class PositionCheckTests : IDisposable
         Math.Abs(during.Axis2.Degrees - 90).ShouldBeGreaterThan(1);
     }
 
+    // A read on its way while the counters are written is sent before they are and answered after: it is of the new place,
+    // and the one before it of the old. The sync between them is no speed of the axes.
+    [Fact]
+    public void A_position_read_as_a_sync_writes_the_counters_has_no_speed_from_the_sync()
+    {
+        _h.Layer.Tracking = true;
+        Poll();
+        Poll();
+        var synced = false;
+        _h.Link.Alter = command =>
+        {
+            if (synced || command != "degrees|1") return command;
+            synced = true;
+            _h.Layer.SyncToCoordinates(_h.At(-3, 70));
+            return command;
+        };
+
+        Poll();
+
+        synced.ShouldBeTrue();
+        _state.Current.Quality.ShouldBe(PositionQuality.Good);
+        Math.Abs(_state.Current.Axis2.Degrees - 90).ShouldBeGreaterThan(1, "the read was not of after the sync");
+        foreach (var axis in new[] { _state.Current.Axis1, _state.Current.Axis2 })
+            Math.Abs(axis.RateDegreesPerSecond).ShouldBeLessThan(0.01);
+        // And the next is of the axes again.
+        Poll();
+        Poll();
+        _state.Current.Axis1.RateDegreesPerSecond.ShouldBe(15.041 / 3600, 1e-4);
+    }
+
     [Fact]
     public void A_sync_that_fails_with_one_axis_redefined_does_not_leave_that_axis_looking_wrong()
     {

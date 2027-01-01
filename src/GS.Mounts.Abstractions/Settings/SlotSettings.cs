@@ -359,6 +359,9 @@ public sealed record SlotSettings
     /// <summary>The Points tab, the pointing model, is shown on the mount's pages while the server's pointing model switch is on.</summary>
     public bool ShowPointsTab { get; init; } = true;
 
+    /// <summary>The Gym tab is shown on the mount's pages. Off to start with; turning it off ends a run.</summary>
+    public bool ShowGymTab { get; init; }
+
     /// <summary>Which notices show on this mount's own pages.</summary>
     public PageNoticeSettings PageNotices { get; init; } = new();
 
@@ -409,6 +412,9 @@ public sealed record SlotSettings
 
     /// <summary>The Polar tab: the pole-star clock and the drift alignment.</summary>
     public PolarSettings Polar { get; init; } = new();
+
+    /// <summary>The Gym tab: how far it may turn the mount, and its pauses.</summary>
+    public GymSettings Gym { get; init; } = new();
 
     /// <summary>
     /// Motor steps of extra declination travel given to a guide pulse that reverses direction, to take up the

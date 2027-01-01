@@ -19,6 +19,7 @@ using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Actuators;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Gym;
 using GS.Mounts.Core.Pointing;
 
 using GS.Mounts.Abstractions.Settings;
@@ -145,6 +146,40 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         }
     }
 
+    /// <summary>What whoever wants the mount is told while Gym has it.</summary>
+    internal const string GymIsRunning = "Gym is running";
+
+    private GymService? _gym;
+
+    /// <summary>The slot's Gym, made the first time it is asked for.</summary>
+    public GymService Gym
+    {
+        get
+        {
+            lock (_gate)
+            {
+                ObjectDisposedException.ThrowIf(_disposed, this);
+                return _gym ??= new GymService(slot, () => services.Settings.GetSlot(slot),
+                    new SessionGymMount(this, services), new GymFiles(services.GymFolder, slot, services.Monitor),
+                    range => services.Settings.UpdateSlot(slot, s => s with { Gym = s.Gym with { Range = range } }),
+                    services.Monitor, services.Time, services.GymTimes);
+            }
+        }
+    }
+
+    /// <summary>A run of Gym is on: nothing else may use the mount.</summary>
+    public bool GymRunning => Volatile.Read(ref _gym)?.Running == true;
+
+    /// <summary>For what would use the mount without asking the pointing layer, whose hold does not reach it.</summary>
+    /// <exception cref="InvalidOperationException">Gym is running.</exception>
+    public void RequireNoGym()
+    {
+        if (GymRunning) throw new InvalidOperationException(GymIsRunning);
+    }
+
+    /// <summary>The options in force, or null while what is saved waits to be taken up, or with no mount.</summary>
+    internal PointingOptions? OptionsInForce => _connection?.InForce();
+
     internal void DriftMeasured(DriftReading reading) => ActiveOrNull?.PointingModel?.SetDriftReference(
         reading.Stage.ToString(),
         new PointingModel.Models.DriftReference(
@@ -213,6 +248,8 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     {
         Interlocked.Increment(ref _sleeps);
         _held = $"{SlotLabel.ChooserName(slot)} takes no commands while the computer sleeps";
+        // So that a run says it ended by this, and not by the stop below. It too stops the mount first.
+        Volatile.Read(ref _gym)?.End(GymEnd.Slept);
         if (_connection is not { } connection) return;
         try
         {
@@ -356,6 +393,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     // the connection is not seen until it is made.
     private void StartStepCount(bool atPark)
     {
+        if (!atPark) GymMapMayBeOff(GymMapDoubt.NotParked);
         Task saved;
         lock (_stepGate) saved = _stepCountSaved;
         // What the last connection left to be saved comes first.
@@ -377,14 +415,26 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     private void WatchStepCount(ActiveMount mount)
     {
         var layer = mount.Layer;
+        var shifted = new double[2];
         layer.CounterWritten += (_, write) =>
         {
+            bool far;
+            lock (shifted)
+            {
+                // Many small syncs the same way come to as much as a large one.
+                ref var sum = ref shifted[(int)write.Axis];
+                sum += (write.StepsAfter - write.StepsBefore) * 360.0 / ((IAxisActuator)mount.Driver).StepsPerRevolution(write.Axis);
+                far = Math.Abs(sum) > 1;
+                if (far) sum = 0;
+            }
+            if (far) GymMapMayBeOff(GymMapDoubt.Synced);
             if (write.Axis == Core.Domain.Axis.Axis1)
                 SaveStepCount(s => s.Pec with { StepOffset = s.Pec.StepOffset + write.StepsAfter - write.StepsBefore });
         };
         // An auto home sets the count afresh, from the home sensor: it now counts from the sensor's place.
         layer.AutoHomeCompleted += (_, _) =>
         {
+            GymMapMayBeOff(GymMapDoubt.AutoHome);
             var before = "";
             SaveStepCount(s =>
             {
@@ -411,12 +461,33 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         {
             // Counted before the position that shows the jump is given out, for the PEC engine to see no later than it.
             Interlocked.Increment(ref _stepCountJumps);
+            GymMapMayBeOff(GymMapDoubt.Jumped);
             SaveStepCount(
                 s => Renewed(s, PecLineageEnding.Jumped),
                 _ => Log(MonitorType.Warning,
                     "PEC: the mount's position jumped with no write of the step count by the server; the count is " +
                     "taken to have started afresh, and curves made before it are out of step with the worm"));
         };
+    }
+
+    private Task _gymMapSaved = Task.CompletedTask;
+
+    // Gym's map of the main gears counts from the same place, and doubts itself for the same reasons. Written one after
+    // another on a thread of its own: whoever tells of it may hold what the disk would keep waiting.
+    private void GymMapMayBeOff(GymMapDoubt why)
+    {
+        lock (_stepGate)
+            _gymMapSaved = _gymMapSaved.ContinueWith(_ =>
+            {
+                try
+                {
+                    Gym.MapMayBeOff(why);
+                }
+                catch (Exception e)
+                {
+                    Log(MonitorType.Warning, $"Gym: the map could not be told of {why}: {e.Message}");
+                }
+            }, TaskScheduler.Default);
     }
 
     // A step count that starts afresh, with what made it do so noted against what it counted from until now.
@@ -527,6 +598,12 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         SitePushes.ForgetIfEnded();
         var settings = services.Settings.GetSlot(slot);
         WatchClients(settings.Watchdog);
+        // Before the mount has them: a run that they end is not to make another move by them. Neither is waited for.
+        if (Volatile.Read(ref _gym) is { } gym)
+        {
+            if (settings.ShowGymTab) gym.SettingsSaved();
+            else if (gym.Running) Task.Run(() => gym.End(GymEnd.TabOff));
+        }
         ApplyToMount();
         // PEC switched off stops a curve playing; nothing else can then switch it off. Not waited for here.
         PecEngine? pec;
@@ -793,13 +870,16 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         Task closing;
         PecEngine? pec;
         DriftAlignService? drift;
+        GymService? gym;
         Infrastructure.Health.MountHealthService? health;
         lock (_gate)
         {
             if (_disposed) return;
             _disposed = true;
-            (pec, health, drift) = (_pec, _health, _drift);
+            (pec, health, drift, gym) = (_pec, _health, _drift, _gym);
         }
+        // First, as it may have the mount moving.
+        gym?.Dispose();
         // PHD2's declination guide mode is put back before the mount is closed.
         drift?.Dispose();
         // Outside the gate: the PEC engine saves settings under its own lock, and saving ends in a call that wants
