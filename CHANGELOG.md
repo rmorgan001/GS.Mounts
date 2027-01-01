@@ -14,6 +14,29 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
   before a repeat”. The card now says what is wrong each time.
 - **The Sites page on a phone:** the table was wider than the window, with **Edit** and **Delete** off the edge. In a narrow
   window each site is now a block with its buttons below.
+- **Pier side of a sync in the pointing model:** on a Sky-Watcher mount in the north, a sync taken below declination 0°
+  on the normal side was recorded on the other side of the pier (in the south, above 0°). The fit was right, but the model
+  could count both sides of the pier as covered from one.
+- **A gamepad button that was cleared came back:** after a restart the button was bound again, and a button moved to
+  another action could lose every learned button at the next start. What is cleared now stays cleared.
+- **A new phone PIN took effect though the save was refused:** with another value on the page refused, the page said
+  nothing was saved, yet the new PIN was in force and every phone was sent away. The PIN now changes only when the save
+  is made.
+- **A phone that is no longer allowed:** after the PIN was changed or the mount's phone access switched off, a phone's page
+  could keep an axis it already held moving. It now lets go.
+- **A lost connection and the pointing model:** when the connection was given up after a serial fault, the model's setup
+  was saved as if the mount had been left in order. It is now saved as lost.
+- **A pointing model file that stopped the model:** an imported file with a measurement whose uncertainty was 0 stopped
+  the pointing model at every connection. Such a file is now refused. Importing the file of a deleted model, then undoing
+  the delete, no longer leaves two models that act as one.
+- **The health check of how soon guide pulses go** read too low, or nothing: it now keeps the longest wait.
+- **A PEC curve file with nothing in it** no longer hides the curves after it until a restart, and a refused gain or
+  phase shift on the PEC card no longer stays in its box.
+- **The secure pages after the computer's clock was put back:** the server could fail to start; it now starts and says
+  that the secure pages could not be set up.
+- **Smaller ones:** two gamepad actions on one button no longer stop the pad; a damaged access key lets no phone in, in
+  place of an error on every request; a GPS sentence with a value that is not a number is refused; a second program asking
+  for the setup window is not left waiting when the window cannot be opened.
 
 ## [0.1.20] - 2026-12-31
 

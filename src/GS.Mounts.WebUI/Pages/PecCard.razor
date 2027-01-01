@@ -358,10 +358,10 @@
                 {
                     var range = PecDrawing.Range(PecDrawing.Centred(pec.Trace));
                     var path = PecDrawing.Trace(pec.Trace, range, out var span);
-                    <p class="pec-count">@Text["PecLive", Figure(PecDrawing.Rms(pec.Trace), "0.00"), TimeSpan.FromSeconds(Math.Round(span)).ToString("c", CultureInfo.InvariantCulture)]</p>
-                    @if (pec.Playback.Running && pec.BeforeRmsArcseconds is { } before)
-                    {
-                        <p class="pec-count">@Text["PecBefore", Figure(before, "0.00")]</p>
+                    <p class="pec-count">@Text["PecLive", Figure(PecDrawing.Rms(pec.Trace), "0.00"), TimeSpan.FromSeconds(Math.Round(span)).ToString("c", CultureInfo.InvariantCulture)]</p>
+                    @if (pec.Playback.Running && pec.BeforeRmsArcseconds is { } before)
+                    {
+                        <p class="pec-count">@Text["PecBefore", Figure(before, "0.00")]</p>
                     }
                     <div class="pec-plot short">
                         <div class="y-labels" aria-hidden="true"><span>+@Figure(range, "0")″</span><span>0</span><span>−@Figure(range, "0")″</span></div>
@@ -598,6 +598,8 @@
         catch (Exception e)
         {
             Fail(e.Message);
+            // A figure that was refused is drawn again as it stands, not left as typed.
+            _refusals++;
         }
         if (_setup is not null) _slot = _setup.Get(Slot);
     }

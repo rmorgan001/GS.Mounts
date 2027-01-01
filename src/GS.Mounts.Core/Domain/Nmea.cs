@@ -93,7 +93,7 @@ public static class Nmea
 
     private static double? Number(string text) =>
         double.TryParse(text, NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign,
-            CultureInfo.InvariantCulture, out var value)
+            CultureInfo.InvariantCulture, out var value) && double.IsFinite(value)
             ? value
             : null;
 }

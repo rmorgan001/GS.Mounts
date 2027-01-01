@@ -438,12 +438,13 @@ public sealed class ServerSettingsViewModel : ObservableObject
         }
         try
         {
-            if (pin.Length > 0) _setup.SetPin(pin);
-            if (NewCertificatePassword.Length > 0) _setup.SetCertificatePassword(NewCertificatePassword);
             // Laid over the saved settings, which hold more than this page edits.
             _setup.Save(latest => WithMenuChanges(ThreeWay.Same(latest, _loaded) || _asShown is null
                 ? Typed(latest)
                 : ThreeWay.Merge(_asShown, Typed(_loaded!), latest)));
+            // After the save, which may be refused: a new PIN is in force at once and sends every phone away.
+            if (pin.Length > 0) _setup.SetPin(pin);
+            if (NewCertificatePassword.Length > 0) _setup.SetCertificatePassword(NewCertificatePassword);
             Load();
             if (!_setup.SavesAreKept)
                 ErrorMessage = "This is not written to disk and is lost when the server closes: see the warning on " +

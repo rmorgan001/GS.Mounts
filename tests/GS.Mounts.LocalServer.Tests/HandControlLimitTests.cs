@@ -118,7 +118,12 @@ public sealed class HandControlLimitTests : IDisposable
             port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock));
         using var client = new HttpClient { BaseAddress = host.Address };
 
-        var page = await client.GetStringAsync("/mount/1");
+        // A page drawn from a reading too old to be used greys nothing, so it is asked for again until something is
+        // greyed, with a generous limit for the whole.
+        var waited = System.Diagnostics.Stopwatch.StartNew();
+        string page;
+        do page = await client.GetStringAsync("/mount/1");
+        while (!page.Contains("aria-disabled=\"true\"", StringComparison.Ordinal) && waited.Elapsed < TimeSpan.FromSeconds(30));
 
         string Button(string place) => Regex.Matches(page, "<button[^>]*>").Select(m => m.Value)
             .Single(b => b.Contains($"class=\"{place}\"", StringComparison.Ordinal) && !b.Contains("guide"));

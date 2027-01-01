@@ -228,7 +228,11 @@ if ($ConformSides) {
     }
 }
 
-Step 'Publish' { Run dotnet @('publish', 'src/GS.Mounts.LocalServer', '-c', 'Release', '-o', "$out\server") }
+Step 'Publish' {
+    Run dotnet @('publish', 'src/GS.Mounts.LocalServer', '-c', 'Release', '-o', "$out\server")
+    # The window program goes in the installer too, as build.yml publishes it.
+    Run dotnet @('publish', 'src/GS.Mounts.Desktop', '-c', 'Release', '-o', "$out\server")
+}
 
 if ($Installer) {
     Step 'Build the installer' { Run $IsccPath @('installer\GreenSwampMountsSetup.iss') }
@@ -236,7 +240,7 @@ if ($Installer) {
 
 if ($Install) {
     Step 'Install silently' {
-        $setup = (Get-Item "$out\installer\GreenSwampMounts*Setup.exe" | Sort-Object LastWriteTime | Select-Object -Last 1).FullName
+        $setup = (Get-Item "$out\installer\GSMounts-*Setup.exe" | Sort-Object LastWriteTime | Select-Object -Last 1).FullName
         $run = Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART', "/LOG=$out\install.log" -Wait -PassThru
         if ($run.ExitCode -ne 0) { throw "Setup ended with $($run.ExitCode)" }
     }

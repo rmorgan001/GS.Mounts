@@ -136,6 +136,8 @@ public sealed class AxisGeometryTests
     [Theory]
     [InlineData(AlignmentMode.Polar, 0, 45, PierSide.East)]
     [InlineData(AlignmentMode.Polar, 0, 135, PierSide.West)]
+    // A whole turn on, as a mirrored declination axis gives it: 5° below the equator, not beyond the pole.
+    [InlineData(AlignmentMode.Polar, 0, 355, PierSide.East)]
     [InlineData(AlignmentMode.AltAz, 10, 45, PierSide.East)]
     [InlineData(AlignmentMode.AltAz, -10, 45, PierSide.West)]
     public void Pier_side_of_other_mounts(AlignmentMode mode, double x, double y, PierSide expected) =>

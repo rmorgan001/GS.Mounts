@@ -481,7 +481,7 @@ public sealed class PecEngine : IDisposable
         }
         // The number written in a way that the format was not told by.
         if (model?.FormatVersion > _services.PecFormat) throw new InvalidOperationException(NewerFile);
-        if (model is null || !(model.WormPeriodSeconds > 0) || model.Harmonics == 0
+        if (model is null || model.A is null || model.B is null || !(model.WormPeriodSeconds > 0) || model.Harmonics == 0
             || !(model.StepsPerWormCycle >= 0) || model.A.Concat(model.B).Any(v => !double.IsFinite(v)))
             throw new InvalidOperationException("That is not a PEC model this server can play");
         lock (_gate)
@@ -1363,7 +1363,8 @@ public sealed class PecEngine : IDisposable
             // The number written in a way that the format was not told by.
             if (model is not null && model.FormatVersion != _services.PecFormat)
                 Leave(newer: model.FormatVersion > _services.PecFormat);
-            else if (model is { Harmonics: > 0 })
+            // A file with no coefficients at all is passed over, and the files after it are still read.
+            else if (model is { A: not null, B: not null, Harmonics: > 0 })
                 _models[name] = model with { Name = name, Points = model.Points ?? [] };
         }
         catch (SettingsException e)

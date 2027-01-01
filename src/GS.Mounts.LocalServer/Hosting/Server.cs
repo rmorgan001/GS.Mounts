@@ -141,7 +141,9 @@ internal static class Server
             certificates.Current();
             return new HttpsOptions(settings.Server.HttpsPort, certificates.Current, certificates.AuthorityCertificate);
         }
-        catch (Exception e) when (e is System.Security.Cryptography.CryptographicException or IOException or UnauthorizedAccessException)
+        // ArgumentException: a certificate asked for outside its authority's own dates, as after the clock was put back.
+        catch (Exception e) when (e is System.Security.Cryptography.CryptographicException or IOException
+                                      or UnauthorizedAccessException or ArgumentException)
         {
             Say($"The secure pages could not be set up: {e.Message}");
             return null;

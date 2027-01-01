@@ -436,7 +436,9 @@ public sealed class PointingModelStorage
 
     // Whether a measurement from outside can be taken in: the numbers finite, a frame and an id, and its arrays there.
     internal static bool Sound(MeasurementRecord r) =>
-        Finite(r) && r.Id != Guid.Empty && r.RawCounts is { Length: 2 } && r.RawDegrees is { Length: 2 }
+        // An uncertainty of nothing would be divided by in the fit.
+        Finite(r) && r.UncertaintyArcsec > 0
+        && r.Id != Guid.Empty && r.RawCounts is { Length: 2 } && r.RawDegrees is { Length: 2 }
         && r.RawDegrees.All(double.IsFinite) && r.PredictionArcsec is null or { Length: 2 } && r.Changes is null
         && (r.Refraction is not { } f || double.IsFinite(f.HourAngle) && double.IsFinite(f.Declination));
 

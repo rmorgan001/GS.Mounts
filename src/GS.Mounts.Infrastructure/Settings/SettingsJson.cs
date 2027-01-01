@@ -69,7 +69,8 @@ internal static class SettingsJson
             foreach (var key in existing) result.Remove(key);
             result[name] = name switch
             {
-                "driverSettings" => value?.DeepClone(),
+                // A map of names chosen by the user is held whole too: a name taken out of it is to go from the file.
+                "driverSettings" or "gamepadButtons" => value?.DeepClone(),
                 "positions" => MergeNamed(previous, value),
                 _ => Merge(previous, value)
             };

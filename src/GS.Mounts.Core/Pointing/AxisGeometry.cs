@@ -145,7 +145,11 @@ public sealed class AxisGeometry(GeometryOptions options)
         if (options.Mode == AlignmentMode.AltAz)
             return app.Axis1Degrees >= 0 ? PierSide.East : PierSide.West;
 
-        var beforePole = app.Axis2Degrees is < PoleEdge and > -PoleEdge;
+        // A whole turn on is the same place: 355° is 5° short of the equator, not beyond the pole.
+        var axis2 = app.Axis2Degrees;
+        if (axis2 >= 270) axis2 -= 360;
+        else if (axis2 <= -270) axis2 += 360;
+        var beforePole = axis2 is < PoleEdge and > -PoleEdge;
         var flipped = options.Mode == AlignmentMode.GermanPolar && South;
         return beforePole != flipped ? PierSide.East : PierSide.West;
     }

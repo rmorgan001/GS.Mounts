@@ -410,7 +410,8 @@ else
     // What was chosen is kept for the next time; figures that cannot be saved are shown as refused, and the sheet stays.
     private void CloseSpiral()
     {
-        if (_view?.SaveSpiral() ?? true) _spiral = false;
+        // A phone that is no longer let in saves nothing.
+        if (!Allowed() || (_view?.SaveSpiral() ?? true)) _spiral = false;
     }
 
     private void OpenAutoHome()

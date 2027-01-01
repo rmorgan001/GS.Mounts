@@ -47,7 +47,9 @@ public sealed class LinkWindowRecorder(Func<long> timestamp, long frequency)
         {
             var second = Now();
             second.Requests++;
-            if (lane == Lane.Express && !(second.ExpressWait >= wait)) second.ExpressWait = wait;
+            // A request that did not wait for the lane says nothing of how soon pulses go, and leaves what is held.
+            if (lane == Lane.Express && wait is { } waited && !(second.ExpressWait >= waited))
+                second.ExpressWait = waited;
         }
     }
 
