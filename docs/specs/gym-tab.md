@@ -44,7 +44,7 @@ it or updating it.
 | A German mount has no travel limit on Dec | `LimitExcess.Measure` | Has a range of its own |
 | A move at a rate goes on until told to stop. If USB or the computer fails it does not stop by itself. A move to an angle ends at that angle | `PointingLayer.MoveAxis`, `SlewPlanner.GoTo` | Uses moves to an angle for anything fast |
 | Limits trust the position counters. A mount switched on away from home has every limit in the wrong place | `MountSession.StartsAtHome`; `AxisGeometry` | Asks the user to compare the mount with the model |
-| A move to an angle has no speed: over about 2.7° a Sky-Watcher goes at full slew speed, under it slowly | `SkyWatcherDriver.GoToSteps` | Goes slowly in short hops |
+| A move to an angle has no speed. A Sky-Watcher speeds up until halfway and then slows down, so a short move stays slow: seen on an NEQ6 Pro with both command sets, 2027-01-01 | `SkyWatcherDriver.GoToSteps`, `AdvancedGoTo` | Goes slowly in short hops |
 | `MountSession.Stops` misses an ASCOM abort, `StopAxis`, limit and watchdog stops, and sleep | `MountSession`, `PointingLayer._halts` | Uses the layer's own count of stops |
 | Settings saved during a slew reach the layer only once it is at rest | `PointingLayer.ApplyNext` | Compares the saved settings too |
 
@@ -137,7 +137,8 @@ How it goes:
 1. It visits a grid of the range: Dec/Alt is swept at RA/Az angles no more than 15° apart **(call)**, leaving out places
    the limits exclude. Sweeping each axis alone would not show the telescope meeting a tripod leg at some other pair of
    angles.
-2. It goes in hops (see **Speed**), so that each move ends by itself.
+2. It goes in hops of 0.45° **(owner)**, shorter than those of Gentle (see **Speed**), so that each move is slow and ends by
+   itself.
 3. Beyond ±30°, or beyond what was last cleared, it stops at each new 15° and asks "Are the cables and telescope still
    clear?" **Yes** goes on. **No** returns the way it came and keeps what was cleared so far.
 4. Only the grid squares it has visited are clear. Every later move must stay in them.
@@ -241,14 +242,18 @@ Three ways to sweep. The first is the default everywhere.
 
 | On the tab | How it moves | If USB or the computer fails |
 |---|---|---|
-| **Gentle** | Hops of 2.5° or less, each a move to an angle at the mount's low speed, about 0.5°/s | Ends within that hop |
+| **Gentle** | Hops of 2.5° or less, each a move to an angle: about 2°/s at its fastest, 1°/s with the pauses | Ends within that hop |
 | **Fast** | One move to an angle, at full slew speed | Ends at the angle that was checked |
 | **Steady** | A move at a rate the user chooses | **Goes on turning until the power is off** |
 
+- **The cable check has hops of its own, 0.45° or less (owner):** about 0.8°/s at the fastest, 0.38°/s with the pauses. It
+  goes where nobody has looked yet, so there has to be time to see and to press Stop. So does anything else that clears a
+  path in the same way. Every other test that says Gentle has the 2.5° hops.
 - **Steady** always needs a tick that says so, at any speed. It is for listening to a smooth, unbroken movement.
 - Only tests 7, 10, 13 and 14 must use Steady. Tests 10 and 13 do so in runs of 10° or less.
-- Hops must be tried on a real mount, with both command sets, before release. If low speed cannot be relied on, that is a
-  matter for the owner and not for a quiet change to Steady.
+- The speeds are those of an NEQ6 Pro, measured on 2027-01-01. Both hops must be tried with both command sets before
+  release; 0.45° has still to be tried with the advanced one. A mount that makes them faster is a matter for the owner and
+  not for a quiet change to Steady.
 
 ### Staying with it
 
@@ -270,7 +275,7 @@ slip, and a difference that grows is a **Warn**. Without them the tape marks of 
 | # | Test | Values (default) | Result and pass mark |
 |---|---|---|---|
 | | **Check first** | | |
-| 1 | Cable check | - (always Gentle) | User confirms |
+| 1 | Cable check | - (always its own short hops) | User confirms |
 | 2 | Home mark: goes home; compare tape marks | - | User confirms; "No" warns of a slipped clutch or lost steps |
 | | **Main gears** | | |
 | 3 | RA/Az full sweep | Way (Gentle), passes (1) | Completed: gear used, time |
@@ -432,14 +437,16 @@ sweep, the browser closed, and last a full flip.
 
 - **The rest of the RA gear is left out.** The meridian limits hold a German mount to 210°, 58% of it, at the defaults. The
   other teeth could only be brought round by releasing the clutch by hand. Gym does not offer that.
-- **The cable check is kept between sessions**, with the question above after each connection. At 0.5°/s, before pauses and
-  any part the limits leave out, a whole check is about 10 minutes for ±30°, 1¼ hours for ±90° and 3 hours for the widest
-  German range.
+- **The cable check is kept between sessions**, with the question above after each connection. At the 0.38°/s
+  measured, before the questions and any part the limits leave out, a whole check is about 13 minutes for ±30°, 1¾ hours for
+  ±90° and 4 hours for the widest German range.
+- **Gentle keeps its 2.5° hops, and the cable check has hops of 0.45°.** Chosen after the trial: 2.5° hops turned out to
+  reach about 2°/s, not the 0.5°/s first written here.
 - **The tab is hidden** until it is ticked in Setup.
 
 ## Build order **(owner)**
 
-First a small trial of the 2.5° hops on a bare real mount, since Gentle and the cable check depend on them.
+First a small trial of the hops on a bare real mount, since Gentle and the cable check depend on them. Done on 2027-01-01.
 
 1. Safety checks, Stop, the 3D model, the gear map, the cable check and the main gear sweeps: tests 1 to 6.
 2. Motor, tracking, guiding and GoTo tests, 7 to 20, and saved workouts.

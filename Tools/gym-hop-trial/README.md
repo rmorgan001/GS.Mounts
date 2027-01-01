@@ -1,6 +1,6 @@
 # Gym: the trial of the slow hops
 
-Gym is to move an axis slowly by sending it in short moves, "hops", of 2.5°. This script measures how fast a real
+Gym is to move an axis slowly by sending it in short moves, "hops", of 2.5° or less. This script measures how fast a real
 mount makes them, before anything is built on it. It moves each axis 20° out and back to home: 32 hops, in about two
 to five minutes.
 
@@ -35,6 +35,12 @@ For a first look, this moves one axis one hop out and back:
 
     pwsh -ExecutionPolicy Bypass -File .\Test-GymHops.ps1 -Mount 6 -Axis 1 -Hops 1
 
+Short hops, which are slower, over a distance that is easy to see: 44 hops of 0.45° are 19.8° out, and as many back.
+
+    pwsh -ExecutionPolicy Bypass -File .\Test-GymHops.ps1 -Mount 6 -HopDegrees 0.45 -Hops 44
+
+The script refuses any run that goes more than 20° from home.
+
 ## The second run, with the other commands
 
 A Sky-Watcher mount with recent firmware has two command sets, and they may differ in speed. Disconnect the mount, change
@@ -54,10 +60,24 @@ Each run makes a folder in `Documents\GS.Mounts\gym-hop-trial`. Send the folders
 - `readings.csv`: every position that was read.
 
 The figure that decides is the **highest speed**. It is taken over at least 0.2 seconds, as a shorter time would measure the
-clock more than the mount. At 1° a second or less with both command sets, Gym can be built as designed.
+clock more than the mount.
 
-A simulator makes the hops at about 2° a second. That says nothing about a real mount.
+On an NEQ6 Pro, 2027-01-01: 2.5° hops reached 2.06° a second and 0.45° hops 0.82°. Gym's Gentle has the first, its cable check
+the second.
+
+## Moving at a set speed: `Test-GoToSpeed.ps1`
+
+The advanced commands have a place for a speed in a move to an angle, which GS Mounts leaves at 0, the mount's own. This tries
+whether the mount keeps to a speed given there: 2.5° out and back at its own speed, then at 0.25, 0.5 and 1° a second, and,
+only if it kept to those, 10° out and back at 0.5° a second. About a minute and a half for an axis.
+
+It talks to the mount directly, so press **Disconnect** in GS Mounts first. The mount stands at home, bare, as above.
+
+    pwsh -ExecutionPolicy Bypass -File .\Test-GoToSpeed.ps1 -Port COM3
+
+Add `-Axis Both` for both axes. It needs the `skywatcher-rate-test` folder beside this one.
 
 ## Trying the script without a mount
 
     pwsh -NoProfile -File .\tests\Test-Script.ps1
+    pwsh -NoProfile -File .\tests\Test-GoToSpeedScript.ps1

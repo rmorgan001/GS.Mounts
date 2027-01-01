@@ -14,8 +14,8 @@ param(
     # The mount's number in GS Mounts.
     [Parameter(Mandatory)] [ValidateRange(1, 6)] [int] $Mount,
     [ValidateRange(0.1, 2.5)] [double] $HopDegrees = 2.5,
-    # Hops out on each axis; as many go back.
-    [ValidateRange(1, 8)] [int] $Hops = 8,
+    # Hops out on each axis; as many go back. Together they go no further than 20 degrees from home.
+    [ValidateRange(1, 200)] [int] $Hops = 8,
     [ValidateSet('Both', '1', '2')] [string] $Axis = 'Both',
     # Where the results go: a new folder under Documents\GS.Mounts unless given.
     [string] $OutDir,
@@ -26,6 +26,12 @@ param(
     [scriptblock] $Ask = { param($question) Read-Host $question }
 )
 $ErrorActionPreference = 'Stop'
+
+# No axis is sent further than this from home.
+$FurthestDegrees = 20.0
+if ($Hops * $HopDegrees -gt $FurthestDegrees + 1e-9) {
+    throw "$Hops hops of $HopDegrees° go $($Hops * $HopDegrees)° from home. The most is $FurthestDegrees°."
+}
 
 # An axis this far beyond the end of its hop, or behind its start, stops the trial. So does the other axis moving.
 $StrayDegrees = 1.0

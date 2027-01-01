@@ -163,8 +163,16 @@ Test 'nothing moves without the typed word' {
     }
 }
 
-Test 'longer hops and more hops are refused' {
-    foreach ($more in @{ HopDegrees = 2.6 }, @{ Hops = 9 }, @{ HopDegrees = 0 }) {
+Test 'many short hops go no further than 20 degrees' {
+    $api = New-StandIn
+    Assert-Equal (Invoke-Trial $api @{ Axis = '1'; HopDegrees = 0.5; Hops = 40 }) $null
+    Assert-Equal $api.S.GoTos.Count 80
+    Assert-Equal $api.S.GoTos[39] '1 110'
+    Assert-Equal $api.S.GoTos[79] '1 90'
+}
+
+Test 'longer hops, and hops beyond 20 degrees, are refused' {
+    foreach ($more in @{ HopDegrees = 2.6 }, @{ Hops = 9 }, @{ HopDegrees = 0 }, @{ HopDegrees = 0.5; Hops = 41 }) {
         $api = New-StandIn
         Assert-True (Invoke-Trial $api $more) 'nothing was thrown'
         Assert-Equal $api.S.GoTos.Count 0
