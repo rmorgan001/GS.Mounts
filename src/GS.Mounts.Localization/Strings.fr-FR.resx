@@ -3420,4 +3420,26 @@ Arrêter les montures et quitter ?</value></data>
   <data name="PecNormalSideFirst" xml:space="preserve"><value>D’abord contrepoids en bas</value></data>
   <data name="HintPecNormalSideFirst" xml:space="preserve"><value>Retourner maintenant la monture de l’autre côté, sur la même cible. Rien n’est encore enregistré.</value></data>
   <data name="DriftNoteNoRoomBeforeLimit" xml:space="preserve"><value>L’étoile atteint la limite du méridien dans {0} min, avant la fin de la mesure : l’étape peut durer {1} min. Raccourcissez la durée de mesure au dos de la carte ou, si le télescope reste à l’écart du pied jusque-là, augmentez « Angle de retournement à l’ouest du méridien » sur la page Réglages. Puis appuyez sur « {2} » pour réessayer.</value></data>
+  <data name="GymNotConnected" xml:space="preserve"><value>La monture n’est pas connectée.</value></data>
+  <data name="GymParked" xml:space="preserve"><value>La monture est parquée. Déparquez-la d’abord.</value></data>
+  <data name="GymFault" xml:space="preserve"><value>La monture signale un défaut : {0}</value></data>
+  <data name="GymMoving" xml:space="preserve"><value>La monture est en mouvement. Attendez qu’elle soit arrêtée.</value></data>
+  <data name="GymStale" xml:space="preserve"><value>La position de la monture n’est pas à jour.</value></data>
+  <data name="GymOtherClient" xml:space="preserve"><value>Un autre programme est connecté à cette monture. Déconnectez-le d’abord.</value></data>
+  <data name="GymBusyPec" xml:space="preserve"><value>Une capture ou un entraînement PEC est en cours.</value></data>
+  <data name="GymBusyDrift" xml:space="preserve"><value>Un alignement par dérive est en cours.</value></data>
+  <data name="GymBusySpiral" xml:space="preserve"><value>Une recherche en spirale est en cours.</value></data>
+  <data name="GymBusySnap" xml:space="preserve"><value>Une séquence Snap est en cours.</value></data>
+  <data name="GymBusyAutoHome" xml:space="preserve"><value>Une origine automatique est en cours.</value></data>
+  <data name="GymOutsideRange" xml:space="preserve"><value>La monture se trouve hors de votre plage pour Gym.</value></data>
+  <data name="GymNoPlaceToStart" xml:space="preserve"><value>Aucun point de départ à moins de 30° de l’origine n’est assez loin des limites.</value></data>
+  <data name="GymSettingsWaiting" xml:space="preserve"><value>Des réglages enregistrés ne sont pas encore utilisés. Attendez un instant, ou déconnectez puis reconnectez la monture.</value></data>
+  <data name="GymLimitsOff" xml:space="preserve"><value>Les limites sont désactivées. Activez-les dans les réglages.</value></data>
+  <data name="GymNothingChosen" xml:space="preserve"><value>Aucun test n’est choisi.</value></data>
+  <data name="GymTicksMissing" xml:space="preserve"><value>Cochez d’abord les cinq vérifications.</value></data>
+  <data name="GymNotAgreed" xml:space="preserve"><value>Les risques n’ont pas été acceptés.</value></data>
+  <data name="GymCablesNotAnswered" xml:space="preserve"><value>Indiquez d’abord si quelque chose a changé sur la monture depuis la vérification des câbles. D’ici là, seule cette vérification peut être lancée.</value></data>
+  <data name="GymLimitParks" xml:space="preserve"><value>Une limite est réglée pour parquer la monture : les tests avec suivi ou GoTo ne peuvent pas être lancés.</value></data>
+  <data name="GymWarnNoHorizon" xml:space="preserve"><value>Aucune limite d’horizon n’est réglée : rien n’empêche le télescope de pointer vers le sol.</value></data>
+  <data name="GymWarnSupply" xml:space="preserve"><value>La tension d’alimentation est faible.</value></data>
 </root>

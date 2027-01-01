@@ -3420,4 +3420,26 @@ Montierungen anhalten und beenden?</value></data>
   <data name="PecNormalSideFirst" xml:space="preserve"><value>Zuerst Gegengewicht nach unten</value></data>
   <data name="HintPecNormalSideFirst" xml:space="preserve"><value>Die Montierung jetzt auf die andere Seite umschlagen lassen, auf dasselbe Ziel. Es wird noch nichts aufgezeichnet.</value></data>
   <data name="DriftNoteNoRoomBeforeLimit" xml:space="preserve"><value>Der Stern erreicht die Meridiangrenze in {0} min, bevor die Messung enden würde: Die Stufe kann {1} min dauern. Verkürzen Sie die Messdauer auf der Kartenrückseite oder erhöhen Sie auf der Einrichtungsseite „Wendewinkel westlich des Meridians“, wenn das Teleskop bis dorthin von der Säule frei bleibt. Drücken Sie dann „{2}“, um es erneut zu versuchen.</value></data>
+  <data name="GymNotConnected" xml:space="preserve"><value>Die Montierung ist nicht verbunden.</value></data>
+  <data name="GymParked" xml:space="preserve"><value>Die Montierung ist geparkt. Entparken Sie sie zuerst.</value></data>
+  <data name="GymFault" xml:space="preserve"><value>Die Montierung meldet einen Fehler: {0}</value></data>
+  <data name="GymMoving" xml:space="preserve"><value>Die Montierung bewegt sich. Warten Sie, bis sie steht.</value></data>
+  <data name="GymStale" xml:space="preserve"><value>Die Position der Montierung ist nicht aktuell.</value></data>
+  <data name="GymOtherClient" xml:space="preserve"><value>Ein anderes Programm ist mit dieser Montierung verbunden. Trennen Sie es zuerst.</value></data>
+  <data name="GymBusyPec" xml:space="preserve"><value>Eine PEC-Aufzeichnung oder ein PEC-Training läuft.</value></data>
+  <data name="GymBusyDrift" xml:space="preserve"><value>Eine Drift-Ausrichtung läuft.</value></data>
+  <data name="GymBusySpiral" xml:space="preserve"><value>Eine Spiralsuche läuft.</value></data>
+  <data name="GymBusySnap" xml:space="preserve"><value>Eine Snap-Serie läuft.</value></data>
+  <data name="GymBusyAutoHome" xml:space="preserve"><value>Eine automatische Referenzfahrt läuft.</value></data>
+  <data name="GymOutsideRange" xml:space="preserve"><value>Die Montierung steht außerhalb Ihres Bereichs für Gym.</value></data>
+  <data name="GymNoPlaceToStart" xml:space="preserve"><value>Im Umkreis von 30° um die Ausgangsposition ist kein Startplatz weit genug von den Grenzen entfernt.</value></data>
+  <data name="GymSettingsWaiting" xml:space="preserve"><value>Gespeicherte Einstellungen werden noch nicht verwendet. Warten Sie einen Moment, oder trennen und verbinden Sie die Montierung neu.</value></data>
+  <data name="GymLimitsOff" xml:space="preserve"><value>Die Grenzen sind ausgeschaltet. Schalten Sie sie in der Einrichtung ein.</value></data>
+  <data name="GymNothingChosen" xml:space="preserve"><value>Es ist kein Test ausgewählt.</value></data>
+  <data name="GymTicksMissing" xml:space="preserve"><value>Haken Sie zuerst alle fünf Prüfungen ab.</value></data>
+  <data name="GymNotAgreed" xml:space="preserve"><value>Den Risiken wurde nicht zugestimmt.</value></data>
+  <data name="GymCablesNotAnswered" xml:space="preserve"><value>Geben Sie zuerst an, ob sich seit der Kabelprüfung etwas an der Montierung geändert hat. Bis dahin kann nur die Kabelprüfung laufen.</value></data>
+  <data name="GymLimitParks" xml:space="preserve"><value>Eine Grenze ist so eingestellt, dass sie die Montierung parkt. Tests mit Nachführung oder GoTo können daher nicht laufen.</value></data>
+  <data name="GymWarnNoHorizon" xml:space="preserve"><value>Es ist keine Horizontgrenze eingestellt. Nichts hindert das Teleskop daran, zum Boden zu zeigen.</value></data>
+  <data name="GymWarnSupply" xml:space="preserve"><value>Die Versorgungsspannung ist niedrig.</value></data>
 </root>

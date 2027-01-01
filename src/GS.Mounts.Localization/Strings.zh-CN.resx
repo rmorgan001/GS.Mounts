@@ -3420,4 +3420,26 @@
   <data name="PecNormalSideFirst" xml:space="preserve"><value>先让配重转到下方</value></data>
   <data name="HintPecNormalSideFirst" xml:space="preserve"><value>现在将赤道仪翻转到另一侧，指向同一目标。此时还不会开始采集。</value></data>
   <data name="DriftNoteNoRoomBeforeLimit" xml:space="preserve"><value>这颗星将在 {0} 分钟后到达中天限制，早于测量结束：此阶段最多可能需要 {1} 分钟。请在卡片背面缩短测量时间；或者，如果望远镜到那里为止都不会碰到立柱，请在设置页调大“子午线以西翻转角”。然后按“{2}”重试。</value></data>
+  <data name="GymNotConnected" xml:space="preserve"><value>赤道仪未连接。</value></data>
+  <data name="GymParked" xml:space="preserve"><value>赤道仪处于停放状态。请先解除停放。</value></data>
+  <data name="GymFault" xml:space="preserve"><value>赤道仪报告故障：{0}</value></data>
+  <data name="GymMoving" xml:space="preserve"><value>赤道仪正在移动。请等待它停下。</value></data>
+  <data name="GymStale" xml:space="preserve"><value>赤道仪的位置不是最新的。</value></data>
+  <data name="GymOtherClient" xml:space="preserve"><value>另一个程序已连接到此赤道仪。请先断开它。</value></data>
+  <data name="GymBusyPec" xml:space="preserve"><value>PEC 采集或训练正在进行。</value></data>
+  <data name="GymBusyDrift" xml:space="preserve"><value>漂移校准正在进行。</value></data>
+  <data name="GymBusySpiral" xml:space="preserve"><value>螺旋搜索正在进行。</value></data>
+  <data name="GymBusySnap" xml:space="preserve"><value>快门序列正在进行。</value></data>
+  <data name="GymBusyAutoHome" xml:space="preserve"><value>自动归位正在进行。</value></data>
+  <data name="GymOutsideRange" xml:space="preserve"><value>赤道仪位于您为 Gym 设置的范围之外。</value></data>
+  <data name="GymNoPlaceToStart" xml:space="preserve"><value>原点 30° 以内没有离限制足够远的起始位置。</value></data>
+  <data name="GymSettingsWaiting" xml:space="preserve"><value>已保存的设置尚未生效。请稍候，或断开赤道仪后重新连接。</value></data>
+  <data name="GymLimitsOff" xml:space="preserve"><value>限制已关闭。请在设置中启用。</value></data>
+  <data name="GymNothingChosen" xml:space="preserve"><value>未选择任何测试。</value></data>
+  <data name="GymTicksMissing" xml:space="preserve"><value>请先勾选全部五项检查。</value></data>
+  <data name="GymNotAgreed" xml:space="preserve"><value>尚未同意相关风险。</value></data>
+  <data name="GymCablesNotAnswered" xml:space="preserve"><value>请先说明自线缆检查以来赤道仪上是否有任何变化。在此之前只能运行线缆检查。</value></data>
+  <data name="GymLimitParks" xml:space="preserve"><value>某个限制设为停放赤道仪，因此无法运行使用跟踪或 GoTo 的测试。</value></data>
+  <data name="GymWarnNoHorizon" xml:space="preserve"><value>未设置地平限制，因此无法防止望远镜指向地面。</value></data>
+  <data name="GymWarnSupply" xml:space="preserve"><value>电源电压过低。</value></data>
 </root>

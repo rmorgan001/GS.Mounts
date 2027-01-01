@@ -40,7 +40,17 @@ public enum GymTest
     /// <summary>Both axes at once.</summary>
     BothSweep = 5,
     /// <summary>The parts of the gears used least.</summary>
-    FillGaps = 6
+    FillGaps = 6,
+    /// <summary>Tracking, measured.</summary>
+    Tracking = 16,
+    /// <summary>Guide pulses each way.</summary>
+    GuidePulses = 17,
+    /// <summary>GoTos across the gear used least.</summary>
+    GapGotos = 18,
+    /// <summary>The same target from both directions.</summary>
+    BothWaysGoto = 19,
+    /// <summary>A pattern of points in the sky.</summary>
+    StarPattern = 20
 }
 
 /// <summary>A test with the values chosen for it.</summary>

@@ -3420,4 +3420,26 @@ Fermare le montature e uscire?</value></data>
   <data name="PecNormalSideFirst" xml:space="preserve"><value>Prima contrappeso in basso</value></data>
   <data name="HintPecNormalSideFirst" xml:space="preserve"><value>Porta ora la montatura dall’altro lato, sullo stesso bersaglio. Non viene ancora acquisito nulla.</value></data>
   <data name="DriftNoteNoRoomBeforeLimit" xml:space="preserve"><value>La stella raggiunge il limite del meridiano tra {0} min, prima della fine della misura: la fase può durare {1} min. Accorcia la durata della misura sul retro della scheda oppure, se fin lì il telescopio resta lontano dal pilastro, aumenta «Angolo di inversione a ovest del meridiano» nella pagina Impostazioni. Poi premi «{2}» per riprovare.</value></data>
+  <data name="GymNotConnected" xml:space="preserve"><value>La montatura non è connessa.</value></data>
+  <data name="GymParked" xml:space="preserve"><value>La montatura è parcheggiata. Prima toglila dal parcheggio.</value></data>
+  <data name="GymFault" xml:space="preserve"><value>La montatura segnala un errore: {0}</value></data>
+  <data name="GymMoving" xml:space="preserve"><value>La montatura è in movimento. Aspetta che si sia fermata.</value></data>
+  <data name="GymStale" xml:space="preserve"><value>La posizione della montatura non è aggiornata.</value></data>
+  <data name="GymOtherClient" xml:space="preserve"><value>Un altro programma è connesso a questa montatura. Prima disconnettilo.</value></data>
+  <data name="GymBusyPec" xml:space="preserve"><value>È in corso un’acquisizione o un addestramento PEC.</value></data>
+  <data name="GymBusyDrift" xml:space="preserve"><value>È in corso un allineamento per deriva.</value></data>
+  <data name="GymBusySpiral" xml:space="preserve"><value>È in corso una ricerca a spirale.</value></data>
+  <data name="GymBusySnap" xml:space="preserve"><value>È in corso una sequenza Snap.</value></data>
+  <data name="GymBusyAutoHome" xml:space="preserve"><value>È in corso la ricerca automatica della posizione iniziale.</value></data>
+  <data name="GymOutsideRange" xml:space="preserve"><value>La montatura si trova fuori dal tuo intervallo per Gym.</value></data>
+  <data name="GymNoPlaceToStart" xml:space="preserve"><value>Nessun punto di partenza entro 30° dalla posizione iniziale è abbastanza lontano dai limiti.</value></data>
+  <data name="GymSettingsWaiting" xml:space="preserve"><value>Alcune impostazioni salvate non sono ancora in uso. Aspetta un momento, oppure disconnetti e riconnetti la montatura.</value></data>
+  <data name="GymLimitsOff" xml:space="preserve"><value>I limiti sono disattivati. Attivali nelle impostazioni.</value></data>
+  <data name="GymNothingChosen" xml:space="preserve"><value>Nessun test è selezionato.</value></data>
+  <data name="GymTicksMissing" xml:space="preserve"><value>Prima spunta tutti e cinque i controlli.</value></data>
+  <data name="GymNotAgreed" xml:space="preserve"><value>I rischi non sono stati accettati.</value></data>
+  <data name="GymCablesNotAnswered" xml:space="preserve"><value>Indica prima se qualcosa è cambiato sulla montatura dopo il controllo dei cavi. Fino ad allora si può eseguire solo il controllo dei cavi.</value></data>
+  <data name="GymLimitParks" xml:space="preserve"><value>Un limite è impostato per parcheggiare la montatura, quindi i test con inseguimento o GoTo non possono essere eseguiti.</value></data>
+  <data name="GymWarnNoHorizon" xml:space="preserve"><value>Nessun limite dell’orizzonte è impostato: nulla impedisce al telescopio di puntare verso il suolo.</value></data>
+  <data name="GymWarnSupply" xml:space="preserve"><value>La tensione di alimentazione è bassa.</value></data>
 </root>

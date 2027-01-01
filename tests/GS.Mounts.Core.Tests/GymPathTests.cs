@@ -236,6 +236,21 @@ public sealed class GymPathTests
         Allowed(0, 66).ShouldBeFalse();
     }
 
+    [Theory]
+    [InlineData(80, 105, true)]
+    [InlineData(110, 125, true)]
+    [InlineData(79.995, 90, true)] // an axis stops a hair from where it was sent
+    [InlineData(79, 90, false)]
+    [InlineData(111, 90, false)]
+    [InlineData(90, 74, false)]
+    [InlineData(90, 126, false)]
+    public void The_range_holds_what_is_inside_it(double axis1, double axis2, bool inside) =>
+        new GymRange(10, 20, 25, 25).Holds(new(90, 100), new(axis1, axis2)).ShouldBe(inside);
+
+    [Fact]
+    public void The_range_holds_nothing_over_180_degrees_away() =>
+        new GymRange(300, 300, 300, 300).Holds(new(0, 0), new(181, 0)).ShouldBeFalse();
+
     [Fact]
     public void The_range_never_passes_180_degrees_from_home()
     {

@@ -3420,4 +3420,26 @@ Stop the mounts and exit?</value></data>
   <data name="PecNormalSideFirst" xml:space="preserve"><value>Counterweight down first</value></data>
   <data name="HintPecNormalSideFirst" xml:space="preserve"><value>Turn the mount over to the other side now, onto the same target. Nothing is captured yet.</value></data>
   <data name="DriftNoteNoRoomBeforeLimit" xml:space="preserve"><value>The star reaches the meridian limit in {0} min, before the measurement would end: the stage can take {1} min. Shorten the measurement time on the back of the card or, if the telescope stays clear of the pier that far, raise “Flip Angle West of meridian” on the Setup page. Then press {2} to try again.</value></data>
+  <data name="GymNotConnected" xml:space="preserve"><value>The mount is not connected.</value></data>
+  <data name="GymParked" xml:space="preserve"><value>The mount is parked. Unpark it first.</value></data>
+  <data name="GymFault" xml:space="preserve"><value>The mount reports a fault: {0}</value></data>
+  <data name="GymMoving" xml:space="preserve"><value>The mount is moving. Wait until it has stopped.</value></data>
+  <data name="GymStale" xml:space="preserve"><value>The mount’s position is not up to date.</value></data>
+  <data name="GymOtherClient" xml:space="preserve"><value>Another program is connected to this mount. Disconnect it first.</value></data>
+  <data name="GymBusyPec" xml:space="preserve"><value>A PEC capture or training is running.</value></data>
+  <data name="GymBusyDrift" xml:space="preserve"><value>A drift alignment is running.</value></data>
+  <data name="GymBusySpiral" xml:space="preserve"><value>A spiral search is running.</value></data>
+  <data name="GymBusySnap" xml:space="preserve"><value>A snap sequence is running.</value></data>
+  <data name="GymBusyAutoHome" xml:space="preserve"><value>An auto home is running.</value></data>
+  <data name="GymOutsideRange" xml:space="preserve"><value>The mount stands outside your range for Gym.</value></data>
+  <data name="GymNoPlaceToStart" xml:space="preserve"><value>No place within 30° of home is far enough from the limits to start at.</value></data>
+  <data name="GymSettingsWaiting" xml:space="preserve"><value>Saved settings are not in use yet. Wait a moment, or disconnect the mount and connect it again.</value></data>
+  <data name="GymLimitsOff" xml:space="preserve"><value>Limits are off. Turn them on in Setup.</value></data>
+  <data name="GymNothingChosen" xml:space="preserve"><value>No test is chosen.</value></data>
+  <data name="GymTicksMissing" xml:space="preserve"><value>Tick all five checks first.</value></data>
+  <data name="GymNotAgreed" xml:space="preserve"><value>The risks have not been agreed to.</value></data>
+  <data name="GymCablesNotAnswered" xml:space="preserve"><value>Say first whether anything on the mount has changed since the cable check. Until then only the cable check can run.</value></data>
+  <data name="GymLimitParks" xml:space="preserve"><value>A limit is set to park the mount, so tests that track or use GoTo cannot run.</value></data>
+  <data name="GymWarnNoHorizon" xml:space="preserve"><value>No horizon limit is set, so nothing keeps the telescope from pointing at the ground.</value></data>
+  <data name="GymWarnSupply" xml:space="preserve"><value>The supply voltage is low.</value></data>
 </root>

@@ -13,6 +13,8 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Core.Domain;
+
 namespace GS.Mounts.Core.Gym;
 
 /// <summary>How far the user lets each axis turn, in whole degrees either side of the origin, in mount angles.</summary>
@@ -30,4 +32,16 @@ public sealed record GymRange(int Axis1Minus, int Axis1Plus, int Axis2Minus, int
 
     /// <summary>What a new mount has.</summary>
     public static GymRange Start { get; } = new(30, 30, 30, 30);
+
+    /// <summary>A mount that stands at one position is inside the range counted from another.</summary>
+    /// <param name="origin">Where the range is counted from, in mount angles.</param>
+    /// <param name="at">Where the mount stands, in mount angles.</param>
+    public bool Holds(AxisPosition origin, AxisPosition at)
+    {
+        static bool Inside(double offset, int minus, int plus) =>
+            offset >= -Math.Min(minus, Widest) - GymLimits.Tolerance
+            && offset <= Math.Min(plus, Widest) + GymLimits.Tolerance;
+        return Inside(at.Axis1Degrees - origin.Axis1Degrees, Axis1Minus, Axis1Plus)
+               && Inside(at.Axis2Degrees - origin.Axis2Degrees, Axis2Minus, Axis2Plus);
+    }
 }
