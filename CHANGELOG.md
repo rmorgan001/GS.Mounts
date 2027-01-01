@@ -13,6 +13,12 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 - **A Watchdog button on the Actions card:** it turns the client watchdog on and off without going to Setup. It is the
   same setting as **Watch the clients of this mount**, and the rest of the watchdog's settings stay as they are.
 
+### Fixed
+
+- **PEC playback just after a sync:** now and then, on a busy computer, the position read during a sync was taken for a
+  very fast movement. Playback could then correct for the wrong part of the worm for a moment, and a program that reads
+  the axis speeds could be given a wrong one.
+
 ## [0.1.21] - 2027-01-01
 
 ### Fixed
