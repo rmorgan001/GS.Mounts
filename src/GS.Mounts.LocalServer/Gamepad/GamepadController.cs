@@ -101,9 +101,10 @@ public sealed class GamepadController(
         if (mount != _mount) await Choose(mount);
         if (_view is null) return;
 
-        var actions = server.GamepadButtons
-            .Where(m => Enum.TryParse<GamepadAction>(m.Key, out _))
-            .ToDictionary(m => m.Value, m => Enum.Parse<GamepadAction>(m.Key));
+        // A button given to two actions does the first, and does not stop the pad altogether.
+        var actions = new Dictionary<string, GamepadAction>();
+        foreach (var (name, button) in server.GamepadButtons)
+            if (Enum.TryParse<GamepadAction>(name, out var known)) actions.TryAdd(button, known);
         foreach (var button in released)
             if (actions.TryGetValue(button, out var action) && _held.Remove(action, out var moves))
                 await _view.Release(moves);

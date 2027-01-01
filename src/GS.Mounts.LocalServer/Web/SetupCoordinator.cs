@@ -56,7 +56,17 @@ public sealed class SetupCoordinator(Action<int, Guid> open, TimeSpan grace, Tim
         }
         try
         {
-            if (created) open(slot, session.Id);
+            if (created)
+                try
+                {
+                    open(slot, session.Id);
+                }
+                catch
+                {
+                    // No page was opened: a caller that joined meanwhile is not left to wait for one.
+                    session.Result.TrySetResult(SetupResult.BrowserClosed);
+                    throw;
+                }
             return session.Result.Task.Wait(timeout) ? session.Result.Task.Result : SetupResult.TimedOut;
         }
         finally

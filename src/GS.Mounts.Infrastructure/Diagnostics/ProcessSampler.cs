@@ -185,8 +185,8 @@ public sealed class ProcessSampler : IDisposable
     public void Dispose()
     {
         _stop.Set();
-        _thread?.Join(TimeSpan.FromSeconds(2));
-        _stop.Dispose();
+        // A thread still in a sample comes back to wait on it: it is left for that thread, which is a background one.
+        if (_thread?.Join(TimeSpan.FromSeconds(2)) ?? true) _stop.Dispose();
     }
 
     private void Run()

@@ -88,6 +88,17 @@ public sealed class LinkWindowTests
     }
 
     [Fact]
+    public void A_request_that_did_not_wait_for_the_lane_leaves_the_longest_wait()
+    {
+        var recorder = Recorder();
+        recorder.Request(Lane.Express, Ms(7));
+        // The rest of a pulse's group, and every stop.
+        recorder.Request(Lane.Express, null);
+
+        recorder.Snapshot(Expected).MaximumExpressWait.ShouldBe(Ms(7));
+    }
+
+    [Fact]
     public void The_longest_poll_is_told_while_it_is_recent()
     {
         var recorder = Recorder();

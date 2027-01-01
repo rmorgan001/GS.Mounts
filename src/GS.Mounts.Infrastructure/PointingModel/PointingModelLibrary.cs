@@ -540,7 +540,9 @@ public sealed class PointingModelLibrary
 
         // A file left as it is may be the same model, and its id is not known: the import then gets one of its own.
         var left = new List<string>();
-        var taken = List(null, left).Any(m => m.Id == file.Id) || left.Count > 0;
+        // A deleted model can come back, and would then share the id.
+        var taken = List(null, left).Any(m => m.Id == file.Id) || left.Count > 0
+                    || DeletedEntries().Any(d => d.Info.Id == file.Id);
         var (shown, stem) = Free(file.Name, null);
         var info = new PointingModelInfo
         {

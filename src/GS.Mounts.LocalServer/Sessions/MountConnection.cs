@@ -432,7 +432,9 @@ internal sealed class MountConnection : IDisposable
                 }
                 else if (_serialFault && now is LinkState.Connected or LinkState.Disconnected)
                 {
-                    _serialFault = false;
+                    // A link given up stays a fault to the end of this connection: its pointing model's frame is not
+                    // to be saved as left in order (spec 10.3).
+                    _serialFault = now == LinkState.Disconnected;
                     // The link tries once: the first attempt is the last.
                     _records.Server("SerialRecovery", $"SerialIoAttempt:1|Restored:{now == LinkState.Connected}",
                         now == LinkState.Connected ? MonitorType.Information : MonitorType.Warning);

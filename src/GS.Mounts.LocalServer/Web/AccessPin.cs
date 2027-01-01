@@ -228,8 +228,13 @@ public sealed class AccessPin(ISecretStore secrets, TimeProvider time, Action<st
     }
 
     // The key the cookies are signed with, or null when there is none.
-    private byte[]? Key() =>
-        secrets.Get(SecretNames.AccessKey) is { Length: > 0 } kept ? Convert.FromBase64String(kept) : null;
+    private byte[]? Key()
+    {
+        if (secrets.Get(SecretNames.AccessKey) is not { Length: > 0 } kept) return null;
+        // A key that was damaged is no key: nobody is let in, and no request fails on it.
+        var key = new byte[kept.Length];
+        return Convert.TryFromBase64String(kept, key, out var length) && length > 0 ? key[..length] : null;
+    }
 
     private static string Sign(string text, byte[] key) =>
         Convert.ToHexString(HMACSHA256.HashData(key, Encoding.ASCII.GetBytes(text)));

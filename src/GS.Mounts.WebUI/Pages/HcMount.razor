@@ -336,6 +336,8 @@ else
             _panel = panel;
             _view = new MountDashboardViewModel(panel) { Failed = Services.FailuresOf(Slot), OneClick = false, SpeakRate = false };
             _session = new HandControlSession(_view, panel);
+            // Once, however many times the mount is changed.
+            Browser.Lost -= LetGo;
             Browser.Lost += LetGo;
         }
         else _view = null;
@@ -416,7 +418,13 @@ else
         _session is null || !Allowed() || _prompt.PadQuiet ? Task.CompletedTask : _session.Hold(ToAxis(axis), sign);
 
     [JSInvokable]
-    public void Heartbeat(int axis) => _session?.Heartbeat(ToAxis(axis));
+    public void Heartbeat(int axis)
+    {
+        if (_session is null) return;
+        // A phone that is no longer let in keeps nothing moving, whatever its page goes on sending.
+        if (Allowed()) _session.Heartbeat(ToAxis(axis));
+        else LetGo();
+    }
 
     [JSInvokable]
     public Task Release(int axis) => _session is null ? Task.CompletedTask : _session.Release(ToAxis(axis));

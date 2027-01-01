@@ -103,8 +103,12 @@ public sealed class CdcViewModel(ICartesDuCiel program)
         }
         finally
         {
-            Busy = false;
-            _asking = null;
+            // Only its own: a later asking that began while this one unwound is still busy, and can still be closed.
+            if (_asking == asking)
+            {
+                Busy = false;
+                _asking = null;
+            }
         }
     }
 }
