@@ -74,6 +74,36 @@ public sealed class GymAreaTests
     }
 
     [Fact]
+    public void A_sweep_made_in_hops_clears_every_degree_it_passes()
+    {
+        var area = new GymArea();
+        for (var hop = 0; hop < 20; hop++) area.Visited(new(3.001, hop * 0.45), new(3.001, (hop + 1) * 0.45));
+
+        foreach (var degree in Enumerable.Range(0, 10)) Clear(area, 3, degree).ShouldBeTrue($"{degree}");
+        Clear(area, 3, 10).ShouldBeFalse();
+        Clear(area, 3, -1).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void A_move_of_axis_1_clears_only_where_it_ends()
+    {
+        var area = new GymArea();
+        area.Visited(new(0, 5), new(4, 5));
+        area.Visited(new(4, 5), new(6.55, 5));
+        area.Visited(new(6.55, 5), new(9, 8));
+
+        Clear(area, 4, 5).ShouldBeTrue();
+        Clear(area, 3, 5).ShouldBeFalse();
+        Clear(area, 4, 6).ShouldBeFalse();
+        // It ended between two degrees.
+        Clear(area, 7, 5).ShouldBeFalse();
+        Clear(area, 10, 5).ShouldBeFalse();
+        // Both axes turned, so what lies between was not passed one degree at a time.
+        Clear(area, 9, 8).ShouldBeTrue();
+        Clear(area, 9, 6).ShouldBeFalse();
+    }
+
+    [Fact]
     public void A_copy_goes_its_own_way()
     {
         var area = new GymArea();

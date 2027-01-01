@@ -3442,4 +3442,14 @@
   <data name="GymLimitParks" xml:space="preserve"><value>某个限制设为停放赤道仪，因此无法运行使用跟踪或 GoTo 的测试。</value></data>
   <data name="GymWarnNoHorizon" xml:space="preserve"><value>未设置地平限制，因此无法防止望远镜指向地面。</value></data>
   <data name="GymWarnSupply" xml:space="preserve"><value>电源电压过低。</value></data>
+  <data name="GymNotYet" xml:space="preserve"><value>此测试或此移动方式尚不可用。</value></data>
+  <data name="GymTooNearLimit" xml:space="preserve"><value>赤道仪离限制太近。Gym 可以先将它移到起始位置。</value></data>
+  <data name="GymHomeOutOfReach" xml:space="preserve"><value>原点离限制太近或在已检查的区域之外，Gym 无法前往。</value></data>
+  <data name="GymNoRoomCables" xml:space="preserve"><value>线缆检查尚未为此测试确认任何可用空间。</value></data>
+  <data name="GymNoRoomRange" xml:space="preserve"><value>您为 Gym 设置的范围使其无法从 {0}° 转动。</value></data>
+  <data name="GymNoRoomHorizon" xml:space="preserve"><value>地平限制使其无法从 {0}° 转动。</value></data>
+  <data name="GymNoRoomHourAngleEast" xml:space="preserve"><value>东侧中天限制使其无法从 {0}° 转动。</value></data>
+  <data name="GymNoRoomHourAngleWest" xml:space="preserve"><value>西侧中天限制使其无法从 {0}° 转动。</value></data>
+  <data name="GymNoRoomAxis1" xml:space="preserve"><value>第一轴的行程使其无法从 {0}° 转动。</value></data>
+  <data name="GymNoRoomAxis2" xml:space="preserve"><value>第二轴的行程使其无法从 {0}° 转动。</value></data>
 </root>

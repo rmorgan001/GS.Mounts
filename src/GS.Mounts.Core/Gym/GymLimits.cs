@@ -46,6 +46,9 @@ public sealed class GymLimits
     /// <summary>The home position the limits were taken with, in mount angles.</summary>
     public AxisPosition Home { get; }
 
+    /// <summary>The mount is a German one, with a counterweight bar.</summary>
+    internal bool IsGerman => _geometry.Options.Mode == AlignmentMode.GermanPolar;
+
     /// <summary>Takes the limits out of the options in force.</summary>
     public static GymLimits From(PointingOptions options) => new(options);
 

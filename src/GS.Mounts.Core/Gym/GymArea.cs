@@ -49,6 +49,26 @@ public sealed class GymArea
     }
 
     /// <summary>
+    /// A move of the cable check has ended. One of axis 2 alone has passed every whole degree on its way; any other
+    /// counts for the place where it ended, if that is a whole degree.
+    /// </summary>
+    /// <param name="from">Where it began, as an offset from the origin.</param>
+    /// <param name="to">Where it ended, likewise.</param>
+    public void Visited(AxisPosition from, AxisPosition to)
+    {
+        const double near = 0.05;
+        static bool Whole(double offset) =>
+            Math.Abs(offset - Math.Round(offset)) <= near && Math.Abs(offset) <= GymRange.Widest + near;
+        if (!Whole(to.Axis1Degrees)) return;
+        var axis1 = (int)Math.Round(to.Axis1Degrees);
+        var (low, high) = Math.Abs(to.Axis1Degrees - from.Axis1Degrees) <= near
+            ? (Math.Min(from.Axis2Degrees, to.Axis2Degrees), Math.Max(from.Axis2Degrees, to.Axis2Degrees))
+            : (to.Axis2Degrees, to.Axis2Degrees);
+        var (first, last) = ((int)Math.Ceiling(low - near), (int)Math.Floor(high + near));
+        if (first <= last && Holds(first) && Holds(last)) Swept(axis1, first, last);
+    }
+
+    /// <summary>
     /// The offset is on a sweep, or between two that are near enough together and both passed its axis 2 degree.
     /// </summary>
     public bool IsClear(AxisPosition offset)

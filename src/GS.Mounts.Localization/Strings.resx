@@ -3442,4 +3442,14 @@ Stop the mounts and exit?</value></data>
   <data name="GymLimitParks" xml:space="preserve"><value>A limit is set to park the mount, so tests that track or use GoTo cannot run.</value></data>
   <data name="GymWarnNoHorizon" xml:space="preserve"><value>No horizon limit is set, so nothing keeps the telescope from pointing at the ground.</value></data>
   <data name="GymWarnSupply" xml:space="preserve"><value>The supply voltage is low.</value></data>
+  <data name="GymNotYet" xml:space="preserve"><value>This test, or this way of sweeping, is not available yet.</value></data>
+  <data name="GymTooNearLimit" xml:space="preserve"><value>The mount stands too near a limit. Gym can take it to a starting place first.</value></data>
+  <data name="GymHomeOutOfReach" xml:space="preserve"><value>Home is too near a limit or outside what was checked, so Gym cannot go there.</value></data>
+  <data name="GymNoRoomCables" xml:space="preserve"><value>The cable check has not cleared any room for this test.</value></data>
+  <data name="GymNoRoomRange" xml:space="preserve"><value>Your range for Gym leaves no room to turn from {0}°.</value></data>
+  <data name="GymNoRoomHorizon" xml:space="preserve"><value>The horizon limit leaves no room to turn from {0}°.</value></data>
+  <data name="GymNoRoomHourAngleEast" xml:space="preserve"><value>The meridian limit in the east leaves no room to turn from {0}°.</value></data>
+  <data name="GymNoRoomHourAngleWest" xml:space="preserve"><value>The meridian limit in the west leaves no room to turn from {0}°.</value></data>
+  <data name="GymNoRoomAxis1" xml:space="preserve"><value>The travel of the first axis leaves no room to turn from {0}°.</value></data>
+  <data name="GymNoRoomAxis2" xml:space="preserve"><value>The travel of the second axis leaves no room to turn from {0}°.</value></data>
 </root>

@@ -3442,4 +3442,14 @@ Fermare le montature e uscire?</value></data>
   <data name="GymLimitParks" xml:space="preserve"><value>Un limite è impostato per parcheggiare la montatura, quindi i test con inseguimento o GoTo non possono essere eseguiti.</value></data>
   <data name="GymWarnNoHorizon" xml:space="preserve"><value>Nessun limite dell’orizzonte è impostato: nulla impedisce al telescopio di puntare verso il suolo.</value></data>
   <data name="GymWarnSupply" xml:space="preserve"><value>La tensione di alimentazione è bassa.</value></data>
+  <data name="GymNotYet" xml:space="preserve"><value>Questo test, o questo tipo di movimento, non è ancora disponibile.</value></data>
+  <data name="GymTooNearLimit" xml:space="preserve"><value>La montatura è troppo vicina a un limite. Gym può prima portarla a un punto di partenza.</value></data>
+  <data name="GymHomeOutOfReach" xml:space="preserve"><value>La posizione iniziale è troppo vicina a un limite o fuori dalla zona controllata, quindi Gym non può andarci.</value></data>
+  <data name="GymNoRoomCables" xml:space="preserve"><value>Il controllo dei cavi non ha liberato spazio per questo test.</value></data>
+  <data name="GymNoRoomRange" xml:space="preserve"><value>Il tuo intervallo per Gym non lascia spazio per ruotare da {0}°.</value></data>
+  <data name="GymNoRoomHorizon" xml:space="preserve"><value>Il limite dell’orizzonte non lascia spazio per ruotare da {0}°.</value></data>
+  <data name="GymNoRoomHourAngleEast" xml:space="preserve"><value>Il limite del meridiano a est non lascia spazio per ruotare da {0}°.</value></data>
+  <data name="GymNoRoomHourAngleWest" xml:space="preserve"><value>Il limite del meridiano a ovest non lascia spazio per ruotare da {0}°.</value></data>
+  <data name="GymNoRoomAxis1" xml:space="preserve"><value>La corsa del primo asse non lascia spazio per ruotare da {0}°.</value></data>
+  <data name="GymNoRoomAxis2" xml:space="preserve"><value>La corsa del secondo asse non lascia spazio per ruotare da {0}°.</value></data>
 </root>

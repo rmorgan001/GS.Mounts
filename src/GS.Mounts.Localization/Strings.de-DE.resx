@@ -3442,4 +3442,14 @@ Montierungen anhalten und beenden?</value></data>
   <data name="GymLimitParks" xml:space="preserve"><value>Eine Grenze ist so eingestellt, dass sie die Montierung parkt. Tests mit Nachführung oder GoTo können daher nicht laufen.</value></data>
   <data name="GymWarnNoHorizon" xml:space="preserve"><value>Es ist keine Horizontgrenze eingestellt. Nichts hindert das Teleskop daran, zum Boden zu zeigen.</value></data>
   <data name="GymWarnSupply" xml:space="preserve"><value>Die Versorgungsspannung ist niedrig.</value></data>
+  <data name="GymNotYet" xml:space="preserve"><value>Dieser Test oder diese Art der Bewegung ist noch nicht verfügbar.</value></data>
+  <data name="GymTooNearLimit" xml:space="preserve"><value>Die Montierung steht zu nahe an einer Grenze. Gym kann sie zuerst zu einem Startplatz bringen.</value></data>
+  <data name="GymHomeOutOfReach" xml:space="preserve"><value>Die Ausgangsposition liegt zu nahe an einer Grenze oder außerhalb des geprüften Bereichs. Gym kann sie nicht anfahren.</value></data>
+  <data name="GymNoRoomCables" xml:space="preserve"><value>Die Kabelprüfung hat für diesen Test noch keinen Platz freigegeben.</value></data>
+  <data name="GymNoRoomRange" xml:space="preserve"><value>Ihr Bereich für Gym lässt von {0}° aus keinen Platz zum Drehen.</value></data>
+  <data name="GymNoRoomHorizon" xml:space="preserve"><value>Die Horizontgrenze lässt von {0}° aus keinen Platz zum Drehen.</value></data>
+  <data name="GymNoRoomHourAngleEast" xml:space="preserve"><value>Die östliche Meridiangrenze lässt von {0}° aus keinen Platz zum Drehen.</value></data>
+  <data name="GymNoRoomHourAngleWest" xml:space="preserve"><value>Die westliche Meridiangrenze lässt von {0}° aus keinen Platz zum Drehen.</value></data>
+  <data name="GymNoRoomAxis1" xml:space="preserve"><value>Der Fahrbereich der ersten Achse lässt von {0}° aus keinen Platz zum Drehen.</value></data>
+  <data name="GymNoRoomAxis2" xml:space="preserve"><value>Der Fahrbereich der zweiten Achse lässt von {0}° aus keinen Platz zum Drehen.</value></data>
 </root>

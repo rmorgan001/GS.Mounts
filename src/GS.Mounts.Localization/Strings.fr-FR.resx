@@ -3442,4 +3442,14 @@ Arrêter les montures et quitter ?</value></data>
   <data name="GymLimitParks" xml:space="preserve"><value>Une limite est réglée pour parquer la monture : les tests avec suivi ou GoTo ne peuvent pas être lancés.</value></data>
   <data name="GymWarnNoHorizon" xml:space="preserve"><value>Aucune limite d’horizon n’est réglée : rien n’empêche le télescope de pointer vers le sol.</value></data>
   <data name="GymWarnSupply" xml:space="preserve"><value>La tension d’alimentation est faible.</value></data>
+  <data name="GymNotYet" xml:space="preserve"><value>Ce test, ou cette façon de balayer, n’est pas encore disponible.</value></data>
+  <data name="GymTooNearLimit" xml:space="preserve"><value>La monture est trop près d’une limite. Gym peut d’abord l’amener à un point de départ.</value></data>
+  <data name="GymHomeOutOfReach" xml:space="preserve"><value>L’origine est trop près d’une limite ou hors de la zone vérifiée : Gym ne peut pas y aller.</value></data>
+  <data name="GymNoRoomCables" xml:space="preserve"><value>La vérification des câbles n’a dégagé aucun espace pour ce test.</value></data>
+  <data name="GymNoRoomRange" xml:space="preserve"><value>Votre plage pour Gym ne laisse aucune place pour tourner depuis {0}°.</value></data>
+  <data name="GymNoRoomHorizon" xml:space="preserve"><value>La limite d’horizon ne laisse aucune place pour tourner depuis {0}°.</value></data>
+  <data name="GymNoRoomHourAngleEast" xml:space="preserve"><value>La limite du méridien à l’est ne laisse aucune place pour tourner depuis {0}°.</value></data>
+  <data name="GymNoRoomHourAngleWest" xml:space="preserve"><value>La limite du méridien à l’ouest ne laisse aucune place pour tourner depuis {0}°.</value></data>
+  <data name="GymNoRoomAxis1" xml:space="preserve"><value>La course du premier axe ne laisse aucune place pour tourner depuis {0}°.</value></data>
+  <data name="GymNoRoomAxis2" xml:space="preserve"><value>La course du second axe ne laisse aucune place pour tourner depuis {0}°.</value></data>
 </root>
