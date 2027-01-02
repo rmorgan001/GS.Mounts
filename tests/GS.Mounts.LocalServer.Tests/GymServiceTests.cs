@@ -184,11 +184,13 @@ public sealed class GymServiceTests : IDisposable
         public void StopElsewhere() => Stop("other stop");
         public void StopNow()
         {
+            InStop.Set();
             LetStop.Wait();
             Stop("stop");
         }
 
         public ManualResetEventSlim LetStop { get; } = new(true);
+        public ManualResetEventSlim InStop { get; } = new();
         public void StopGently() => Stop("brake");
         /// <summary>What the encoders read for where the mount stands; null without them.</summary>
         public Func<AxisPosition, AxisPosition>? Encoders { get; set; }
@@ -818,6 +820,8 @@ public sealed class GymServiceTests : IDisposable
 
         _mount.Save("Limits", "b");
         _gym.SettingsSaved();
+        // It is seen to on a thread of its own, which the clock of the test is not to outrun.
+        SpinWait.SpinUntil(() => _mount.Told.Contains("stop"), TimeSpan.FromSeconds(30)).ShouldBeTrue();
 
         Ends(GymEnd.SettingChanged);
         _gym.Read().Why.ShouldNotBeNull().Figures.ShouldBe(["Limits"]);
@@ -839,6 +843,8 @@ public sealed class GymServiceTests : IDisposable
 
         await Task.Run(_gym.SettingsSaved).WaitAsync(TimeSpan.FromSeconds(30));
 
+        // The stop has begun, and is held up. Without waiting for it the clock of the test could outrun its thread.
+        _mount.InStop.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue();
         _mount.Told.ShouldNotContain("stop");
         _mount.LetStop.Set();
         Ends(GymEnd.SettingChanged);
