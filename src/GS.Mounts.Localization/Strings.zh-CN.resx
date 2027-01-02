@@ -3446,6 +3446,7 @@
   <data name="GymWarnHorizon" xml:space="preserve"><value>您的地平限制 {0}° 已启用。测试会保持在其上方，因此覆盖的齿轮范围可能较小。</value></data>
   <data name="GymWarnNoHorizon" xml:space="preserve"><value>未设置地平限制，因此无法防止望远镜指向地面。</value></data>
   <data name="GymWarnSupply" xml:space="preserve"><value>电源电压过低。</value></data>
+  <data name="GymWarnSteady" xml:space="preserve"><value>其中一些测试以恒定速度转动赤道仪。如果 USB 或计算机出现故障，它会继续转动：请关闭其电源。</value></data>
   <data name="GymNotYet" xml:space="preserve"><value>此测试或此移动方式尚不可用。</value></data>
   <data name="GymTooNearLimit" xml:space="preserve"><value>赤道仪离限制太近。Gym 可以先将它移到起始位置。</value></data>
   <data name="GymHomeOutOfReach" xml:space="preserve"><value>原点离限制太近或在已检查的区域之外，Gym 无法前往。</value></data>
@@ -3457,6 +3458,15 @@
   <data name="GymNoRoomHourAngleWest" xml:space="preserve"><value>西侧中天限制使其无法从 {0}° 转动。</value></data>
   <data name="GymNoRoomAxis1" xml:space="preserve"><value>第一轴的行程使其无法从 {0}° 转动。</value></data>
   <data name="GymNoRoomAxis2" xml:space="preserve"><value>第二轴的行程使其无法从 {0}° 转动。</value></data>
+  <data name="GymNoRoomToRunOn" xml:space="preserve"><value>以 {0}°/s 转动时空间不足：较慢的计算机让赤道仪停下之前，它可能还会多转 {1}°。</value></data>
+  <data name="GymValueSection" xml:space="preserve"><value>此区段不合适。可用范围为 {0}° 至 {1}°。</value></data>
+  <data name="GymWormUnknown" xml:space="preserve"><value>您的赤道仪未提供蜗轮齿数。请勾选此测试，并在“数值”中填写。</value></data>
+  <data name="GymHeavyGermanOnly" xml:space="preserve"><value>仅适用于德式赤道仪。</value></data>
+  <data name="GymHeavyNoRoom" xml:space="preserve"><value>赤经总范围至少需要 {0}°，并且限位必须允许。</value></data>
+  <data name="GymSpeedOff" xml:space="preserve"><value>在 {0}°/s 时，测得的速度偏差为 {1}%。</value></data>
+  <data name="GymUneven" xml:space="preserve"><value>速度最多偏离平均值 {0}%。</value></data>
+  <data name="GymSlower" xml:space="preserve"><value>某轴在结束时比开始时慢 {0}%。</value></data>
+  <data name="GymNotMeasured" xml:space="preserve"><value>“–”或无数值表示未能测量：位置数据到达不均匀。计算机繁忙时会出现这种情况。</value></data>
   <data name="GymRunning" xml:space="preserve"><value>Gym 已在此赤道仪上运行。</value></data>
   <data name="GymCouldNotStart" xml:space="preserve"><value>Gym 无法启动：{0}</value></data>
   <data name="GymNoWayBack" xml:space="preserve"><value>Gym 找不到从此处到起始位置的安全路径。请自行将赤道仪移向原点。</value></data>
@@ -3477,6 +3487,16 @@
   <data name="HintGymSave" xml:space="preserve"><value>将本次运行的结果保存为电子表格文件</value></data>
   <data name="GymNoTests" xml:space="preserve"><value>此次运行在完成任何测试之前就结束了。</value></data>
   <data name="GymPassMark" xml:space="preserve"><value>合格标准：可达范围的 {0}%。</value></data>
+  <data name="GymTimes" xml:space="preserve"><value>已完成 {0} 次</value></data>
+  <data name="GymBarOut" xml:space="preserve"><value>重锤杆转出 {0}°。90° 时为水平。</value></data>
+  <data name="GymTurnsLine" xml:space="preserve"><value>{0}：蜗杆转动 {1} 整圈</value></data>
+  <data name="GymMeanLine" xml:space="preserve"><value>{0}：平均 {1}°/s，波动在 {2}% 以内</value></data>
+  <data name="GymSpeedLine" xml:space="preserve"><value>{0}，{1}°/s：一个方向偏差 {2}，另一方向 {3}</value></data>
+  <data name="GymSpeedNoRoom" xml:space="preserve"><value>{0}，{1}°/s：已跳过，没有足够空间安全停止</value></data>
+  <data name="GymStopLine" xml:space="preserve"><value>{0}，从 {1}°/s：在 {2}° 和 {3} 秒内停止。</value></data>
+  <data name="GymStopBefore" xml:space="preserve"><value>上次：{0}°。</value></data>
+  <data name="GymStopNote" xml:space="preserve"><value>停止数据包含指令到达赤道仪所需的时间。</value></data>
+  <data name="GymVolts" xml:space="preserve"><value>最低供电电压：{0} V</value></data>
   <data name="GymAxisUsed" xml:space="preserve"><value>{0}：可达 {2}° 中至今已用 {1}°</value></data>
   <data name="GymLiveTurned" xml:space="preserve"><value>已转动</value></data>
   <data name="GymLiveFastest" xml:space="preserve"><value>最高速度</value></data>
@@ -3502,14 +3522,39 @@
   <data name="GymWorkoutGentleNote" xml:space="preserve"><value>先检查线缆，然后每个轴从原点向两侧各转动一半。{0}：总共 {1}°。{2}：{3}°。用时不到 10 分钟。</value></data>
   <data name="GymWorkoutFull" xml:space="preserve"><value>完整齿轮训练</value></data>
   <data name="GymWorkoutFullNote" xml:space="preserve"><value>先检查线缆，然后在安全范围内尽量转动每个轴。用时约 10 分钟，范围较大时更长。</value></data>
+  <data name="GymWorkoutStiff" xml:space="preserve"><value>卡滞点</value></data>
+  <data name="GymWorkoutStiffNote" xml:space="preserve"><value>先检查线缆，然后活动一个区段：先慢速移动以便听声音，再来回移动。如果您在上次运行中两次标记了同一位置，该区段会自动填入。</value></data>
+  <data name="GymWorkoutMotors" xml:space="preserve"><value>电机</value></data>
+  <data name="GymWorkoutMotorsNote" xml:space="preserve"><value>先检查线缆，然后测量赤道仪的速度，以及它反向、启动、停止和承重的表现。</value></data>
   <data name="GymWorkoutOwn" xml:space="preserve"><value>从所有测试中挑选</value></data>
   <data name="GymWorkoutOwnNote" xml:space="preserve"><value>勾选线缆检查和所需的测试，按此顺序运行。每次开始前都要重新勾选线缆检查。</value></data>
+  <data name="GymGroupCheck" xml:space="preserve"><value>先检查</value></data>
+  <data name="GymGroupGears" xml:space="preserve"><value>主齿轮</value></data>
+  <data name="GymGroupMotors" xml:space="preserve"><value>电机和小齿轮</value></data>
   <data name="GymTestCableCheck" xml:space="preserve"><value>线缆检查</value></data>
   <data name="GymTestHomeMark" xml:space="preserve"><value>原点处的标记</value></data>
   <data name="GymTestSweep" xml:space="preserve"><value>{0}：全程转动</value></data>
   <data name="GymTestBothSweep" xml:space="preserve"><value>两轴同时转动</value></data>
   <data name="GymTestFillGaps" xml:space="preserve"><value>齿轮使用最少的部分</value></data>
+  <data name="GymTestSlowCrawl" xml:space="preserve"><value>慢速移动，用于听声音</value></data>
+  <data name="GymTestOneSection" xml:space="preserve"><value>一个区段，来回移动</value></data>
+  <data name="GymTestWormTurns" xml:space="preserve"><value>蜗杆整圈转动</value></data>
+  <data name="GymTestSpeedLadder" xml:space="preserve"><value>每种速度，双向</value></data>
+  <data name="GymTestReversals" xml:space="preserve"><value>快速反向</value></data>
+  <data name="GymTestStartsAndStops" xml:space="preserve"><value>启动和停止</value></data>
+  <data name="GymTestStoppingDistance" xml:space="preserve"><value>停止距离</value></data>
+  <data name="GymTestEndurance" xml:space="preserve"><value>耐久</value></data>
+  <data name="GymTestHeavyLoad" xml:space="preserve"><value>最大负载</value></data>
   <data name="GymFast" xml:space="preserve"><value>以全速转动，而不是缓慢的小步</value></data>
+  <data name="GymValues" xml:space="preserve"><value>数值</value></data>
+  <data name="GymValueAxis" xml:space="preserve"><value>轴</value></data>
+  <data name="GymValueBoth" xml:space="preserve"><value>两轴</value></data>
+  <data name="GymValueFrom" xml:space="preserve"><value>起点（距原点的度数）</value></data>
+  <data name="GymValueTo" xml:space="preserve"><value>终点（距原点的度数）</value></data>
+  <data name="GymValueSpeed" xml:space="preserve"><value>速度（°/s）</value></data>
+  <data name="GymValueCount" xml:space="preserve"><value>次数</value></data>
+  <data name="GymValueMinutes" xml:space="preserve"><value>分钟</value></data>
+  <data name="GymValueTeeth" xml:space="preserve"><value>蜗轮齿数（赤道仪未提供时填写）</value></data>
   <data name="GymLoops" xml:space="preserve"><value>循环次数</value></data>
   <data name="GymChecks" xml:space="preserve"><value>检查赤道仪</value></data>
   <data name="GymTickCables" xml:space="preserve"><value>线缆在整个运动中不受阻碍。</value></data>
@@ -3527,6 +3572,15 @@
   <data name="HintGymTestSweep" xml:space="preserve"><value>将此轴从范围的一端转到另一端再返回。</value></data>
   <data name="HintGymTestBothSweep" xml:space="preserve"><value>两轴同时转动，从范围的一角到另一角。</value></data>
   <data name="HintGymTestFillGaps" xml:space="preserve"><value>运转 Gym 至今使用最少的齿轮部分。</value></data>
+  <data name="HintGymTestSlowCrawl" xml:space="preserve"><value>在一个区段内缓慢匀速地转动并返回，中途不停。请仔细听，听到异常时标记位置。</value></data>
+  <data name="HintGymTestOneSection" xml:space="preserve"><value>在一个区段内来回移动。适用于某轴感觉或听起来发涩的位置。</value></data>
+  <data name="HintGymTestWormTurns" xml:space="preserve"><value>在范围内最多五处，让蜗杆转动两整圈再转回。</value></data>
+  <data name="HintGymTestSpeedLadder" xml:space="preserve"><value>以赤道仪从 0.1°/s 起的每种移动速度双向各转动五秒，并测量实际速度。误差在 3% 以内为通过。空间不足的速度会跳过。</value></data>
+  <data name="HintGymTestReversals" xml:space="preserve"><value>2° 的短距离移动，每次方向与上次相反。</value></data>
+  <data name="HintGymTestStartsAndStops" xml:space="preserve"><value>从静止启动，以 1°/s 转动两秒后停止，反复进行。</value></data>
+  <data name="HintGymTestStoppingDistance" xml:space="preserve"><value>测量各轴在收到停止指令后还会继续移动多远，分别以 1°/s 和空间允许的最快速度进行，并在旁边显示上次相同设置的结果。</value></data>
+  <data name="HintGymTestEndurance" xml:space="preserve"><value>在范围的中间一半来回转动 10 分钟（若选择较短时间，则范围相应缩小），并检查速度是否保持均匀。误差在 3% 以内为通过。</value></data>
+  <data name="HintGymTestHeavyLoad" xml:space="preserve"><value>将重锤杆在两侧转向水平位置，并在该处转动赤纬轴。仅适用于德式赤道仪。赤经总范围至少需要 120°。</value></data>
   <data name="HintGymFast" xml:space="preserve"><value>以赤道仪的最高速度转动。否则在时间允许的范围内尽量多停顿。</value></data>
   <data name="HintGymLoops" xml:space="preserve"><value>训练执行的次数。线缆检查只做一次。</value></data>
   <data name="GymRangeTitle" xml:space="preserve"><value>范围</value></data>

@@ -3446,6 +3446,7 @@ Stop the mounts and exit?</value></data>
   <data name="GymWarnHorizon" xml:space="preserve"><value>Your horizon limit of {0}° is on. The tests stay above it, so they may cover less of the gears.</value></data>
   <data name="GymWarnNoHorizon" xml:space="preserve"><value>No horizon limit is set, so nothing keeps the telescope from pointing at the ground.</value></data>
   <data name="GymWarnSupply" xml:space="preserve"><value>The supply voltage is low.</value></data>
+  <data name="GymWarnSteady" xml:space="preserve"><value>Some of these tests turn the mount at a steady speed. If USB or the computer fails it goes on turning: switch off its power.</value></data>
   <data name="GymNotYet" xml:space="preserve"><value>This test, or this way of sweeping, is not available yet.</value></data>
   <data name="GymTooNearLimit" xml:space="preserve"><value>The mount stands too near a limit. Gym can take it to a starting place first.</value></data>
   <data name="GymHomeOutOfReach" xml:space="preserve"><value>Home is too near a limit or outside what was checked, so Gym cannot go there.</value></data>
@@ -3457,6 +3458,15 @@ Stop the mounts and exit?</value></data>
   <data name="GymNoRoomHourAngleWest" xml:space="preserve"><value>The meridian limit in the west leaves no room to turn from {0}°.</value></data>
   <data name="GymNoRoomAxis1" xml:space="preserve"><value>The travel of the first axis leaves no room to turn from {0}°.</value></data>
   <data name="GymNoRoomAxis2" xml:space="preserve"><value>The travel of the second axis leaves no room to turn from {0}°.</value></data>
+  <data name="GymNoRoomToRunOn" xml:space="preserve"><value>At {0}°/s there is not enough room: the mount could turn {1}° further before a slow computer stops it.</value></data>
+  <data name="GymValueSection" xml:space="preserve"><value>This section does not fit. There is room from {0}° to {1}°.</value></data>
+  <data name="GymWormUnknown" xml:space="preserve"><value>Your mount does not say how many teeth its worm wheel has. Tick this test and give the number under Values.</value></data>
+  <data name="GymHeavyGermanOnly" xml:space="preserve"><value>Only for a German mount.</value></data>
+  <data name="GymHeavyNoRoom" xml:space="preserve"><value>Right ascension needs at least {0}° in total for this, and the limits must allow it.</value></data>
+  <data name="GymSpeedOff" xml:space="preserve"><value>At {0}°/s the measured speed was off by {1}%.</value></data>
+  <data name="GymUneven" xml:space="preserve"><value>The speed went up to {0}% away from its average.</value></data>
+  <data name="GymSlower" xml:space="preserve"><value>An axis was {0}% slower at the end than at the start.</value></data>
+  <data name="GymNotMeasured" xml:space="preserve"><value>“–” or no figure means not measured: the positions came too unevenly. That happens when the computer is busy.</value></data>
   <data name="GymRunning" xml:space="preserve"><value>Gym is already running on this mount.</value></data>
   <data name="GymCouldNotStart" xml:space="preserve"><value>Gym could not start: {0}</value></data>
   <data name="GymNoWayBack" xml:space="preserve"><value>Gym can find no safe way to its starting place from here. Move the mount towards home yourself.</value></data>
@@ -3477,6 +3487,16 @@ Stop the mounts and exit?</value></data>
   <data name="HintGymSave" xml:space="preserve"><value>Saves the results of this run as a file for a spreadsheet</value></data>
   <data name="GymNoTests" xml:space="preserve"><value>This run ended before any test was done.</value></data>
   <data name="GymPassMark" xml:space="preserve"><value>Pass mark: {0}% of what is in reach.</value></data>
+  <data name="GymTimes" xml:space="preserve"><value>Done {0} times</value></data>
+  <data name="GymBarOut" xml:space="preserve"><value>The counterweight bar went out {0}°. At 90° it is level.</value></data>
+  <data name="GymTurnsLine" xml:space="preserve"><value>{0}: {1} whole turns of the worm</value></data>
+  <data name="GymMeanLine" xml:space="preserve"><value>{0}: {1}°/s on average, steady within {2}%</value></data>
+  <data name="GymSpeedLine" xml:space="preserve"><value>{0} at {1}°/s: off by {2} one way, {3} the other</value></data>
+  <data name="GymSpeedNoRoom" xml:space="preserve"><value>{0} at {1}°/s: left out, there is not enough room to stop safely</value></data>
+  <data name="GymStopLine" xml:space="preserve"><value>{0} from {1}°/s: stopped in {2}° and {3} s.</value></data>
+  <data name="GymStopBefore" xml:space="preserve"><value>Last time: {0}°.</value></data>
+  <data name="GymStopNote" xml:space="preserve"><value>The stopping figures include the time the command takes to reach the mount.</value></data>
+  <data name="GymVolts" xml:space="preserve"><value>Lowest supply voltage: {0} V</value></data>
   <data name="GymAxisUsed" xml:space="preserve"><value>{0}: {1}° of {2}° in reach used so far</value></data>
   <data name="GymLiveTurned" xml:space="preserve"><value>Turned so far</value></data>
   <data name="GymLiveFastest" xml:space="preserve"><value>Top speed</value></data>
@@ -3502,14 +3522,39 @@ Stop the mounts and exit?</value></data>
   <data name="GymWorkoutGentleNote" xml:space="preserve"><value>Checks the cables, then turns each axis from home, half of the total each way. {0}: {1}° in total. {2}: {3}°. Takes less than 10 minutes.</value></data>
   <data name="GymWorkoutFull" xml:space="preserve"><value>Full gear workout</value></data>
   <data name="GymWorkoutFullNote" xml:space="preserve"><value>Checks the cables, then turns each axis as far as it safely can. Takes about 10 minutes, or longer with a wide range.</value></data>
+  <data name="GymWorkoutStiff" xml:space="preserve"><value>Stiff spot</value></data>
+  <data name="GymWorkoutStiffNote" xml:space="preserve"><value>Checks the cables, then works one section: slowly, so you can listen, and then back and forth. If you marked the same place twice in the last run, that section is filled in for you.</value></data>
+  <data name="GymWorkoutMotors" xml:space="preserve"><value>Motors</value></data>
+  <data name="GymWorkoutMotorsNote" xml:space="preserve"><value>Checks the cables, then measures the mount’s speeds and how it reverses, starts, stops and lifts.</value></data>
   <data name="GymWorkoutOwn" xml:space="preserve"><value>Pick from all tests</value></data>
   <data name="GymWorkoutOwnNote" xml:space="preserve"><value>Tick the cable check and the tests you want. They run in this order. The cable check has to be ticked again for every start.</value></data>
+  <data name="GymGroupCheck" xml:space="preserve"><value>Check first</value></data>
+  <data name="GymGroupGears" xml:space="preserve"><value>Main gears</value></data>
+  <data name="GymGroupMotors" xml:space="preserve"><value>Motors and small gears</value></data>
   <data name="GymTestCableCheck" xml:space="preserve"><value>Cable check</value></data>
   <data name="GymTestHomeMark" xml:space="preserve"><value>Your marks at home</value></data>
   <data name="GymTestSweep" xml:space="preserve"><value>{0}: full sweep</value></data>
   <data name="GymTestBothSweep" xml:space="preserve"><value>Both axes together</value></data>
   <data name="GymTestFillGaps" xml:space="preserve"><value>The least-used parts of the gears</value></data>
+  <data name="GymTestSlowCrawl" xml:space="preserve"><value>Slow crawl, for listening</value></data>
+  <data name="GymTestOneSection" xml:space="preserve"><value>One section, back and forth</value></data>
+  <data name="GymTestWormTurns" xml:space="preserve"><value>Whole turns of the worm</value></data>
+  <data name="GymTestSpeedLadder" xml:space="preserve"><value>Every speed, both ways</value></data>
+  <data name="GymTestReversals" xml:space="preserve"><value>Quick reversals</value></data>
+  <data name="GymTestStartsAndStops" xml:space="preserve"><value>Starts and stops</value></data>
+  <data name="GymTestStoppingDistance" xml:space="preserve"><value>Stopping distance</value></data>
+  <data name="GymTestEndurance" xml:space="preserve"><value>Endurance</value></data>
+  <data name="GymTestHeavyLoad" xml:space="preserve"><value>Heaviest load</value></data>
   <data name="GymFast" xml:space="preserve"><value>Sweep at full speed, not in short slow hops</value></data>
+  <data name="GymValues" xml:space="preserve"><value>Values</value></data>
+  <data name="GymValueAxis" xml:space="preserve"><value>Axis</value></data>
+  <data name="GymValueBoth" xml:space="preserve"><value>Both</value></data>
+  <data name="GymValueFrom" xml:space="preserve"><value>From, degrees from home</value></data>
+  <data name="GymValueTo" xml:space="preserve"><value>To, degrees from home</value></data>
+  <data name="GymValueSpeed" xml:space="preserve"><value>Speed, °/s</value></data>
+  <data name="GymValueCount" xml:space="preserve"><value>Times</value></data>
+  <data name="GymValueMinutes" xml:space="preserve"><value>Minutes</value></data>
+  <data name="GymValueTeeth" xml:space="preserve"><value>Worm wheel teeth, if the mount does not say</value></data>
   <data name="GymLoops" xml:space="preserve"><value>Loops</value></data>
   <data name="GymChecks" xml:space="preserve"><value>Check the mount</value></data>
   <data name="GymTickCables" xml:space="preserve"><value>Cables are free through the whole movement.</value></data>
@@ -3527,6 +3572,15 @@ Stop the mounts and exit?</value></data>
   <data name="HintGymTestSweep" xml:space="preserve"><value>Turns this axis from one end of its range to the other and back.</value></data>
   <data name="HintGymTestBothSweep" xml:space="preserve"><value>Turns both axes at the same time, from corner to corner of the range.</value></data>
   <data name="HintGymTestFillGaps" xml:space="preserve"><value>Works the parts of the gears that Gym has used the least so far.</value></data>
+  <data name="HintGymTestSlowCrawl" xml:space="preserve"><value>Turns slowly and evenly over one section and back, without stopping. Listen, and press Mark position if you hear something.</value></data>
+  <data name="HintGymTestOneSection" xml:space="preserve"><value>Goes back and forth over one section. Use it where an axis feels or sounds stiff.</value></data>
+  <data name="HintGymTestWormTurns" xml:space="preserve"><value>Turns the worm two whole turns and back, at up to five places spread over the range.</value></data>
+  <data name="HintGymTestSpeedLadder" xml:space="preserve"><value>Turns at each of the mount’s move rates, from 0.1°/s up, for five seconds each way, and measures the real speed. Pass: within 3%. A speed without enough room is left out.</value></data>
+  <data name="HintGymTestReversals" xml:space="preserve"><value>Short moves of 2°, each the other way from the last.</value></data>
+  <data name="HintGymTestStartsAndStops" xml:space="preserve"><value>Starts from rest, turns at 1°/s for two seconds and stops, over and over.</value></data>
+  <data name="HintGymTestStoppingDistance" xml:space="preserve"><value>Measures how far each axis goes on after it is told to stop, at 1°/s and at the fastest speed there is room for. Shows the last run with the same settings beside it.</value></data>
+  <data name="HintGymTestEndurance" xml:space="preserve"><value>Turns to and fro over the middle half of the range for 10 minutes, or over less of it if you choose a shorter time, and checks that the speed stays even. Pass: within 3%.</value></data>
+  <data name="HintGymTestHeavyLoad" xml:space="preserve"><value>Takes the counterweight bar out towards level on each side and turns declination there. German mounts only. It needs at least 120° in total for right ascension.</value></data>
   <data name="HintGymFast" xml:space="preserve"><value>The sweeps go at the mount’s full speed. Without it they stop as often as the time allows.</value></data>
   <data name="HintGymLoops" xml:space="preserve"><value>How many times the workout is done. The cable check is done only once.</value></data>
   <data name="GymRangeTitle" xml:space="preserve"><value>Range</value></data>

@@ -25,8 +25,9 @@ namespace GS.Mounts.LocalServer.Sessions;
 /// <param name="Expected">How long it should take.</param>
 /// <param name="StopsBefore">The count of stops when it was sent.</param>
 /// <param name="Connection">The connection it was sent over.</param>
+/// <param name="Rate">How fast, for one that is braked at its end and may run on past it; 0 for one that ends by itself.</param>
 public sealed record GymLeg(
-    AxisPosition From, AxisPosition To, TimeSpan Expected, long StopsBefore, object Connection);
+    AxisPosition From, AxisPosition To, TimeSpan Expected, long StopsBefore, object Connection, double Rate = 0);
 
 /// <summary>Looks at one move, reading by reading, for a reason to end the run.</summary>
 /// <param name="leg">The move.</param>
@@ -46,8 +47,8 @@ public sealed class GymWatch(GymLeg leg)
     // The pointing layer corrects the last of a move, which may go back a little.
     private const double Settling = 0.05;
 
-    private readonly Progress _axis1 = new(leg.From.Axis1Degrees, leg.To.Axis1Degrees);
-    private readonly Progress _axis2 = new(leg.From.Axis2Degrees, leg.To.Axis2Degrees);
+    private readonly Progress _axis1 = new(leg.From.Axis1Degrees, leg.To.Axis1Degrees, leg.Rate);
+    private readonly Progress _axis2 = new(leg.From.Axis2Degrees, leg.To.Axis2Degrees, leg.Rate);
     private double? _leastMargin;
 
     /// <summary>Looks at a reading.</summary>
@@ -80,17 +81,28 @@ public sealed class GymWatch(GymLeg leg)
     public static bool IsMild(GymEnd end) => end is GymEnd.OtherClient or GymEnd.PageLeft or GymEnd.NotWatching;
 
     // How one axis gets on.
-    private sealed class Progress(double from, double to)
+    private sealed class Progress(double from, double to, double rate)
     {
-        private readonly double _low = Math.Min(from, to), _high = Math.Max(from, to);
-        private double _at = from;
-        private TimeSpan _when;
+        // Past the end of a steady move all of its room is on the path, and no more.
+        private readonly double _low = Math.Min(from, to) - (to < from ? Beyond(rate) : 0),
+            _high = Math.Max(from, to) + (to > from ? Beyond(rate) : 0);
+        private readonly bool _steady = rate > 0 && Math.Abs(to - from) > Arrived;
+        private double _at = from, _paced = from;
+        private TimeSpan _when, _pacedWhen;
+
+        private static double Beyond(double rate) => rate > 0 ? GymSteady.Room(rate) - OffPath : 0;
 
         public double Off(double at) => Math.Max(_low - at, at - _high);
 
         public bool StandsStill(double at, TimeSpan since)
         {
             if (Math.Abs(at - _at) >= Moved) (_at, _when) = (at, since);
+            // One that is held back turns, and yet not as it was told to.
+            if (_steady && since - _pacedWhen >= GymWatch.StandsStill)
+            {
+                if (Math.Abs(at - _paced) < rate * (since - _pacedWhen).TotalSeconds / 2) return true;
+                (_paced, _pacedWhen) = (at, since);
+            }
             return Math.Abs(to - at) > Arrived && since - _when >= GymWatch.StandsStill;
         }
     }

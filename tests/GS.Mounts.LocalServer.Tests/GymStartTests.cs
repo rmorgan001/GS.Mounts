@@ -151,7 +151,8 @@ public sealed class GymStartTests
     {
         var texts = new ResourceManager(typeof(Strings));
         foreach (var key in Refused.Select(row => (string)((object?[])row)[0]!)
-                     .Concat(["GymWarnHorizon", "GymWarnNoHorizon", "GymWarnSupply"]))
+                     .Concat(["GymWarnHorizon", "GymWarnNoHorizon", "GymWarnSupply", "GymWarnSteady", "GymNoRoomToRunOn", "GymValueSection",
+                         "GymWormUnknown", "GymHeavyGermanOnly", "GymHeavyNoRoom", "GymSpeedOff", "GymUneven", "GymSlower", "GymNotMeasured"]))
         {
             texts.GetString(key, CultureInfo.InvariantCulture).ShouldNotBeNullOrEmpty(key);
         }

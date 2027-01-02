@@ -93,6 +93,19 @@ public sealed class GymWatchTests
     }
 
     [Fact]
+    public void A_steady_move_may_run_on_within_its_room_and_no_further()
+    {
+        // 5 degrees of room, past its end only.
+        var steady = Leg with { To = new(100, 90), Rate = 1 };
+        var watch = new GymWatch(steady);
+        for (var second = 1; second <= 14; second++)
+            Look(watch, At(90 + second, 90), second).ShouldBe(GymEnd.None, $"{second}");
+
+        Look(watch, At(105.1, 90), 15.1).ShouldBe(GymEnd.LeftPath);
+        Look(new GymWatch(steady), At(88.9, 90), 0.1).ShouldBe(GymEnd.LeftPath);
+    }
+
+    [Fact]
     public void A_move_that_goes_as_planned_is_left_alone()
     {
         var watch = new GymWatch(Leg);

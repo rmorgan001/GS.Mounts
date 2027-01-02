@@ -148,6 +148,7 @@
         List<string> said = result.Why is { } why ? [GymText.Of(Text, why)] : [];
         var done = ((Axis[])[Axis.Axis1, Axis.Axis2]).Select(a => GymText.Done(Text, result.Figures, a, State.Mode)).OfType<string>().ToList();
         said.AddRange(done);
+        said.AddRange(GymText.Measured(Text, result.Figures, State.Mode));
         if (done.Count > 0) said.Add(Text["GymHelpAxis"]);
         return said;
     }
@@ -162,7 +163,7 @@
     private bool _open, _focus;
     private int _looking, _reading;
     private long _looked, _read;
-    private (DateTime?, bool, GymRange)? _lookedFor;
+    private (DateTime?, bool, GymRange, GymWorkout, int)? _lookedFor;
 
     [Parameter, EditorRequired]
     public int Slot { get; set; }
@@ -219,7 +220,7 @@
     private void LookAgain()
     {
         if (!_open || _view.Running) return;
-        var now = (_view.State.CablesCheckedUtc, _view.Fast, _view.State.Range);
+        var now = (_view.State.CablesCheckedUtc, _view.Fast, _view.State.Range, _view.Workout, _view.Changes);
         if (_lookedFor == now && System.Diagnostics.Stopwatch.GetElapsedTime(_looked) < LookEvery) return;
         if (Interlocked.Exchange(ref _looking, 1) == 1) return;
         (_lookedFor, _looked) = (now, System.Diagnostics.Stopwatch.GetTimestamp());

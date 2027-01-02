@@ -546,6 +546,9 @@ public interface IMountPanel
     /// <summary>The gear map as it is now. The mount is asked nothing.</summary>
     GymMapView ReadGymMap() => GymMapView.Empty;
 
+    /// <summary>The section around a place that was marked more than once in the last run of Gym, or null.</summary>
+    GymValues? ReadGymStiffSpot() => null;
+
     /// <summary>The last minutes of the run that is on, or of the last one, oldest first.</summary>
     IReadOnlyList<GymSample> ReadGymTrace() => [];
 

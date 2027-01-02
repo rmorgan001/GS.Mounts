@@ -88,6 +88,53 @@ public static class GymFigure
 
     /// <summary>How many moves a test that was stopped has.</summary>
     public const string Moves = "StoppedMoves";
+
+    /// <summary>How many times a test did what it does.</summary>
+    public const string Times = "Times";
+
+    /// <summary>The lowest supply voltage that the mount reported.</summary>
+    public const string Volts = "Volts";
+
+    /// <summary>How far the counterweight bar went out.</summary>
+    public const string Out = "BarOut";
+
+    // ---- Of an axis, after its name ----
+
+    /// <summary>The whole turns of the worm.</summary>
+    public const string Turns = "WormTurns";
+
+    /// <summary>The mean speed of a long run.</summary>
+    public const string Mean = "Mean";
+
+    /// <summary>How far the speed of a long run went from its mean, in hundredths.</summary>
+    public const string Uneven = "Uneven";
+
+    // ---- Of an axis at a speed: see At ----
+
+    /// <summary>The speed measured.</summary>
+    public const string Speed = "Speed";
+
+    /// <summary>The speed could not be measured.</summary>
+    public const string Missed = "Missed";
+
+    /// <summary>There was no room for the speed.</summary>
+    public const string NoRoom = "NoRoom";
+
+    /// <summary>How far the axis went on after it was told to stop.</summary>
+    public const string Stop = "Stop";
+
+    /// <summary>How long that took, in seconds.</summary>
+    public const string StopTime = "StopTime";
+
+    /// <summary>How far it went on in the last run with the same settings.</summary>
+    public const string StopBefore = "StopBefore";
+
+    /// <summary>The name of a figure of an axis at a speed, as in Axis1Stop+3.</summary>
+    /// <param name="axis">The axis.</param>
+    /// <param name="what">Which figure.</param>
+    /// <param name="rate">The speed it was told, in degrees a second; below 0 the other way.</param>
+    public static string At(GS.Mounts.Core.Domain.Axis axis, string what, double rate) =>
+        string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{axis}{what}{rate:+0.###;-0.###}");
 }
 
 /// <summary>What came of one test.</summary>

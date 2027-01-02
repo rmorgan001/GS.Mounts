@@ -1,0 +1,67 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Core.Domain
+@using GS.Mounts.Core.Gym
+
+@* The values of one test. Each change is told of at once. *@
+@if (Used.HasFlag(GymValueKinds.Axis))
+{
+    <label>@Text["GymValueAxis"]
+        <select name="@($"gym-{Name}-axis")" @onchange="e => Chosen.InvokeAsync(Values with { Axis = Enum.TryParse<Axis>(e.Value?.ToString(), out var axis) ? axis : null })">
+            <option value="" selected="@(Values.Axis is null)">@Text["GymValueBoth"]</option>
+            @foreach (var axis in (Axis[])[Axis.Axis1, Axis.Axis2])
+            {
+                <option value="@axis" selected="@(Values.Axis == axis)">@GymText.AxisName(Text, axis, Mode)</option>
+            }
+        </select></label>
+}
+@if (Used.HasFlag(GymValueKinds.Section))
+{
+    <label>@Text["GymValueFrom"] <input type="number" name="@($"gym-{Name}-from")" min="@(-GymRange.Widest)" max="@GymRange.Widest" value="@Values.From" @onchange="e => Whole(e, v => Values with { From = v })" /></label>
+    <label>@Text["GymValueTo"] <input type="number" name="@($"gym-{Name}-to")" min="@(-GymRange.Widest)" max="@GymRange.Widest" value="@Values.To" @onchange="e => Whole(e, v => Values with { To = v })" /></label>
+}
+@if (Used.HasFlag(GymValueKinds.Speed))
+{
+    <label>@Text["GymValueSpeed"] <input type="number" name="@($"gym-{Name}-speed")" min="0.05" max="20" step="0.05" value="@Values.Speed.ToString(CultureInfo.InvariantCulture)" @onchange="Speed" /></label>
+}
+@if (Used.HasFlag(GymValueKinds.Count))
+{
+    <label>@Text["GymValueCount"] <input type="number" name="@($"gym-{Name}-count")" min="1" max="50" value="@Values.Count" @onchange="e => Whole(e, v => Values with { Count = v })" /></label>
+}
+@if (Used.HasFlag(GymValueKinds.Minutes))
+{
+    <label>@Text["GymValueMinutes"] <input type="number" name="@($"gym-{Name}-minutes")" min="1" max="120" value="@Values.Minutes" @onchange="e => Whole(e, v => Values with { Minutes = v })" /></label>
+}
+@if (Used.HasFlag(GymValueKinds.Teeth))
+{
+    <label>@Text["GymValueTeeth"] <input type="number" name="@($"gym-{Name}-teeth")" min="30" max="1500" value="@Values.WormTeeth" @onchange="Teeth" /></label>
+}
+
+@code {
+    /// <summary>Goes into the names of the fields.</summary>
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public GymValues Values { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public GymValueKinds Used { get; set; }
+
+    [Parameter]
+    public AlignmentMode? Mode { get; set; }
+
+    [Parameter]
+    public EventCallback<GymValues> Chosen { get; set; }
+
+    // What is no number leaves the value as it was.
+    private Task Whole(ChangeEventArgs e, Func<int, GymValues> with) => Chosen.InvokeAsync(
+        int.TryParse(e.Value?.ToString(), CultureInfo.InvariantCulture, out var value) ? with(value) : Values);
+
+    private Task Speed(ChangeEventArgs e) => Chosen.InvokeAsync(
+        double.TryParse(e.Value?.ToString(), CultureInfo.InvariantCulture, out var value) ? Values with { Speed = value } : Values);
+
+    private Task Teeth(ChangeEventArgs e) => Chosen.InvokeAsync(
+        Values with { WormTeeth = int.TryParse(e.Value?.ToString(), CultureInfo.InvariantCulture, out var value) ? value : null });
+}

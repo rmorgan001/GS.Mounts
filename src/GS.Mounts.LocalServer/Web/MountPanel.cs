@@ -333,6 +333,8 @@ public sealed class MountPanel(
 
     public GymMapView ReadGymMap() => session.Gym.ReadMap();
 
+    public GymValues? ReadGymStiffSpot() => session.Gym.StiffSpot();
+
     public IReadOnlyList<GymSample> ReadGymTrace() => session.Gym.Trace();
 
     public IReadOnlyList<GymPastRun> ReadGymRuns() => session.Gym.Runs();

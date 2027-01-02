@@ -64,6 +64,12 @@ public sealed class GymService : IDisposable
     // An encoder that has gone this much further from the motor counts has drifted, in degrees.
     private const double Drifted = 0.1;
 
+    // Two marks that are no further apart are of one spot, in degrees.
+    private const double SameSpot = 2;
+
+    // How often one steady move may be braked for a position that came late.
+    private const int MostLate = 3;
+
     // The position is read a few times a second, so that a speed is taken over a longer time than that.
     private static readonly TimeSpan SpeedOver = TimeSpan.FromSeconds(0.5);
 
@@ -96,6 +102,7 @@ public sealed class GymService : IDisposable
         public required GymArea Sure;
         public required GearMap Map;
         public required GymPrint Print;
+        public required GymMotors Motors;
         public required IDisposable Hold;
         public required Func<GymArea, GymCableRecord> Cable;
         public required DateTime Started;
@@ -122,6 +129,9 @@ public sealed class GymService : IDisposable
         // When the mount was last looked at and its position was too old, and for how long it has been. Null while it is not.
         public long? StaleAt;
         public TimeSpan Unseen;
+        // How the computer kept up: the oldest position, the longest that a beat took, and how often a position was waited for.
+        public TimeSpan Oldest, LongestBeat;
+        public int Waited;
         public bool Visible = true;
         public TaskCompletionSource<bool>? Answer;
         public AxisPosition At;
@@ -137,7 +147,9 @@ public sealed class GymService : IDisposable
         public long TestBegan;
         public AxisPosition Turned, TestFastest;
         public (GearFigures Axis1, GearFigures Axis2)? Gears;
-        // Only the run's own task uses these.
+        // Only the run's own task uses these. The moves at a rate of the test that is made, and the lowest voltage in it.
+        public readonly List<GymLegSeen> Legs = [];
+        public double? Volts;
         public (AxisPosition Encoders, AxisPosition Counts)? FirstEncoders;
         public AxisPosition EncodersOff;
     }
@@ -247,7 +259,9 @@ public sealed class GymService : IDisposable
         // On a thread of its own, so that the mount is not kept waiting for what the run does next.
         run?.Wake.Cancel();
         if (GymWatch.IsMild(why) || (run is null && why != GymEnd.Stopped)) return;
+        var asked = _time.GetTimestamp();
         Tell("stop", _mount.StopNow);
+        if (run is not null) Log(MonitorType.Information, $"Stop|told after {Since(asked).TotalMilliseconds:0} ms");
     }
 
     /// <summary>Answers the question that waits. Nothing if none does.</summary>
@@ -430,7 +444,31 @@ public sealed class GymService : IDisposable
         Log(MonitorType.Information, "A new gear map was started");
     }
 
-    /// <summary>The moves of each test in turn, as a run would make them. The mount is told nothing.</summary>
+    /// <summary>
+    /// The section around a place that was marked in more than one pass of the last run, for the tests of one section;
+    /// null if there is none. The newest counts.
+    /// </summary>
+    public GymValues? StiffSpot()
+    {
+        if (_files.Runs().LastOrDefault(r => r.Tests.Count > 0) is not { } last || _mount.InForce() is not { } options) return null;
+        var limits = GymLimits.From(options);
+        if (limits.Origin() is not { } origin) return null;
+        var marks = _files.Map().Marks.Where(m => m.Utc >= last.StartedUtc).Reverse().ToList();
+        foreach (var mark in marks)
+        {
+            var others = marks.Where(m => m.Axis == mark.Axis && m.Pass != mark.Pass
+                && Math.Abs(m.Middle - mark.Middle) <= Math.Max(SameSpot, (m.Width + mark.Width) / 2)).ToList();
+            if (others.Count == 0) continue;
+            var world = new GymWorld(limits, _settings().Gym.Range, new GymArea(), new GearMap(), origin, _options.Speeds);
+            if (GymPlanner.SectionAround(world, mark.Axis, others.Append(mark).Average(m => m.Middle)) is { } section)
+                return new GymValues { Axis = mark.Axis, From = section.From, To = section.To };
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// The moves of each test in turn, as a run would make them. The mount is told nothing, and asked at most for its worms.
+    /// </summary>
     public IReadOnlyList<GymPlan> Preview(GymRequest request)
     {
         if (_mount.InForce() is not { } options) return [];
@@ -442,12 +480,13 @@ public sealed class GymService : IDisposable
         var from = info is { Linked: true, Stale: false } && range.Holds(origin, info.At) ? info.At : origin;
         var plans = new List<GymPlan>();
         var used = TimeSpan.Zero;
+        var motors = _mount.Motors();
         foreach (var test in request.Tests)
         {
-            var plan = GymPlanner.PlanNext(test, new GymWorld(limits, range, area, map, origin, _options.Speeds), from,
-                used, request.Tests.Count - plans.Count);
+            var plan = GymPlanner.PlanNext(test, new GymWorld(limits, range, area, map, origin, _options.Speeds) { Motors = motors },
+                from, used, request.Tests.Skip(plans.Count).Count(t => GymPlanner.SharesTime(t.Test)));
             plans.Add(plan);
-            used += plan.Expected;
+            if (GymPlanner.SharesTime(test.Test)) used += plan.Expected;
             var at = from;
             foreach (var move in plan.Moves)
             {
@@ -512,7 +551,7 @@ public sealed class GymService : IDisposable
         {
             Request = request, Connection = info!.Connection, Limits = limits!, Origin = origin.Value, Range = range,
             Area = area, Sure = area.Copy(), Fresh = fresh, CableDoubt = doubt, Map = world.Map, Print = print,
-            Hold = _mount.Hold(), Stand = info.At, Began = info.At,
+            Motors = _mount.Motors(), Hold = _mount.Hold(), Stand = info.At, Began = info.At,
             Stops = info.Stops, Tracking = info.Tracking, At = info.At, Started = _time.GetUtcNow().UtcDateTime,
             Cable = cleared => new GymCableRecord(_time.GetUtcNow().UtcDateTime, options.HomePosition, geometry.Mode,
                 geometry.LatitudeDegrees < 0, origin.Value, cleared.Lines())
@@ -608,6 +647,8 @@ public sealed class GymService : IDisposable
         Tell("let go", run.Hold.Dispose);
         Log(end == GymEnd.Finished ? MonitorType.Information : MonitorType.Warning,
             $"Ended|{end}|{why?.Key}|{string.Join(", ", why?.Figures ?? [])}");
+        Log(MonitorType.Information, $"Pace|oldest position {run.Oldest.TotalMilliseconds:0} ms|longest beat "
+            + $"{run.LongestBeat.TotalMilliseconds:0} ms|waited {run.Waited}");
         // Not with the lock held: a stop takes it, and a disk can be slow.
         GearMap map;
         lock (_gate) map = run.Map.Copy();
@@ -662,7 +703,7 @@ public sealed class GymService : IDisposable
                     run.Reached = null;
                     try
                     {
-                        Add(run, await Test(run, choice, loop, run.Request.Tests.Count - i).ConfigureAwait(false));
+                        Add(run, await Test(run, choice, loop, run.Request.Tests.Skip(i).Count(t => GymPlanner.SharesTime(t.Test))).ConfigureAwait(false));
                         break;
                     }
                     catch (TestAgainException)
@@ -709,6 +750,8 @@ public sealed class GymService : IDisposable
             cleared.Finished(run.Range);
         }
         lock (_gate) (run.TestBegan, run.Turned, run.TestFastest) = (began, default, default);
+        run.Legs.Clear();
+        run.Volts = null;
         Gears(run, cleared);
         var (asked, markOff, done) = (false, false, false);
         // What the sweeps so far have cleared.
@@ -761,7 +804,7 @@ public sealed class GymService : IDisposable
             if (check && !done) run.Area = run.Sure.Copy();
         }
 
-        run.Planned += plan.Expected;
+        if (GymPlanner.SharesTime(choice.Test)) run.Planned += plan.Expected;
         if (check)
         {
             run.Area.Finished(run.Range);
@@ -772,11 +815,50 @@ public sealed class GymService : IDisposable
         var reached = ((Axis[])[Axis.Axis1, Axis.Axis2]).All(axis =>
             figures[$"{axis}Used"] * 100 >= figures[$"{axis}InReach"] * choice.TargetPercent);
         var drift = Encoders(run, figures);
-        var failed = choice.Test == GymTest.FillGaps && !reached;
-        return Result(choice, loop, markOff || (drift is not null && !failed) ? GymOutcome.Warn
-            : asked ? GymOutcome.Confirmed
-            : choice.Test != GymTest.FillGaps ? GymOutcome.Completed
-            : reached ? GymOutcome.Pass : GymOutcome.Fail, markOff ? new GymReason("GymMarkOff") : drift, figures);
+        var (outcome, why) = markOff ? (GymOutcome.Warn, new GymReason("GymMarkOff"))
+            : asked ? (GymOutcome.Confirmed, null)
+            : choice.Test == GymTest.FillGaps ? (reached ? GymOutcome.Pass : GymOutcome.Fail, null)
+            : GymJudge.Of(plan, run.Legs, figures);
+        Count(run, plan, figures);
+        // An encoder that has drifted is the worse news, but for a test that failed.
+        if (drift is not null && outcome != GymOutcome.Fail) (outcome, why) = (GymOutcome.Warn, markOff ? why : drift);
+        return Result(choice, loop, outcome, why ?? drift, figures);
+    }
+
+    // What the tests of the motors have done, and what there is to set beside it.
+    private void Count(Run run, GymPlan plan, Dictionary<string, double> figures)
+    {
+        var (test, values) = (plan.Choice.Test, (plan.Choice.Values ?? GymValues.For(plan.Choice.Test)).Sane());
+        var axes = values.Axis is { } one ? [one] : (Axis[])[Axis.Axis1, Axis.Axis2];
+        switch (test)
+        {
+            case GymTest.OneSection or GymTest.Reversals or GymTest.StartsAndStops:
+                figures[GymFigure.Times] = values.Count * axes.Length;
+                break;
+            case GymTest.WormTurns:
+                foreach (var (axis, turns) in plan.Turns ?? []) figures[axis + GymFigure.Turns] = turns;
+                break;
+            case GymTest.HeavyLoad:
+                figures[GymFigure.Times] = values.Count;
+                figures[GymFigure.Out] = Math.Round(plan.Moves.Max(m => Math.Abs(m.To.Axis1Degrees - run.Origin.Axis1Degrees)));
+                break;
+            case GymTest.StoppingDistance:
+                // Of the last run with the same settings, as others may change how it stops.
+                var before = _files.Runs().Reverse()
+                    .Where(r => GymSettingKinds.Changed(r.Print, run.Print).All(c => c.Kind == GymSettingKind.Neither))
+                    .Select(r => r.Tests.LastOrDefault(t => t.Choice.Test == test && t.Outcome != GymOutcome.Stopped && t.Figures.Count > 0))
+                    .FirstOrDefault(t => t is not null);
+                foreach (var axis in axes)
+                {
+                    foreach (var rate in run.Legs.Where(l => l.Axis == axis).Select(l => l.Rate).Distinct())
+                    {
+                        if (before?.Figures.TryGetValue(GymFigure.At(axis, GymFigure.Stop, rate), out var was) == true)
+                            figures[GymFigure.At(axis, GymFigure.StopBefore, rate)] = was;
+                    }
+                }
+                break;
+        }
+        if (test >= GymTest.SpeedLadder && run.Volts is { } volts) figures[GymFigure.Volts] = volts;
     }
 
     // What the test has done up to now.
@@ -878,6 +960,7 @@ public sealed class GymService : IDisposable
     private async Task<GymReason?> Go(Run run, GymMove move, bool clearing, bool back = false)
     {
         var info = await Ready(run, back).ConfigureAwait(false);
+        if (move.Rate is { } rate) return await GoSteady(run, move, rate, info).ConfigureAwait(false);
         var path = GymPath.Check(run.Limits, run.Range, clearing ? null : run.Area, run.Origin, info.At, move.To);
         if (path.Why != GymRefusal.None)
         {
@@ -937,6 +1020,97 @@ public sealed class GymService : IDisposable
         }
         run.Stand = move.To;
         return null;
+    }
+
+    /// <summary>
+    /// Turns one axis at a rate and brakes it at the end. It does not end by itself, so it is braked too as soon as a
+    /// position comes late, and then goes on with what is left. Returns why not if it has no room to run on.
+    /// </summary>
+    private async Task<GymReason?> GoSteady(Run run, GymMove move, double rate, GymMountInfo info)
+    {
+        var axis = GymSteady.AxisOf(info.At, move.To);
+        double Left(AxisPosition at) => Of(axis, move.To) - Of(axis, at);
+        var way = Math.Sign(Left(info.At));
+        // Of its parts, if it was braked on the way, the one that tells the most.
+        GymSpeedOf? speed = null;
+        (double, double)? stop = null;
+        var began = _time.GetTimestamp();
+        var ramp = TimeSpan.FromSeconds(Math.Max(1, rate / _options.Speeds.Acceleration + 0.5));
+        for (var late = 0; way * Left(info.At) > Arrived;)
+        {
+            var path = GymPath.Check(run.Limits, run.Range, run.Area, run.Origin, info.At,
+                GymSteady.Furthest(info.At, move.To, rate));
+            if (path.Why != GymRefusal.None)
+            {
+                Log(MonitorType.Warning, $"Not sent|{move.To}|{rate}|{path}");
+                return GymPlanner.NoRoomToRunOn(rate);
+            }
+            var watch = new GymWatch(new GymLeg(info.At, move.To, GymPlanner.TimeOf(_options.Speeds, move, info.At), run.Stops,
+                run.Connection, rate));
+            Change(s => s with { Phase = GymPhase.Moving, Question = GymQuestion.None, Why = null });
+            Log(MonitorType.Information, $"Move|{move.Way} {way * rate}|{info.At}|{move.To}");
+            var sent = _time.GetTimestamp();
+            Begins(run, move.To);
+            TurnAt(run, axis, way * rate);
+            var told = _time.GetTimestamp();
+            info = Look(run, watch, told);
+            var seen = new List<(double Seconds, double Degrees)>();
+            while (!info.Stale && way * Left(info.At) > 0)
+            {
+                await Beat(run).ConfigureAwait(false);
+                info = Look(run, watch, told);
+                // Each reading once, by when it was made, and none before the axis is up to speed.
+                var at = _time.GetElapsedTime(began, info.ReadAt);
+                if (!info.Stale && at >= _time.GetElapsedTime(began, told) + ramp
+                    && (seen.Count == 0 || seen[^1].Degrees != Of(axis, info.At))) seen.Add((at.TotalSeconds, Of(axis, info.At)));
+            }
+            var braked = _time.GetTimestamp();
+            TurnAt(run, axis, 0);
+            var (rested, wasLate) = (_time.GetTimestamp(), info.Stale);
+            speed ??= GymSpeedOf.From(seen);
+            // Where it was as it was told to stop, and not as it was last seen.
+            var left = Of(axis, info.At) + way * rate * _time.GetElapsedTime(info.ReadAt, braked).TotalSeconds;
+            // Where it stands is known from a reading made since.
+            while (true)
+            {
+                await Beat(run).ConfigureAwait(false);
+                info = Look(run, watch, null);
+                if (info.Stale) continue;
+                if (!info.Moving && info.ReadAt >= rested) break;
+                if (Since(rested) >= _options.Settle) throw new RunEndedException(GymEnd.NotMoving);
+            }
+            lock (_gate)
+            {
+                run.Map.Turned(axis, Of(axis, run.Stand), Of(axis, info.At));
+                Ended(run, info.At, info.At, Since(sent).TotalSeconds);
+            }
+            run.Stand = info.At;
+            if (!wasLate)
+            {
+                stop = (Math.Max(0, way * (Of(axis, info.At) - left)), _time.GetElapsedTime(braked, rested).TotalSeconds);
+                break;
+            }
+            Log(MonitorType.Warning, $"Braked for a late position|{info.At}");
+            if (++late >= MostLate) throw new RunEndedException(GymEnd.Stale);
+            info = await Ready(run, false).ConfigureAwait(false);
+        }
+        run.Legs.Add(new GymLegSeen(axis, way * rate, speed, stop));
+        return null;
+    }
+
+    // A stop that came just before the command was undone by it. The end stops the mount again.
+    private void TurnAt(Run run, Axis axis, double degreesPerSecond)
+    {
+        try
+        {
+            _mount.MoveAt(axis, degreesPerSecond);
+        }
+        catch (Exception e)
+        {
+            ThrowIfEnded(run);
+            throw new RunEndedException(GymEnd.Fault, new GymReason("GymFault", e.Message));
+        }
+        ThrowIfEnded(run);
     }
 
     // The speed of the move that has ended is kept for a mark that comes late. One that led nowhere changes nothing.
@@ -1089,8 +1263,13 @@ public sealed class GymService : IDisposable
     }
 
     // Never goes on on the thread that ends the wait: a command to the mount may take long.
-    private async Task Beat(Run run) => await Task.Delay(_options.Beat, _time, run.Wake.Token)
-        .ConfigureAwait(ConfigureAwaitOptions.ForceYielding | ConfigureAwaitOptions.SuppressThrowing);
+    private async Task Beat(Run run)
+    {
+        var began = _time.GetTimestamp();
+        await Task.Delay(_options.Beat, _time, run.Wake.Token)
+            .ConfigureAwait(ConfigureAwaitOptions.ForceYielding | ConfigureAwaitOptions.SuppressThrowing);
+        if (Since(began) is var took && took > run.LongestBeat) run.LongestBeat = took;
+    }
 
     private void ThrowIfEnded(Run run)
     {
@@ -1107,6 +1286,8 @@ public sealed class GymService : IDisposable
         ThrowIfEnded(run);
         var now = _time.GetTimestamp();
         var info = _mount.Info();
+        if (info?.Volts is { } volts && !(run.Volts <= volts)) run.Volts = volts;
+        if (info is not null && info.Age > run.Oldest) run.Oldest = info.Age;
         if (_mount.InForce() is { } options) run.Limits = GymLimits.From(options);
         watch ??= new GymWatch(new GymLeg(run.Stand, run.Stand, TimeSpan.Zero, run.Stops, run.Connection));
         var end = watch.Look(info, run.Limits, sent is { } since ? Since(since) : TimeSpan.Zero);
@@ -1157,6 +1338,7 @@ public sealed class GymService : IDisposable
         else
         {
             run.Unseen = TimeSpan.Zero;
+            run.Waited++;
             Log(MonitorType.Warning, "Position too old|waiting");
         }
         run.StaleAt = now;
@@ -1170,7 +1352,10 @@ public sealed class GymService : IDisposable
 
     // ---- Small things ------------------------------------------------------------------------------------
 
-    private GymWorld WorldOf(Run run) => new(run.Limits, run.Range, run.Area, run.Map, run.Origin, _options.Speeds);
+    private GymWorld WorldOf(Run run) => new(run.Limits, run.Range, run.Area, run.Map, run.Origin, _options.Speeds)
+    {
+        Motors = run.Motors
+    };
 
     private TimeSpan Since(long timestamp) => _time.GetElapsedTime(timestamp);
 
@@ -1184,7 +1369,7 @@ public sealed class GymService : IDisposable
         var (left, at) = (TimeSpan.Zero, run.Stand);
         for (var i = index; i < moves.Count; i++)
         {
-            left += GymPlanner.TimeOf(_options.Speeds, moves[i].Way, at, moves[i].To);
+            left += GymPlanner.TimeOf(_options.Speeds, moves[i], at);
             at = moves[i].To;
         }
         Change(s => s with { Move = index + 1, Moves = moves.Count, Left = left });

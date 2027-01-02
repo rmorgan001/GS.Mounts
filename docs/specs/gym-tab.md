@@ -283,7 +283,8 @@ Three ways to sweep. The first is the default everywhere.
   goes where nobody has looked yet, so there has to be time to see and to press Stop. So does anything else that clears a
   path in the same way. Every other test that says Gentle has the 2.5° hops.
 - **Steady** always needs a tick that says so, at any speed. It is for listening to a smooth, unbroken movement.
-- Only tests 7, 10, 13 and 14 must use Steady. Tests 10 and 13 do so in runs of 10° or less.
+- Only tests 7, 10, 13 and 14 must use Steady. Test 10 does so in runs of 20° or less **(owner)**:
+  10° is too short to measure 3 and 4°/s. Test 13 does so in runs of 10° or less.
 - The speeds are those of an NEQ6 Pro, measured on 2027-01-01. Both hops must be tried with both command sets before
   release; 0.45° has still to be tried with the advanced one. A mount that makes them faster is a matter for the owner and
   not for a quiet change to Steady.
@@ -327,7 +328,7 @@ slip, and a difference that grows is a **Warn**. Without them the tape marks of 
 | 15 | Heavy-load positions | Passes (3) | Lowest voltage if reported, user's marks |
 | | **Fine motion** | | |
 | 16 | Tracking | Rate (sidereal), minutes (2) | Rate within 1% |
-| 17 | Guide pulses N, S, E, W | Length (1000 ms), count (5) | Total of all pulses within 15% of expected |
+| 17 | Guide pulses N, S, E, W | Lengths from 5 to 5000 ms **(owner)**, more of the short ones | Total of each length within 15% of expected |
 | | **GoTos** | | |
 | 18 | GoTos across the least-used gear | Count (5) | Completed: error, time, gear used |
 | 19 | Same target from both directions | Count (5) | Completed: spread |
@@ -344,7 +345,8 @@ Notes:
 - **9** needs the steps of a worm turn. Where the driver does not know them, the user gives the number of teeth on the main
   gear, or the test is greyed out.
 - **15** is for German mounts only: RA with the counterweight bar level. It is greyed out if the range does not reach that far.
-- **16 and 17** take the sky's own motion out of the figure. A pulse shorter than the mount's minimum is not offered.
+- **16 and 17** take the sky's own motion out of the figure. A length under the mount's
+  own shortest pulse is not sent, and the result says so.
 - **18 to 20** are slews to coordinates, so tracking is turned on for them. An alt-az mount uses them the same way.
 - **Tracking** is as it was before the run when a run finishes by itself. After a stop it is off.
 

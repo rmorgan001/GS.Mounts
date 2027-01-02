@@ -195,7 +195,10 @@ public sealed class PointingLayerGymTests
         ["SetUpMeridianTest"] = h => h.Layer.SetUpMeridianTest(parkWest: true, 20, null),
         ["Tracking on"] = h => h.Layer.Tracking = true,
         ["RightAscensionRate"] = h => h.Layer.RightAscensionRate = 0.1,
-        ["DeclinationRate"] = h => h.Layer.DeclinationRate = 1
+        ["DeclinationRate"] = h => h.Layer.DeclinationRate = 1,
+        ["TrackingRate"] = h => h.Layer.TrackingRate = TrackingRate.Lunar,
+        ["GuideRateRightAscension"] = h => h.Layer.GuideRateRightAscension = 0.001,
+        ["GuideRateDeclination"] = h => h.Layer.GuideRateDeclination = 0.001
     };
 
     public static TheoryData<string> Movers => [.. Commands.Keys];
@@ -209,6 +212,9 @@ public sealed class PointingLayerGymTests
         h.Layer.ParkingAtNamed += (_, name) => told.Add(name);
         using var held = h.Layer.HoldFor(Caller.Gym, Words);
         var before = h.Link.Sent.Count;
+        (TrackingRate, double, double) Rates() =>
+            (h.Layer.TrackingRate, h.Layer.GuideRateRightAscension, h.Layer.GuideRateDeclination);
+        var rates = Rates();
         using var page = Caller.Named(Caller.Page);
 
         Should.Throw<InvalidOperationException>(() => Commands[command](h)).Message.ShouldBe(Words);
@@ -217,6 +223,7 @@ public sealed class PointingLayerGymTests
         h.Layer.Tracking.ShouldBeFalse();
         h.Layer.Fault.ShouldBeNull();
         told.ShouldBeEmpty();
+        Rates().ShouldBe(rates);
         h.Link.Sent.Skip(before).ShouldAllBe(c => !Moves(c));
     }
 
@@ -251,6 +258,42 @@ public sealed class PointingLayerGymTests
         var stopped = h.Position();
         h.Elapse(30);
         h.Position().ShouldBe(stopped);
+    }
+
+    [Fact]
+    public void An_axis_that_another_sets_to_rest_while_held_is_counted_as_a_stop()
+    {
+        using var h = new LayerHarness();
+        using var held = h.Layer.HoldFor(Caller.Gym, Words);
+        var before = h.Layer.StopCount;
+        using (Caller.Named(Caller.Gym))
+        {
+            h.Layer.MoveAxis(Axis.Axis1, 0.5);
+            h.Layer.MoveAxis(Axis.Axis1, 0);
+            h.Layer.MoveAxis(Axis.Axis1, 0.5);
+        }
+        using var page = Caller.Named(Caller.Page);
+        // The holder's own is none, nor is that of an axis at rest.
+        h.Layer.MoveAxis(Axis.Axis2, 0);
+        h.Layer.StopCount.ShouldBe(before);
+
+        h.Layer.MoveAxis(Axis.Axis1, 0);
+
+        h.Layer.StopCount.ShouldBe(before + 1);
+    }
+
+    [Fact]
+    public void The_holder_can_set_the_rates()
+    {
+        using var h = new LayerHarness();
+        using var held = h.Layer.HoldFor(Caller.Gym, Words);
+        using var gym = Caller.Named(Caller.Gym);
+
+        h.Layer.TrackingRate = TrackingRate.Lunar;
+        h.Layer.GuideRateDeclination = 0.001;
+
+        h.Layer.TrackingRate.ShouldBe(TrackingRate.Lunar);
+        h.Layer.GuideRateDeclination.ShouldBe(0.001);
     }
 
     [Fact]

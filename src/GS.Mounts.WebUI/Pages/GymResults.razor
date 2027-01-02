@@ -99,6 +99,7 @@
             else if (result.Last.TryGetValue(axis + "Used", out var used) && result.Last.TryGetValue(axis + "InReach", out var reach))
                 said.Add(Text["GymAxisUsed", GymText.AxisName(Text, axis, Mode), used, reach]);
         }
+        said.AddRange(GymText.Measured(Text, result.Last, Mode));
         said.AddRange(result.Spreads.Where(s => s.Loops == 1 && s.Name != GymResult.Seconds)
             .Select(s => $"{Name(s.Name)}: {Value(s.Name, s.Most)}"));
         if (result.Choice.Test == GymTest.FillGaps && result.Last.Count > 0)

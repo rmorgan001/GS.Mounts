@@ -24,6 +24,7 @@ using GS.Mounts.LocalServer.Web;
 using GS.Mounts.Localization;
 using GS.Mounts.WebUI;
 using GS.Mounts.WebUI.Pages;
+using GS.Mounts.WebUI.ViewModels;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
@@ -121,7 +122,10 @@ public sealed class GymTabPageTests
 
     // To pick from all tests.
     private static Task Own(TestRenderer pages) =>
-        pages.Press(all => all.Where(e => e["name"] == "gym-workout").ElementAt(2), "onchange",
+        Choose(pages, GymWorkout.Own);
+
+    private static Task Choose(TestRenderer pages, GymWorkout workout) =>
+        pages.Press(all => all.Where(e => e["name"] == "gym-workout").ElementAt((int)workout), "onchange",
             new ChangeEventArgs { Value = "on" });
 
     public static TheoryData<GymPhase> Phases => [.. Enum.GetValues<GymPhase>()];
@@ -429,12 +433,54 @@ public sealed class GymTabPageTests
         await using var pages = Pages();
         await Show(pages);
         async Task<bool> Shown(string name) => (await pages.Read()).Elements.Any(e => e["name"] == name);
-        foreach (var workout in (int[])[0, 1, 2])
+        foreach (var workout in Enum.GetValues<GymWorkout>())
         {
-            await pages.Press(all => all.Where(e => e["name"] == "gym-workout").ElementAt(workout), "onchange",
-                new ChangeEventArgs { Value = "on" });
-            (await Shown("gym-Axis1Sweep"), await Shown("gym-fast")).ShouldBe((workout == 2, workout == 2), $"{workout}");
+            await Choose(pages, workout);
+            (await Shown("gym-Axis1Sweep"), await Shown("gym-fast")).ShouldBe((workout == GymWorkout.Own, workout == GymWorkout.Own), $"{workout}");
+            (await Shown("gym-stiff-from")).ShouldBe(workout == GymWorkout.Stiff, $"{workout}");
         }
+    }
+
+    [Fact]
+    public async Task A_picked_test_has_its_values_and_a_changed_one_is_kept()
+    {
+        await using var pages = Pages();
+        await Show(pages);
+        await Own(pages);
+        async Task<string?> Value(string name) => (await pages.Read()).Elements.FirstOrDefault(e => e["name"] == name)?["value"]?.ToString();
+        (await Value("gym-Endurance-minutes")).ShouldBeNull("it is not picked");
+
+        await pages.Press(e => e.Single(x => x["name"] == "gym-Endurance"), "onchange", new ChangeEventArgs { Value = true });
+        ((await Value("gym-Endurance-minutes")), (await Value("gym-Endurance-speed"))).ShouldBe(("10", "1"));
+        await pages.Press(e => e.Single(x => x["name"] == "gym-Endurance-minutes"), "onchange", new ChangeEventArgs { Value = "25" });
+        await pages.Press(e => e.Single(x => x["name"] == "gym-Endurance-speed"), "onchange", new ChangeEventArgs { Value = "0.5" });
+        await pages.Press(e => e.Single(x => x["name"] == "gym-Endurance-minutes"), "onchange", new ChangeEventArgs { Value = "x" });
+
+        ((await Value("gym-Endurance-minutes")), (await Value("gym-Endurance-speed"))).ShouldBe(("25", "0.5"));
+        pages.Failures.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task What_the_motor_tests_measured_is_told_in_words()
+    {
+        var figures = new Dictionary<string, double>
+        {
+            ["Axis1Speed+0.5"] = 0.505, ["Axis1Missed-0.5"] = 1, ["Axis1NoRoom+4"] = 1, ["Axis2Stop+3"] = 2, ["Axis2Stop-3"] = 4,
+            ["Axis2StopTime+3"] = 1, ["Axis2StopTime-3"] = 2, ["Axis2StopBefore+3"] = 2.5, ["Axis1WormTurns"] = 20, ["Axis1Mean"] = 1.01,
+            ["Axis1Uneven"] = 1.2, ["Volts"] = 11.9, ["Times"] = 7, ["BarOut"] = 75
+        };
+        Panel.Runs = [new(Began, Began.AddMinutes(1), GymEnd.Finished,
+            [new(new GymChoice(GymTest.SpeedLadder), 1, GymOutcome.Pass, null, figures)])];
+        await using var pages = Pages();
+        await Show(pages);
+        await Once(pages, "gym-result");
+
+        var html = await Html(pages);
+        foreach (var line in (string[])["Right ascension at 0.5°/s: off by +1.0% one way, – the other", "Right ascension at 4°/s: left out",
+                     "Declination from 3°/s: stopped in 3.00° and 1.5 s. Last time: 2.50°.", "20 whole turns", "1.01°/s on average, steady within 1.2%",
+                     "Lowest supply voltage: 11.9 V", "Done 7 times", "bar went out 75°", "not measured", "The stopping figures include"])
+            WebUtility.HtmlDecode(html).ShouldContain(line);
+        pages.Failures.ShouldBeEmpty();
     }
 
     // From the top down: what to do, how far, whether the mount is ready, and Start.
@@ -541,9 +587,9 @@ public sealed class GymTabPageTests
         await using var pages = Pages();
         await Show(pages);
 
-        // Three workouts, the loops, the tick, two ranges and two buttons.
+        // Five workouts, the loops, the tick, two ranges and two buttons.
         var html = await Html(pages);
-        System.Text.RegularExpressions.Regex.Count(html, "class=\"help-button\"").ShouldBe(9);
+        System.Text.RegularExpressions.Regex.Count(html, "class=\"help-button\"").ShouldBe(11);
         html.ShouldContain("I can reach the power switch.");
     }
 

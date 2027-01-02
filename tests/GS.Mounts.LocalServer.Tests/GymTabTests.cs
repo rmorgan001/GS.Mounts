@@ -91,6 +91,110 @@ public sealed class GymTabTests : IDisposable
     }
 
     [Fact]
+    public void A_workout_with_a_steady_move_warns_that_it_does_not_end_by_itself()
+    {
+        GymPlan Of(double? rate) => new(new GymChoice(GymTest.SlowCrawl),
+            [new GymMove(new(90, 90), GymWay.Gentle), new GymMove(new(95, 90), GymWay.Steady, Rate: rate)], TimeSpan.Zero, null);
+        GymReason[] said = [new("GymWarnNoHorizon")];
+
+        GymTabViewModel.With(said, [Of(null), Of(0.25)]).Select(w => w.Key).ShouldBe(["GymWarnNoHorizon", "GymWarnSteady"]);
+        GymTabViewModel.With(said, [Of(null)]).ShouldBe(said);
+    }
+
+    [Fact]
+    public void Each_workout_has_its_tests()
+    {
+        _view.Workout = GymWorkout.Stiff;
+        _view.Chosen.ShouldBe([GymTest.CableCheck, GymTest.SlowCrawl, GymTest.OneSection]);
+        _view.Workout = GymWorkout.Motors;
+        _view.Chosen.ShouldBe([GymTest.CableCheck, GymTest.SpeedLadder, GymTest.Reversals, GymTest.StartsAndStops,
+            GymTest.StoppingDistance, GymTest.HeavyLoad]);
+        GymTabViewModel.Tests.ShouldBe(Enumerable.Range(1, 15).Select(n => (GymTest)n));
+    }
+
+    [Fact]
+    public void Every_test_and_group_and_workout_has_its_texts()
+    {
+        var texts = new System.Resources.ResourceManager(typeof(GS.Mounts.Localization.Strings));
+        string[] keys = [.. GymTabViewModel.Groups.Select(g => g.Name),
+            .. Enum.GetValues<GymWorkout>().SelectMany(w => (string[])["GymWorkout" + w, $"GymWorkout{w}Note"]),
+            .. GymTabViewModel.Tests.Where(t => t > GymTest.FillGaps).SelectMany(t => (string[])["GymTest" + t, "HintGymTest" + t])];
+        foreach (var key in keys) texts.GetString(key, System.Globalization.CultureInfo.InvariantCulture).ShouldNotBeNullOrEmpty(key);
+    }
+
+    [Fact]
+    public void Values_reach_the_plan_and_one_that_does_not_fit_refuses_the_start()
+    {
+        Range(new GymRange(20, 20, 20, 20));
+        Pick(GymTest.SlowCrawl);
+        _view.Set(GymTest.SlowCrawl, new GymValues { Axis = Axis.Axis2, From = 2, To = 400, Speed = 1 });
+        _view.ValuesOf(GymTest.SlowCrawl).To.ShouldBe(180);
+        Tick();
+
+        _view.Press(GymAim.Workout);
+
+        _view.Dialog.ShouldBe(GymDialog.None);
+        var refused = _view.Refusals.ShouldHaveSingleItem();
+        (refused.Key, refused.Figures[0], refused.Figures[1]).ShouldBe(("GymValueSection", -15, 15));
+
+        _view.Set(GymTest.SlowCrawl, _view.ValuesOf(GymTest.SlowCrawl) with { To = 15 });
+        _view.Press(GymAim.Workout);
+
+        _view.Refusals.ShouldBeEmpty();
+        _view.Dialog.ShouldBe(GymDialog.Start);
+        _view.Warnings.ShouldContain(w => w.Key == "GymWarnSteady");
+        _view.Plans[1].Moves.Where(m => m.Rate == 1).Select(m => m.To.Axis2Degrees - 90).ShouldBe([15, 2], 0.01);
+    }
+
+    [Fact]
+    public void The_section_of_a_stiff_spot_is_that_of_both_its_tests()
+    {
+        Range(new GymRange(30, 30, 30, 30));
+        _view.Workout = GymWorkout.Stiff;
+        _view.Stiff = _view.Stiff with { Axis = Axis.Axis1, From = 5, To = 10 };
+        Tick();
+
+        _view.Press(GymAim.Workout);
+
+        _view.Refusals.ShouldBeEmpty();
+        foreach (var plan in _view.Plans.Skip(1))
+        {
+            (plan.Choice.Values!.Axis, plan.Choice.Values.From, plan.Choice.Values.To).ShouldBe((Axis.Axis1, 5, 10));
+            plan.Moves.ShouldAllBe(m => Math.Abs(m.To.Axis2Degrees - 90) < 0.01);
+        }
+    }
+
+    /// <summary>The panel, with a stiff spot as if it were marked twice in the last run.</summary>
+    private class Marked : System.Reflection.DispatchProxy
+    {
+        public IMountPanel Panel { get; set; } = null!;
+        public GymValues? Spot { get; set; }
+
+        protected override object? Invoke(System.Reflection.MethodInfo? method, object?[]? with) =>
+            method!.Name == nameof(IMountPanel.ReadGymStiffSpot) ? Spot : method.Invoke(Panel, with);
+    }
+
+    [Fact]
+    public void A_spot_marked_in_a_run_since_is_filled_in_unless_the_user_chose_a_section()
+    {
+        var panel = System.Reflection.DispatchProxy.Create<IMountPanel, Marked>();
+        var marked = (Marked)(object)panel;
+        marked.Panel = _panel;
+        var view = new GymTabViewModel(panel, _keeper) { Workout = GymWorkout.Stiff };
+        view.Look();
+        view.Stiff.ShouldBe(GymValues.For(GymTest.SlowCrawl));
+
+        marked.Spot = new GymValues { Axis = Axis.Axis1, From = 2, To = 4 };
+        view.Look();
+        view.Stiff.ShouldBe(marked.Spot);
+
+        view.Stiff = view.Stiff with { From = 1 };
+        marked.Spot = null;
+        view.Look();
+        view.Stiff.ShouldBe(new GymValues { Axis = Axis.Axis1, From = 1, To = 4 });
+    }
+
+    [Fact]
     public void Start_stays_off_until_the_one_tick_is_made_and_it_is_cleared_after_a_run()
     {
         Checked();

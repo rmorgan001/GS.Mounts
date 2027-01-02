@@ -3446,6 +3446,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="GymWarnHorizon" xml:space="preserve"><value>Votre limite d’horizon de {0}° est active. Les tests restent au-dessus et peuvent donc couvrir une moins grande partie des engrenages.</value></data>
   <data name="GymWarnNoHorizon" xml:space="preserve"><value>Aucune limite d’horizon n’est réglée : rien n’empêche le télescope de pointer vers le sol.</value></data>
   <data name="GymWarnSupply" xml:space="preserve"><value>La tension d’alimentation est faible.</value></data>
+  <data name="GymWarnSteady" xml:space="preserve"><value>Certains de ces tests font tourner la monture à vitesse constante. Si l’USB ou l’ordinateur tombe en panne, elle continue de tourner : coupez son alimentation.</value></data>
   <data name="GymNotYet" xml:space="preserve"><value>Ce test, ou cette façon de balayer, n’est pas encore disponible.</value></data>
   <data name="GymTooNearLimit" xml:space="preserve"><value>La monture est trop près d’une limite. Gym peut d’abord l’amener à un point de départ.</value></data>
   <data name="GymHomeOutOfReach" xml:space="preserve"><value>L’origine est trop près d’une limite ou hors de la zone vérifiée : Gym ne peut pas y aller.</value></data>
@@ -3457,6 +3458,15 @@ Arrêter les montures et quitter ?</value></data>
   <data name="GymNoRoomHourAngleWest" xml:space="preserve"><value>La limite du méridien à l’ouest ne laisse aucune place pour tourner depuis {0}°.</value></data>
   <data name="GymNoRoomAxis1" xml:space="preserve"><value>La course du premier axe ne laisse aucune place pour tourner depuis {0}°.</value></data>
   <data name="GymNoRoomAxis2" xml:space="preserve"><value>La course du second axe ne laisse aucune place pour tourner depuis {0}°.</value></data>
+  <data name="GymNoRoomToRunOn" xml:space="preserve"><value>À {0}°/s, la place ne suffit pas : la monture pourrait tourner de {1}° de plus avant qu’un ordinateur lent ne l’arrête.</value></data>
+  <data name="GymValueSection" xml:space="preserve"><value>Cette section ne convient pas. Il y a de la place de {0}° à {1}°.</value></data>
+  <data name="GymWormUnknown" xml:space="preserve"><value>Votre monture n’indique pas le nombre de dents de sa roue. Cochez ce test et donnez ce nombre sous Valeurs.</value></data>
+  <data name="GymHeavyGermanOnly" xml:space="preserve"><value>Uniquement pour une monture allemande.</value></data>
+  <data name="GymHeavyNoRoom" xml:space="preserve"><value>Il faut au moins {0}° au total en ascension droite, et les limites doivent le permettre.</value></data>
+  <data name="GymSpeedOff" xml:space="preserve"><value>À {0}°/s, la vitesse mesurée s’écartait de {1} %.</value></data>
+  <data name="GymUneven" xml:space="preserve"><value>La vitesse s’est écartée jusqu’à {0} % de sa moyenne.</value></data>
+  <data name="GymSlower" xml:space="preserve"><value>Un axe était {0} % plus lent à la fin qu’au début.</value></data>
+  <data name="GymNotMeasured" xml:space="preserve"><value>« – » ou aucune valeur signifie non mesuré : les positions arrivaient trop irrégulièrement. Cela arrive quand l’ordinateur est occupé.</value></data>
   <data name="GymRunning" xml:space="preserve"><value>Gym est déjà en cours sur cette monture.</value></data>
   <data name="GymCouldNotStart" xml:space="preserve"><value>Gym n’a pas pu démarrer : {0}</value></data>
   <data name="GymNoWayBack" xml:space="preserve"><value>Gym ne trouve aucun chemin sûr vers son point de départ. Déplacez vous-même la monture vers l’origine.</value></data>
@@ -3477,6 +3487,16 @@ Arrêter les montures et quitter ?</value></data>
   <data name="HintGymSave" xml:space="preserve"><value>Enregistre les résultats de cette séance dans un fichier pour tableur</value></data>
   <data name="GymNoTests" xml:space="preserve"><value>Cette séance s’est terminée avant tout test.</value></data>
   <data name="GymPassMark" xml:space="preserve"><value>Seuil de réussite : {0} % de ce qui est accessible.</value></data>
+  <data name="GymTimes" xml:space="preserve"><value>Fait {0} fois</value></data>
+  <data name="GymBarOut" xml:space="preserve"><value>La barre de contrepoids est allée jusqu’à {0}°. À 90°, elle est horizontale.</value></data>
+  <data name="GymTurnsLine" xml:space="preserve"><value>{0} : {1} tours complets de la vis</value></data>
+  <data name="GymMeanLine" xml:space="preserve"><value>{0} : {1}°/s en moyenne, régulière à {2} % près</value></data>
+  <data name="GymSpeedLine" xml:space="preserve"><value>{0} à {1}°/s : écart de {2} dans un sens, {3} dans l’autre</value></data>
+  <data name="GymSpeedNoRoom" xml:space="preserve"><value>{0} à {1}°/s : omis, pas assez de place pour s’arrêter en sécurité</value></data>
+  <data name="GymStopLine" xml:space="preserve"><value>{0} depuis {1}°/s : arrêt en {2}° et {3} s.</value></data>
+  <data name="GymStopBefore" xml:space="preserve"><value>La dernière fois : {0}°.</value></data>
+  <data name="GymStopNote" xml:space="preserve"><value>Les valeurs d’arrêt comprennent le temps que met l’ordre à atteindre la monture.</value></data>
+  <data name="GymVolts" xml:space="preserve"><value>Tension d’alimentation la plus basse : {0} V</value></data>
   <data name="GymAxisUsed" xml:space="preserve"><value>{0} : {1}° utilisés jusqu’ici sur {2}° accessibles</value></data>
   <data name="GymLiveTurned" xml:space="preserve"><value>Parcouru</value></data>
   <data name="GymLiveFastest" xml:space="preserve"><value>Vitesse maximale</value></data>
@@ -3502,14 +3522,39 @@ Arrêter les montures et quitter ?</value></data>
   <data name="GymWorkoutGentleNote" xml:space="preserve"><value>Vérifie les câbles, puis tourne chaque axe depuis l’origine, moitié de chaque côté. {0} : {1}° au total. {2} : {3}°. Dure moins de 10 minutes.</value></data>
   <data name="GymWorkoutFull" xml:space="preserve"><value>Engrenages complets</value></data>
   <data name="GymWorkoutFullNote" xml:space="preserve"><value>Vérifie les câbles, puis tourne chaque axe aussi loin que possible sans risque. Dure environ 10 minutes, ou plus avec une grande plage.</value></data>
+  <data name="GymWorkoutStiff" xml:space="preserve"><value>Point dur</value></data>
+  <data name="GymWorkoutStiffNote" xml:space="preserve"><value>Vérifie les câbles, puis travaille une section : lentement, pour écouter, puis en allers-retours. Si vous avez marqué deux fois le même endroit lors de la dernière séance, cette section est déjà remplie.</value></data>
+  <data name="GymWorkoutMotors" xml:space="preserve"><value>Moteurs</value></data>
+  <data name="GymWorkoutMotorsNote" xml:space="preserve"><value>Vérifie les câbles, puis mesure les vitesses de la monture et sa façon d’inverser, de démarrer, de s’arrêter et de soulever.</value></data>
   <data name="GymWorkoutOwn" xml:space="preserve"><value>Choisir parmi tous les tests</value></data>
   <data name="GymWorkoutOwnNote" xml:space="preserve"><value>Cochez la vérification des câbles et les tests voulus. Ils sont faits dans cet ordre. La vérification des câbles est à cocher de nouveau à chaque démarrage.</value></data>
+  <data name="GymGroupCheck" xml:space="preserve"><value>À vérifier d’abord</value></data>
+  <data name="GymGroupGears" xml:space="preserve"><value>Engrenages principaux</value></data>
+  <data name="GymGroupMotors" xml:space="preserve"><value>Moteurs et petits engrenages</value></data>
   <data name="GymTestCableCheck" xml:space="preserve"><value>Vérification des câbles</value></data>
   <data name="GymTestHomeMark" xml:space="preserve"><value>Repères à l’origine</value></data>
   <data name="GymTestSweep" xml:space="preserve"><value>{0} : balayage complet</value></data>
   <data name="GymTestBothSweep" xml:space="preserve"><value>Les deux axes ensemble</value></data>
   <data name="GymTestFillGaps" xml:space="preserve"><value>Les parties les moins utilisées des engrenages</value></data>
+  <data name="GymTestSlowCrawl" xml:space="preserve"><value>Mouvement lent, pour écouter</value></data>
+  <data name="GymTestOneSection" xml:space="preserve"><value>Une section, en allers-retours</value></data>
+  <data name="GymTestWormTurns" xml:space="preserve"><value>Tours complets de la vis</value></data>
+  <data name="GymTestSpeedLadder" xml:space="preserve"><value>Chaque vitesse, dans les deux sens</value></data>
+  <data name="GymTestReversals" xml:space="preserve"><value>Inversions rapides</value></data>
+  <data name="GymTestStartsAndStops" xml:space="preserve"><value>Départs et arrêts</value></data>
+  <data name="GymTestStoppingDistance" xml:space="preserve"><value>Distance d’arrêt</value></data>
+  <data name="GymTestEndurance" xml:space="preserve"><value>Test d’endurance</value></data>
+  <data name="GymTestHeavyLoad" xml:space="preserve"><value>Charge maximale</value></data>
   <data name="GymFast" xml:space="preserve"><value>Balayer à pleine vitesse, et non par petits pas lents</value></data>
+  <data name="GymValues" xml:space="preserve"><value>Valeurs</value></data>
+  <data name="GymValueAxis" xml:space="preserve"><value>Axe</value></data>
+  <data name="GymValueBoth" xml:space="preserve"><value>Les deux</value></data>
+  <data name="GymValueFrom" xml:space="preserve"><value>De, degrés depuis l’origine</value></data>
+  <data name="GymValueTo" xml:space="preserve"><value>À, degrés depuis l’origine</value></data>
+  <data name="GymValueSpeed" xml:space="preserve"><value>Vitesse, °/s</value></data>
+  <data name="GymValueCount" xml:space="preserve"><value>Nombre de fois</value></data>
+  <data name="GymValueMinutes" xml:space="preserve"><value>Durée, minutes</value></data>
+  <data name="GymValueTeeth" xml:space="preserve"><value>Dents de la roue, si la monture ne l’indique pas</value></data>
   <data name="GymLoops" xml:space="preserve"><value>Répétitions</value></data>
   <data name="GymChecks" xml:space="preserve"><value>Vérifiez la monture</value></data>
   <data name="GymTickCables" xml:space="preserve"><value>Les câbles sont libres sur tout le mouvement.</value></data>
@@ -3527,6 +3572,15 @@ Arrêter les montures et quitter ?</value></data>
   <data name="HintGymTestSweep" xml:space="preserve"><value>Fait tourner cet axe d’un bout à l’autre de sa plage, puis revient.</value></data>
   <data name="HintGymTestBothSweep" xml:space="preserve"><value>Fait tourner les deux axes en même temps, d’un coin à l’autre de la plage.</value></data>
   <data name="HintGymTestFillGaps" xml:space="preserve"><value>Fait travailler les parties des engrenages que Gym a le moins utilisées jusqu’ici.</value></data>
+  <data name="HintGymTestSlowCrawl" xml:space="preserve"><value>Tourne lentement et régulièrement sur une section, puis revient, sans s’arrêter. Écoutez, et marquez la position si vous entendez quelque chose.</value></data>
+  <data name="HintGymTestOneSection" xml:space="preserve"><value>Fait des allers-retours sur une section. À utiliser là où un axe semble dur.</value></data>
+  <data name="HintGymTestWormTurns" xml:space="preserve"><value>Fait faire deux tours complets à la vis, puis revient, à cinq endroits au plus répartis sur la plage.</value></data>
+  <data name="HintGymTestSpeedLadder" xml:space="preserve"><value>Tourne à chacune des vitesses de déplacement de la monture, à partir de 0,1°/s, cinq secondes dans chaque sens, et mesure la vitesse réelle. Réussi : écart de 3 % au plus. Une vitesse sans assez de place est omise.</value></data>
+  <data name="HintGymTestReversals" xml:space="preserve"><value>Petits mouvements de 2°, chacun dans le sens inverse du précédent.</value></data>
+  <data name="HintGymTestStartsAndStops" xml:space="preserve"><value>Démarre à l’arrêt, tourne à 1°/s pendant deux secondes et s’arrête, encore et encore.</value></data>
+  <data name="HintGymTestStoppingDistance" xml:space="preserve"><value>Mesure la distance que chaque axe parcourt encore après l’ordre d’arrêt, à 1°/s et à la plus grande vitesse pour laquelle il y a la place. La dernière séance avec les mêmes réglages est affichée à côté.</value></data>
+  <data name="HintGymTestEndurance" xml:space="preserve"><value>Va et vient sur la moitié centrale de la plage pendant 10 minutes, ou sur une partie plus courte si vous choisissez moins de temps, et vérifie que la vitesse reste régulière. Réussi : écart de 3 % au plus.</value></data>
+  <data name="HintGymTestHeavyLoad" xml:space="preserve"><value>Amène la barre de contrepoids vers l’horizontale de chaque côté et y fait tourner la déclinaison. Montures allemandes uniquement. Il faut au moins 120° au total en ascension droite.</value></data>
   <data name="HintGymFast" xml:space="preserve"><value>Les balayages se font à la pleine vitesse de la monture. Sinon, ils s’arrêtent aussi souvent que le temps le permet.</value></data>
   <data name="HintGymLoops" xml:space="preserve"><value>Combien de fois l’entraînement est fait. La vérification des câbles n’est faite qu’une fois.</value></data>
   <data name="GymRangeTitle" xml:space="preserve"><value>Plage</value></data>

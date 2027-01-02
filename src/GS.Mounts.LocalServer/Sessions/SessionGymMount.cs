@@ -13,8 +13,11 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Actuators;
+using GS.Mounts.Core.Gym;
 using GS.Mounts.Core.Pointing;
 using GS.Mounts.Abstractions.State;
 
@@ -38,13 +41,16 @@ internal sealed class SessionGymMount(MountSession session, SessionServices serv
         var layer = mount.Layer;
         // Before the rest: a stop that comes while this looks is then seen by the next look.
         var stops = layer.StopCount;
-        var (at, stale) = (Unknown, true);
+        var (at, stale, age, readAt) = (Unknown, true, TimeSpan.Zero, 0L);
         try
         {
             // The last position polled: the mount is asked nothing.
             var last = mount.State.Current;
             at = new(last.Axis1.Degrees, last.Axis2.Degrees);
-            stale = !(mount.State.SampleAge <= mount.State.StaleLimit);
+            // Of this very position: another may be polled meanwhile.
+            readAt = last.SampleTicks;
+            age = services.Clock.GetElapsedTime(readAt, services.Clock.GetTimestamp());
+            stale = !(age <= mount.State.StaleLimit);
         }
         catch (PositionStaleException)
         {
@@ -52,7 +58,8 @@ internal sealed class SessionGymMount(MountSession session, SessionServices serv
         }
         return new GymMountInfo(mount, at, stale, layer.Slewing, layer.Tracking, layer.AtPark, layer.Fault,
             mount.Link.State == LinkState.Connected, stops, session.Clients.AnyBut(Web.MountPanel.Client),
-            mount.Supply?.Low == true, Busy(mount));
+            mount.Supply?.Low == true, Busy(mount), age,
+            mount.SupplyUnread ? null : mount.Supply?.Volts, readAt);
     }
 
     // What else is using it, as the name of the text that says so. A step of a spiral search is a slew like another.
@@ -65,6 +72,35 @@ internal sealed class SessionGymMount(MountSession session, SessionServices serv
 
     /// <inheritdoc/>
     public PointingOptions? InForce() => session.OptionsInForce;
+
+    /// <inheritdoc/>
+    public GymMotors Motors()
+    {
+        var rates = services.Settings.GetSlot(session.Slot).MoveRates;
+        if (session.ActiveOrNull is not { } mount) return GymMotors.Usual with { Rates = rates };
+        var motors = new GymMotors(rates, mount.Options.MaximumAxisRate);
+        if (_worms is not { } known || !ReferenceEquals(known.Mount, mount))
+        {
+            if (mount.Layer.Slewing) return motors;
+            try
+            {
+                var told = (mount.Driver as IMountInformation)?.ReadMountInformation();
+                double? Degrees(Axis axis, double? steps) =>
+                    mount.Driver is IAxisActuator driver && steps / driver.StepsPerRevolution(axis) * 360 is > 0 and < 90 and var turn ? turn : null;
+                _worms = known = new(mount, Degrees(Axis.Axis1, told?.WormStepsAxis1), Degrees(Axis.Axis2, told?.WormStepsAxis2));
+            }
+            catch (Exception)
+            {
+                // It may just have gone. It is asked again the next time.
+                return motors;
+            }
+        }
+        return motors with { Worm1Degrees = known.Axis1, Worm2Degrees = known.Axis2 };
+    }
+
+    private sealed record Worms(ActiveMount Mount, double? Axis1, double? Axis2);
+
+    private volatile Worms? _worms;
 
     /// <inheritdoc/>
     public GymPrint Print()
@@ -86,12 +122,19 @@ internal sealed class SessionGymMount(MountSession session, SessionServices serv
     public Task MoveTo(AxisPosition target) => Command(layer => layer.MoveAxesTo(target));
 
     /// <inheritdoc/>
+    public void MoveAt(Axis axis, double degreesPerSecond) => Command(layer =>
+    {
+        layer.MoveAxis(axis, degreesPerSecond);
+        return true;
+    });
+
+    /// <inheritdoc/>
     public void SetTracking(bool on) => Command(layer => layer.Tracking = on);
 
     /// <inheritdoc/>
     public (AxisPosition Encoders, AxisPosition Counts)? ReadEncoders()
     {
-        if (_held is not { Driver: Abstractions.Drivers.IAxisEncoders encoders } mount) return null;
+        if (_held is not { Driver: IAxisEncoders encoders } mount) return null;
         if (encoders.ReadEncoderDegrees(Axis.Axis1) is not { } axis1 || encoders.ReadEncoderDegrees(Axis.Axis2) is not { } axis2)
             return null;
         var counts = mount.State.Current;

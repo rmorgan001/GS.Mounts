@@ -1816,6 +1816,11 @@ html:has(#hc-lost) #components-reconnect-modal.components-reconnect-show { displ
 .gym-tab small { display: block; }
 .gym-tests { list-style: none; margin: .5rem 0; padding: 0; }
 .gym-tests li.cannot > span, .gym-tests li.cannot label > span { opacity: .55; }
+.gym-group summary, .gym-values > summary { cursor: pointer; }
+.gym-group ul { list-style: none; margin: .25rem 0 .5rem; padding: 0 0 0 .6rem; }
+.gym-group > details > summary { padding: 4px 0; font-weight: 600; }
+.gym-values { margin: .25rem 0 .5rem 1.6rem; }
+.gym-values label { display: flex; justify-content: space-between; align-items: center; gap: 12px; max-width: 20rem; margin-top: 6px; }
 .cards .gym-tab label > input[type="number"] { flex: none; width: 5.5rem; }
 .gym-range label { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; }
 .gym-tab .gym-tests { margin-left: 1.6rem; }

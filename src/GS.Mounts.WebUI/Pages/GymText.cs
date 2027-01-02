@@ -58,6 +58,50 @@ internal static class GymText
         _ => text["GymTest" + test]
     };
 
+    /// <summary>What the tests of the motors and the small gears measured, a line for each.</summary>
+    public static IReadOnlyList<string> Measured(IStringLocalizer<Strings> text, IReadOnlyDictionary<string, double> figures, AlignmentMode? mode)
+    {
+        static string Number(double value, string format) => value.ToString(format, CultureInfo.CurrentCulture);
+        var said = new List<string>();
+        if (figures.TryGetValue(GymFigure.Times, out var times)) said.Add(text["GymTimes", times]);
+        if (figures.TryGetValue(GymFigure.Out, out var bar)) said.Add(text["GymBarOut", bar]);
+        var (missed, stopped) = (false, false);
+        foreach (var axis in (Axis[])[Axis.Axis1, Axis.Axis2])
+        {
+            var name = AxisName(text, axis, mode);
+            if (figures.TryGetValue(axis + GymFigure.Turns, out var turns)) said.Add(text["GymTurnsLine", name, turns]);
+            if (figures.TryGetValue(axis + GymFigure.Mean, out var mean) && figures.TryGetValue(axis + GymFigure.Uneven, out var uneven))
+                said.Add(text["GymMeanLine", name, Number(mean, "0.###"), Number(uneven, "0.0")]);
+            foreach (var rate in Rates(figures, axis))
+            {
+                double? At(string what, double signed) => figures.TryGetValue(GymFigure.At(axis, what, signed), out var v) ? v : null;
+                double? Both(string what) => At(what, rate) is { } a ? At(what, -rate) is { } b ? (a + b) / 2 : a : At(what, -rate);
+                string Off(double signed) => At(GymFigure.Speed, signed) is { } speed ? Number(100 * (speed / rate - 1), "+0.0;-0.0;0.0") + "%" : "–";
+                if (At(GymFigure.NoRoom, rate) is not null) said.Add(text["GymSpeedNoRoom", name, rate]);
+                if (Both(GymFigure.Speed) is not null || Both(GymFigure.Missed) is not null)
+                    said.Add(text["GymSpeedLine", name, rate, Off(rate), Off(-rate)]);
+                missed |= Both(GymFigure.Missed) is not null;
+                if (Both(GymFigure.Stop) is not { } stop || Both(GymFigure.StopTime) is not { } took) continue;
+                stopped = true;
+                said.Add(text["GymStopLine", name, rate, Number(stop, "0.00"), Number(took, "0.0")]
+                    + (Both(GymFigure.StopBefore) is { } before ? " " + text["GymStopBefore", Number(before, "0.00")] : ""));
+            }
+        }
+        if (figures.TryGetValue(GymFigure.Volts, out var volts)) said.Add(text["GymVolts", Number(volts, "0.0")]);
+        if (missed) said.Add(text["GymNotMeasured"]);
+        if (stopped) said.Add(text["GymStopNote"]);
+        return said;
+    }
+
+    // The speeds that there are figures of for an axis, the slowest first.
+    private static IReadOnlyList<double> Rates(IReadOnlyDictionary<string, double> figures, Axis axis) =>
+    [
+        .. figures.Keys.Where(k => k.StartsWith(axis.ToString(), StringComparison.Ordinal))
+            .Select(k => k.LastIndexOfAny(['+', '-']) is > 0 and var sign
+                && double.TryParse(k.AsSpan(sign + 1), CultureInfo.InvariantCulture, out var rate) ? rate : 0)
+            .Where(rate => rate > 0).Distinct().Order()
+    ];
+
     /// <summary>A time as hours, minutes and seconds, or minutes and seconds.</summary>
     public static string Time(TimeSpan time) =>
         time.ToString(time.TotalHours >= 1 ? @"h\:mm\:ss" : @"m\:ss", CultureInfo.InvariantCulture);

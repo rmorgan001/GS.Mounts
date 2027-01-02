@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Gym;
 using GS.Mounts.Core.Pointing;
 
 namespace GS.Mounts.LocalServer.Sessions;
@@ -31,9 +32,13 @@ namespace GS.Mounts.LocalServer.Sessions;
 /// <param name="OtherClient">A client is connected that is not this server's own page.</param>
 /// <param name="SupplyLow">Its supply voltage is low.</param>
 /// <param name="Busy">What else is using it, one of <see cref="GymBusy"/>, or null.</param>
+/// <param name="Age">How old the position is.</param>
+/// <param name="Volts">Its supply voltage as last read, if it reports one.</param>
+/// <param name="ReadAt">When the position was read from the mount, as a timestamp of the clock the run goes by.</param>
 public sealed record GymMountInfo(
     object Connection, AxisPosition At, bool Stale, bool Moving, bool Tracking, bool Parked, string? Fault, bool Linked,
-    long Stops, bool OtherClient, bool SupplyLow, string? Busy);
+    long Stops, bool OtherClient, bool SupplyLow, string? Busy, TimeSpan Age = default,
+    double? Volts = null, long ReadAt = 0);
 
 /// <summary>What else may be using a mount. Each is the name of the text that says so.</summary>
 public static class GymBusy
@@ -59,6 +64,11 @@ public interface IGymMount
     /// <summary>The options in force; null while what is saved is not what is in force.</summary>
     PointingOptions? InForce();
 
+    /// <summary>
+    /// Its speeds, and its worms. Those are asked of the mount once a connection, while it stands still.
+    /// </summary>
+    GymMotors Motors() => GymMotors.Usual;
+
     /// <summary>Every setting as it is saved now.</summary>
     GymPrint Print();
 
@@ -67,6 +77,12 @@ public interface IGymMount
 
     /// <summary>Starts a move of both axes to mount angles. The task ends when the move does.</summary>
     Task MoveTo(AxisPosition target);
+
+    /// <summary>
+    /// Turns one axis at a rate, in degrees a second, until it is told otherwise. 0 brakes it, and returns once it is at
+    /// rest.
+    /// </summary>
+    void MoveAt(Axis axis, double degreesPerSecond);
 
     /// <summary>Stops both axes and tracking at once, with no ramp.</summary>
     void StopNow();

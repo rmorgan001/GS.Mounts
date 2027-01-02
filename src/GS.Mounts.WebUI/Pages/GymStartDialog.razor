@@ -33,7 +33,7 @@
         {
             <p class="gym-warning gym-moved" role="note">@Text["GymDoubt" + View.State.CablesMoved] @Text["GymCablesMoved"]</p>
         }
-        @foreach (var warning in View.State.Warnings)
+        @foreach (var warning in View.Warnings)
         {
             <p class="gym-warning" role="note">@GymText.Of(Text, warning)</p>
         }

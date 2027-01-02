@@ -84,7 +84,7 @@ public sealed record GymResult(GymChoice Choice, IReadOnlyList<(GymOutcome Outco
     {
         static string Time(DateTime t) => t.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture);
         static string Field(string text) => $"\"{text.Replace("\"", "\"\"", StringComparison.Ordinal)}\"";
-        var csv = new StringBuilder("StartedUtc,EndedUtc,End,Loop,Test,Speed,Outcome,Why,WhyFigures,").AppendJoin(',', Names).Append("\r\n");
+        var csv = new StringBuilder("StartedUtc,EndedUtc,End,Loop,Test,Speed,Outcome,Why,WhyFigures,").AppendJoin(',', Names).Append(",Other\r\n");
         foreach (var test in run.Tests)
         {
             csv.AppendJoin(',', [Time(run.StartedUtc), Time(run.EndedUtc), run.End.ToString(),
@@ -92,7 +92,10 @@ public sealed record GymResult(GymChoice Choice, IReadOnlyList<(GymOutcome Outco
                     test.Outcome.ToString(), test.Why?.Key ?? "",
                     test.Why is { Figures.Length: > 0 } why
                         ? Field(string.Join("; ", why.Figures.Select(f => Convert.ToString(f, CultureInfo.InvariantCulture)))) : "",
-                    .. Names.Select(n => test.Figures.TryGetValue(n, out var v) ? v.ToString(CultureInfo.InvariantCulture) : "")])
+                    .. Names.Select(n => test.Figures.TryGetValue(n, out var v) ? v.ToString(CultureInfo.InvariantCulture) : ""),
+                    // What only some tests have.
+                    test.Figures.Where(f => !Names.Contains(f.Key)).Select(f => string.Create(CultureInfo.InvariantCulture, $"{f.Key} {f.Value}"))
+                        .ToList() is { Count: > 0 } other ? Field(string.Join("; ", other)) : ""])
                 .Append("\r\n");
         }
         return csv.ToString();
