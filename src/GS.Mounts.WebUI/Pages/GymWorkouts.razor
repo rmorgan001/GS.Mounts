@@ -6,43 +6,46 @@
 @using GS.Mounts.WebUI.ViewModels
 
 @* What to do: a ready-made workout or tests picked one by one. *@
-<section class="gym-card">
+<div class="gym-step">
     <h3>@Text["GymChoose"]</h3>
-    <fieldset disabled="@View.Running">
+    <fieldset>
         @foreach (var workout in Enum.GetValues<GymWorkout>())
         {
-            <label class="check"><input type="radio" name="gym-workout" checked="@(View.Workout == workout)" @onchange="() => View.Workout = workout" />
-                <span>@Text["GymWorkout" + workout]</span></label>
-            <p class="gym-note">@Text["GymWorkout" + workout + "Note"]</p>
+            <FieldHelp About="@(Text["GymWorkout" + workout])" Note="@Text["GymWorkout" + workout + "Note", GymText.AxisName(Text, Axis.Axis1, Mode), GymRange.Gentle.Total(Axis.Axis1), GymText.AxisName(Text, Axis.Axis2, Mode), GymRange.Gentle.Total(Axis.Axis2)]">
+                <label class="check"><input type="radio" name="gym-workout" checked="@(View.Workout == workout)" @onchange="() => Choose(workout)" />
+                    <span>@Text["GymWorkout" + workout]</span></label>
+            </FieldHelp>
         }
-        <ul class="gym-tests">
-            @foreach (var test in View.Workout == GymWorkout.Own ? GymTabViewModel.Tests : View.Chosen)
-            {
-                var cannot = View.Cannot.GetValueOrDefault(test);
-                <li class="@(cannot is null ? null : "cannot")">
-                    @if (View.Workout == GymWorkout.Own)
-                    {
-                        <label class="check"><input type="checkbox" name="@("gym-" + test)" checked="@View.Picked.Contains(test)" disabled="@(cannot is not null && !View.Picked.Contains(test))"
-                                                    @onchange="e => Pick(test, e.Value is true)" /> <span>@GymText.Test(Text, test, Mode)</span></label>
-                    }
-                    else
-                    {
-                        <span>@GymText.Test(Text, test, Mode)</span>
-                    }
-                    @if (cannot is not null)
-                    {
-                        <small>@GymText.Of(Text, cannot)</small>
-                    }
-                </li>
-            }
-        </ul>
-        @if (View.Workout != GymWorkout.Gentle)
+        @if (View.Workout == GymWorkout.Own)
         {
-            <label class="check"><input type="checkbox" name="gym-fast" @bind="View.Fast" /> <span>@Text["GymFast"]</span></label>
+            <ul class="gym-tests">
+                @foreach (var test in GymTabViewModel.Tests)
+                {
+                    var cannot = View.Cannot.GetValueOrDefault(test);
+                    var name = GymText.Test(Text, test, Mode);
+                    <li class="@(cannot is null ? null : "cannot")">
+                        <FieldHelp About="@name" Note="@Text[Help(test)]">
+                            <label class="check"><input type="checkbox" name="@("gym-" + test)" checked="@View.Picked.Contains(test)" disabled="@(cannot is not null && !View.Picked.Contains(test))"
+                                                        @onchange="e => Pick(test, e.Value is true)" /> <span>@name</span></label>
+                        </FieldHelp>
+                        @if (cannot is not null)
+                        {
+                            <small>@GymText.Of(Text, cannot)</small>
+                        }
+                    </li>
+                }
+                <li class="gym-fast">
+                    <FieldHelp About="@(Text["GymFast"])" Note="@Text["HintGymFast"]">
+                        <label class="check"><input type="checkbox" name="gym-fast" @bind="View.Fast" /> <span>@Text["GymFast"]</span></label>
+                    </FieldHelp>
+                </li>
+            </ul>
         }
-        <label class="gym-loops">@Text["GymLoops"] <input type="number" name="gym-loops" min="1" max="@GymTabViewModel.MostLoops" @bind="View.Loops" /></label>
+        <FieldHelp About="@(Text["GymLoops"])" Note="@Text["HintGymLoops"]">
+            <label class="gym-loops">@Text["GymLoops"] <input type="number" name="gym-loops" min="1" max="@GymTabViewModel.MostLoops" @bind="View.Loops" /></label>
+        </FieldHelp>
     </fieldset>
-</section>
+</div>
 
 @code {
     [Parameter, EditorRequired]
@@ -51,9 +54,30 @@
     [Parameter]
     public AlignmentMode? Mode { get; set; }
 
-    private void Pick(GymTest test, bool on)
+    private static string Help(GymTest test) =>
+        test switch
+        {
+            GymTest.CableCheck => "HintGymTestCableCheck",
+            GymTest.HomeMark => "HintGymTestHomeMark",
+            GymTest.Axis1Sweep or GymTest.Axis2Sweep => "HintGymTestSweep",
+            GymTest.BothSweep => "HintGymTestBothSweep",
+            _ => "HintGymTestFillGaps"
+        };
+
+    /// <summary>Told that something else was chosen: Start is in another part of the card.</summary>
+    [Parameter]
+    public EventCallback Changed { get; set; }
+
+    private Task Choose(GymWorkout workout)
+    {
+        View.Workout = workout;
+        return Changed.InvokeAsync();
+    }
+
+    private Task Pick(GymTest test, bool on)
     {
         if (on) View.Picked.Add(test);
         else View.Picked.Remove(test);
+        return Changed.InvokeAsync();
     }
 }

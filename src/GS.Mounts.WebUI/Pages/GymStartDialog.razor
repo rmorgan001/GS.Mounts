@@ -5,57 +5,45 @@
 @using GS.Mounts.Core.Gym
 @using GS.Mounts.WebUI.ViewModels
 
-@* What is asked before a run: whether anything has changed, and then the risks, at every start. The careful answer has
-   the keyboard, so that Enter starts nothing. Escape is the tab's. *@
+@* The risks, which are asked before every run. Cancel has the keyboard, so that Enter starts nothing. Escape is the
+   tab's. *@
 <div class="confirm-backdrop">
-    @if (View.Dialog == GymDialog.Changed)
-    {
-        var question = Text["GymChanged", View.State.CablesCheckedUtc?.ToLocalTime().ToString("d") ?? ""];
-        <div class="confirm gym-dialog" role="alertdialog" aria-modal="true" aria-label="@question">
-            <p>@question</p>
-            <div class="row">
-                <button type="button" class="gym-unchanged" title="@Text["HintGymUnchanged"]" @onclick="() => Act(View.NothingChanged)">@Text["GymNothingChanged"]</button>
-                <button type="button" class="gym-again" title="@Text["HintGymCheckAgain"]" @ref="_careful" @onclick="() => Act(View.CheckAgain)">@Text["GymCheckAgain"]</button>
-                <button type="button" title="@Text["HintGymCancel"]" @onclick="View.Close">@Text["Cancel"]</button>
-            </div>
+    <div class="confirm gym-dialog" role="alertdialog" aria-modal="true" aria-label="@Text["GymRisksTitle"]">
+        @if (View.Plans.Count > 0)
+        {
+            <ul class="gym-plan">
+                @* A test that has nothing left to do is not worth a word. That of the tape marks only asks. *@
+                @foreach (var plan in View.Plans.Where(p => p.Choice.Test == GymTest.HomeMark || p.CannotRun is not null || p.Moves.Count > 0))
+                {
+                    <li>@GymText.Test(Text, plan.Choice.Test, Mode)
+                        @if (plan.CannotRun is { } cannot)
+                        {
+                            <small>@Text["GymLeftOut"] @GymText.Of(Text, cannot)</small>
+                        }
+                    </li>
+                }
+            </ul>
+            <p>@Text["GymTakes", GymText.Time(View.Takes), View.AskedLoops]</p>
+        }
+        else
+        {
+            <p>@Text["GymOriginNote"]</p>
+        }
+        @if (View.State.CablesMoved != GymMapDoubt.None)
+        {
+            <p class="gym-warning gym-moved" role="note">@Text["GymDoubt" + View.State.CablesMoved] @Text["GymCablesMoved"]</p>
+        }
+        @foreach (var warning in View.State.Warnings)
+        {
+            <p class="gym-warning" role="note">@GymText.Of(Text, warning)</p>
+        }
+        <p><strong>@Text["GymRisksTitle"]</strong> @Text["GymRisks"]</p>
+        <p>@Text["GymAgreement"]</p>
+        <div class="row">
+            <button type="button" class="go gym-agree" title="@Text["HintGymAgree"]" @onclick="() => Act(View.Agree)">@Text["GymAgree"]</button>
+            <button type="button" class="gym-cancel" title="@Text["HintGymCancel"]" @ref="_careful" @onclick="View.Close">@Text["Cancel"]</button>
         </div>
-    }
-    else
-    {
-        <div class="confirm gym-dialog" role="alertdialog" aria-modal="true" aria-label="@Text["GymRisksTitle"]">
-            @if (View.Plans.Count > 0)
-            {
-                var (axis1, axis2) = View.Turns;
-                <ul class="gym-plan">
-                    @foreach (var plan in View.Plans)
-                    {
-                        <li>@GymText.Test(Text, plan.Choice.Test, Mode)
-                            @if (plan.CannotRun is { } cannot)
-                            {
-                                <small>@Text["GymLeftOut"] @GymText.Of(Text, cannot)</small>
-                            }
-                        </li>
-                    }
-                </ul>
-                <p class="gym-figures">@Text["GymTurns", GymText.AxisName(Text, Axis.Axis1, Mode), Math.Round(axis1), GymText.AxisName(Text, Axis.Axis2, Mode), Math.Round(axis2)]
-                    @Text["GymTakes", GymText.Time(View.Takes), View.AskedLoops]</p>
-            }
-            else
-            {
-                <p>@Text["GymOriginNote"]</p>
-            }
-            @foreach (var warning in View.State.Warnings)
-            {
-                <p class="gym-warning" role="note">@GymText.Of(Text, warning)</p>
-            }
-            <p><strong>@Text["GymRisksTitle"]</strong> @Text["GymRisks"]</p>
-            <p>@Text["GymAgreement"]</p>
-            <div class="row">
-                <button type="button" class="go gym-agree" title="@Text["HintGymAgree"]" @onclick="() => Act(View.Agree)">@Text["GymAgree"]</button>
-                <button type="button" class="gym-cancel" title="@Text["HintGymCancel"]" @ref="_careful" @onclick="View.Close">@Text["Cancel"]</button>
-            </div>
-        </div>
-    }
+    </div>
 </div>
 
 @code {

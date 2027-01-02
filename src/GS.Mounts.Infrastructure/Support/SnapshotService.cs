@@ -240,8 +240,8 @@ public sealed partial class SnapshotService : IDisposable
     }
 
     /// <summary>
-    /// Zips the newest copy, the saved notices, the last two days of logs and the newest account of the computer into
-    /// the root, with GotoSide.txt where the logs tell of the side of the pier. Returns the zip's path. The copy is
+    /// Zips the newest copy, the saved notices, the files of Gym, the last two days of logs and the newest account of
+    /// the computer into the root, with GotoSide.txt where the logs tell of the side of the pier. Returns the zip's path. The copy is
     /// cleared again as it is packaged, and the logs are cleared of the ntfy topic and of any secret among the
     /// settings they begin with: either may have been written by an earlier version that left them in.
     /// </summary>
@@ -269,6 +269,11 @@ public sealed partial class SnapshotService : IDisposable
                     foreach (var file in Directory.GetFiles(Latest, "*.json")) AddCopy(zip, file, topics);
                     var notices = Path.Combine(_data, "notices.json");
                     if (File.Exists(notices)) Add(zip, notices, "Notices", topics);
+                    // What Gym keeps of its runs, cable checks and gear maps. One that cannot be read is left out.
+                    var gym = Path.Combine(_data, "Gym");
+                    if (Directory.Exists(gym))
+                        foreach (var file in Directory.GetFiles(gym, "*.json"))
+                            Attempt($"packaging {Path.GetFileName(file)}", () => Add(zip, file, "Gym", topics));
                     var since = _time.GetUtcNow().UtcDateTime - PackagedLogs;
                     if (Directory.Exists(logFolder))
                     {

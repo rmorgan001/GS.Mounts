@@ -55,6 +55,16 @@ public interface IFirmwareReport
     MountFirmware? Firmware { get; }
 }
 
+/// <summary>A driver with settings that not every mount of its kind can follow.</summary>
+public interface IUnsupportedSettings
+{
+    /// <summary>
+    /// The keys of the settings that the connected mount is known not to support: it says so itself, or refused the
+    /// command. Empty until the mount has been asked. Reads nothing through the link.
+    /// </summary>
+    IReadOnlyList<string> UnsupportedSettings { get; }
+}
+
 /// <summary>A driver that can describe its mount.</summary>
 public interface IMountInformation
 {

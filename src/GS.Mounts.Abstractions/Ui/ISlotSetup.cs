@@ -51,6 +51,9 @@ public interface ISlotSetup
     /// <summary>The firmware of the slot's mount, if it is connected and says.</summary>
     GS.Mounts.Abstractions.Drivers.MountFirmware? Firmware(int slot) => null;
 
+    /// <summary>The keys of the driver's settings that the slot's mount is known not to support, while it is connected.</summary>
+    IReadOnlyList<string> UnsupportedSettings(int slot) => [];
+
     /// <summary>
     /// Saves a change to a slot, made to the settings as they are at that moment, so that nothing saved meanwhile
     /// is lost. A refusal is thrown, with a message fit to show, and nothing is saved.

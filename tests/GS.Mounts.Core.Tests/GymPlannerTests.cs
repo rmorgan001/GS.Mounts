@@ -155,36 +155,6 @@ public sealed class GymPlannerTests
         area.IsClear(new(0, 51)).ShouldBeFalse();
     }
 
-    private static double[] AsksAt(GymPlan plan, GymWorld world, Axis axis) =>
-    [
-        .. plan.Moves.Where(m => m.AskThere == GymAsk.StillClear).Select(m => world.Offset(m.To))
-            .Select(o => axis == Axis.Axis1 ? o.Axis1Degrees : o.Axis2Degrees)
-            .Where(o => Math.Abs(o) > 30).Select(o => Math.Round(o, 6)).Distinct().Order()
-    ];
-
-    [Fact]
-    public void The_cable_check_asks_at_each_new_15_degrees_beyond_30()
-    {
-        var near = GymWorlds.Of(AlignmentMode.GermanPolar);
-        Plan(near, GymTest.CableCheck).Moves.ShouldAllBe(m => m.AskThere == GymAsk.None);
-
-        var world = GymWorlds.Of(AlignmentMode.GermanPolar, range: new(70, 30, 45, 62));
-        var plan = Plan(world, GymTest.CableCheck);
-
-        // And at the edge of the range, if that comes first.
-        AsksAt(plan, world, Axis.Axis1).ShouldBe([-70, -60, -45]);
-        AsksAt(plan, world, Axis.Axis2).ShouldBe([-45, 45, 60, 62]);
-        plan.Moves.Count(m => m.AskThere != GymAsk.None).ShouldBe(7);
-        // It has been nowhere new before it asked.
-        var furthest = 30.0;
-        foreach (var move in plan.Moves)
-        {
-            var axis1 = Math.Abs(world.Offset(move.To).Axis1Degrees);
-            axis1.ShouldBeLessThanOrEqualTo(Math.Min(furthest + 15, 70) + 1e-9);
-            if (move.AskThere == GymAsk.StillClear && axis1 > furthest) furthest = axis1;
-        }
-    }
-
     // 300 degrees of sweeps, 30 more to begin at an end, and about 150 to get from one to the next and back.
     [Fact]
     public void The_cable_check_sweeps_each_angle_once()
@@ -196,15 +166,13 @@ public sealed class GymPlannerTests
     }
 
     [Fact]
-    public void It_does_not_ask_again_inside_what_was_cleared()
+    public void A_wider_range_is_swept_only_where_it_is_new()
     {
         var world = GymWorlds.Of(AlignmentMode.GermanPolar, range: new(60, 60, 60, 60)).Checked();
         var wider = world with { Range = new(60, 75, 60, 60) };
 
         var plan = Plan(wider, GymTest.CableCheck);
 
-        AsksAt(plan, world, Axis.Axis1).ShouldBe([75]);
-        plan.Moves.Count(m => m.AskThere != GymAsk.None).ShouldBe(1);
         // Only the new part is swept.
         GymWorlds.Steps(plan.Moves, wider.Origin)
             .Where(s => Math.Abs(s.Move.To.Axis2Degrees - s.From.Axis2Degrees) > 1e-9)
@@ -400,11 +368,10 @@ public sealed class GymPlannerTests
     // ---- Back to where a run starts ----------------------------------------------------------------------
 
     [Theory]
-    [InlineData(AlignmentMode.GermanPolar, 50, -45, 3)] // outside the range on both axes
-    [InlineData(AlignmentMode.GermanPolar, 0, 31, 2)]
-    [InlineData(AlignmentMode.AltAz, 0, -1, 0)]         // home, on the limit
-    public void The_way_to_the_origin_is_in_short_hops_and_asks_every_15_degrees(
-        AlignmentMode mode, double axis1, double axis2, int asks)
+    [InlineData(AlignmentMode.GermanPolar, 50, -45)] // outside the range on both axes
+    [InlineData(AlignmentMode.GermanPolar, 0, 31)]
+    [InlineData(AlignmentMode.AltAz, 0, -1)]         // home, on the limit
+    public void The_way_to_the_origin_is_in_short_hops(AlignmentMode mode, double axis1, double axis2)
     {
         var world = GymWorlds.Of(mode, lowest: 0);
         var from = world.At(axis1, axis2);
@@ -412,10 +379,9 @@ public sealed class GymPlannerTests
         var moves = GymPlanner.ToOrigin(world, from).ShouldNotBeNull();
 
         GymWorlds.Turn(moves[^1].To, world.Origin).ShouldBe(0, 1e-9);
-        moves.Count(m => m.AskThere == GymAsk.StillClear).ShouldBe(asks);
         foreach (var (start, move) in GymWorlds.Steps(moves, from))
         {
-            GymWorlds.Turn(start, move.To).ShouldBeLessThanOrEqualTo(0.45 + 1e-9);
+            GymWorlds.Turn(start, move.To).ShouldBeLessThanOrEqualTo(2.5 + 1e-9);
             GymPath.Check(world.Limits, world.Range, null, world.Origin, start, move.To).Why.ShouldBe(GymRefusal.None);
         }
     }
@@ -467,5 +433,137 @@ public sealed class GymPlannerTests
         // 120 degrees there and back, in 48 hops.
         plan.Moves.Count.ShouldBe(48);
         plan.Expected.TotalSeconds.ShouldBe(48 * 2.65, 1e-6);
+    }
+
+    // ---- In time -----------------------------------------------------------------------------------------
+
+    private static (TimeSpan Took, List<GymPlan> Plans) Loop(GymWorld world, params GymTest[] tests)
+    {
+        var (used, plans) = (TimeSpan.Zero, new List<GymPlan>());
+        foreach (var test in tests)
+        {
+            var plan = GymPlanner.PlanNext(new GymChoice(test), world, world.Origin, used, tests.Length - plans.Count);
+            plans.Add(plan);
+            used += plan.Expected;
+            foreach (var (from, move) in GymWorlds.Steps(plan.Moves, world.Origin))
+            {
+                world.Map.Turned(Axis.Axis1, from.Axis1Degrees, move.To.Axis1Degrees);
+                world.Map.Turned(Axis.Axis2, from.Axis2Degrees, move.To.Axis2Degrees);
+            }
+            if (test == GymTest.CableCheck) world.Cleared.Finished(world.Range);
+        }
+        return (used, plans);
+    }
+
+    public static TheoryData<AlignmentMode, int, double?> Timed
+    {
+        get
+        {
+            var rows = new TheoryData<AlignmentMode, int, double?>();
+            foreach (var mode in Enum.GetValues<AlignmentMode>())
+                foreach (var range in (int[])[30, 90, 150, 180])
+                    foreach (var lowest in (double?[])[null, 20])
+                        rows.Add(mode, range, lowest);
+            return rows;
+        }
+    }
+
+    [Theory, MemberData(nameof(Timed))]
+    public void A_loop_keeps_to_10_minutes_where_it_can_and_leaves_no_test_out(AlignmentMode mode, int range, double? lowest)
+    {
+        var world = World(mode, 40, range, lowest) with { Speeds = GymSpeeds.Measured(3.3, 3) };
+        GymTest[] tests = [.. Tests.Where(t => t != GymTest.HomeMark)];
+
+        var (first, plans) = Loop(world, tests);
+
+        plans[0].Moves.ShouldNotBeEmpty();
+        plans[0].Expected.ShouldBeLessThan(TimeSpan.FromMinutes(5));
+        // Beyond it only as far as the tests need at their fastest.
+        first.ShouldBeLessThan(TimeSpan.FromMinutes(range <= 30 ? 10 : 16));
+        foreach (var plan in plans)
+        {
+            plan.CannotRun.ShouldBeNull($"{plan.Choice.Test}");
+            foreach (var (from, move) in GymWorlds.Steps(plan.Moves, world.Origin))
+                GymPath.Check(world.Limits, world.Range, null, world.Origin, from, move.To).Why.ShouldBe(GymRefusal.None);
+            if (plan.Moves.Count > 0) GymWorlds.Turn(plan.Moves[^1].To, world.Origin).ShouldBe(0, 1e-9);
+        }
+        // The next one has nothing left to check, and more time for the rest.
+        var (second, later) = Loop(world with { Map = new GearMap() }, tests);
+        later[0].Moves.ShouldBeEmpty();
+        later.ShouldAllBe(p => p.CannotRun == null);
+        second.ShouldBeLessThan(TimeSpan.FromMinutes(12));
+    }
+
+    [Theory]
+    [InlineData(AlignmentMode.GermanPolar, null)]
+    [InlineData(AlignmentMode.GermanPolar, 20.0)]
+    [InlineData(AlignmentMode.Polar, null)]
+    [InlineData(AlignmentMode.Polar, 20.0)]
+    [InlineData(AlignmentMode.AltAz, null)]
+    [InlineData(AlignmentMode.AltAz, 20.0)]
+    public void At_the_range_a_new_mount_has_every_test_is_done_in_about_10_minutes(AlignmentMode mode, double? lowest)
+    {
+        // The speeds of a real mount.
+        var world = GymWorlds.Of(mode, 40, GymRange.Start, lowest) with { Speeds = GymSpeeds.Measured(3.3, 3) };
+
+        var (took, plans) = Loop(world, [.. Tests.Where(t => t != GymTest.HomeMark)]);
+
+        plans.ShouldAllBe(p => p.CannotRun == null);
+        plans.Single(p => p.Choice.Test == GymTest.BothSweep).Moves.ShouldNotBeEmpty();
+        took.ShouldBeLessThan(TimeSpan.FromMinutes(lowest is null ? 13 : 10));
+
+        var (gentle, all) = Loop(world with { Range = GymRange.Gentle }, GymTest.CableCheck, GymTest.Axis1Sweep, GymTest.Axis2Sweep);
+        all.ShouldAllBe(p => p.CannotRun == null);
+        gentle.ShouldBeLessThan(TimeSpan.FromMinutes(10));
+    }
+
+    [Theory]
+    [InlineData(90)]
+    [InlineData(150)]
+    [InlineData(180)]
+    public void A_quick_cable_check_still_goes_as_far_as_each_axis_can(int range)
+    {
+        var world = GymWorlds.Of(AlignmentMode.GermanPolar, range: new(range, range, range, range));
+
+        var plan = GymPlanner.PlanNext(new GymChoice(GymTest.CableCheck), world, world.Origin, TimeSpan.Zero, 3);
+
+        Reach(plan.Moves.Select(m => m.To.Axis1Degrees)).ShouldBe((Math.Max(90 - range, -14), Math.Min(90 + range, 194)));
+        Reach(plan.Moves.Select(m => m.To.Axis2Degrees)).ShouldBe((90 - range, 90 + range));
+    }
+
+    [Fact]
+    public void With_more_time_the_hops_are_shorter_and_without_enough_it_goes_as_fast_as_it_can()
+    {
+        var world = GymWorlds.Of(AlignmentMode.GermanPolar).Checked();
+        double Longest(double seconds)
+        {
+            var plan = GymPlanner.Plan(new GymChoice(GymTest.Axis1Sweep), world, world.Origin, TimeSpan.FromSeconds(seconds));
+            plan.Expected.ShouldBeLessThanOrEqualTo(TimeSpan.FromSeconds(seconds));
+            return GymWorlds.Steps(plan.Moves, world.Origin).Max(s => GymWorlds.Turn(s.From, s.Move.To));
+        }
+
+        Longest(300).ShouldBeLessThanOrEqualTo(2.5 + 1e-9);
+        Longest(60).ShouldBeGreaterThan(2.5);
+        var hurried = GymPlanner.Plan(new GymChoice(GymTest.Axis1Sweep), world, world.Origin, TimeSpan.FromSeconds(5));
+        hurried.CannotRun.ShouldBeNull();
+        hurried.Expected.ShouldBeGreaterThan(TimeSpan.FromSeconds(5));
+        // All of it, as with time enough.
+        Reach(hurried.Moves.Select(m => m.To.Axis1Degrees)).ShouldBe(Reach(Plan(world, GymTest.Axis1Sweep).Moves.Select(m => m.To.Axis1Degrees)));
+        GymWorlds.Steps(hurried.Moves, world.Origin).Max(s => GymWorlds.Turn(s.From, s.Move.To)).ShouldBeGreaterThan(15);
+    }
+
+    [Fact]
+    public void Filling_the_gaps_fills_all_of_them_however_little_time_there_is()
+    {
+        var world = GymWorlds.Of(AlignmentMode.GermanPolar, range: new(60, 60, 60, 60)).Checked();
+
+        var plan = GymPlanner.Plan(new GymChoice(GymTest.FillGaps), world, world.Origin, TimeSpan.FromSeconds(40));
+
+        plan.Expected.ShouldBeGreaterThan(TimeSpan.FromSeconds(40));
+        plan.Expected.ShouldBeLessThan(Plan(world, GymTest.FillGaps).Expected);
+        var full = After(world, Plan(world, GymTest.FillGaps));
+        foreach (var axis in (Axis[])[Axis.Axis1, Axis.Axis2])
+            After(world, plan).Figures(axis, world).DegreesUsed.ShouldBe(full.Figures(axis, world).DegreesUsed);
+        GymWorlds.Turn(plan.Moves[^1].To, world.Origin).ShouldBe(0, 1e-9);
     }
 }

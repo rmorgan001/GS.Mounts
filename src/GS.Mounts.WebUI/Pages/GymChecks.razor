@@ -5,18 +5,15 @@
 @using GS.Mounts.Core.Gym
 @using GS.Mounts.WebUI.ViewModels
 
-@* What the user looks at before each run. The ticks are cleared after it. *@
-<section class="gym-card">
+@* What the user looks at before each run. One tick for all of it, cleared after the run. *@
+<div class="gym-step">
     <h3>@Text["GymChecks"]</h3>
-    <fieldset disabled="@View.Running">
-        @for (var i = 0; i < View.Ticked.Length; i++)
-        {
-            var tick = i;
-            <label class="check"><input type="checkbox" name="@("gym-tick-" + tick)" checked="@View.Ticked[tick]" @onchange="e => View.Ticked[tick] = e.Value is true" />
-                <span>@Text[Words[tick]]</span></label>
-        }
+    <fieldset>
+        <FieldHelp About="@(Text["GymTickReady"])" Note="@string.Join(" ", Words.Select(w => Text[w].Value))">
+            <label class="check"><input type="checkbox" name="gym-ready" @bind="View.Ready" @bind:after="Ticked.InvokeAsync" /> <span>@Text["GymTickReady"]</span></label>
+        </FieldHelp>
     </fieldset>
-</section>
+</div>
 
 @code {
     [Parameter, EditorRequired]
@@ -24,6 +21,10 @@
 
     [Parameter]
     public AlignmentMode? Mode { get; set; }
+
+    /// <summary>Told that the tick was made or taken away: Start is in another part of the card.</summary>
+    [Parameter]
+    public EventCallback Ticked { get; set; }
 
     // Only a German mount stands on a pier that its telescope can hit from the side.
     private string[] Words =>

@@ -44,33 +44,18 @@ public enum GymEnd
     OtherClient,
     /// <summary>The page was not heard from.</summary>
     PageLost,
-    /// <summary>The page was closed or left for another tab.</summary>
+    /// <summary>The browser tab was closed, or lost its connection.</summary>
     PageLeft,
     /// <summary>A move took far longer than it should.</summary>
     TooLong,
     /// <summary>A setting that matters to safety was changed.</summary>
     SettingChanged,
-    /// <summary>Nobody answered whether they were still watching.</summary>
+    /// <summary>Nobody answered a question.</summary>
     NotWatching,
-    /// <summary>The user said that the cables or the telescope were not clear.</summary>
-    NotClear,
     /// <summary>The Gym tab was turned off.</summary>
     TabOff,
     /// <summary>The server was closing.</summary>
     Closing
-}
-
-/// <summary>What the user ticks before each run.</summary>
-/// <param name="CablesFree">Cables are free through the whole movement.</param>
-/// <param name="ClearsPier">The telescope clears the pier and the tripod.</param>
-/// <param name="TightAndBalanced">The clutches are tight and the mount is balanced.</param>
-/// <param name="PowerInReach">The power switch is in reach.</param>
-/// <param name="LikeTheModel">The mount looks the same as the model.</param>
-public sealed record GymTicks(
-    bool CablesFree, bool ClearsPier, bool TightAndBalanced, bool PowerInReach, bool LikeTheModel)
-{
-    /// <summary>All five are made.</summary>
-    public bool All => CablesFree && ClearsPier && TightAndBalanced && PowerInReach && LikeTheModel;
 }
 
 /// <summary>How a test of Gym came out.</summary>
@@ -92,6 +77,19 @@ public enum GymOutcome
     Confirmed
 }
 
+/// <summary>The names of figures of a test that are of no axis.</summary>
+public static class GymFigure
+{
+    /// <summary>How long it took.</summary>
+    public const string Seconds = "Seconds";
+
+    /// <summary>The move in which a test was stopped, from 1.</summary>
+    public const string Move = "StoppedMove";
+
+    /// <summary>How many moves a test that was stopped has.</summary>
+    public const string Moves = "StoppedMoves";
+}
+
 /// <summary>What came of one test.</summary>
 /// <param name="Choice">The test.</param>
 /// <param name="Loop">The loop of the run, from 1.</param>
@@ -100,6 +98,23 @@ public enum GymOutcome
 /// <param name="Figures">What was measured, each by a name of its own.</param>
 public sealed record GymTestRecord(
     GymChoice Choice, int Loop, GymOutcome Outcome, GymReason? Why, IReadOnlyDictionary<string, double> Figures);
+
+/// <summary>What one axis has done in the test that is being made.</summary>
+/// <param name="Turned">The degrees it has turned, to and fro together.</param>
+/// <param name="Fastest">The fastest it has turned, in degrees a second.</param>
+/// <param name="Used">The degrees of its main gear in reach that have been used, in this run and before.</param>
+/// <param name="InReach">The degrees that the limits and the range leave.</param>
+public sealed record GymAxisLive(double Turned, double Fastest, int Used, int InReach)
+{
+    /// <summary>How much of the gear in reach has been used, in hundredths.</summary>
+    public int Percent => GymState.PercentOf(Used, InReach);
+}
+
+/// <summary>What the test that is being made has come to so far.</summary>
+/// <param name="Took">Since it began.</param>
+/// <param name="Axis1">Axis 1.</param>
+/// <param name="Axis2">Axis 2.</param>
+public sealed record GymLive(TimeSpan Took, GymAxisLive Axis1, GymAxisLive Axis2);
 
 /// <summary>What a run is doing.</summary>
 public enum GymPhase
@@ -112,7 +127,7 @@ public enum GymPhase
     Asking,
     /// <summary>The rest between two loops.</summary>
     Resting,
-    /// <summary>It waits for the page to be seen again, or for the user to go on.</summary>
+    /// <summary>It waits for the user to go on.</summary>
     Paused,
     /// <summary>It is ending.</summary>
     Ending
@@ -123,12 +138,8 @@ public enum GymQuestion
 {
     /// <summary>None.</summary>
     None,
-    /// <summary>Whether the cables and the telescope are still clear.</summary>
-    StillClear,
     /// <summary>Whether the tape marks at home line up.</summary>
     HomeMark,
-    /// <summary>Whether anyone is still watching.</summary>
-    StillWatching,
     /// <summary>Whether to go on, after what <see cref="GymState.Why"/> says.</summary>
     GoOn
 }
@@ -137,14 +148,13 @@ public enum GymQuestion
 /// <param name="Page">The page: the run ends with it.</param>
 /// <param name="Tests">The tests, in order.</param>
 /// <param name="Loops">How many times they are all done.</param>
-/// <param name="Ticks">What the user ticked.</param>
+/// <param name="Ready">The user says, for this start, that the cables are free and the mount is ready.</param>
 /// <param name="Agreed">The user agreed to the risks, for this start.</param>
-/// <param name="Wider">The range that the cable check is to clear; null for the one that is saved.</param>
 /// <param name="OnlyToOrigin">Only the trip to where a run starts, in short hops. No test is done.</param>
 /// <param name="Within">The run keeps to this as well, for a workout that is smaller than the saved range. Not saved.</param>
 /// <param name="Afresh">The cable check forgets what it cleared before: something on the mount has changed.</param>
-public sealed record GymRequest(Guid Page, IReadOnlyList<GymChoice> Tests, int Loops, GymTicks Ticks, bool Agreed,
-    GymRange? Wider = null, bool OnlyToOrigin = false, GymRange? Within = null, bool Afresh = false);
+public sealed record GymRequest(Guid Page, IReadOnlyList<GymChoice> Tests, int Loops, bool Ready, bool Agreed,
+    bool OnlyToOrigin = false, GymRange? Within = null, bool Afresh = false);
 
 /// <summary>A run as a page shows it. After one has ended it says how.</summary>
 public sealed record GymState
@@ -185,23 +195,23 @@ public sealed record GymState
     /// <summary>About how long the rest of the test takes, without the questions.</summary>
     public TimeSpan Left { get; init; }
 
+    /// <summary>The figures of the test being made. Null while there is none.</summary>
+    public GymLive? Live { get; init; }
+
+    /// <summary>A part of a whole in hundredths. It is 100 only when nothing is left.</summary>
+    public static int PercentOf(double part, double whole) => whole <= 0 ? 0 : (int)Math.Floor(100 * part / whole);
+
     /// <summary>What came of each test so far.</summary>
     public IReadOnlyList<GymTestRecord> Results { get; init; } = [];
 
     /// <summary>When the cables were last checked; null if never, or not for the mount as it is.</summary>
     public DateTime? CablesCheckedUtc { get; init; }
 
-    /// <summary>It is known, since the mount was connected, that nothing has changed since then.</summary>
-    public bool CablesAnswered { get; init; }
+    /// <summary>What has moved the mount's position since then, and with it the places that were checked.</summary>
+    public GymMapDoubt CablesMoved { get; init; }
 
     /// <summary>The range that is saved.</summary>
     public GymRange Range { get; init; } = GymRange.Start;
-
-    /// <summary>
-    /// The ways that the four figures of <see cref="Range"/> go, in their order. Empty while the mount's settings are
-    /// not known.
-    /// </summary>
-    public IReadOnlyList<GymSide> Sides { get; init; } = [];
 
     /// <summary>What the user is told of before a start, and may go on all the same.</summary>
     public IReadOnlyList<GymReason> Warnings { get; init; } = [];

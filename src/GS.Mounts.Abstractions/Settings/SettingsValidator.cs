@@ -100,9 +100,6 @@ public static class SettingsValidator
         if (gym.Range is not { } range || !Fits(range.Axis1Minus) || !Fits(range.Axis1Plus)
             || !Fits(range.Axis2Minus) || !Fits(range.Axis2Plus))
             yield return new("gym.range", $"The range for Gym must be 0 to {GymRange.Widest} degrees each way");
-        if (gym.WatchMinutes is < GymSettings.LeastWatchMinutes or > GymSettings.MostWatchMinutes)
-            yield return new("gym.watchMinutes",
-                $"Gym must ask whether you are watching every {GymSettings.LeastWatchMinutes} to {GymSettings.MostWatchMinutes} minutes");
         if (gym.RestSeconds is < 0 or > GymSettings.MostRestSeconds)
             yield return new("gym.restSeconds",
                 $"The rest between loops of Gym must be 0 to {GymSettings.MostRestSeconds} seconds");

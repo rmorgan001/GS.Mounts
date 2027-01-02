@@ -434,7 +434,8 @@ public sealed class MountStateServiceTests : IDisposable
         state.Start();
         Thread.Sleep(1000);
         SpinWait.SpinUntil(() => Polled() >= 12, TimeSpan.FromSeconds(60)).ShouldBeTrue("the poll thread does not keep polling");
-        Should.NotThrow(() => state.Read());
+        // A computer that is held up for longer than a position may be old has a new one once it goes on.
+        SpinWait.SpinUntil(IsRead, TimeSpan.FromSeconds(60)).ShouldBeTrue("the position is always too old");
         state.Dispose();
         var after = state.Current.Version;
         var took = clock.GetElapsedTime(began, clock.GetTimestamp());
@@ -449,6 +450,13 @@ public sealed class MountStateServiceTests : IDisposable
         {
             try { return state.Current.Version; }
             catch (PositionStaleException) { return 0; }
+        }
+
+        // One that is refused polls nothing, so that only the last of them counts below.
+        bool IsRead()
+        {
+            try { return state.Read() is not null; }
+            catch (PositionStaleException) { return false; }
         }
     }
 

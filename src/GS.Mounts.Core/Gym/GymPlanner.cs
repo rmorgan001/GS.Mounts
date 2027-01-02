@@ -22,8 +22,6 @@ public enum GymAsk
 {
     /// <summary>None.</summary>
     None,
-    /// <summary>Whether the cables and the telescope are still clear.</summary>
-    StillClear,
     /// <summary>Whether the tape marks at home line up.</summary>
     HomeMark
 }
@@ -77,12 +75,21 @@ public sealed record GymPlan(
 /// </summary>
 public static class GymPlanner
 {
-    // The longest legs of a fast sweep. Shorter ones are for two axes at once, where a leg needs all the room between
-    // its ends.
-    private static readonly double[] FastLegs = [90, 45, 15, 5];
+    /// <summary>How long the cable check may be planned to take. The rest of 5 minutes is for a mount that is slower.</summary>
+    public static readonly TimeSpan LongestCheck = TimeSpan.FromMinutes(4.5);
 
-    // A question is asked at each new one of these, in degrees, past what needs none.
-    private const int AskEvery = 15, AskFrom = 30;
+    /// <summary>
+    /// What one loop of all the tests is meant to take, the cable check included: under 10 minutes. The tests go faster
+    /// to keep to it, and take longer where that is not enough. None is left out for it.
+    /// </summary>
+    public static readonly TimeSpan MeantLoop = TimeSpan.FromMinutes(9.25);
+
+    // How long a move may be at most, the longest first. One that is refused is tried as shorter ones: with two axes at
+    // once a move needs all the room between its ends.
+    private static readonly double[] Legs = [90, 45, 15, 10, 5];
+
+    // How far apart the sweeps of the cable check may be, the best first.
+    private static readonly int[] Spacings = [GymArea.SweepSpacing, 30, 45, 60, 90];
 
     /// <summary>An angle of one axis at which the other is swept, and how far that one gets, in mount angles.</summary>
     internal readonly record struct Line(AxisPosition Middle, double Low, double High);
@@ -91,7 +98,11 @@ public static class GymPlanner
     /// <param name="choice">The test.</param>
     /// <param name="world">What it is planned in.</param>
     /// <param name="from">Where the mount stands, in mount angles.</param>
-    public static GymPlan Plan(GymChoice choice, GymWorld world, AxisPosition from)
+    /// <param name="within">
+    /// How long it is meant to take; null for any time. It then has as short hops as there is time for, and if that is
+    /// not enough it goes to fewer places. One that takes longer even so is the quickest there is.
+    /// </param>
+    public static GymPlan Plan(GymChoice choice, GymWorld world, AxisPosition from, TimeSpan? within = null)
     {
         GymPlan Refused(GymReason reason) => new(choice, [], TimeSpan.Zero, reason);
 
@@ -101,35 +112,116 @@ public static class GymPlanner
         if (choice.Test != GymTest.CableCheck && !world.Cleared.IsClear(Offset(world, from)))
             return Refused(new("GymNoRoomCables"));
 
-        var route = new Route(world, choice.Test == GymTest.CableCheck, choice.Way, from);
-        var reason = choice.Test switch
+        (GymPlan Plan, Route Route) Make(int style, double? longest)
         {
-            GymTest.CableCheck => CableCheck(route),
-            GymTest.HomeMark => HomeMark(route),
-            GymTest.Axis1Sweep => Sweep(route, Axis.Axis1, choice.Passes),
-            GymTest.Axis2Sweep => Sweep(route, Axis.Axis2, choice.Passes),
-            GymTest.BothSweep => BothSweep(route, choice.Passes),
-            _ => FillGaps(route, choice.TargetPercent)
-        };
-        if ((reason ?? route.Blocked) is { } why) return Refused(why);
-
-        var (expected, at) = (TimeSpan.Zero, from);
-        foreach (var move in route.Moves)
-        {
-            expected += TimeOf(world.Speeds, move.Way, at, move.To);
-            at = move.To;
+            var route = new Route(world, choice.Test == GymTest.CableCheck, choice.Way, from, longest);
+            var reason = choice.Test switch
+            {
+                GymTest.CableCheck => CableCheck(route, style),
+                GymTest.HomeMark => HomeMark(route),
+                GymTest.Axis1Sweep => Sweep(route, Axis.Axis1, choice.Passes, style > 0),
+                GymTest.Axis2Sweep => Sweep(route, Axis.Axis2, choice.Passes, style > 0),
+                GymTest.BothSweep => BothSweep(route, choice.Passes, style > 0),
+                _ => FillGaps(route, choice.TargetPercent)
+            };
+            return ((reason ?? route.Blocked) is { } why
+                ? Refused(why)
+                : new(choice, route.Moves, Time(world.Speeds, from, route.Moves), null), route);
         }
-        return new(choice, route.Moves, expected, null);
+
+        if (within is not { } most) return Make(0, null).Plan;
+
+        var fastest = Legs[0];
+        double[] hops = choice.Way == GymWay.Fast && choice.Test > GymTest.HomeMark ? [fastest]
+            : choice.Test == GymTest.CableCheck ? [world.Speeds.CableCheck.Degrees, world.Speeds.Gentle.Degrees, .. Legs.Reverse()]
+            : [world.Speeds.Gentle.Degrees, .. Legs.Reverse()];
+        if (choice.Test == GymTest.FillGaps)
+        {
+            // As gently as there is time for, or else as fast as it can.
+            GymPlan? plan = null;
+            foreach (var hop in hops)
+            {
+                plan = Make(0, hop).Plan;
+                if (plan.Expected <= most) break;
+            }
+            return plan!;
+        }
+
+        var styles = choice.Test switch
+        {
+            GymTest.CableCheck => Spacings.Length + Patterns.Length,
+            GymTest.Axis2Sweep or GymTest.BothSweep => 2,
+            _ => 1
+        };
+        var quick = new GymPlan?[styles];
+        // First those that leave time to see what happens: a stop at least every 15 degrees.
+        foreach (var least in (double[])[15, fastest])
+        {
+            for (var style = 0; style < styles; style++)
+            {
+                var plan = quick[style] ??= Make(style, fastest).Plan;
+                if (plan.CannotRun is not null || plan.Moves.Count == 0) return plan;
+                foreach (var hop in hops)
+                {
+                    if (hop > least && hop < fastest) continue;
+                    if (hop > least) break;
+                    if (Time(world.Speeds, from, plan.Moves, hop) > most) continue;
+                    var made = Make(style, hop).Plan;
+                    if (made.CannotRun is null && made.Expected <= most) return made;
+                }
+            }
+        }
+        return quick[^1]!;
     }
 
     /// <summary>
-    /// The way back to the origin for a mount that stands outside the range or near a limit: in the shortest hops, with a
-    /// question every 15 degrees. Null if every way there is refused; none if it is there.
+    /// Works out a test as one of several that together are meant to take no longer than <see cref="MeantLoop"/>: each
+    /// has an equal share of what is left, or as much more as it needs.
+    /// </summary>
+    /// <param name="choice">The test.</param>
+    /// <param name="world">What it is planned in.</param>
+    /// <param name="from">Where the mount stands, in mount angles.</param>
+    /// <param name="used">How long the tests before it in the loop are expected to take.</param>
+    /// <param name="left">How many tests there are still, with this one.</param>
+    public static GymPlan PlanNext(GymChoice choice, GymWorld world, AxisPosition from, TimeSpan used, int left)
+    {
+        if (choice.Test == GymTest.CableCheck) return Plan(choice, world, from, LongestCheck);
+        var rest = MeantLoop > used ? MeantLoop - used : TimeSpan.Zero;
+        var share = rest / Math.Max(1, left);
+        while (true)
+        {
+            var plan = Plan(choice, world, from, share);
+            if (share >= rest || plan.Expected <= share) return plan;
+            share = share * 1.25 < rest ? share * 1.25 : rest;
+        }
+    }
+
+    // How long moves take, as they are or cut into hops of a length.
+    private static TimeSpan Time(GymSpeeds speeds, AxisPosition from, IEnumerable<GymMove> moves, double? hop = null)
+    {
+        var (sum, at) = (TimeSpan.Zero, from);
+        foreach (var move in moves)
+        {
+            var parts = hop is { } longest ? Math.Max(1, (int)Math.Ceiling(Turn(at, move.To) / longest - 1e-9)) : 1;
+            var way = hop is { } length ? WayOf(speeds, length) : move.Way;
+            sum += parts * TimeOf(speeds, way, at, parts == 1 ? move.To : Between(at, move.To, 1, parts));
+            at = move.To;
+        }
+        return sum;
+    }
+
+    // Hops that are longer than those of a gentle sweep get to the mount's full speed, or near it.
+    private static GymWay WayOf(GymSpeeds speeds, double hop) =>
+        hop > speeds.Gentle.Degrees ? GymWay.Fast : GymWay.Gentle;
+
+    /// <summary>
+    /// The way back to the origin, where every run starts, for a mount that stands anywhere else: in the hops of a gentle
+    /// sweep. Null if every way there is refused; none if it is there.
     /// </summary>
     public static IReadOnlyList<GymMove>? ToOrigin(GymWorld world, AxisPosition from)
     {
-        var route = new Route(world, true, GymWay.Gentle, from);
-        return route.Travel(world.Origin, AskEvery) ? route.Moves : null;
+        var route = new Route(world, true, GymWay.Gentle, from, world.Speeds.Gentle.Degrees);
+        return route.Travel(world.Origin) ? route.Moves : null;
     }
 
     /// <summary>
@@ -205,18 +297,24 @@ public static class GymPlanner
 
     // ---- The tests ---------------------------------------------------------------------------------------
 
-    private static GymReason? CableCheck(Route route)
+    // The corners that the cable check goes round by, one after another, when there is no time for sweeps side by side:
+    // all four, three that take in a sweep and a way across, and two across from each other.
+    private static readonly (int Axis1, int Axis2)[][] Patterns =
+        [[(1, 1), (1, -1), (-1, -1), (-1, 1)], [(1, 1), (1, -1), (-1, 1)], [(1, 1), (-1, -1)]];
+
+    private static GymReason? CableCheck(Route route, int style)
     {
         var (world, origin, hop) = (route.World, route.World.Origin, route.World.Speeds.CableCheck.Degrees);
         int Reach(AxisPosition middle, Axis axis, bool plus) => (int)Math.Round(
             Turn(middle, Furthest(world, null, middle, RangeEnd(world, middle, axis, plus), hop)));
 
+        var spacing = Spacings[Math.Min(style, Spacings.Length - 1)];
         // Axis 1 from the origin outwards, first one way and then the other, as far as it goes.
         var places = new List<int> { 0 };
         foreach (var way in (int[])[1, -1])
         {
             var far = Reach(origin, Axis.Axis1, way > 0);
-            for (var away = GymArea.SweepSpacing; away < far; away += GymArea.SweepSpacing) places.Add(way * away);
+            for (var away = spacing; away < far; away += spacing) places.Add(way * away);
             if (far > 0) places.Add(way * far);
         }
 
@@ -231,48 +329,25 @@ public static class GymPlanner
             if (open.Count > 0) sweeps.Add((place, open[0], open[^1]));
         }
         if (sweeps.Count == 0) return null;
-
-        // How far out needs no question, for each way of each axis.
-        int Asked(int axis1, int axis2)
+        if (style >= Spacings.Length)
         {
-            var degrees = 0;
-            while (degrees < GymRange.Widest
-                   && world.Cleared.IsClear(new(axis1 * (degrees + 1), axis2 * (degrees + 1)))) degrees++;
-            return Math.Max(degrees, AskFrom);
+            Round(Patterns[style - Spacings.Length]);
+            return null;
         }
-        var asked = new Dictionary<(Axis, bool), int>
-        {
-            [(Axis.Axis1, false)] = Asked(-1, 0), [(Axis.Axis1, true)] = Asked(1, 0),
-            [(Axis.Axis2, false)] = Asked(0, -1), [(Axis.Axis2, true)] = Asked(0, 1)
-        };
 
-        // Turns one axis, stopping to ask wherever it is further out than it has been.
         var (at1, at2) = (0, 0);
         void To(Axis axis, int to)
         {
-            var (way, far, key) = (Math.Sign(to), Math.Abs(to), (axis, to > 0));
-            void Go(int stop, GymAsk ask)
-            {
-                // Where a limit is in the way, by the angle of axis 2 that all the sweeps have.
-                var middle = At(world, at1, 0);
-                if (axis == Axis.Axis1) at1 = stop;
-                else at2 = stop;
-                route.Go(At(world, at1, at2), [middle, At(world, at1, 0)], ask);
-            }
-            if (far <= asked[key])
-            {
-                Go(to, GymAsk.None);
-                return;
-            }
-            for (var stop = (asked[key] / AskEvery + 1) * AskEvery; stop < far; stop += AskEvery)
-                Go(way * stop, GymAsk.StillClear);
-            asked[key] = far;
-            Go(to, GymAsk.StillClear);
+            // Where a limit is in the way, by the angle of axis 2 that all the sweeps have.
+            var middle = At(world, at1, 0);
+            if (axis == Axis.Axis1) at1 = to;
+            else at2 = to;
+            route.Go(At(world, at1, at2), [middle, At(world, at1, 0)]);
         }
 
         // Where it stands may not have been looked at yet.
         var start = route.At;
-        route.Travel(origin, world.Cleared.IsClear(Offset(world, start)) ? null : AskEvery);
+        route.Travel(origin);
         foreach (var (place, low, high) in sweeps)
         {
             // Back and forth: each begins at the end that is nearer to where the last one ended.
@@ -291,6 +366,33 @@ public static class GymPlanner
         route.Go(origin);
         route.Travel(start);
         return null;
+
+        void Round((int Axis1, int Axis2)[] corners)
+        {
+            var goals = new List<(int Axis1, int Axis2)>();
+            void Add(int axis1, int way)
+            {
+                var goal = (axis1, way * Reach(At(world, axis1, 0), Axis.Axis2, way > 0));
+                if (goal != (0, 0) && !goals.Contains(goal)) goals.Add(goal);
+            }
+            foreach (var (way1, way2) in corners) Add(way1 * Reach(origin, Axis.Axis1, way1 > 0), way2);
+            // A limit may leave axis 2 less room there than it has in the middle.
+            foreach (var way in (int[])[1, -1])
+            {
+                if (goals.Select(g => way * g.Axis2).DefaultIfEmpty().Max() < Reach(origin, Axis.Axis2, way > 0)) Add(0, way);
+            }
+
+            var began = route.At;
+            route.Travel(origin);
+            var stands = 0;
+            foreach (var (axis1, axis2) in goals)
+            {
+                route.Go(At(world, axis1, axis2), [At(world, stands, 0), At(world, axis1, 0)]);
+                stands = axis1;
+            }
+            route.Go(origin, [At(world, stands, 0)]);
+            route.Travel(began);
+        }
     }
 
     private static GymReason? HomeMark(Route route)
@@ -304,7 +406,7 @@ public static class GymPlanner
         return null;
     }
 
-    private static GymReason? Sweep(Route route, Axis axis, int passes)
+    private static GymReason? Sweep(Route route, Axis axis, int passes, bool onlyMiddle)
     {
         var world = route.World;
         var lines = Lines(world, axis, world.Cleared);
@@ -312,7 +414,7 @@ public static class GymPlanner
 
         var start = route.At;
         route.Travel(world.Origin);
-        foreach (var line in lines)
+        foreach (var line in onlyMiddle ? lines.Take(1) : lines)
         {
             route.Go(line.Middle);
             for (var pass = 0; pass < Math.Max(1, passes); pass++)
@@ -327,7 +429,7 @@ public static class GymPlanner
         return null;
     }
 
-    private static GymReason? BothSweep(Route route, int passes)
+    private static GymReason? BothSweep(Route route, int passes, bool onlyTwo)
     {
         var (world, origin) = (route.World, route.World.Origin);
         var hop = world.Speeds.Gentle.Degrees;
@@ -351,7 +453,7 @@ public static class GymPlanner
         route.Travel(origin);
         for (var pass = 0; pass < Math.Max(1, passes); pass++)
         {
-            foreach (var corner in corners)
+            foreach (var corner in onlyTwo ? corners.Take(2) : corners)
             {
                 route.Go(corner);
                 route.Go(origin);
@@ -386,8 +488,10 @@ public static class GymPlanner
 
                 if (!begun) route.Travel(origin);
                 begun = true;
-                var done = route.Moves.Count;
-                var before = route.At;
+                var (done, before) = (route.Moves.Count, route.At);
+                // In at the nearer end, and no further than is wanted.
+                var (low, high) = (Math.Max(next.First, next.Line.Low), Math.Min(next.Last + 1, next.Line.High));
+                var wanted = Math.Min(target - used, next.Last - next.First + 1);
                 if (next.Line.Middle != middle)
                 {
                     route.Go(middle);
@@ -395,9 +499,6 @@ public static class GymPlanner
                     route.Go(next.Line.Middle);
                     middle = next.Line.Middle;
                 }
-                // In at the nearer end, and no further than is wanted.
-                var (low, high) = (Math.Max(next.First, next.Line.Low), Math.Min(next.Last + 1, next.Line.High));
-                var wanted = Math.Min(target - used, next.Last - next.First + 1);
                 var at = Along(route.At, axis);
                 var (near, far) = Math.Abs(at - low) <= Math.Abs(at - high)
                     ? (low, Math.Min(next.First + wanted, high))
@@ -542,10 +643,16 @@ public static class GymPlanner
 
     // ---- The moves so far --------------------------------------------------------------------------------
 
-    private sealed class Route(GymWorld world, bool clearing, GymWay way, AxisPosition from)
+    private sealed class Route(GymWorld world, bool clearing, GymWay way, AxisPosition from, double? longest = null)
     {
         private readonly GymArea? _cleared = clearing ? null : world.Cleared;
-        private readonly GymWay _way = clearing ? GymWay.Gentle : way;
+
+        // The longest hop; where there is time for any, those of its way.
+        private readonly double _hop = longest ?? (clearing ? world.Speeds.CableCheck.Degrees
+            : way == GymWay.Fast ? Legs[0] : world.Speeds.Gentle.Degrees);
+
+        // On its way to the origin and back it turns no faster than a gentle sweep, unless there is no time for that.
+        private readonly double _travel = longest ?? (clearing ? world.Speeds.CableCheck.Degrees : world.Speeds.Gentle.Degrees);
 
         public GymWorld World => world;
 
@@ -557,7 +664,7 @@ public static class GymPlanner
         public GymReason? Blocked { get; private set; }
 
         /// <summary>Goes straight to a place or, if that is refused, by way of others.</summary>
-        public void Go(AxisPosition to, AxisPosition[]? via = null, GymAsk ask = GymAsk.None)
+        public void Go(AxisPosition to, AxisPosition[]? via = null)
         {
             if (Blocked is not null) return;
             if (!Through([to]) && !(via is not null && Through([.. via, to])))
@@ -565,7 +672,6 @@ public static class GymPlanner
                 Blocked = Why(GymPath.Check(world.Limits, world.Range, _cleared, world.Origin, At, to), At.Axis1Degrees);
                 return;
             }
-            if (ask != GymAsk.None) Ask(ask);
         }
 
         /// <summary>
@@ -573,8 +679,7 @@ public static class GymPlanner
         /// every way is refused.
         /// </summary>
         /// <param name="to">The place.</param>
-        /// <param name="askEvery">A question is asked each time this many degrees have been turned; null for none.</param>
-        public bool Travel(AxisPosition to, int? askEvery = null)
+        public bool Travel(AxisPosition to)
         {
             foreach (var turns in (AxisPosition[][])
                      [[to], [At with { Axis1Degrees = to.Axis1Degrees }, to], [At with { Axis2Degrees = to.Axis2Degrees }, to]])
@@ -584,26 +689,13 @@ public static class GymPlanner
                 var good = true;
                 foreach (var turn in turns)
                 {
-                    var stops = askEvery is { } every ? (int)Math.Ceiling(Turn(at, turn) / every - 1e-9) : 1;
-                    var (begin, length) = (at, Turn(at, turn));
-                    for (var stop = 1; good && stop <= stops; stop++)
+                    if (Straight(at, turn, _travel) is not { } leg)
                     {
-                        var share = askEvery is { } degrees ? stop * degrees / length : 1;
-                        var next = stop == stops
-                            ? turn
-                            : new AxisPosition(
-                                begin.Axis1Degrees + (turn.Axis1Degrees - begin.Axis1Degrees) * share,
-                                begin.Axis2Degrees + (turn.Axis2Degrees - begin.Axis2Degrees) * share);
-                        if (Straight(at, next, GymWay.Gentle) is not { } leg)
-                        {
-                            good = false;
-                            break;
-                        }
-                        moves.AddRange(leg.Places.Select(place => new GymMove(place, GymWay.Gentle)));
-                        if (askEvery is not null && next != to && moves.Count > 0)
-                            moves[^1] = moves[^1] with { AskThere = GymAsk.StillClear };
-                        at = next;
+                        good = false;
+                        break;
                     }
+                    moves.AddRange(leg.Places.Select(place => new GymMove(place, leg.Way)));
+                    at = turn;
                 }
                 if (!good) continue;
                 Moves.AddRange(moves);
@@ -627,7 +719,7 @@ public static class GymPlanner
             var (moves, at) = (new List<GymMove>(), At);
             foreach (var turn in turns)
             {
-                if (Straight(at, turn, _way) is not { } leg) return false;
+                if (Straight(at, turn, _hop) is not { } leg) return false;
                 moves.AddRange(leg.Places.Select(place => new GymMove(place, leg.Way)));
                 at = turn;
             }
@@ -636,16 +728,13 @@ public static class GymPlanner
             return true;
         }
 
-        private (List<AxisPosition> Places, GymWay Way)? Straight(AxisPosition start, AxisPosition to, GymWay by)
+        private (List<AxisPosition> Places, GymWay Way)? Straight(AxisPosition start, AxisPosition to, double longest)
         {
-            if (by == GymWay.Fast)
+            foreach (var leg in Legs.Where(leg => leg <= longest))
             {
-                foreach (var leg in FastLegs)
-                {
-                    if (Walk(world, _cleared, start, to, leg) is { } legs) return (legs, GymWay.Fast);
-                }
+                if (Walk(world, _cleared, start, to, leg) is { } legs) return (legs, GymWay.Fast);
             }
-            var hop = clearing ? world.Speeds.CableCheck.Degrees : world.Speeds.Gentle.Degrees;
+            var hop = clearing && longest < world.Speeds.Gentle.Degrees ? longest : world.Speeds.Gentle.Degrees;
             return Walk(world, _cleared, start, to, hop) is { } hops ? (hops, GymWay.Gentle) : null;
         }
     }

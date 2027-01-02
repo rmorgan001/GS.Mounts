@@ -60,7 +60,7 @@ public static class GymSettingKinds
         "ShowPointsTab",
         // Turned off it ends a run by a way of its own.
         "ShowGymTab",
-        "Gym.WatchMinutes", "Gym.RestSeconds"
+        "Gym.RestSeconds"
     };
 
     /// <summary>The kind of a setting. One that nobody has listed is of the <see cref="GymSettingKind.Safety"/> kind.</summary>

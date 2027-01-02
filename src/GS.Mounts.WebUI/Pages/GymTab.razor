@@ -1,7 +1,7 @@
 @* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
 @implements IAsyncDisposable
 @inject IStringLocalizer<Strings> Text
-@inject GS.Mounts.WebUI.ConnectionWatch Browser
+@inject GS.Mounts.WebUI.GymKeeper Keeper
 @inject IJSRuntime Script
 @using Microsoft.JSInterop
 @using GS.Mounts.WebUI.Layout
@@ -11,7 +11,7 @@
 @using GS.Mounts.WebUI.ViewModels
 
 @* Gym: works the gears and motors of the mount while somebody stands beside it. The run is the server's; this page
-   starts it, shows it, answers for the user, and says that it is there. *@
+   starts it, shows it and answers for the user, and may be left meanwhile. *@
 <div class="gym-tab">
     @if (_view.Lost)
     {
@@ -24,97 +24,110 @@
     {
         <Notice Role="alert" Dismissed="_view.ErrorRead" About="@error">@error</Notice>
     }
-    <div class="gym-choose @(_view.Running ? "gym-on" : "")">
-        <GymWorkouts View="_view" Mode="State.Mode" />
-        <GymChecks View="_view" Mode="State.Mode" />
-        <GymRangeCard View="_view" Mode="State.Mode" Act="Do" />
-        <GymChart View="_view" Mode="State.Mode" />
-        <GymMap View="_view" Mode="State.Mode" Mount="State.Snapshot" Act="Do" />
-        <GymResults View="_view" Mode="State.Mode" Slot="Slot" />
+    <div class="gym-choose">
+        @* A card with two sides: what to do on its front, and the run with what came of it on its back. Start turns it. *@
+        <div class="gym-flip @(_view.Turned ? "turned" : null)">
+            <div class="gym-face front" inert="@_view.Turned">
+                @* One way down the card: what to do, how far, whether the mount is ready, and then Start. *@
+                <section class="gym-card gym-setup">
+                    @if (_view.HasBack)
+                    {
+                        <button type="button" class="gym-to-back" @ref="_toBack" title="@Text["HintGymToBack"]" @onclick="() => TurnOver(true)">@Text["GymResults"]</button>
+                    }
+                    <GymWorkouts View="_view" Mode="State.Mode" Changed="StateHasChanged" />
+                    <GymRangeCard View="_view" Mode="State.Mode" Act="Do" />
+                    <GymChecks View="_view" Mode="State.Mode" Ticked="StateHasChanged" />
+                    <GymGo View="_view" Act="Do" />
+                </section>
+            </div>
+            <div class="gym-face back" inert="@(!_view.Turned)">
+                <section class="gym-run" aria-live="polite">
+                    @if (_view.Running)
+                    {
+                        <h3>@(run.Test is { } test ? GymText.Test(Text, test.Test, State.Mode) : Text["GymToStart"].Value)</h3>
+                        @if (run.Tests > 0)
+                        {
+                            <p>@Text["GymProgress", run.TestNumber, run.Tests, run.Loop, run.Loops]</p>
+                        }
+                        <progress value="@run.Move" max="@Math.Max(1, run.Moves)" aria-label="@Text["GymMoveOf", run.Move, run.Moves]"></progress>
+                        <p>@Text["GymMoveOf", run.Move, run.Moves] · @Text["GymLeftTime", GymText.Time(run.Left)]</p>
+                        @if (run.Live is { } live)
+                        {
+                            @* It changes several times a second, which is not to be read aloud. *@
+                            <table class="gym-figures" aria-live="off">
+                                <thead><tr><th scope="col">@Text["GymTook"] @GymText.Time(live.Took)</th><th scope="col">@GymText.AxisName(Text, Axis.Axis1, State.Mode)</th><th scope="col">@GymText.AxisName(Text, Axis.Axis2, State.Mode)</th></tr></thead>
+                                <tbody>
+                                    <tr><th scope="row">@Text["GymLiveTurned"]</th><td>@live.Axis1.Turned.ToString("0")°</td><td>@live.Axis2.Turned.ToString("0")°</td></tr>
+                                    <tr><th scope="row">@Text["GymLiveFastest"]</th><td>@live.Axis1.Fastest.ToString("0.0")°/s</td><td>@live.Axis2.Fastest.ToString("0.0")°/s</td></tr>
+                                    <tr><th scope="row">@Text["GymLiveUsed"]</th><td>@live.Axis1.Percent%</td><td>@live.Axis2.Percent%</td></tr>
+                                </tbody>
+                            </table>
+                        }
+                        <GymMarkSpot View="_view" Mode="State.Mode" Act="Do" />
+                        @if (run.Question == GymQuestion.None && run.Phase is (GymPhase.Resting or GymPhase.Ending))
+                        {
+                            <p class="gym-phase">@Text["GymPhase" + run.Phase]</p>
+                        }
+                        @if (run.Question != GymQuestion.None)
+                        {
+                            <div class="gym-question" role="alert">
+                                @if (run.Why is { } why)
+                                {
+                                    <p>@GymText.Of(Text, why)</p>
+                                }
+                                <p class="gym-ask">@Text["GymQuestion" + run.Question]</p>
+                                @if (_view.Mine)
+                                {
+                                    <div class="row">
+                                        <button type="button" class="gym-yes" title="@Text["HintGymYes"]" @onclick="() => Do(() => _view.Answer(true))">@Text["GymYes"]</button>
+                                        <button type="button" class="gym-no" title="@Text["HintGymNo"]" @onclick="() => Do(() => _view.Answer(false))">@Text["GymNo"]</button>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        @if (!_view.Mine)
+                        {
+                            <p>@Text["GymElsewhere"]</p>
+                        }
+                    }
+                    else if (run.End != GymEnd.None)
+                    {
+                        <h3>@GymText.End(Text, run.End, run.Results)</h3>
+                        @if (run.Why is { } why)
+                        {
+                            <p>@GymText.Of(Text, why)</p>
+                        }
+                    }
+                    @if (!_view.Running)
+                    {
+                        <button type="button" class="gym-to-front" @ref="_toFront" title="@Text["HintGymToFront"]" @onclick="() => TurnOver(false)">@Text["GymChoose"]</button>
+                    }
+                    @* After the run they are in the card of results. *@
+                    @if (_view.Running && run.Results.Count > 0)
+                    {
+                        <ul class="gym-results" aria-label="@Text["GymResults"]">
+                            @foreach (var result in run.Results.TakeLast(12))
+                            {
+                                <li @key="(result.Choice, result.Loop, result.Outcome)">
+                                    <FieldHelp About="@GymText.Test(Text, result.Choice.Test, State.Mode)" Note="" Lines="@Said(result)">
+                                        <span>@GymText.Test(Text, result.Choice.Test, State.Mode) (@result.Loop): <strong>@Text["GymOutcome" + result.Outcome]</strong>@Took(result)</span>
+                                    </FieldHelp>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </section>
+                @if (!_view.Running)
+                {
+                    <GymResults View="_view" Mode="State.Mode" Slot="Slot" />
+                }
+                <GymChart View="_view" Mode="State.Mode" />
+            </div>
+        </div>
     </div>
     @* Beside what is chosen, and in sight while that is scrolled. *@
     <div class="gym-live">
-    <p class="gym-note gym-model-note">@Text["GymModelNote"]</p>
-    <section class="gym-run" aria-live="polite">
-        @if (_view.Refusals.Count > 0)
-        {
-            <div class="gym-refused" role="alert">
-                <p>@Text["GymCannotStart"]</p>
-                <ul>
-                    @foreach (var reason in _view.Refusals)
-                    {
-                        <li>@GymText.Of(Text, reason)</li>
-                    }
-                </ul>
-                @if (_view.CanGoToOrigin)
-                {
-                    <button type="button" class="gym-origin" title="@Text["HintGymToStart"]" disabled="@(!_view.CanStart)" @onclick="() => Do(() => _view.Press(GymAim.Origin))">@Text["GymToStart"]</button>
-                }
-            </div>
-        }
-        @if (_view.Running)
-        {
-            <h3>@(run.Test is { } test ? GymText.Test(Text, test.Test, State.Mode) : Text["GymToStart"].Value)</h3>
-            @if (run.Tests > 0)
-            {
-                <p>@Text["GymProgress", run.TestNumber, run.Tests, run.Loop, run.Loops]</p>
-            }
-            <progress value="@run.Move" max="@Math.Max(1, run.Moves)" aria-label="@Text["GymMoveOf", run.Move, run.Moves]"></progress>
-            <p>@Text["GymMoveOf", run.Move, run.Moves] · @Text["GymLeftTime", GymText.Time(run.Left)]</p>
-            @if (run.Question == GymQuestion.None && run.Phase is (GymPhase.Resting or GymPhase.Paused or GymPhase.Ending))
-            {
-                <p class="gym-phase">@Text["GymPhase" + run.Phase]</p>
-            }
-            @if (run.Question != GymQuestion.None)
-            {
-                <div class="gym-question" role="alert">
-                    @if (run.Why is { } why)
-                    {
-                        <p>@GymText.Of(Text, why)</p>
-                    }
-                    <p class="gym-ask">@Text["GymQuestion" + run.Question]</p>
-                    @if (_view.Mine)
-                    {
-                        <div class="row">
-                            <button type="button" class="gym-yes" title="@Text["HintGymYes"]" @onclick="() => Do(() => _view.Answer(true))">@Text["GymYes"]</button>
-                            <button type="button" class="gym-no" title="@Text["HintGymNo"]" @onclick="() => Do(() => _view.Answer(false))">@Text["GymNo"]</button>
-                        </div>
-                    }
-                </div>
-            }
-            @if (!_view.Mine)
-            {
-                <p>@Text["GymElsewhere"]</p>
-            }
-        }
-        else if (run.End != GymEnd.None)
-        {
-            <h3>@Text["GymEnd" + run.End]</h3>
-            @if (run.Why is { } why)
-            {
-                <p>@GymText.Of(Text, why)</p>
-            }
-        }
-        else
-        {
-            <p>@Text["GymWatchIt"]</p>
-        }
-        @if (run.Results.Count > 0)
-        {
-            <ul class="gym-results" aria-label="@Text["GymResults"]">
-                @foreach (var result in run.Results.TakeLast(12))
-                {
-                    <li>@GymText.Test(Text, result.Choice.Test, State.Mode) (@result.Loop): <strong>@Text["GymOutcome" + result.Outcome]</strong>
-                        @if (result.Why is { } said)
-                        {
-                            @(" " + GymText.Of(Text, said))
-                        }
-                    </li>
-                }
-            </ul>
-        }
-    </section>
-    <GymStopBar View="_view" Mode="State.Mode" Act="Do" />
+        <GymStopBar View="_view" Act="Do" />
     </div>
     @if (_view.Dialog != GymDialog.None)
     {
@@ -126,16 +139,30 @@
     // How often the tests are looked at again: a limit may have been changed in another window.
     private static readonly TimeSpan LookEvery = TimeSpan.FromSeconds(10);
 
-    // How often the gear map and the chart are drawn anew.
+    private static string Took(GymTestRecord result) => result.Figures.TryGetValue(GymFigure.Seconds, out var seconds)
+        ? ", " + GymText.Time(TimeSpan.FromSeconds(seconds)) : "";
+
+    // What there is to say of a test that is over, behind the button beside how it came out.
+    private List<string> Said(GymTestRecord result)
+    {
+        List<string> said = result.Why is { } why ? [GymText.Of(Text, why)] : [];
+        var done = ((Axis[])[Axis.Axis1, Axis.Axis2]).Select(a => GymText.Done(Text, result.Figures, a, State.Mode)).OfType<string>().ToList();
+        said.AddRange(done);
+        if (done.Count > 0) said.Add(Text["GymHelpAxis"]);
+        return said;
+    }
+
+    // How often the chart is drawn anew.
     private static readonly TimeSpan ReadEvery = TimeSpan.FromSeconds(1);
 
     private GymTabViewModel _view = default!;
     private DotNetObjectReference<GymTab>? _self;
     private GymState run => _view.State;
-    private bool _open;
+    private ElementReference _toFront, _toBack;
+    private bool _open, _focus;
     private int _looking, _reading;
     private long _looked, _read;
-    private (bool, bool, GymRange)? _lookedFor;
+    private (DateTime?, bool, GymRange)? _lookedFor;
 
     [Parameter, EditorRequired]
     public int Slot { get; set; }
@@ -152,8 +179,7 @@
 
     protected override void OnInitialized()
     {
-        _view = new GymTabViewModel(Panel);
-        Browser.Lost += _view.Left;
+        _view = new GymTabViewModel(Panel, Keeper);
     }
 
     protected override void OnParametersSet()
@@ -193,7 +219,7 @@
     private void LookAgain()
     {
         if (!_open || _view.Running) return;
-        var now = (_view.State.CablesAnswered, _view.Fast, _view.State.Range);
+        var now = (_view.State.CablesCheckedUtc, _view.Fast, _view.State.Range);
         if (_lookedFor == now && System.Diagnostics.Stopwatch.GetElapsedTime(_looked) < LookEvery) return;
         if (Interlocked.Exchange(ref _looking, 1) == 1) return;
         (_lookedFor, _looked) = (now, System.Diagnostics.Stopwatch.GetTimestamp());
@@ -214,25 +240,41 @@
         });
     }
 
+    private void TurnOver(bool toBack)
+    {
+        _view.TurnOver(toBack);
+        _focus = true;
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (_focus)
+        {
+            // The button that was pressed is on the side that cannot be reached now.
+            _focus = false;
+            try
+            {
+                if (_view.Turned && !_view.Running) await _toFront.FocusAsync(preventScroll: true);
+                else if (!_view.Turned && _view.HasBack) await _toBack.FocusAsync(preventScroll: true);
+            }
+            catch (Exception e) when (e is JSException or JSDisconnectedException or OperationCanceledException or InvalidOperationException)
+            {
+                // The button or the browser has gone in the meantime.
+            }
+        }
         if (!firstRender) return;
         _open = true;
         ReadAgain();
         _self = DotNetObjectReference.Create(this);
         try
         {
-            await Script.InvokeVoidAsync("gsmGym.open", _self);
+            await Script.InvokeVoidAsync("gsmGym.open", _self, Keeper.Self);
         }
         catch (Exception e) when (e is JSException or JSDisconnectedException or OperationCanceledException)
         {
             // Nothing says then that the page is there, and a run ends by itself.
         }
     }
-
-    /// <summary>The browser says that the page is there.</summary>
-    [JSInvokable]
-    public void Here(bool visible) => _view.Here(visible);
 
     /// <summary>Escape was pressed.</summary>
     [JSInvokable]
@@ -249,7 +291,6 @@
 
     public async ValueTask DisposeAsync()
     {
-        Browser.Lost -= _view.Left;
         _view.Gone();
         Previewed?.Invoke(null);
         if (_self is null) return;
@@ -259,7 +300,7 @@
         }
         catch (Exception e) when (e is JSException or JSDisconnectedException or OperationCanceledException)
         {
-            // The browser has gone, and its timer with it.
+            // The browser has gone.
         }
         _self.Dispose();
     }

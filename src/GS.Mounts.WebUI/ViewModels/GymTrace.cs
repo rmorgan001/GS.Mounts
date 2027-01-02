@@ -19,7 +19,7 @@ using GS.Mounts.Abstractions.Ui;
 
 namespace GS.Mounts.WebUI.ViewModels;
 
-/// <summary>One of the two charts of a run: a line for each axis, in a box that is stretched to fit.</summary>
+/// <summary>The chart of a run: a line for each axis, in a box that is stretched to fit.</summary>
 /// <param name="Axis1">The path of axis 1.</param>
 /// <param name="Axis2">The path of axis 2.</param>
 /// <param name="Bottom">What the bottom edge stands for.</param>
@@ -35,9 +35,6 @@ public sealed record GymTrace(string Axis1, string Axis2, double Bottom, double 
     /// <summary>The angles, counted from where the run began: the two axes then share a scale.</summary>
     public static GymTrace Angles(IReadOnlyList<GymSample> samples, GymSample first) =>
         Of(samples, s => s.Axis1Degrees - first.Axis1Degrees, s => s.Axis2Degrees - first.Axis2Degrees, 1);
-
-    /// <summary>The speeds.</summary>
-    public static GymTrace Speeds(IReadOnlyList<GymSample> samples) => Of(samples, s => s.Axis1Speed, s => s.Axis2Speed, 1);
 
     private static GymTrace Of(
         IReadOnlyList<GymSample> samples, Func<GymSample, double> axis1, Func<GymSample, double> axis2, double least)

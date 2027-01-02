@@ -33,20 +33,22 @@ public sealed record GymSpread(string Name, double Least, double Average, double
 /// <param name="Choice">The test.</param>
 /// <param name="Outcomes">How it came out and how often, in the order they first came.</param>
 /// <param name="Reasons">What there was to say, each once.</param>
-/// <param name="Last">The figures of the last loop that has any.</param>
-/// <param name="Spreads">The figures that can be compared from loop to loop.</param>
+/// <param name="Last">The figures of the last loop that was done and has any, or else of one that was stopped.</param>
+/// <param name="Spreads">The figures that can be compared from loop to loop. One that was stopped is not compared.</param>
+/// <param name="Halted">The move in which it was stopped, and how many it has, or null.</param>
 public sealed record GymResult(GymChoice Choice, IReadOnlyList<(GymOutcome Outcome, int Times)> Outcomes,
-    IReadOnlyList<GymReason> Reasons, IReadOnlyDictionary<string, double> Last, IReadOnlyList<GymSpread> Spreads)
+    IReadOnlyList<GymReason> Reasons, IReadOnlyDictionary<string, double> Last, IReadOnlyList<GymSpread> Spreads,
+    (int Move, int Moves)? Halted)
 {
     /// <summary>How long a test took.</summary>
-    public const string Seconds = "Seconds";
+    public const string Seconds = GymFigure.Seconds;
 
     // What changes from loop to loop, with how much more is worth a word. The degrees used are of all runs together.
     private static readonly (string Name, double Worth)[] Compared =
         [(Seconds, 0.5), ("Axis1EncoderOff", 0.05), ("Axis2EncoderOff", 0.05)];
 
     private static readonly string[] Names = [Seconds, "Axis1Used", "Axis1InReach", "Axis2Used", "Axis2InReach",
-        "Axis1EncoderOff", "Axis2EncoderOff"];
+        "Axis1EncoderOff", "Axis2EncoderOff", "Axis1Turned", "Axis2Turned", "Axis1Fastest", "Axis2Fastest"];
 
     /// <summary>The results of a run, test by test.</summary>
     public static IReadOnlyList<GymResult> Of(IReadOnlyList<GymTestRecord> tests) =>
@@ -54,8 +56,11 @@ public sealed record GymResult(GymChoice Choice, IReadOnlyList<(GymOutcome Outco
         .. tests.GroupBy(t => t.Choice).Select(test => new GymResult(test.Key,
             [.. test.GroupBy(t => t.Outcome).Select(o => (o.Key, o.Count()))],
             [.. test.Where(t => t.Why is not null).Select(t => t.Why!).DistinctBy(w => (w.Key, string.Join('|', w.Figures)))],
-            test.LastOrDefault(t => t.Figures.Count > 0)?.Figures ?? new Dictionary<string, double>(),
-            [.. Compared.Select(c => Spread(c.Name, c.Worth, test)).OfType<GymSpread>()]))
+            (test.LastOrDefault(t => t.Figures.Count > 0 && t.Outcome != GymOutcome.Stopped)
+                ?? test.LastOrDefault(t => t.Figures.Count > 0))?.Figures ?? new Dictionary<string, double>(),
+            [.. Compared.Select(c => Spread(c.Name, c.Worth, test.Where(t => t.Outcome != GymOutcome.Stopped))).OfType<GymSpread>()],
+            test.Where(t => t.Figures.ContainsKey(GymFigure.Move) && t.Figures.ContainsKey(GymFigure.Moves))
+                .Select(t => ((int, int)?)((int)t.Figures[GymFigure.Move], (int)t.Figures[GymFigure.Moves])).LastOrDefault()))
     ];
 
     private static GymSpread? Spread(string name, double worth, IEnumerable<GymTestRecord> loops)

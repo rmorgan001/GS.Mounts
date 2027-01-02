@@ -158,6 +158,8 @@ public sealed class SlotSetupViewModel : ObservableObject
 
     private MountFirmware? _firmware;
 
+    private IReadOnlyList<string> _unsupported = [];
+
     /// <summary>The chosen driver's choice of command set, offered with the connection; null if it has none.</summary>
     public DriverSettingField? CommandSetField => DriverFields.FirstOrDefault(f => f.CommandSet);
 
@@ -188,6 +190,9 @@ public sealed class SlotSetupViewModel : ObservableObject
 
     /// <summary>The connected mount's firmware lacks the advanced command set, so only the basic one can be used.</summary>
     public bool AdvancedUnsupported => Connected && _firmware is { AdvancedCommandSet: false };
+
+    /// <summary>The connected mount is known not to support a setting of its driver, so that it does nothing.</summary>
+    public bool Unsupported(DriverSettingField field) => Connected && _unsupported.Contains(field.Key);
 
     /// <summary>The connected mount's firmware version, if it says.</summary>
     public string? FirmwareVersion => _firmware?.Version;
@@ -255,8 +260,9 @@ public sealed class SlotSetupViewModel : ObservableObject
         var now = _setup.IsConnected(Slot);
         // The firmware is read while connecting, so it may be told after the connection is.
         var firmware = now ? _setup.Firmware(Slot) : null;
-        if (now == Connected && firmware == _firmware) return false;
-        (Connected, _firmware) = (now, firmware);
+        var unsupported = now ? _setup.UnsupportedSettings(Slot) : [];
+        if (now == Connected && firmware == _firmware && unsupported.SequenceEqual(_unsupported)) return false;
+        (Connected, _firmware, _unsupported) = (now, firmware, unsupported);
         return true;
     }
 
@@ -1026,6 +1032,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         var s = _setup.Get(Slot);
         Connected = _setup.IsConnected(Slot);
         _firmware = Connected ? _setup.Firmware(Slot) : null;
+        _unsupported = Connected ? _setup.UnsupportedSettings(Slot) : [];
         // A slot not yet set up is offered the simulator and a name; neither is saved until asked.
         // Not through the property: what is saved is shown as it is.
         _driver = s.DriverId ?? (Drivers.Any(d => d.DriverId == NewSlotDriver) ? NewSlotDriver : "");

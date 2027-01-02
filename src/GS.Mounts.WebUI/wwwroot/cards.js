@@ -3,7 +3,8 @@
 // Cards that can be dragged by their headings into another order, which this browser keeps. A container says it
 // allows this with data-cards="name", and each of its cards is named with data-card. The cards are not moved in
 // the page, whose parts the server keeps track of: only the order they are shown in is changed. A click on a
-// heading, which is not a drag, folds the card to its heading or opens it again; this is kept too.
+// heading, which is not a drag, folds the card to its heading or opens it again; this is kept too. In a container
+// that has data-fold-rows the cards beside it do the same.
 (function () {
     // What is taken hold of: a card's heading, or the whole of one that says it is its own handle.
     var heading = '[data-cards] > [data-card] > h3, [data-cards] > [data-card][data-handle]';
@@ -60,11 +61,21 @@
         } catch (e) { /* not remembered */ }
     }
 
-    // Folds or opens a card, and remembers which are folded.
+    // The cards that a click on one of them folds: itself or, where a row goes together, those that start level with it.
+    function together(card) {
+        if (!card.parentElement.hasAttribute('data-fold-rows')) return [card];
+        var top = card.getBoundingClientRect().top;
+        return cards(card.parentElement).filter(function (other) {
+            return other === card || (other.offsetParent !== null && Math.abs(other.getBoundingClientRect().top - top) < 2);
+        });
+    }
+
+    // Folds or opens a card, and those that go with it, and remembers which are folded.
     function fold(card) {
         var name = card.parentElement.dataset.cards;
-        var ids = readShut(name).filter(function (id) { return id !== card.dataset.card; });
-        if (!card.hasAttribute('data-collapsed')) ids.push(card.dataset.card);
+        var row = together(card).map(function (one) { return one.dataset.card; });
+        var ids = readShut(name).filter(function (id) { return row.indexOf(id) < 0; });
+        if (!card.hasAttribute('data-collapsed')) ids = ids.concat(row);
         writeShut(name, ids);
         arrange();
     }

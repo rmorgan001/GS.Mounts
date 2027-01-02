@@ -53,7 +53,7 @@ first (31 is `1F0000`), except bitmaps. Reply is `=` and data, or `!` and a reas
 | T (6) | | long goto step period (LSB of speed, low 16 bits zero) |
 | U (6) | | rampdown range in microsteps (EQ6Pro only) |
 | V (2) | HH | polar LED brightness 00-FF |
-| W (6) | | `000000` start PPEC training, `010000` stop, `020000` PPEC on, `030000` off, `040000` encoder on, `050000` off, `060000` disable full current at low speed, `060100` enable, `07vvvv` stride for slewing, `080000` reset home sensor datum |
+| W (6) | | `000000` start PPEC training, `010000` stop, `020000` PPEC on, `030000` off, `040000` encoder on, `050000` off, `060000` disable full current at low speed, `060100` enable (the EQ6 gives the half-current bit and answers `!0`), `07vvvv` stride for slewing, `080000` reset home sensor datum |
 | z | | debug flag (`!0` on EQ6Pro) |
 
 Never sent: **Q** puts the controller into its bootloader (`:Qx55AA`, no reply). `SkyWatcherProtocol.Command` refuses it.

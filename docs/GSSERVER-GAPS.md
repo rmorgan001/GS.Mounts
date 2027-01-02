@@ -42,7 +42,7 @@ which a browser page cannot do); gamepad voice messages.
   stay, so a Can the driver lacks cannot be switched on. The simulator no longer has its own set; values saved
   there in an earlier build are still read by the simulator and cannot now be seen in setup.
 - Move rates and pulse rates are cards of the setup page, each with a Reset, not dialogs.
-- Setup cards (and the Main tab's) fold to their headings with a click; the Main tab has no reset of its order.
+- Setup cards (and the Main tab's) fold to their headings with a click, on Setup a row at a time; the Main tab has no reset of its order.
 - The GPS lookup is on the Sites page when adding or editing a site, not on the mount's site card.
 - GPS wait (2026-12-06): GSServer's is not kept; here it is 20 seconds to start, 5 to 120 (a receiver can take more
   than 10 seconds to give a position), and is kept with the port and speed in the server settings (`gpsTimeout`).

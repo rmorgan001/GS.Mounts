@@ -57,6 +57,27 @@ public sealed class GymResultTests
     }
 
     [Fact]
+    public void A_loop_that_was_stopped_says_where_and_is_not_compared_with_the_others()
+    {
+        var halted = Took(3, 4, outcome: GymOutcome.Stopped);
+        halted = halted with
+        {
+            Figures = new Dictionary<string, double>(halted.Figures) { [GymFigure.Move] = 7, [GymFigure.Moves] = 24 }
+        };
+
+        var result = GymResult.Of([Took(1, 12), Took(2, 13), halted]).ShouldHaveSingleItem();
+
+        result.Halted.ShouldBe((7, 24));
+        result.Spreads.ShouldHaveSingleItem().ShouldBe(new GymSpread("Seconds", 12, 12.5, 13, 2, false));
+        result.Last["Seconds"].ShouldBe(13);
+
+        var alone = GymResult.Of([halted]).ShouldHaveSingleItem();
+        alone.Spreads.ShouldBeEmpty();
+        alone.Last["Seconds"].ShouldBe(4);
+        GymResult.Of([Took(1, 12)])[0].Halted.ShouldBeNull();
+    }
+
+    [Fact]
     public void A_test_is_one_result_with_each_outcome_counted_and_each_reason_once()
     {
         var why = new GymReason("GymEncoderOffAxis1", 0.2);
@@ -83,9 +104,9 @@ public sealed class GymResultTests
                 [Took(1, 12.5, -0.25, GymOutcome.Warn, new GymReason("GymEncoderOffAxis1", 0.25)), Took(2, 1234.5)]);
 
             GymResult.Csv(run).ShouldBe(
-                "StartedUtc,EndedUtc,End,Loop,Test,Speed,Outcome,Why,WhyFigures,Seconds,Axis1Used,Axis1InReach,Axis2Used,Axis2InReach,Axis1EncoderOff,Axis2EncoderOff\r\n"
-                + "2027-01-01T20:00:00.000Z,2027-01-01T20:02:00.000Z,Finished,1,Axis1Sweep,Gentle,Warn,GymEncoderOffAxis1,\"0.25\",12.5,10,20,,,-0.25,\r\n"
-                + "2027-01-01T20:00:00.000Z,2027-01-01T20:02:00.000Z,Finished,2,Axis1Sweep,Gentle,Completed,,,1234.5,10,20,,,,\r\n");
+                "StartedUtc,EndedUtc,End,Loop,Test,Speed,Outcome,Why,WhyFigures,Seconds,Axis1Used,Axis1InReach,Axis2Used,Axis2InReach,Axis1EncoderOff,Axis2EncoderOff,Axis1Turned,Axis2Turned,Axis1Fastest,Axis2Fastest\r\n"
+                + "2027-01-01T20:00:00.000Z,2027-01-01T20:02:00.000Z,Finished,1,Axis1Sweep,Gentle,Warn,GymEncoderOffAxis1,\"0.25\",12.5,10,20,,,-0.25,,,,,\r\n"
+                + "2027-01-01T20:00:00.000Z,2027-01-01T20:02:00.000Z,Finished,2,Axis1Sweep,Gentle,Completed,,,1234.5,10,20,,,,,,,,\r\n");
         }
         finally
         {
@@ -102,8 +123,5 @@ public sealed class GymResultTests
         (angles.Bottom, angles.Top).ShouldBe((-3, 4));
         angles.Axis1.ShouldBe("M0 68.6L600 0");
         angles.Axis2.ShouldBe("M0 68.6L600 111.4");
-        var speeds = GymTrace.Speeds(samples);
-        (speeds.Bottom, speeds.Top).ShouldBe((0, 2));
-        speeds.Axis1.ShouldBe("M0 120L600 30");
     }
 }

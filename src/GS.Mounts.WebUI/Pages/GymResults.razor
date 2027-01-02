@@ -17,7 +17,7 @@
                 <select name="gym-run" @onchange="e => Pick(e.Value)">
                     @foreach (var past in View.Runs)
                     {
-                        <option value="@past.StartedUtc.Ticks.ToString(CultureInfo.InvariantCulture)" selected="@(past.StartedUtc == run.StartedUtc)">@past.StartedUtc.ToLocalTime().ToString("g") · @Text["GymEnd" + past.End]</option>
+                        <option value="@past.StartedUtc.Ticks.ToString(CultureInfo.InvariantCulture)" selected="@(past.StartedUtc == run.StartedUtc)">@past.StartedUtc.ToLocalTime().ToString("g") · @GymText.End(Text, past.End, past.Tests)</option>
                     }
                 </select></label>
             <a class="button export" title="@Text["HintGymSave"]" download="@File(run)" href="@Csv(run)" @onclick="() => View.Saved(run)">@Text["GymSave"]</a>
@@ -29,47 +29,22 @@
         @foreach (var result in GymResult.Of(run.Tests))
         {
             <div class="gym-result">
-                <h4>@GymText.Test(Text, result.Choice.Test, Mode): @string.Join(", ", result.Outcomes.Select(Outcome))</h4>
-                @foreach (var reason in result.Reasons)
-                {
-                    <p>@GymText.Of(Text, reason)</p>
-                }
-                @if (result.Choice.Test == GymTest.FillGaps && result.Last.Count > 0)
-                {
-                    <p>@Text["GymPassMark", result.Choice.TargetPercent]</p>
-                }
-                <ul>
-                    @foreach (var axis in (Axis[])[Axis.Axis1, Axis.Axis2])
-                    {
-                        if (result.Last.TryGetValue(axis + "Used", out var used) && result.Last.TryGetValue(axis + "InReach", out var reach))
-                        {
-                            <li>@Text["GymAxisUsed", GymText.AxisName(Text, axis, Mode), used, reach]</li>
-                        }
-                    }
-                </ul>
-                @if (result.Spreads.Count > 0)
+                <FieldHelp About="@GymText.Test(Text, result.Choice.Test, Mode)" Note="" Lines="@Said(run, result)">
+                    <h4>@GymText.Test(Text, result.Choice.Test, Mode): @string.Join(", ", result.Outcomes.Select(Outcome))@Took(result)</h4>
+                </FieldHelp>
+                @if (result.Spreads.Any(spread => spread.Loops > 1))
                 {
                     <table>
-                        @if (result.Spreads[0].Loops > 1)
-                        {
-                            <thead><tr><th></th><th scope="col">@Text["GymLeast"]</th><th scope="col">@Text["GymAverage"]</th><th scope="col">@Text["GymMost"]</th><th scope="col">@Text["GymTrend"]</th></tr></thead>
-                        }
+                        <thead><tr><th></th><th scope="col">@Text["GymLeast"]</th><th scope="col">@Text["GymAverage"]</th><th scope="col">@Text["GymMost"]</th><th scope="col">@Text["GymTrend"]</th></tr></thead>
                         <tbody>
                             @foreach (var spread in result.Spreads)
                             {
                                 <tr>
                                     <th scope="row">@Name(spread.Name)</th>
-                                    @if (result.Spreads[0].Loops > 1)
-                                    {
-                                        <td>@Value(spread.Name, spread.Least)</td>
-                                        <td>@Value(spread.Name, spread.Average)</td>
-                                        <td>@Value(spread.Name, spread.Most)</td>
-                                        <td>@(spread.Loops < 3 ? "–" : spread.Grows ? Text["GymGrows"] : Text["GymSteady"])</td>
-                                    }
-                                    else
-                                    {
-                                        <td>@Value(spread.Name, spread.Most)</td>
-                                    }
+                                    <td>@Value(spread.Name, spread.Least)</td>
+                                    <td>@Value(spread.Name, spread.Average)</td>
+                                    <td>@Value(spread.Name, spread.Most)</td>
+                                    <td>@(spread.Loops < 3 ? "–" : spread.Grows ? Text["GymGrows"] : Text["GymSteady"])</td>
                                 </tr>
                             }
                         </tbody>
@@ -77,7 +52,6 @@
                 }
             </div>
         }
-        <p class="gym-note">@Text["GymCounts"]</p>
     </section>
 }
 
@@ -97,6 +71,41 @@
     {
         if (long.TryParse(ticks?.ToString(), CultureInfo.InvariantCulture, out var started))
             View.Picking = View.Runs.FirstOrDefault(r => r.StartedUtc.Ticks == started)?.StartedUtc;
+    }
+
+    // How long it took. Of several loops the table says it.
+    private static string Took(GymResult result) =>
+        result.Spreads.All(s => s.Loops == 1) && result.Last.TryGetValue(GymResult.Seconds, out var time)
+            ? $", {Value(GymResult.Seconds, time)}" : "";
+
+    // What there is to say of a test, behind the button beside how it came out.
+    private List<string> Said(GymPastRun run, GymResult result)
+    {
+        var said = result.Reasons.Select(r => GymText.Of(Text, r)).ToList();
+        if (result.Outcomes.Any(o => o.Outcome == GymOutcome.Stopped))
+        {
+            said.Add(Text["GymEnd" + run.End]);
+            if (run.End == GymEnd.NotMoving) said.Add(Text["GymHelpNotMoving"]);
+        }
+        if (result.Halted is { } at) said.Add(Text["GymStoppedAt", at.Move, at.Moves]);
+        var explained = false;
+        foreach (var axis in (Axis[])[Axis.Axis1, Axis.Axis2])
+        {
+            if (GymText.Done(Text, result.Last, axis, Mode) is { } done)
+            {
+                said.Add(done);
+                explained = true;
+            }
+            else if (result.Last.TryGetValue(axis + "Used", out var used) && result.Last.TryGetValue(axis + "InReach", out var reach))
+                said.Add(Text["GymAxisUsed", GymText.AxisName(Text, axis, Mode), used, reach]);
+        }
+        said.AddRange(result.Spreads.Where(s => s.Loops == 1 && s.Name != GymResult.Seconds)
+            .Select(s => $"{Name(s.Name)}: {Value(s.Name, s.Most)}"));
+        if (result.Choice.Test == GymTest.FillGaps && result.Last.Count > 0)
+            said.Add(Text["GymPassMark", result.Choice.TargetPercent]);
+        if (explained) said.Add(Text["GymHelpAxis"]);
+        if (result.Last.Count > 0) said.Add(Text["GymCounts"]);
+        return said;
     }
 
     private string Outcome((GymOutcome Outcome, int Times) outcome) =>

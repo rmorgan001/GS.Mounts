@@ -20,20 +20,11 @@ namespace GS.Mounts.Abstractions.Settings;
 /// <summary>The Gym tab, which exercises the gears of a bare mount.</summary>
 public sealed record GymSettings
 {
-    /// <summary>The least <see cref="WatchMinutes"/> may be.</summary>
-    public const int LeastWatchMinutes = 5;
-
-    /// <summary>The most it may be.</summary>
-    public const int MostWatchMinutes = 30;
-
     /// <summary>The most <see cref="RestSeconds"/> may be.</summary>
     public const int MostRestSeconds = 600;
 
     /// <summary>How far each axis may turn either side of where a run starts.</summary>
     public GymRange Range { get; init; } = GymRange.Start;
-
-    /// <summary>A run asks whether anyone is still watching each time this many minutes have passed.</summary>
-    public int WatchMinutes { get; init; } = 15;
 
     /// <summary>The rest between the loops of a run, in seconds.</summary>
     public int RestSeconds { get; init; } = 10;

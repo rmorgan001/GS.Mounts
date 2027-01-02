@@ -30,8 +30,14 @@ public sealed record GymRange(int Axis1Minus, int Axis1Plus, int Axis2Minus, int
     /// </summary>
     public const int Widest = 180;
 
-    /// <summary>What a new mount has.</summary>
-    public static GymRange Start { get; } = new(30, 30, 30, 30);
+    /// <summary>What a new mount has. Declination turns further than right ascension without the cables winding up.</summary>
+    public static GymRange Start { get; } = new(75, 75, 120, 120);
+
+    /// <summary>The most that the gentle workout uses of it.</summary>
+    public static GymRange Gentle { get; } = new(45, 45, 90, 90);
+
+    /// <summary>How far an axis turns in all.</summary>
+    public int Total(Axis axis) => axis == Axis.Axis1 ? Axis1Minus + Axis1Plus : Axis2Minus + Axis2Plus;
 
     /// <summary>A mount that stands at one position is inside the range counted from another.</summary>
     /// <param name="origin">Where the range is counted from, in mount angles.</param>

@@ -212,7 +212,7 @@ public sealed class GymPathTests
     {
         var limits = Limits(AlignmentMode.AltAz, home: new(0, 40));
 
-        var answer = Check(limits, new(from, 40), new(to, 40), GymRange.Start);
+        var answer = Check(limits, new(from, 40), new(to, 40), GymWorlds.Narrow);
 
         answer.Why.ShouldBe(allowed ? GymRefusal.None : GymRefusal.OutsideRange);
     }
@@ -311,7 +311,7 @@ public sealed class GymPathTests
 
         limits.Origin().ShouldBe(new AxisPosition(0, 1));
 
-        Check(limits, limits.Home, limits.Origin()!.Value, GymRange.Start, origin: limits.Origin())
+        Check(limits, limits.Home, limits.Origin()!.Value, GymWorlds.Narrow, origin: limits.Origin())
             .Why.ShouldBe(GymRefusal.None);
     }
 

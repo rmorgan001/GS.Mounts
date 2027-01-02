@@ -1329,6 +1329,36 @@ public sealed class SkyWatcherDriverTests : IDisposable
         plain._mount.Commands(":W").ShouldBe([":W1020000", ":W1060100", ":W2060100"]);
     }
 
+    [Fact]
+    public void Full_current_that_the_mount_refuses_is_known_as_not_supported_and_not_asked_for_again()
+    {
+        _mount.FullCurrentUnknown = true;
+        var driver = Started(s => s["fullCurrent"] = true);
+
+        // The capabilities said that it could. The second axis is not asked after that.
+        _mount.Commands(":W").ShouldBe([":W1060100"]);
+        driver.CanFullCurrent.ShouldBeFalse();
+        driver.UnsupportedSettings.ShouldBe(["fullCurrent"]);
+
+        // Each connection finds out anew.
+        _mount.FullCurrentUnknown = false;
+        driver.Initialize(CancellationToken.None);
+
+        driver.CanFullCurrent.ShouldBeTrue();
+        driver.UnsupportedSettings.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Full_current_is_not_supported_either_by_a_mount_that_says_it_cannot()
+    {
+        new SkyWatcherDriver().UnsupportedSettings.ShouldBeEmpty("no mount has been asked");
+        _mount.Axis1.Capabilities = "0E0000";
+
+        Started(s => s["fullCurrent"] = true).UnsupportedSettings.ShouldBe(["fullCurrent"]);
+
+        _mount.Commands(":W").ShouldBeEmpty();
+    }
+
     // The ST-4 port's guide rate, a fraction of sidereal, is :P on axis 1 with a digit: 0 is 1.0, 1 is 0.75, 2 is 0.5,
     // 3 is 0.25 and 4 is 0.125.
     [Theory]

@@ -1,34 +1,23 @@
 @* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
 @inject IStringLocalizer<Strings> Text
-@using GS.Mounts.Abstractions.Ui
-@using GS.Mounts.Core.Domain
-@using GS.Mounts.Core.Gym
 @using GS.Mounts.WebUI.ViewModels
 
-@* Stop, in sight whatever is scrolled, and never greyed: it stops the mount with or without a run. *@
+@* Stop, in sight whatever is scrolled, and never greyed: it stops the mount with or without a run. During one it
+   flashes the words to watch the mount; the word Stop stays. *@
 <div class="gym-stop-bar">
-    <button type="button" class="stop gym-stop" title="@Text["GymStopHint"]" @onclick="() => Act(View.Stop)">@Text["Stop"]</button>
-    <div class="row">
-        <button type="button" class="gym-show" disabled="@View.Running" title="@Text["HintGymShowFirst"]" @onclick="() => Act(View.ShowFirst)">@Text["GymShowFirst"]</button>
-        <button type="button" class="go gym-start" disabled="@(!View.CanStart)" title="@Text["GymStartHint"]" @onclick="() => Act(() => View.Press(GymAim.Workout))">@Text["Start"]</button>
-        <button type="button" class="gym-mark" disabled="@(!View.Running)" title="@Text["GymMarkHint"]" @onclick="() => Act(View.Mark)">@Text["GymMarkSpot"]</button>
-    </div>
-    @if (View is { Running: true, Marked: { } marked })
-    {
-        <p class="gym-marked" role="status">@(marked.Count == 0 ? Text["GymNothingToMark"]
-            : Text["GymMarked", string.Join(", ", marked.Select(Mark))])</p>
-    }
+    <button type="button" class="stop gym-stop" title="@Text["GymStopHint"]" @onclick="() => Act(View.Stop)">
+        <span>@Text["Stop"]</span>
+        @if (View.Running)
+        {
+            <span class="gym-watch">@Text["GymWatchIt"]<br />@Text["GymModelNote"]</span>
+        }
+    </button>
 </div>
 
 @code {
     [Parameter, EditorRequired]
     public GymTabViewModel View { get; set; } = default!;
 
-    [Parameter]
-    public AlignmentMode? Mode { get; set; }
-
     [Parameter, EditorRequired]
     public Func<Action, Task> Act { get; set; } = default!;
-
-    private string Mark(GymMark mark) => $"{GymText.AxisName(Text, mark.Axis, Mode)} {GearRing.Round(mark.Middle):0}° ({mark.Utc.ToLocalTime():T})";
 }

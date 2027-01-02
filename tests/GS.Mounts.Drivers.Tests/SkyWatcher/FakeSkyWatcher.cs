@@ -58,6 +58,9 @@ public sealed class FakeSkyWatcher : ITransport
     private long _micro;
     private readonly AxisState[] _axes = [new(), new()];
 
+    /// <summary>It does not know the command for full current at low speed, as an EQ6, whatever its capabilities say.</summary>
+    public bool FullCurrentUnknown { get; set; }
+
     /// <summary>Microseconds the controller's clock gains with each X0F ask; 0 is a reply that repeats.</summary>
     public long ClockStep { get; set; } = 1000;
 
@@ -264,6 +267,7 @@ public sealed class FakeSkyWatcher : ITransport
                 return "=";
             case 'L': axis.Running = false; axis.Ramping = 0; return "=";
             case 'M': axis.Break = Parse(); return "=";
+            case 'W' when FullCurrentUnknown && data.StartsWith("06", StringComparison.Ordinal): return "!0";
             case 'O': case 'P': case 'V': case 'W': return "=";
             default: return "!0";
         }

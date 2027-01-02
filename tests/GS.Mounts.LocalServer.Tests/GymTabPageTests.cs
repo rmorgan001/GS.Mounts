@@ -38,10 +38,9 @@ public sealed class GymTabPageTests
     /// <summary>A panel that answers for Gym as it is told to, and writes down what was asked of it.</summary>
     public class GymPanel : DispatchProxy
     {
-        public GymState State { get; set; } = new() { CablesAnswered = true, CablesCheckedUtc = DateTime.UtcNow };
+        public GymState State { get; set; } = new() { CablesCheckedUtc = DateTime.UtcNow };
         public IReadOnlyList<GymReason> WhyNot { get; set; } = [];
         public ConcurrentQueue<string> Asked { get; } = new();
-        public GymMapView Map { get; set; } = GymMapView.Empty;
         public IReadOnlyList<GymSample> Trace { get; set; } = [];
         public IReadOnlyList<GymPastRun> Runs { get; set; } = [];
         public IReadOnlyList<GymMark> Marks { get; set; } = [];
@@ -59,12 +58,10 @@ public sealed class GymTabPageTests
                     Asked.Enqueue("start");
                     State = State with { Phase = GymPhase.Moving, Page = ((GymRequest)with![0]!).Page };
                     return Array.Empty<GymReason>();
-                case nameof(IMountPanel.ReadGymMap): return Map;
                 case nameof(IMountPanel.ReadGymTrace): return Trace;
                 case nameof(IMountPanel.ReadGymRuns): return Runs;
                 case nameof(IMountPanel.MarkGymSpot): return Marks;
-                case nameof(IMountPanel.StartNewGymMap):
-                case nameof(IMountPanel.GymClutchReleased):
+                case nameof(IMountPanel.SaveGymRange):
                 case nameof(IMountPanel.NoteView):
                 case nameof(IMountPanel.StopGym):
                 case nameof(IMountPanel.GymLeft):
@@ -97,10 +94,12 @@ public sealed class GymTabPageTests
     private readonly Browser _browser = new();
     private readonly ConnectionWatch _watch = new();
     private readonly IMountPanel _panel = DispatchProxy.Create<IMountPanel, GymPanel>();
+    private GymKeeper? _keeper;
+    private GymKeeper Keeper => _keeper ??= new(_watch);
     private GymPanel Panel => (GymPanel)(object)_panel;
 
     private TestRenderer Pages() => new(new ServiceCollection().AddLogging().AddLocalization()
-        .AddSingleton<IJSRuntime>(_browser).AddSingleton(_watch).BuildServiceProvider());
+        .AddSingleton<IJSRuntime>(_browser).AddSingleton(_watch).AddSingleton(Keeper).BuildServiceProvider());
 
     private Task Show(TestRenderer pages, AlignmentMode mode = AlignmentMode.GermanPolar) => pages.Show(builder =>
     {
@@ -117,14 +116,13 @@ public sealed class GymTabPageTests
 
     private static async Task<string> Html(TestRenderer pages) => WebUtility.HtmlDecode((await pages.Read()).Html);
 
-    private static async Task Tick(TestRenderer pages)
-    {
-        for (var i = 0; i < 5; i++)
-        {
-            var name = $"gym-tick-{i}";
-            await pages.Press(e => e.Single(x => x["name"] == name), "onchange", new ChangeEventArgs { Value = true });
-        }
-    }
+    private static Task Tick(TestRenderer pages) =>
+        pages.Press(e => e.Single(x => x["name"] == "gym-ready"), "onchange", new ChangeEventArgs { Value = true });
+
+    // To pick from all tests.
+    private static Task Own(TestRenderer pages) =>
+        pages.Press(all => all.Where(e => e["name"] == "gym-workout").ElementAt(2), "onchange",
+            new ChangeEventArgs { Value = "on" });
 
     public static TheoryData<GymPhase> Phases => [.. Enum.GetValues<GymPhase>()];
 
@@ -167,21 +165,6 @@ public sealed class GymTabPageTests
         pages.Failures.ShouldBeEmpty();
     }
 
-    [Fact]
-    public async Task The_question_about_changes_gives_the_keyboard_to_check_again()
-    {
-        await using var pages = Pages();
-        Panel.State = Panel.State with { CablesAnswered = false };
-        await Show(pages);
-        await Tick(pages);
-
-        await pages.Press(Button("gym-start"));
-
-        (await Html(pages)).ShouldContain("Has anything on the mount changed since");
-        Button("gym-again")((await pages.Read()).Elements).Inner.ShouldContain("Check again");
-        (await Careful(pages)).ShouldBe(_browser.Focused.ShouldHaveSingleItem());
-    }
-
     // The id of the element that the open dialog holds to give it the keyboard.
     private static async Task<string> Careful(TestRenderer pages)
     {
@@ -191,14 +174,14 @@ public sealed class GymTabPageTests
     }
 
     [Fact]
-    public async Task Taking_the_page_away_ends_the_run()
+    public async Task Leaving_the_page_does_not_end_the_run()
     {
         await using var pages = Pages();
         await Running(pages);
 
         await pages.Show(_ => { });
 
-        Panel.Asked.ShouldContain("GymLeft");
+        Panel.Asked.ShouldBe(["start"]);
         _browser.Calls.ShouldContain("gsmGym.close");
         pages.Failures.ShouldBeEmpty();
     }
@@ -232,9 +215,12 @@ public sealed class GymTabPageTests
         for (var i = 0; i < 3; i++) await Show(pages);
         Panel.Asked.ShouldBeEmpty("the server draws the page with or without a browser");
 
-        (await pages.Find<GymTab>()).Here(true);
+        Keeper.Here(true).ShouldBeFalse();
+        Panel.Asked.ShouldBeEmpty("there is no run to speak for");
 
-        Panel.Asked.ShouldBe(["GymHere"]);
+        await Running(pages);
+        Keeper.Here(true).ShouldBeTrue();
+        Panel.Asked.ShouldBe(["start", "GymHere"]);
     }
 
     [Fact]
@@ -247,6 +233,59 @@ public sealed class GymTabPageTests
         await pages.Dispatcher.InvokeAsync(tab.Escape);
 
         Panel.Asked.ShouldBe(["start", "StopGym"]);
+    }
+
+    [Fact]
+    public async Task The_stop_button_says_to_watch_the_mount_from_the_start_to_the_end_of_a_run()
+    {
+        const string words = "class=\"gym-watch\"";
+        await using var pages = Pages();
+        await Show(pages);
+        (await Html(pages)).ShouldNotContain(words);
+
+        await Running(pages);
+        var html = await Html(pages);
+        html.ShouldContain(words);
+        var said = html[html.IndexOf(words, StringComparison.Ordinal)..];
+        said = said[..said.IndexOf("</button>", StringComparison.Ordinal)];
+        said.ShouldContain("Stay with the mount");
+        said.ShouldContain("stop the test and figure out why");
+
+        Panel.State = Panel.State with { Phase = GymPhase.Idle, End = GymEnd.Finished };
+        await Show(pages);
+        (await Html(pages)).ShouldNotContain(words);
+    }
+
+    [Fact]
+    public async Task The_figures_of_the_running_test_and_of_those_done_are_shown()
+    {
+        await using var pages = Pages();
+        await Running(pages);
+        Panel.State = Panel.State with
+        {
+            Live = new GymLive(TimeSpan.FromSeconds(83), new(123.4, 3.37, 42, 150), new(56.2, 2.9, 240, 240)),
+            Results =
+            [
+                new(new GymChoice(GymTest.CableCheck), 1, GymOutcome.Completed, null, new Dictionary<string, double>
+                {
+                    ["Seconds"] = 265, ["Axis1Turned"] = 355.2, ["Axis1Fastest"] = 3.42, ["Axis1Used"] = 149, ["Axis1InReach"] = 150
+                })
+            ]
+        };
+        await Show(pages);
+
+        var html = await Html(pages);
+        var table = html[html.IndexOf("gym-figures", StringComparison.Ordinal)..];
+        table = table[..table.IndexOf("</table>", StringComparison.Ordinal)];
+        foreach (var figure in (string[])["1:23", "123°", "3.4°/s", "28%", "56°", "2.9°/s", "100%"]) table.ShouldContain(figure);
+        // How it came out is in the list, and its figures only behind the button beside it.
+        const string said = "turned 355°, top speed 3.4°/s, 99% of the main gear covered";
+        var read = (await pages.Read()).Elements;
+        var list = read.Single(e => e.Is("gym-results")).Inner;
+        list.ShouldContain("Cable check (1): <strong>Completed</strong>, 4:25");
+        var help = read.Single(e => e.Is("help-tip") && e.Inner.Contains(said, StringComparison.Ordinal)).Inner;
+        list.ShouldContain(help);
+        list.Replace(help, "", StringComparison.Ordinal).ShouldNotContain("355°");
     }
 
     [Fact]
@@ -268,9 +307,9 @@ public sealed class GymTabPageTests
     {
         await using var pages = Pages();
         await Running(pages);
-        Panel.State = Panel.State with { Phase = GymPhase.Asking, Question = GymQuestion.StillClear };
+        Panel.State = Panel.State with { Phase = GymPhase.Asking, Question = GymQuestion.HomeMark };
         await Show(pages);
-        (await Html(pages)).ShouldContain("Are the cables and the telescope still clear?");
+        (await Html(pages)).ShouldContain(new System.Resources.ResourceManager(typeof(Strings)).GetString("GymQuestionHomeMark", CultureInfo.InvariantCulture)!);
         await pages.Press(Button("gym-no"));
         Panel.Asked.ShouldContain("AnswerGym");
 
@@ -281,22 +320,6 @@ public sealed class GymTabPageTests
         (await Html(pages)).ShouldContain("Another page started this run");
     }
 
-    [Fact]
-    public async Task A_run_that_waits_for_an_answer_does_not_say_it_waits_for_the_page()
-    {
-        await using var pages = Pages();
-        await Running(pages);
-        Panel.State = Panel.State with { Phase = GymPhase.Paused };
-        await Show(pages);
-        (await Html(pages)).ShouldContain("Paused until this page is in sight again");
-
-        Panel.State = Panel.State with { Question = GymQuestion.GoOn };
-        await Show(pages);
-
-        (await Html(pages)).ShouldContain("Go on?");
-        (await Html(pages)).ShouldNotContain("Paused until");
-    }
-
     [Theory]
     [InlineData(AlignmentMode.GermanPolar, "clears the pier", "Right ascension: full sweep")]
     [InlineData(AlignmentMode.Polar, "clears the base", "Declination: full sweep")]
@@ -305,6 +328,7 @@ public sealed class GymTabPageTests
     {
         await using var pages = Pages();
         await Show(pages, mode);
+        await Own(pages);
 
         var html = await Html(pages);
 
@@ -352,28 +376,19 @@ public sealed class GymTabPageTests
             .. Enum.GetValues<GymEnd>().Where(e => e != GymEnd.None).Select(e => "GymEnd" + e),
             .. Enum.GetValues<GymOutcome>().Select(o => "GymOutcome" + o),
             .. Enum.GetValues<GymQuestion>().Where(q => q != GymQuestion.None).Select(q => "GymQuestion" + q),
-            .. Enum.GetValues<GymSide>().Select(s => "GymSide" + s),
             .. Enum.GetValues<GymMapDoubt>().Where(d => d != GymMapDoubt.None).Select(d => "GymDoubt" + d),
             "GymEncoderOffAxis1", "GymEncoderOffAxis2",
-            "GymPhaseResting", "GymPhasePaused", "GymPhaseEnding"
+            "GymPhaseResting", "GymPhaseEnding"
         ];
         keys.Where(k => texts.GetString(k, CultureInfo.InvariantCulture) is null).ShouldBeEmpty();
     }
 
-    // ---- The gear map and the results ----------------------------------------------------------------------
+    // ---- The chart and the results -------------------------------------------------------------------------
 
     private static readonly DateTime Began = new(2027, 1, 1, 20, 0, 0, DateTimeKind.Utc);
 
     private static GymMark Heard(int pass) =>
         new(Axis.Axis1, 91, 2, true, 2, 1, Began.AddMinutes(pass), Began.AddMinutes(pass));
-
-    private static GymMapView Used(GymMapDoubt doubt = GymMapDoubt.None, params GymMark[] marks)
-    {
-        var times = new int[360];
-        Array.Fill(times, 2, 85, 5);
-        bool[] reach = [.. Enumerable.Range(0, 360).Select(d => d is >= 80 and < 100)];
-        return new(new(times, reach), new(new int[360], reach), marks, doubt);
-    }
 
     private static async Task<string> Once(TestRenderer pages, string what)
     {
@@ -387,51 +402,149 @@ public sealed class GymTabPageTests
         }
     }
 
-    // Under a red light every colour is the same red.
-    [Fact]
-    public async Task The_ring_tells_its_parts_apart_without_colour()
+    [Theory]
+    [InlineData(GymMapDoubt.None, false)]
+    [InlineData(GymMapDoubt.Synced, true)]
+    public async Task Start_goes_straight_to_the_risks_which_say_what_has_moved_since_the_cables_were_checked(
+        GymMapDoubt why, bool said)
     {
-        Panel.Map = Used(GymMapDoubt.None, Heard(1), Heard(2));
+        Panel.State = Panel.State with { CablesMoved = why };
         await using var pages = Pages();
         await Show(pages);
+        await Tick(pages);
 
-        // Not for a mark: the signs of the key are there before the map is.
-        var html = await Once(pages, "used 2 times");
+        await pages.Press(Button("gym-start"));
+        var html = await Once(pages, "gym-agree");
 
-        // Each has a shape or a stroke of its own in the style sheet, and its words on the ring.
-        html.ShouldContain("85° to 90°: used 2 times");
-        html.ShouldContain("80° to 85°: in reach, not used yet");
-        html.ShouldContain("100° to 360°: not in reach");
-        html.ShouldContain("5° of 20° in reach used (25%)");
-        html.ShouldContain("1% of the whole gear");
-        html.ShouldContain("the same place each time: look at the gear here");
-        var css = await File.ReadAllTextAsync(Path.Combine(Repository.Root, "src", "GS.Mounts.WebUI", "wwwroot", "app.css"));
-        string Rule(string name) => css.Split(name + " {", 2)[1].Split('}', 2)[0];
-        Rule(".gym-part-used").ShouldNotContain("fill: none");
-        Rule(".gym-part-unused").ShouldContain("fill: none");
-        Rule(".gym-part-unused").ShouldNotContain("dasharray");
-        Rule(".gym-part-out").ShouldContain("dasharray");
-        Rule(".gym-line2").ShouldContain("dasharray");
+        html.ShouldContain("tip-over hazards");
+        html.ShouldNotContain("Has anything on the mount changed");
+        html.Contains("moved the position by more than 1°").ShouldBe(said);
+        html.Contains("The limits may then be in the wrong place").ShouldBe(said);
         pages.Failures.ShouldBeEmpty();
     }
 
     [Fact]
-    public async Task A_map_in_doubt_says_why_and_is_cleared_only_after_a_yes()
+    public async Task The_tests_and_full_speed_are_shown_only_when_picking_from_all_tests()
     {
-        Panel.Map = Used(GymMapDoubt.Synced);
         await using var pages = Pages();
         await Show(pages);
-        (await Once(pages, "gym-doubt")).ShouldContain("moved the position by more than 1°");
+        async Task<bool> Shown(string name) => (await pages.Read()).Elements.Any(e => e["name"] == name);
+        foreach (var workout in (int[])[0, 1, 2])
+        {
+            await pages.Press(all => all.Where(e => e["name"] == "gym-workout").ElementAt(workout), "onchange",
+                new ChangeEventArgs { Value = "on" });
+            (await Shown("gym-Axis1Sweep"), await Shown("gym-fast")).ShouldBe((workout == 2, workout == 2), $"{workout}");
+        }
+    }
 
-        await pages.Press(Button("gym-new-map"));
-        Panel.Asked.ShouldNotContain("StartNewGymMap");
-        await pages.Press(Button("gym-clear-no"));
-        Panel.Asked.ShouldNotContain("StartNewGymMap");
-        await pages.Press(Button("gym-new-map"));
-        await pages.Press(Button("gym-clear-yes"));
+    // From the top down: what to do, how far, whether the mount is ready, and Start.
+    [Fact]
+    public async Task What_is_set_up_ends_with_start_and_gives_way_to_the_run_while_one_is_on()
+    {
+        await using var pages = Pages();
+        await Show(pages);
 
-        Panel.Asked.ShouldContain("StartNewGymMap");
+        var html = await Html(pages);
+        string[] way = ["name=\"gym-workout\"", "gym-range", "name=\"gym-ready\"", "gym-show", "gym-start"];
+        var places = way.Select(part => html.IndexOf(part, StringComparison.Ordinal)).ToList();
+        places.ShouldAllBe(place => place > 0);
+        places.ShouldBe(places.Order());
+        html.ShouldNotContain("gym-mark");
+        // Said only on Stop, during a run.
+        html.ShouldNotContain("figure out why");
+
+        Panel.State = Panel.State with { Phase = GymPhase.Moving };
+        await Show(pages);
+
+        html = await Html(pages);
+        var front = (await pages.Read()).Elements.Single(e => e.Is("gym-face") && e.Is("front"));
+        foreach (var part in way) front.Inner.ShouldContain(part);
+        front.Attributes.ContainsKey("inert").ShouldBeTrue();
+        html.ShouldContain("gym-stop");
+        html.ShouldContain("gym-mark");
+    }
+
+    [Fact]
+    public async Task A_run_turns_the_card_over_and_only_the_user_turns_it_back()
+    {
+        Panel.Trace = [new(0, 90, 90, 0, 0), new(1, 91, 90, 1, 0)];
+        await using var pages = Pages();
+        async Task<(bool Front, bool Back)> Reached()
+        {
+            var faces = (await pages.Read()).Elements.Where(e => e.Is("gym-face")).ToList();
+            bool On(string side) => !faces.Single(e => e.Is(side)).Attributes.ContainsKey("inert");
+            return (On("front"), On("back"));
+        }
+        async Task<string> Back() =>
+            WebUtility.HtmlDecode((await pages.Read()).Elements.Single(e => e.Is("gym-face") && e.Is("back")).Inner);
+        await Show(pages);
+        (await Reached()).ShouldBe((true, false));
+        // There is nothing on the back before the first run.
+        (await pages.Read()).Elements.ShouldNotContain(e => e.Is("gym-to-back"));
+
+        Panel.State = Panel.State with { Phase = GymPhase.Moving };
+        await Show(pages);
+        (await Reached()).ShouldBe((false, true));
+        // It is read on a thread of its own, and is there a little later.
+        await Once(pages, "gym-chart");
+        (await Back()).ShouldContain("gym-chart");
+
+        Panel.State = Panel.State with { Phase = GymPhase.Idle, End = GymEnd.Finished };
+        await Show(pages);
+        (await Reached()).ShouldBe((false, true));
+        var back = await Back();
+        back.ShouldContain("<h3>Finished</h3>");
+        back.ShouldContain("gym-chart");
+
+        await pages.Press(Button("gym-to-front"));
+        (await Reached()).ShouldBe((true, false));
+        await Show(pages);
+        (await Reached()).ShouldBe((true, false));
+        await pages.Press(Button("gym-to-back"));
+        (await Reached()).ShouldBe((false, true));
         pages.Failures.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Until_the_tick_is_made_it_says_why_start_is_off()
+    {
+        await using var pages = Pages();
+        await Show(pages);
+        (await Html(pages)).ShouldContain("Tick the check of the mount first.");
+
+        await Tick(pages);
+
+        (await Html(pages)).ShouldNotContain("Tick the check of the mount first.");
+        Button("gym-start")((await pages.Read()).Elements).Attributes.ShouldNotContainKey("disabled");
+    }
+
+    [Fact]
+    public async Task Among_all_tests_start_waits_for_the_tick_at_the_cable_check_and_says_so()
+    {
+        await using var pages = Pages();
+        await Show(pages);
+        await Tick(pages);
+        async Task<bool> Off() => Button("gym-start")((await pages.Read()).Elements).Attributes.ContainsKey("disabled");
+
+        await Own(pages);
+        (await Off()).ShouldBeTrue();
+        (await Html(pages)).ShouldContain("Tick “Cable check” first.");
+
+        await pages.Press(e => e.Single(x => x["name"] == "gym-CableCheck"), "onchange", new ChangeEventArgs { Value = true });
+        (await Off()).ShouldBeFalse();
+        (await Html(pages)).ShouldNotContain("Tick “Cable check” first.");
+    }
+
+    [Fact]
+    public async Task Every_choice_and_button_has_help_beside_it()
+    {
+        await using var pages = Pages();
+        await Show(pages);
+
+        // Three workouts, the loops, the tick, two ranges and two buttons.
+        var html = await Html(pages);
+        System.Text.RegularExpressions.Regex.Count(html, "class=\"help-button\"").ShouldBe(9);
+        html.ShouldContain("I can reach the power switch.");
     }
 
     [Fact]
@@ -442,12 +555,71 @@ public sealed class GymTabPageTests
         await Show(pages);
 
         await pages.Press(Button("gym-mark"));
+        (await pages.Read()).Elements.Single(e => e.Is("gym-face") && e.Is("back")).Inner.ShouldContain("gym-mark");
         (await Html(pages)).ShouldContain("Nothing has moved yet");
         Panel.Marks = [Heard(1)];
         await pages.Press(Button("gym-mark"));
 
         (await Html(pages)).ShouldContain("Marked: Right ascension 90°");
         pages.Failures.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task What_there_is_to_say_of_a_test_is_behind_the_button_beside_how_it_came_out()
+    {
+        Panel.Runs = [new(Began, Began.AddMinutes(1), GymEnd.NotMoving,
+            [new(new GymChoice(GymTest.Axis2Sweep), 1, GymOutcome.Stopped, new GymReason("GymMarkOff"), new Dictionary<string, double>())])];
+        await using var pages = Pages();
+        await Show(pages);
+        await Once(pages, "gym-result");
+
+        var result = (await pages.Read()).Elements.Single(e => e.Is("gym-result"));
+        WebUtility.HtmlDecode(result.Inner).ShouldContain("full sweep: Stopped</h4>");
+        var help = (await pages.Read()).Elements.Single(e => e.Is("help-tip") && e.Inner.Contains("was told to move", StringComparison.Ordinal));
+        result.Inner.ShouldContain(help.Inner);
+        help.Inner.ShouldContain("Look at the motor power");
+        // Nowhere but behind the button.
+        result.Inner.Replace(help.Inner, "", StringComparison.Ordinal).ShouldNotContain("<p>");
+    }
+
+    [Fact]
+    public async Task A_run_that_left_tests_out_says_how_many_and_a_stopped_one_how_far_it_came()
+    {
+        Panel.Runs = [new(Began, Began.AddMinutes(1), GymEnd.Finished,
+            [new(new GymChoice(GymTest.Axis1Sweep), 1, GymOutcome.Skipped, null, new Dictionary<string, double>()),
+             new(new GymChoice(GymTest.Axis2Sweep), 1, GymOutcome.Stopped, null, new Dictionary<string, double>
+                 { [GymFigure.Seconds] = 65, [GymFigure.Move] = 7, [GymFigure.Moves] = 24 }),
+             new(new GymChoice(GymTest.Axis2Sweep), 1, GymOutcome.Completed, null, new Dictionary<string, double>())])];
+        await using var pages = Pages();
+        await Show(pages);
+        await Once(pages, "gym-result");
+
+        var html = await Html(pages);
+        html.ShouldContain("Finished, but 1 of 2 tests could not be completed");
+        html.ShouldContain("Stopped at move 7 of 24");
+        html.ShouldContain(", 1:05</h4>");
+    }
+
+    [Fact]
+    public async Task The_time_is_beside_how_a_test_came_out_and_its_figures_are_behind_the_button()
+    {
+        var figures = new Dictionary<string, double> { ["Seconds"] = 60 };
+        foreach (var axis in new[] { "Axis1", "Axis2" })
+            foreach (var (name, value) in new[] { ("Turned", 180d), ("Fastest", 3d), ("Used", 90d), ("InReach", 150d) })
+                figures[axis + name] = value;
+        Panel.Runs = [new(Began, Began.AddMinutes(1), GymEnd.Finished,
+            [new(new GymChoice(GymTest.Axis1Sweep), 1, GymOutcome.Completed, null, figures)])];
+        await using var pages = Pages();
+        await Show(pages);
+        await Once(pages, "gym-result");
+
+        var read = await pages.Read();
+        var result = read.Elements.Single(e => e.Is("gym-result")).Inner;
+        result.ShouldContain("Completed, 1:00</h4>");
+        var help = read.Elements.Single(e => e.Is("help-tip") && e.Inner.Contains("turned 180°", StringComparison.Ordinal)).Inner;
+        foreach (var said in new[] { "Right ascension: turned", "Declination: turned", "Turned adds up all the movement in this test" })
+            help.ShouldContain(said);
+        result.Replace(help, "", StringComparison.Ordinal).ShouldNotContain("180°");
     }
 
     [Fact]

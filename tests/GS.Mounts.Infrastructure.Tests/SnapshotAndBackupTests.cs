@@ -870,6 +870,26 @@ public sealed class SnapshotAndBackupTests : IDisposable
     }
 
     [Fact]
+    public void A_package_holds_what_gym_keeps_and_is_made_without_a_file_that_cannot_be_read()
+    {
+        Data();
+        var gym = Directory.CreateDirectory(Path.Combine(_data.Path, "Gym")).FullName;
+        foreach (var name in (string[])["runs1.json", "cable1.json", "map1.json"])
+            File.WriteAllText(Path.Combine(gym, name), $"[\"{name}\"]");
+        File.WriteAllText(Path.Combine(gym, "runs1.json.tmp"), "half");
+        using var service = Service();
+        using var logs = new TempDirectory();
+
+        using var held = new FileStream(Path.Combine(gym, "map1.json"), FileMode.Open, FileAccess.Read, FileShare.None);
+        using var zip = ZipFile.OpenRead(service.Package(logs.Path));
+
+        zip.Entries.Select(e => e.FullName).Where(n => n.StartsWith("Gym/", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal).ShouldBe(["Gym/cable1.json", "Gym/runs1.json"]);
+        using var reader = new StreamReader(zip.GetEntry("Gym/runs1.json")!.Open());
+        reader.ReadToEnd().Trim().ShouldBe("[\"runs1.json\"]");
+    }
+
+    [Fact]
     public void A_package_is_as_before_and_holds_no_curves_or_models()
     {
         Data();

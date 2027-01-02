@@ -31,7 +31,7 @@ namespace GS.Mounts.Drivers.SkyWatcher;
 /// </summary>
 public sealed class SkyWatcherDriver
     : IAxisMountDriver, IHomeSensor, ISnapPorts, IMountInformation, ISupplyVoltage, IGoToPulse, IFirmwareReport, IRawCommandGuard,
-        IStopSafety, IPPec, ITrackingOffset, IAxisEncoders
+        IStopSafety, IPPec, ITrackingOffset, IAxisEncoders, IUnsupportedSettings
 {
     // Counter zero is 0x800000 on the wire.
     private const long Datum = 0x800000;
@@ -109,6 +109,7 @@ public sealed class SkyWatcherDriver
     private int _pollStrikes;
     private MountRequest? _lastPoll;
     private volatile bool _bothAxesRefused;
+    private volatile bool _fullCurrentRefused;
 
     /// <summary>What an axis's status reply (<c>:f</c>) says, read as the command list gives it.</summary>
     private readonly record struct ControllerStatus(bool Running, bool Goto, bool Backward, bool HighSpeed, bool Initialised)
@@ -164,8 +165,15 @@ public sealed class SkyWatcherDriver
     /// <summary>The mount has an encoder on each axis.</summary>
     public bool CanDualEncoders => Capable(1, 0x1);
 
-    /// <summary>The mount can run low-speed motion at full current.</summary>
-    public bool CanFullCurrent => Capable(2, 0x4);
+    /// <summary>
+    /// The mount can run low-speed motion at full current. An EQ6 gives the bit, which is that it tracks at half
+    /// current, and answers the command with "unknown command" all the same.
+    /// </summary>
+    public bool CanFullCurrent => Capable(2, 0x4) && !_fullCurrentRefused;
+
+    /// <inheritdoc />
+    public IReadOnlyList<string> UnsupportedSettings =>
+        _capabilityBits[0] is null || CanFullCurrent ? [] : ["fullCurrent"];
 
     /// <summary>The mount has a polar-scope LED.</summary>
     public bool CanPolarLed => Capable(2, 0x1);
@@ -205,7 +213,7 @@ public sealed class SkyWatcherDriver
         _lowVoltage = false;
         _lowVoltageSeen = false;
         lock (_supply) (_lowVoltageBefore, _lowVoltageStands, _voltageGiven) = (false, false, false);
-        _bothAxesRefused = false;
+        _bothAxesRefused = _fullCurrentRefused = false;
         ResetPollReads();
         foreach (var axis in Axes) ReadVersion(axis, cancellationToken);
         if (AdvancedInUse) ProbeBothAxes(cancellationToken);
@@ -288,7 +296,12 @@ public sealed class SkyWatcherDriver
     /// <summary>Full current at low speed (<c>:W</c> 6), when the mount can.</summary>
     public void SetFullCurrent(Axis axis, bool on)
     {
-        if (CanFullCurrent) Ask(axis, 'W', on ? "060100" : SkyWatcherProtocol.Hex24(6), RequestKind.Set);
+        if (!CanFullCurrent) return;
+        var request = Request(axis, 'W', on ? "060100" : SkyWatcherProtocol.Hex24(6), Lane.Normal, RequestKind.Set, new RetryPolicy(2));
+        var response = Answered(request, 'W', axis);
+        // Throws for anything but an unknown command, which is no fault: the mount is left as it is.
+        Value(response, 'W');
+        _fullCurrentRefused = !response.IsOk;
     }
 
     /// <summary>The polar-scope LED's brightness, 0 to 255 (<c>:V</c>), when the mount has one.</summary>
@@ -1229,12 +1242,15 @@ public sealed class SkyWatcherDriver
         return Send(Request(axis, command, data, lane, kind, retry), command, axis, ct);
     }
 
-    private string Send(MountRequest request, char command, Axis axis, CancellationToken ct = default)
+    private string Send(MountRequest request, char command, Axis axis, CancellationToken ct = default) =>
+        Value(Answered(request, command, axis, ct), command);
+
+    private MountResponse Answered(MountRequest request, char command, Axis axis, CancellationToken ct = default)
     {
         Link.Submit(request);
         if (!request.Done.Task.Wait((int)Answer.TotalMilliseconds, ct))
             throw new MountException($"No answer to :{command}{SkyWatcherProtocol.AxisDigit(axis)}", ReplyStatus.NoReply);
-        return Value(request.Done.Task.Result, command);
+        return request.Done.Task.Result;
     }
 
     private static string Value(MountResponse response, char command)
