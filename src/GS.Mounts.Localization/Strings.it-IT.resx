@@ -3552,7 +3552,6 @@ Fermare le montature e uscire?</value></data>
   <data name="GymStiffOwn" xml:space="preserve"><value>Inserisco io gli angoli</value></data>
   <data name="GymStiffSpot" xml:space="preserve"><value>{0}, {1}° dalla posizione iniziale, segnato {2}×, {3}</value></data>
   <data name="GymStiffOut" xml:space="preserve"><value>{0} (fuori dal tuo intervallo)</value></data>
-  <data name="GymStiffNoMarks" xml:space="preserve"><value>Non è ancora segnato nulla. Premi Segna posizione durante un’altra sessione quando un punto suona o si sente strano.</value></data>
   <data name="GymStiffMissing" xml:space="preserve"><value>Scegli prima un punto entro il tuo intervallo.</value></data>
   <data name="GymStiffRemove" xml:space="preserve"><value>Rimuovi</value></data>
   <data name="HintGymStiffRemove" xml:space="preserve"><value>Rimuove definitivamente il segno scelto.</value></data>

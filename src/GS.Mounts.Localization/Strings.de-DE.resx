@@ -3552,7 +3552,6 @@ Montierungen anhalten und beenden?</value></data>
   <data name="GymStiffOwn" xml:space="preserve"><value>Winkel selbst eingeben</value></data>
   <data name="GymStiffSpot" xml:space="preserve"><value>{0}, {1}° ab der Ausgangsposition, {2}× markiert, {3}</value></data>
   <data name="GymStiffOut" xml:space="preserve"><value>{0} (außerhalb Ihres Bereichs)</value></data>
-  <data name="GymStiffNoMarks" xml:space="preserve"><value>Noch ist nichts markiert. Drücken Sie während eines anderen Laufs auf Position markieren, wenn eine Stelle falsch klingt oder sich falsch anfühlt.</value></data>
   <data name="GymStiffMissing" xml:space="preserve"><value>Wählen Sie zuerst eine Stelle innerhalb Ihres Bereichs.</value></data>
   <data name="GymStiffRemove" xml:space="preserve"><value>Entfernen</value></data>
   <data name="HintGymStiffRemove" xml:space="preserve"><value>Entfernt die gewählte Markierung endgültig.</value></data>

@@ -3552,7 +3552,6 @@
   <data name="GymStiffOwn" xml:space="preserve"><value>自行输入角度</value></data>
   <data name="GymStiffSpot" xml:space="preserve"><value>{0}，距原点 {1}°，已标记 {2} 次，{3}</value></data>
   <data name="GymStiffOut" xml:space="preserve"><value>{0}（超出您的范围）</value></data>
-  <data name="GymStiffNoMarks" xml:space="preserve"><value>尚未标记任何位置。请在其他运行期间，当某处声音或手感异常时按“标记位置”。</value></data>
   <data name="GymStiffMissing" xml:space="preserve"><value>请先选择一个在您范围内的位置。</value></data>
   <data name="GymStiffRemove" xml:space="preserve"><value>移除</value></data>
   <data name="HintGymStiffRemove" xml:space="preserve"><value>永久移除所选标记。</value></data>

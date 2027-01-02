@@ -13,13 +13,9 @@
         @foreach (var workout in Enum.GetValues<GymWorkout>())
         {
             <FieldHelp About="@(Text["GymWorkout" + workout])" Note="@Text["GymWorkout" + workout + "Note", GymText.AxisName(Text, Axis.Axis1, Mode), GymRange.Gentle.Total(Axis.Axis1), GymText.AxisName(Text, Axis.Axis2, Mode), GymRange.Gentle.Total(Axis.Axis2)]">
-                <label class="check"><input type="radio" name="gym-workout" checked="@(View.Workout == workout)" disabled="@(workout == GymWorkout.Stiff && View.Spots.Count == 0)" @onchange="() => Choose(workout)" />
+                <label class="check @(Unmarked(workout) ? "off" : "")"><input type="radio" name="gym-workout" checked="@(View.Workout == workout)" disabled="@Unmarked(workout)" @onchange="() => Choose(workout)" />
                     <span>@Text["GymWorkout" + workout]</span></label>
             </FieldHelp>
-            @if (workout == GymWorkout.Stiff && View.Spots.Count == 0)
-            {
-                <small class="gym-unmarked">@Text["GymStiffNoMarks"]</small>
-            }
         }
         @if (View.Workout == GymWorkout.Stiff)
         {
@@ -96,6 +92,9 @@
 
     [Parameter, EditorRequired]
     public Func<Action, Task> Act { get; set; } = default!;
+
+    // Nothing is marked for it to work on.
+    private bool Unmarked(GymWorkout workout) => workout == GymWorkout.Stiff && View.Spots.Count == 0;
 
     private static string Help(GymTest test) =>
         test switch

@@ -475,12 +475,12 @@ public sealed class GymTabPageTests
         if (marked) Panel.Spots = [new GymSpot(Axis.Axis1, 5, 1, DateTime.UnixEpoch, null)];
         await using var pages = Pages();
         await Show(pages);
-        // It is known once the page has looked at the tests.
-        if (marked) await Once(pages, "Nothing is marked yet", gone: true);
+        // It is known once the page has looked at the marks. The words are as dim as the button.
+        if (marked) await Once(pages, "check off", gone: true);
 
-        (await pages.Read()).Elements.Where(e => e["name"] == "gym-workout").ElementAt((int)GymWorkout.Stiff)
-            .Attributes.ContainsKey("disabled").ShouldBe(!marked);
-        (await Html(pages)).Contains("Nothing is marked yet", StringComparison.Ordinal).ShouldBe(!marked);
+        var read = (await pages.Read()).Elements;
+        read.Where(e => e["name"] == "gym-workout").ElementAt((int)GymWorkout.Stiff).Attributes.ContainsKey("disabled").ShouldBe(!marked);
+        read.Count(e => e.Name == "label" && e.Is("off")).ShouldBe(marked ? 0 : 1);
     }
 
     [Fact]

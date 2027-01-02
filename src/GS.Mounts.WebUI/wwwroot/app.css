@@ -1829,7 +1829,7 @@ html:has(#hc-lost) #components-reconnect-modal.components-reconnect-show { displ
 .gym-values label.gym-place { flex-wrap: wrap; max-width: none; }
 .cards .gym-values .gym-place > select { width: 100%; flex: 1 1 100%; }
 .gym-unmark { margin-top: 6px; }
-.gym-unmarked { display: block; margin-left: 1.6rem; }
+.gym-tab label.check.off > span { opacity: .55; }
 .gym-values label { display: flex; justify-content: space-between; align-items: center; gap: 12px; max-width: 20rem; margin-top: 6px; }
 .cards .gym-tab label > input[type="number"] { flex: none; width: 5.5rem; }
 .gym-range label { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; }

@@ -3552,7 +3552,6 @@ Arrêter les montures et quitter ?</value></data>
   <data name="GymStiffOwn" xml:space="preserve"><value>Saisir les angles moi-même</value></data>
   <data name="GymStiffSpot" xml:space="preserve"><value>{0}, {1}° depuis l’origine, marqué {2}×, {3}</value></data>
   <data name="GymStiffOut" xml:space="preserve"><value>{0} (hors de votre plage)</value></data>
-  <data name="GymStiffNoMarks" xml:space="preserve"><value>Rien n’est encore marqué. Appuyez sur Marquer la position pendant une autre séance quand un endroit fait un bruit ou une sensation anormale.</value></data>
   <data name="GymStiffMissing" xml:space="preserve"><value>Choisissez d’abord un endroit dans votre plage.</value></data>
   <data name="GymStiffRemove" xml:space="preserve"><value>Retirer</value></data>
   <data name="HintGymStiffRemove" xml:space="preserve"><value>Retire définitivement la marque choisie.</value></data>

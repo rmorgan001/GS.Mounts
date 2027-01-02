@@ -3552,7 +3552,6 @@ Stop the mounts and exit?</value></data>
   <data name="GymStiffOwn" xml:space="preserve"><value>Enter the angles myself</value></data>
   <data name="GymStiffSpot" xml:space="preserve"><value>{0}, {1}° from home, marked {2}×, {3}</value></data>
   <data name="GymStiffOut" xml:space="preserve"><value>{0} (outside your range)</value></data>
-  <data name="GymStiffNoMarks" xml:space="preserve"><value>Nothing is marked yet. Press Mark position during another run when a place sounds or feels wrong.</value></data>
   <data name="GymStiffMissing" xml:space="preserve"><value>Choose a place within your range for Stiff spot first.</value></data>
   <data name="GymStiffRemove" xml:space="preserve"><value>Remove</value></data>
   <data name="HintGymStiffRemove" xml:space="preserve"><value>Removes the chosen mark for good.</value></data>
