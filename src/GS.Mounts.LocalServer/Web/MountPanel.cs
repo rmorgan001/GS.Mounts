@@ -289,7 +289,7 @@ public sealed class MountPanel(
 
     public IReadOnlyList<GymReason> StartGym(GymRequest request)
     {
-        var tests = request.OnlyToOrigin ? "ToStart" : string.Join(",", request.Tests.Select(t => $"{t.Test} {t.Way}"));
+        var tests = (request.ToOriginFirst ? "ToStart," : "") + string.Join(",", request.Tests.Select(t => $"{t.Test} {t.Way}"));
         Ui("StartGym", Invariant($"{tests}|{request.Loops}"));
         RequireNotPhone();
         var refusals = session.Gym.Start(request);
@@ -333,7 +333,14 @@ public sealed class MountPanel(
 
     public GymMapView ReadGymMap() => session.Gym.ReadMap();
 
-    public GymValues? ReadGymStiffSpot() => session.Gym.StiffSpot();
+    public IReadOnlyList<GymSpot> ReadGymSpots() => session.Gym.Spots();
+
+    public void RemoveGymSpot(GymSpot spot)
+    {
+        Ui("RemoveGymSpot");
+        RequireNotPhone();
+        session.Gym.Remove(spot);
+    }
 
     public IReadOnlyList<GymSample> ReadGymTrace() => session.Gym.Trace();
 

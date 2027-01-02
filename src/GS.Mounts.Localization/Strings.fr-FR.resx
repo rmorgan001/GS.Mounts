@@ -3498,10 +3498,11 @@ Arrêter les montures et quitter ?</value></data>
   <data name="GymStopNote" xml:space="preserve"><value>Les valeurs d’arrêt comprennent le temps que met l’ordre à atteindre la monture.</value></data>
   <data name="GymVolts" xml:space="preserve"><value>Tension d’alimentation la plus basse : {0} V</value></data>
   <data name="GymAxisUsed" xml:space="preserve"><value>{0} : {1}° utilisés jusqu’ici sur {2}° accessibles</value></data>
-  <data name="GymLiveTurned" xml:space="preserve"><value>Parcouru</value></data>
+  <data name="GymLiveTurned" xml:space="preserve"><value>Total parcouru dans ce test, aller et retour</value></data>
   <data name="GymLiveFastest" xml:space="preserve"><value>Vitesse maximale</value></data>
-  <data name="GymLiveUsed" xml:space="preserve"><value>Engrenage principal couvert</value></data>
-  <data name="GymAxisDone" xml:space="preserve"><value>{0} : {1}° parcourus, {2}°/s au plus, {3} % de l’engrenage principal couvert</value></data>
+  <data name="GymLiveOfReach" xml:space="preserve"><value>{0}° sur {1}° accessibles</value></data>
+  <data name="GymLiveUsed" xml:space="preserve"><value>Engrenage principal couvert, toutes séances</value></data>
+  <data name="GymAxisDone" xml:space="preserve"><value>{0} : {1}° parcourus, {2}°/s au plus. Engrenage principal couvert, toutes séances : {3}° sur {4}° accessibles</value></data>
   <data name="GymTook" xml:space="preserve"><value>Durée</value></data>
   <data name="GymEncoderLine" xml:space="preserve"><value>{0} : écart entre encodeur et compte moteur</value></data>
   <data name="GymLeast" xml:space="preserve"><value>Minimum</value></data>
@@ -3523,7 +3524,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="GymWorkoutFull" xml:space="preserve"><value>Engrenages complets</value></data>
   <data name="GymWorkoutFullNote" xml:space="preserve"><value>Vérifie les câbles, puis tourne chaque axe aussi loin que possible sans risque. Dure environ 10 minutes, ou plus avec une grande plage.</value></data>
   <data name="GymWorkoutStiff" xml:space="preserve"><value>Point dur</value></data>
-  <data name="GymWorkoutStiffNote" xml:space="preserve"><value>Vérifie les câbles, puis travaille une section : lentement, pour écouter, puis en allers-retours. Si vous avez marqué deux fois le même endroit lors de la dernière séance, cette section est déjà remplie.</value></data>
+  <data name="GymWorkoutStiffNote" xml:space="preserve"><value>Pour un endroit que vous avez entendu ou senti, et marqué avec Marquer la position dans une autre séance. Vérifie les câbles, puis travaille environ 10° de chaque côté : lentement, pour écouter, puis en allers-retours. Cela ne trouve ni ne mesure les points durs. C’est vous qui jugez si cela s’améliore.</value></data>
   <data name="GymWorkoutMotors" xml:space="preserve"><value>Moteurs</value></data>
   <data name="GymWorkoutMotorsNote" xml:space="preserve"><value>Vérifie les câbles, puis mesure les vitesses de la monture et sa façon d’inverser, de démarrer, de s’arrêter et de soulever.</value></data>
   <data name="GymWorkoutOwn" xml:space="preserve"><value>Choisir parmi tous les tests</value></data>
@@ -3546,6 +3547,15 @@ Arrêter les montures et quitter ?</value></data>
   <data name="GymTestEndurance" xml:space="preserve"><value>Test d’endurance</value></data>
   <data name="GymTestHeavyLoad" xml:space="preserve"><value>Charge maximale</value></data>
   <data name="GymFast" xml:space="preserve"><value>Balayer à pleine vitesse, et non par petits pas lents</value></data>
+  <data name="GymStiffPlace" xml:space="preserve"><value>Endroit</value></data>
+  <data name="GymStiffChoose" xml:space="preserve"><value>Choisir un endroit</value></data>
+  <data name="GymStiffOwn" xml:space="preserve"><value>Saisir les angles moi-même</value></data>
+  <data name="GymStiffSpot" xml:space="preserve"><value>{0}, {1}° depuis l’origine, marqué {2}×, {3}</value></data>
+  <data name="GymStiffOut" xml:space="preserve"><value>{0} (hors de votre plage)</value></data>
+  <data name="GymStiffNoMarks" xml:space="preserve"><value>Rien n’est encore marqué. Appuyez sur Marquer la position pendant une autre séance quand un endroit fait un bruit ou une sensation anormale.</value></data>
+  <data name="GymStiffMissing" xml:space="preserve"><value>Choisissez d’abord un endroit dans votre plage.</value></data>
+  <data name="GymStiffRemove" xml:space="preserve"><value>Retirer</value></data>
+  <data name="HintGymStiffRemove" xml:space="preserve"><value>Retire définitivement la marque choisie.</value></data>
   <data name="GymValues" xml:space="preserve"><value>Valeurs</value></data>
   <data name="GymValueAxis" xml:space="preserve"><value>Axe</value></data>
   <data name="GymValueBoth" xml:space="preserve"><value>Les deux</value></data>
@@ -3557,6 +3567,8 @@ Arrêter les montures et quitter ?</value></data>
   <data name="GymValueTeeth" xml:space="preserve"><value>Dents de la roue, si la monture ne l’indique pas</value></data>
   <data name="GymLoops" xml:space="preserve"><value>Répétitions</value></data>
   <data name="GymChecks" xml:space="preserve"><value>Vérifiez la monture</value></data>
+  <data name="GymTakeOffPier" xml:space="preserve"><value>Nous conseillons de retirer d’abord le télescope, les contrepoids et les accessoires, pour que rien ne soit abîmé si la monture heurte la colonne.</value></data>
+  <data name="GymTakeOffBase" xml:space="preserve"><value>Nous conseillons de retirer d’abord le télescope et les accessoires, pour que rien ne soit abîmé si la monture heurte la base ou le trépied.</value></data>
   <data name="GymTickCables" xml:space="preserve"><value>Les câbles sont libres sur tout le mouvement.</value></data>
   <data name="GymTickPier" xml:space="preserve"><value>Le télescope ne touche ni la colonne ni le trépied.</value></data>
   <data name="GymTickBase" xml:space="preserve"><value>Le télescope ne touche ni la base ni le trépied.</value></data>
@@ -3587,8 +3599,9 @@ Arrêter les montures et quitter ?</value></data>
   <data name="GymRangeNote" xml:space="preserve"><value>Commencez avec la monture à l’origine. L’axe tourne de la moitié de chaque côté : 90° signifie 45° de chaque côté de l’origine. {0}° conviennent à la plupart des montures. « Départ en douceur » utilise {1}° au plus.</value></data>
   <data name="GymRangeTotal" xml:space="preserve"><value>{0}, au total</value></data>
   <data name="GymCannotStart" xml:space="preserve"><value>Gym n’a pas démarré :</value></data>
-  <data name="GymToStart" xml:space="preserve"><value>Aller d’abord à l’origine</value></data>
-  <data name="GymOriginNote" xml:space="preserve"><value>Seulement le trajet jusqu’à l’origine, par petits pas. Aucun test n’est fait. Appuyez ensuite de nouveau sur Démarrer.</value></data>
+  <data name="GymToStart" xml:space="preserve"><value>Aller à l’origine, puis démarrer</value></data>
+  <data name="GymOnWayHome" xml:space="preserve"><value>Trajet vers l’origine</value></data>
+  <data name="GymOriginNote" xml:space="preserve"><value>La monture va d’abord à l’origine, par petits pas. Ce temps n’est pas compté ci-dessus. La séance commence ensuite d’elle-même.</value></data>
   <data name="GymProgress" xml:space="preserve"><value>Test {0} sur {1}, répétition {2} sur {3}</value></data>
   <data name="GymMoveOf" xml:space="preserve"><value>Mouvement {0} sur {1}</value></data>
   <data name="GymLeftTime" xml:space="preserve"><value>Temps restant pour ce test : {0}</value></data>
@@ -3609,7 +3622,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="GymCablesMoved" xml:space="preserve"><value>Les limites peuvent alors être au mauvais endroit. Comparez la monture avec le modèle 3D avant de démarrer.</value></data>
   <data name="GymLeftOut" xml:space="preserve"><value>Laissé de côté :</value></data>
   <data name="GymTakes" xml:space="preserve"><value>Durée : environ {0}. Répétitions : {1}.</value></data>
-  <data name="GymRisksTitle" xml:space="preserve"><value>Risques mécaniques et liés aux moteurs.</value></data>
+  <data name="GymRisksTitle" xml:space="preserve"><value>Risques mécaniques et liés aux moteurs</value></data>
   <data name="GymRisks" xml:space="preserve"><value>Cette séance fait de nombreux mouvements. Restez près de la monture et surveillez-la tout le temps. À distance, ne la lancez qu’avec une caméra en direct montrant toute la monture et ses câbles, et un interrupteur d’alimentation qui fonctionne sans cet ordinateur.</value></data>
   <data name="GymAgreement" xml:space="preserve"><value>Je comprends que les montures motorisées, les contrepoids et les trépieds ont des pièces mobiles et des points de pincement, et peuvent basculer. En continuant, j’accepte de tenir les mains, les vêtements amples et les câbles à l’écart des moteurs et engrenages en mouvement, et de protéger le matériel en coupant son alimentation en cas de problème.</value></data>
   <data name="GymAgree" xml:space="preserve"><value>J’accepte, démarrer</value></data>
@@ -3642,7 +3655,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="HintGymAgree" xml:space="preserve"><value>Met aussitôt la monture en mouvement.</value></data>
   <data name="HintGymCancel" xml:space="preserve"><value>Ne démarre rien. Échap fait de même.</value></data>
   <data name="HintGymLostRead" xml:space="preserve"><value>Ferme ce message, sans aucun effet sur la monture.</value></data>
-  <data name="HintGymToStart" xml:space="preserve"><value>Pose la question des risques, puis amène la monture à l’origine par petits pas. Cochez d’abord la vérification de la monture.</value></data>
+  <data name="HintGymToStart" xml:space="preserve"><value>Pose la question des risques, puis amène la monture à l’origine par petits pas et enchaîne avec la séance. Cochez d’abord la vérification de la monture.</value></data>
   <data name="HintGymYes" xml:space="preserve"><value>La séance continue.</value></data>
   <data name="HintGymNo" xml:space="preserve"><value>Plus aucun mouvement ensuite, sauf si l’on vous demande de continuer et que vous répondez oui.</value></data>
   <data name="WatchdogStateHeldGym" xml:space="preserve"><value>Surveillance : attend Gym</value></data>

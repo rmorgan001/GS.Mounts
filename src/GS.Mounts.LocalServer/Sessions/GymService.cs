@@ -110,6 +110,8 @@ public sealed class GymService : IDisposable
         public AxisPosition Began;
         public long Stops;
         public bool Tracking;
+        // It is on its way to the origin, and no test has begun. Only the run's own task uses it.
+        public bool OnTheWay;
         // Ends a wait early. Never disposed of: a late stop may still use it.
         public readonly CancellationTokenSource Wake = new();
         public readonly List<GymTestRecord> Results = [];
@@ -427,6 +429,12 @@ public sealed class GymService : IDisposable
     /// <exception cref="InvalidOperationException">A run is on: it keeps the map, and would save it again.</exception>
     public void NewMap()
     {
+        WithNoRun(() => _files.Save(new GearMap()));
+        Log(MonitorType.Information, "A new gear map was started");
+    }
+
+    private void WithNoRun(Action change)
+    {
         lock (_gate)
         {
             if (_run is not null || _starting) throw new InvalidOperationException(MountSession.GymIsRunning);
@@ -435,35 +443,57 @@ public sealed class GymService : IDisposable
         }
         try
         {
-            _files.Save(new GearMap());
+            change();
         }
         finally
         {
             lock (_gate) _starting = false;
         }
-        Log(MonitorType.Information, "A new gear map was started");
     }
 
-    /// <summary>
-    /// The section around a place that was marked in more than one pass of the last run, for the tests of one section;
-    /// null if there is none. The newest counts.
-    /// </summary>
-    public GymValues? StiffSpot()
+    /// <summary>Takes away every mark of a place.</summary>
+    /// <param name="spot">The place, as <see cref="Spots"/> gave it. One that is gone since is no fault.</param>
+    /// <exception cref="InvalidOperationException">A run is on: it keeps the map, and would save it again.</exception>
+    public void Remove(GymSpot spot)
     {
-        if (_files.Runs().LastOrDefault(r => r.Tests.Count > 0) is not { } last || _mount.InForce() is not { } options) return null;
-        var limits = GymLimits.From(options);
-        if (limits.Origin() is not { } origin) return null;
-        var marks = _files.Map().Marks.Where(m => m.Utc >= last.StartedUtc).Reverse().ToList();
-        foreach (var mark in marks)
+        WithNoRun(() =>
         {
-            var others = marks.Where(m => m.Axis == mark.Axis && m.Pass != mark.Pass
-                && Math.Abs(m.Middle - mark.Middle) <= Math.Max(SameSpot, (m.Width + mark.Width) / 2)).ToList();
-            if (others.Count == 0) continue;
-            var world = new GymWorld(limits, _settings().Gym.Range, new GymArea(), new GearMap(), origin, _options.Speeds);
-            if (GymPlanner.SectionAround(world, mark.Axis, others.Append(mark).Average(m => m.Middle)) is { } section)
-                return new GymValues { Axis = mark.Axis, From = section.From, To = section.To };
+            var map = _files.Map();
+            if (Places(map).FirstOrDefault(p => p[0].Axis == spot.Axis && p[0].Utc == spot.Utc) is not { } marks) return;
+            map.Unmark(marks);
+            _files.Save(map);
+        });
+        Log(MonitorType.Information, string.Create(CultureInfo.InvariantCulture, $"Marks removed|{spot.Axis}|{spot.Degrees:0.0} from home"));
+    }
+
+    // The marks of each place, the newest first.
+    private static List<List<GymMark>> Places(GearMap map)
+    {
+        var places = new List<List<GymMark>>();
+        foreach (var mark in map.Marks.OrderByDescending(m => m.Utc))
+        {
+            var same = places.FirstOrDefault(p => p[0].Axis == mark.Axis
+                && Math.Abs(p[0].Middle - mark.Middle) <= Math.Max(SameSpot, (p[0].Width + mark.Width) / 2));
+            if (same is null) places.Add([mark]);
+            else same.Add(mark);
         }
-        return null;
+        return places;
+    }
+
+    /// <summary>The places that were marked since the gear map was begun, the newest first. Marks of one place are one.</summary>
+    public IReadOnlyList<GymSpot> Spots()
+    {
+        if (_mount.InForce() is not { } options) return [];
+        var limits = GymLimits.From(options);
+        if (limits.Origin() is not { } origin) return [];
+        var world = new GymWorld(limits, _settings().Gym.Range, new GymArea(), new GearMap(), origin, _options.Speeds);
+        return [.. Places(_files.Map()).Select(marks =>
+        {
+            var (axis, middle) = (marks[0].Axis, marks.Average(m => m.Middle));
+            var section = GymPlanner.SectionAround(world, axis, middle);
+            return new GymSpot(axis, middle - (axis == Axis.Axis1 ? origin.Axis1Degrees : origin.Axis2Degrees), marks.Count, marks[0].Utc,
+                section is { } at ? new GymValues { Axis = axis, From = at.From, To = at.To } : null);
+        })];
     }
 
     /// <summary>
@@ -477,7 +507,7 @@ public sealed class GymService : IDisposable
         var range = RangeOf(request);
         var info = _mount.Info();
         var (area, map) = (AreaOf(request, options, origin), _files.Map());
-        var from = info is { Linked: true, Stale: false } && range.Holds(origin, info.At) ? info.At : origin;
+        var from = !request.ToOriginFirst && info is { Linked: true, Stale: false } && range.Holds(origin, info.At) ? info.At : origin;
         var plans = new List<GymPlan>();
         var used = TimeSpan.Zero;
         var motors = _mount.Motors();
@@ -544,7 +574,7 @@ public sealed class GymService : IDisposable
         var fresh = FromNothing(request);
         var doubt = fresh ? GymMapDoubt.None : _files.Cable()?.Doubt ?? GymMapDoubt.None;
         var world = new GymWorld(limits!, range, area, _files.Map(), origin.Value, _options.Speeds);
-        if (request.OnlyToOrigin && GymPlanner.ToOrigin(world, info!.At) is null) return [new GymReason("GymNoWayBack")];
+        if (request.ToOriginFirst && GymPlanner.ToOrigin(world, info!.At) is null) return [new GymReason("GymNoWayBack")];
 
         var geometry = options!.Geometry;
         var run = new Run
@@ -558,8 +588,8 @@ public sealed class GymService : IDisposable
         };
         run.Heard = run.SeenAt = _time.GetTimestamp();
         Log(MonitorType.Information, $"The user agreed to the risks|{_time.GetUtcNow():u}");
-        Log(MonitorType.Information, $"Started|{(request.OnlyToOrigin ? "to the starting place"
-            : string.Join(", ", request.Tests.Select(t => $"{t.Test} {t.Way}")))}|{request.Loops}|{range}|{origin}");
+        Log(MonitorType.Information, $"Started|{(request.ToOriginFirst ? "to the starting place, " : "")}"
+            + $"{string.Join(", ", request.Tests.Select(t => $"{t.Test} {t.Way}"))}|{request.Loops}|{range}|{origin}");
         lock (_gate)
         {
             _run = run;
@@ -580,7 +610,7 @@ public sealed class GymService : IDisposable
     private GymStartFacts FactsOf(
         GymRequest request, GymMountInfo? info, PointingOptions? options, AxisPosition? origin) =>
         new(info, options, RangeOf(request), options is null ? info?.At : origin, request.Ready, request.Agreed,
-            request.OnlyToOrigin ? [] : request.Tests, CableOf(options, origin) is not null, request.OnlyToOrigin);
+            request.Tests, CableOf(options, origin) is not null, request.ToOriginFirst);
 
     // What is known of the cables of the mount as it is, or null. One that was begun and got nowhere is none.
     private GymCableRecord? CableOf(PointingOptions? options, AxisPosition? origin) =>
@@ -616,8 +646,8 @@ public sealed class GymService : IDisposable
         {
             Look(run, null, null);
             if (run.Tracking) _mount.SetTracking(false);
-            if (run.Request.OnlyToOrigin) await ToOrigin(run).ConfigureAwait(false);
-            else await Tests(run).ConfigureAwait(false);
+            if (run.Request.ToOriginFirst) await ToOrigin(run).ConfigureAwait(false);
+            await Tests(run).ConfigureAwait(false);
             // Working out the last result takes a moment, in which anybody may have stopped the mount.
             Look(run, null, null);
             if (run.Tracking)
@@ -660,8 +690,8 @@ public sealed class GymService : IDisposable
             _state = _state with { Phase = GymPhase.Idle, End = end, Why = why, Page = null };
             _run = null;
         }
-        // A trip home is no run of tests, and would stand before the one that it followed.
-        if (!run.Request.OnlyToOrigin) _files.Add(record);
+        // One that ended on its way to the origin did no test, and would stand before the results of the last that did.
+        if (!run.OnTheWay) _files.Add(record);
     }
 
     private void StopAtEnd(Run run, GymEnd end)
@@ -674,6 +704,7 @@ public sealed class GymService : IDisposable
 
     private async Task ToOrigin(Run run)
     {
+        run.OnTheWay = true;
         var moves = GymPlanner.ToOrigin(WorldOf(run), run.Stand)
                     ?? throw new RunEndedException(GymEnd.PastLimit, new GymReason("GymNoWayBack"));
         for (var i = 0; i < moves.Count; i++)
@@ -682,6 +713,8 @@ public sealed class GymService : IDisposable
             if (await Go(run, moves[i], clearing: true).ConfigureAwait(false) is { } refused)
                 throw new RunEndedException(GymEnd.PastLimit, refused);
         }
+        // The tests end where they begin, and that is here.
+        (run.OnTheWay, run.Began) = (false, run.Stand);
     }
 
     private async Task Tests(Run run)
@@ -1165,12 +1198,12 @@ public sealed class GymService : IDisposable
             {
                 bool again;
                 lock (_gate) again = run.Changed is not null;
-                if (again && !run.Request.OnlyToOrigin) throw new TestAgainException();
+                if (again && !run.OnTheWay) throw new TestAgainException();
             }
             if (SafetyChange(run) is { } changed) throw new RunEndedException(GymEnd.SettingChanged, changed);
             bool uses;
             lock (_gate) uses = run.Changed is not null;
-            if (uses && !back && !run.Request.OnlyToOrigin) continue;
+            if (uses && !back && !run.OnTheWay) continue;
             if (_mount.InForce() is { } options)
             {
                 run.Limits = GymLimits.From(options);

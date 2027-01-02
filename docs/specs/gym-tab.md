@@ -28,8 +28,9 @@
 - The Stop button flashes "Stay with the mount and watch it the whole time." and "Compare the model’s position to your
   mount. If it’s different, stop the test and figure out why." from the start of a run to its end.
   They stand nowhere else.
-- Nothing is said about taking off the telescope, counterweights and cables on a wide range: it is
-  not realistic.
+- **Check the mount** recommends, at any range, to take off the telescope, counterweights and accessories first, so that
+  nothing is damaged if the mount hits the pier **(owner, 2027-01-02; before that nothing was said of it)**. It is advice
+  and holds nothing back.
 
 Marks used below: **(owner)** is what the owner asked for or chose. **(call)** is a choice made while writing this, for
 the owner to check. Everything else follows from those or from how the program works today.
@@ -113,7 +114,7 @@ The owner has seen and approved this layout as a clickable mockup:
 |---|---|---|
 | Gentle start (selected first) | 1, 3, 4, all Gentle | ±30°, or the user's range if smaller |
 | Full gear workout | 1, 3, 4, 5, 6 | The user's range |
-| Stiff spot | 7, 8 | A section the user gives |
+| Stiff spot | 7, 8 | About 10° on each side of a place the user marked and picks from a list, or a section the user gives. It cannot be chosen until something is marked, and finds nothing by itself. A mark stays until the user removes it **(owner, 2027-01-02)** |
 
 Users can save, rename and delete their own workouts. Each is a list of tests with their values, in order, with loops.
 
@@ -183,8 +184,9 @@ Start is refused, with the reason, when:
 - any other client is connected;
 - a tracking or GoTo test (16 to 20) is chosen and a limit's action is **Park**: the mount would park by itself;
 - a PEC capture or training, drift alignment, spiral search, snap sequence or auto home is running;
-- the mount is more than 1° from home. **Move to home first** is offered **(owner)**, in hops of 2.5° and after the risks
-  are agreed to. What was chosen and ticked stands, and Start is pressed again there.
+- the mount is more than 1° from home. **Move to home, then start** is offered **(owner)**: after the risks are
+  agreed to, once for both, the mount goes to home in hops of 2.5° and the workout goes on by itself **(owner,
+  2027-01-02)**. Its cable check still comes first. A run that ends on the way home leaves no results.
 
 It warns, and goes on if the user agrees, when no horizon limit is set or the supply voltage is low.
 With a horizon limit it says that the tests stay above it and may cover less of the gears **(owner)**.
@@ -422,8 +424,8 @@ with the words "the same place each time: look at the gear here" **(call)**.
 - Each test ends as **Completed**, **Pass**, **Warn**, **Fail**, **Skipped**, **Stopped** or **You confirmed**, with its figures and the
   pass mark. Warn is within twice the pass mark.
 - With loops: the least, most and average of each figure, and whether it grows from loop to loop.
-- While a test runs: its time so far and, for each axis, the degrees turned, the top speed and how much of the main gear in
-  reach is covered, in this run and before. They stay in sight for each test that is done.
+- While a test runs: its time so far and, for each axis, the total turned both ways, the top speed and how much of the main
+  gear is covered in all runs, as "150° of 150° in reach" and not in percent, which reads as the whole gear **(owner)**. They stay in sight for each test that is done.
 - A test that was stopped keeps its figures up to then and the move it was stopped in. It is not compared with others.
   A run that went to its end with tests left out says how many **(owner)**.
 - The last 50 runs are kept for each mount. A trip home is not one of them. Any can be saved as CSV.

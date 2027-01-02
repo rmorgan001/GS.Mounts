@@ -3498,10 +3498,11 @@ Montierungen anhalten und beenden?</value></data>
   <data name="GymStopNote" xml:space="preserve"><value>Die Anhaltewerte enthalten die Zeit, die der Befehl bis zur Montierung braucht.</value></data>
   <data name="GymVolts" xml:space="preserve"><value>Niedrigste Versorgungsspannung: {0} V</value></data>
   <data name="GymAxisUsed" xml:space="preserve"><value>{0}: bisher {1}° von {2}° erreichbaren genutzt</value></data>
-  <data name="GymLiveTurned" xml:space="preserve"><value>Bisher gedreht</value></data>
+  <data name="GymLiveTurned" xml:space="preserve"><value>In diesem Test gedreht, hin und zurück</value></data>
   <data name="GymLiveFastest" xml:space="preserve"><value>Höchste Geschwindigkeit</value></data>
-  <data name="GymLiveUsed" xml:space="preserve"><value>Hauptrad genutzt</value></data>
-  <data name="GymAxisDone" xml:space="preserve"><value>{0}: {1}° gedreht, höchstens {2}°/s, {3} % des Hauptrads genutzt</value></data>
+  <data name="GymLiveOfReach" xml:space="preserve"><value>{0}° von {1}° erreichbaren</value></data>
+  <data name="GymLiveUsed" xml:space="preserve"><value>Hauptrad genutzt, alle Durchläufe</value></data>
+  <data name="GymAxisDone" xml:space="preserve"><value>{0}: {1}° gedreht, höchstens {2}°/s. Hauptrad in allen Durchläufen genutzt: {3}° von {4}° erreichbaren</value></data>
   <data name="GymTook" xml:space="preserve"><value>Dauer</value></data>
   <data name="GymEncoderLine" xml:space="preserve"><value>{0}: Abstand zwischen Encoder und Motorzählung</value></data>
   <data name="GymLeast" xml:space="preserve"><value>Kleinster</value></data>
@@ -3523,7 +3524,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="GymWorkoutFull" xml:space="preserve"><value>Ganzes Getriebe</value></data>
   <data name="GymWorkoutFullNote" xml:space="preserve"><value>Prüft die Kabel und dreht dann jede Achse so weit, wie es sicher geht. Dauert etwa 10 Minuten, bei einem großen Bereich länger.</value></data>
   <data name="GymWorkoutStiff" xml:space="preserve"><value>Schwergängige Stelle</value></data>
-  <data name="GymWorkoutStiffNote" xml:space="preserve"><value>Prüft die Kabel und bearbeitet dann einen Abschnitt: erst langsam, zum Hinhören, dann hin und her. Haben Sie im letzten Lauf dieselbe Stelle zweimal markiert, ist dieser Abschnitt schon eingetragen.</value></data>
+  <data name="GymWorkoutStiffNote" xml:space="preserve"><value>Für eine Stelle, die Sie gehört oder gespürt und in einem anderen Lauf mit Position markieren markiert haben. Prüft die Kabel und bearbeitet dann etwa 10° auf jeder Seite davon: erst langsam, zum Hinhören, dann hin und her. Schwergängige Stellen findet oder misst es nicht. Sie beurteilen, ob es besser wird.</value></data>
   <data name="GymWorkoutMotors" xml:space="preserve"><value>Motoren</value></data>
   <data name="GymWorkoutMotorsNote" xml:space="preserve"><value>Prüft die Kabel und misst dann die Geschwindigkeiten der Montierung und wie sie umkehrt, anfährt, anhält und hebt.</value></data>
   <data name="GymWorkoutOwn" xml:space="preserve"><value>Aus allen Tests wählen</value></data>
@@ -3546,6 +3547,15 @@ Montierungen anhalten und beenden?</value></data>
   <data name="GymTestEndurance" xml:space="preserve"><value>Ausdauer</value></data>
   <data name="GymTestHeavyLoad" xml:space="preserve"><value>Größte Last</value></data>
   <data name="GymFast" xml:space="preserve"><value>Mit voller Geschwindigkeit statt in kurzen, langsamen Schritten</value></data>
+  <data name="GymStiffPlace" xml:space="preserve"><value>Stelle</value></data>
+  <data name="GymStiffChoose" xml:space="preserve"><value>Stelle wählen</value></data>
+  <data name="GymStiffOwn" xml:space="preserve"><value>Winkel selbst eingeben</value></data>
+  <data name="GymStiffSpot" xml:space="preserve"><value>{0}, {1}° ab der Ausgangsposition, {2}× markiert, {3}</value></data>
+  <data name="GymStiffOut" xml:space="preserve"><value>{0} (außerhalb Ihres Bereichs)</value></data>
+  <data name="GymStiffNoMarks" xml:space="preserve"><value>Noch ist nichts markiert. Drücken Sie während eines anderen Laufs auf Position markieren, wenn eine Stelle falsch klingt oder sich falsch anfühlt.</value></data>
+  <data name="GymStiffMissing" xml:space="preserve"><value>Wählen Sie zuerst eine Stelle innerhalb Ihres Bereichs.</value></data>
+  <data name="GymStiffRemove" xml:space="preserve"><value>Entfernen</value></data>
+  <data name="HintGymStiffRemove" xml:space="preserve"><value>Entfernt die gewählte Markierung endgültig.</value></data>
   <data name="GymValues" xml:space="preserve"><value>Werte</value></data>
   <data name="GymValueAxis" xml:space="preserve"><value>Achse</value></data>
   <data name="GymValueBoth" xml:space="preserve"><value>Beide</value></data>
@@ -3557,6 +3567,8 @@ Montierungen anhalten und beenden?</value></data>
   <data name="GymValueTeeth" xml:space="preserve"><value>Zähne des Schneckenrads, falls die Montierung sie nicht meldet</value></data>
   <data name="GymLoops" xml:space="preserve"><value>Durchgänge</value></data>
   <data name="GymChecks" xml:space="preserve"><value>Montierung prüfen</value></data>
+  <data name="GymTakeOffPier" xml:space="preserve"><value>Wir empfehlen, vorher Teleskop, Gegengewichte und Zubehör abzunehmen, damit nichts beschädigt wird, falls die Montierung an die Säule stößt.</value></data>
+  <data name="GymTakeOffBase" xml:space="preserve"><value>Wir empfehlen, vorher Teleskop und Zubehör abzunehmen, damit nichts beschädigt wird, falls die Montierung an die Basis oder das Stativ stößt.</value></data>
   <data name="GymTickCables" xml:space="preserve"><value>Die Kabel sind auf dem ganzen Weg frei.</value></data>
   <data name="GymTickPier" xml:space="preserve"><value>Das Teleskop kommt an Säule und Stativ vorbei.</value></data>
   <data name="GymTickBase" xml:space="preserve"><value>Das Teleskop kommt an Basis und Stativ vorbei.</value></data>
@@ -3587,8 +3599,9 @@ Montierungen anhalten und beenden?</value></data>
   <data name="GymRangeNote" xml:space="preserve"><value>Starten Sie mit der Montierung in der Ausgangsposition. Die Achse dreht davon je die Hälfte in jede Richtung: 90° heißt 45° nach jeder Seite. {0}° passen für die meisten Montierungen. „Sanfter Anfang“ nutzt höchstens {1}°.</value></data>
   <data name="GymRangeTotal" xml:space="preserve"><value>{0}, gesamt</value></data>
   <data name="GymCannotStart" xml:space="preserve"><value>Gym wurde nicht gestartet:</value></data>
-  <data name="GymToStart" xml:space="preserve"><value>Zuerst zur Ausgangsposition fahren</value></data>
-  <data name="GymOriginNote" xml:space="preserve"><value>Nur der Weg zur Ausgangsposition, in kurzen Schritten. Es läuft kein Test. Drücken Sie danach erneut auf Starten.</value></data>
+  <data name="GymToStart" xml:space="preserve"><value>Zur Ausgangsposition fahren, dann starten</value></data>
+  <data name="GymOnWayHome" xml:space="preserve"><value>Fahrt zur Ausgangsposition</value></data>
+  <data name="GymOriginNote" xml:space="preserve"><value>Die Montierung fährt zuerst in kurzen Schritten zur Ausgangsposition. Diese Zeit ist oben nicht mitgezählt. Danach beginnt das Training von selbst.</value></data>
   <data name="GymProgress" xml:space="preserve"><value>Test {0} von {1}, Durchgang {2} von {3}</value></data>
   <data name="GymMoveOf" xml:space="preserve"><value>Bewegung {0} von {1}</value></data>
   <data name="GymLeftTime" xml:space="preserve"><value>Restzeit dieses Tests: {0}</value></data>
@@ -3609,7 +3622,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="GymCablesMoved" xml:space="preserve"><value>Die Grenzen können dann an der falschen Stelle sein. Vergleichen Sie die Montierung vor dem Start mit dem 3D-Modell.</value></data>
   <data name="GymLeftOut" xml:space="preserve"><value>Entfällt:</value></data>
   <data name="GymTakes" xml:space="preserve"><value>Dauer: etwa {0}. Durchgänge: {1}.</value></data>
-  <data name="GymRisksTitle" xml:space="preserve"><value>Risiken durch Motoren und Mechanik.</value></data>
+  <data name="GymRisksTitle" xml:space="preserve"><value>Risiken durch Motoren und Mechanik</value></data>
   <data name="GymRisks" xml:space="preserve"><value>Dieses Training macht viele Bewegungen. Bleiben Sie bei der Montierung und behalten Sie sie die ganze Zeit im Auge. Aus der Ferne nur mit einer Live-Kamera, die die ganze Montierung und ihre Kabel zeigt, und mit einem Netzschalter, der ohne diesen Computer funktioniert.</value></data>
   <data name="GymAgreement" xml:space="preserve"><value>Mir ist bewusst, dass motorisierte Montierungen, Gegengewichte und Stative bewegliche Teile und Quetschstellen haben und umkippen können. Wenn ich fortfahre, halte ich Hände, lose Kleidung und Kabel von laufenden Motoren und Getrieben fern und schütze die Ausrüstung, indem ich den Strom abschalte, wenn etwas schiefgeht.</value></data>
   <data name="GymAgree" xml:space="preserve"><value>Einverstanden, starten</value></data>
@@ -3642,7 +3655,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="HintGymAgree" xml:space="preserve"><value>Setzt die Montierung sofort in Bewegung.</value></data>
   <data name="HintGymCancel" xml:space="preserve"><value>Startet nichts. Esc tut dasselbe.</value></data>
   <data name="HintGymLostRead" xml:space="preserve"><value>Schließt diese Meldung. An der Montierung ändert das nichts.</value></data>
-  <data name="HintGymToStart" xml:space="preserve"><value>Fragt nach den Risiken und fährt die Montierung dann in kurzen Schritten zur Ausgangsposition. Haken Sie vorher die Prüfung der Montierung ab.</value></data>
+  <data name="HintGymToStart" xml:space="preserve"><value>Fragt nach den Risiken, fährt die Montierung dann in kurzen Schritten zur Ausgangsposition und macht mit dem Training weiter. Haken Sie vorher die Prüfung der Montierung ab.</value></data>
   <data name="HintGymYes" xml:space="preserve"><value>Der Durchgang geht weiter.</value></data>
   <data name="HintGymNo" xml:space="preserve"><value>Danach bewegt sich nichts mehr, außer Sie werden gefragt, ob es weitergehen soll, und sagen Ja.</value></data>
   <data name="WatchdogStateHeldGym" xml:space="preserve"><value>Überwachung: wartet auf Gym</value></data>

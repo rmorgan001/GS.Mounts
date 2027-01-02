@@ -38,7 +38,7 @@ internal static class GymText
         figures.TryGetValue(axis + "Turned", out var turned) && figures.TryGetValue(axis + "Fastest", out var fastest)
             && figures.TryGetValue(axis + "Used", out var used) && figures.TryGetValue(axis + "InReach", out var reach)
             ? text["GymAxisDone", AxisName(text, axis, mode), turned.ToString("0", CultureInfo.CurrentCulture),
-                fastest.ToString("0.0", CultureInfo.CurrentCulture), GymState.PercentOf(used, reach)].Value
+                fastest.ToString("0.0", CultureInfo.CurrentCulture), used, reach].Value
             : null;
 
     /// <summary>How a run ended. One that went to its end says how many of its tests could not be done.</summary>

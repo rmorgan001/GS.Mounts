@@ -1814,12 +1814,22 @@ html:has(#hc-lost) #components-reconnect-modal.components-reconnect-show { displ
 .gym-tab .gym-note, .gym-tab small { color: var(--mare); font-size: .85rem; }
 .gym-tab .gym-note { margin: 0 0 .5rem; }
 .gym-tab small { display: block; }
+/* The sign on the risks: as large as the words beside it allow, in the colours of a warning in each theme. */
+.gym-danger { display: flex; align-items: center; gap: 1rem; margin-bottom: .8rem; }
+.gym-danger svg { flex: none; width: 7rem; height: auto; }
+.gym-danger .sign { fill: var(--level-warning); stroke: var(--level-warning); stroke-width: 5; stroke-linejoin: round; }
+.gym-danger .mark { fill: none; stroke: var(--level-warning-ink); stroke-width: 5; stroke-linecap: round; }
+.gym-danger h3 { margin: 0; font-size: 1.5rem; line-height: 1.2; }
 .gym-tests { list-style: none; margin: .5rem 0; padding: 0; }
 .gym-tests li.cannot > span, .gym-tests li.cannot label > span { opacity: .55; }
 .gym-group summary, .gym-values > summary { cursor: pointer; }
 .gym-group ul { list-style: none; margin: .25rem 0 .5rem; padding: 0 0 0 .6rem; }
 .gym-group > details > summary { padding: 4px 0; font-weight: 600; }
 .gym-values { margin: .25rem 0 .5rem 1.6rem; }
+.gym-values label.gym-place { flex-wrap: wrap; max-width: none; }
+.cards .gym-values .gym-place > select { width: 100%; flex: 1 1 100%; }
+.gym-unmark { margin-top: 6px; }
+.gym-unmarked { display: block; margin-left: 1.6rem; }
 .gym-values label { display: flex; justify-content: space-between; align-items: center; gap: 12px; max-width: 20rem; margin-top: 6px; }
 .cards .gym-tab label > input[type="number"] { flex: none; width: 5.5rem; }
 .gym-range label { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; }

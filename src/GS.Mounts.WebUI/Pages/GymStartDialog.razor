@@ -9,25 +9,29 @@
    tab's. *@
 <div class="confirm-backdrop">
     <div class="confirm gym-dialog" role="alertdialog" aria-modal="true" aria-label="@Text["GymRisksTitle"]">
-        @if (View.Plans.Count > 0)
+        <div class="gym-danger">
+            <svg viewBox="0 0 48 44" aria-hidden="true" focusable="false">
+                <path class="sign" d="M24 4 45 40H3Z" />
+                <path class="mark" d="M24 16V28M24 34V34.1" />
+            </svg>
+            <h3>@Text["GymRisksTitle"]</h3>
+        </div>
+        <ul class="gym-plan">
+            @* A test that has nothing left to do is not worth a word. That of the tape marks only asks. *@
+            @foreach (var plan in View.Plans.Where(p => p.Choice.Test == GymTest.HomeMark || p.CannotRun is not null || p.Moves.Count > 0))
+            {
+                <li>@GymText.Test(Text, plan.Choice.Test, Mode)
+                    @if (plan.CannotRun is { } cannot)
+                    {
+                        <small>@Text["GymLeftOut"] @GymText.Of(Text, cannot)</small>
+                    }
+                </li>
+            }
+        </ul>
+        <p>@Text["GymTakes", GymText.Time(View.Takes), View.AskedLoops]</p>
+        @if (View.HomeFirst)
         {
-            <ul class="gym-plan">
-                @* A test that has nothing left to do is not worth a word. That of the tape marks only asks. *@
-                @foreach (var plan in View.Plans.Where(p => p.Choice.Test == GymTest.HomeMark || p.CannotRun is not null || p.Moves.Count > 0))
-                {
-                    <li>@GymText.Test(Text, plan.Choice.Test, Mode)
-                        @if (plan.CannotRun is { } cannot)
-                        {
-                            <small>@Text["GymLeftOut"] @GymText.Of(Text, cannot)</small>
-                        }
-                    </li>
-                }
-            </ul>
-            <p>@Text["GymTakes", GymText.Time(View.Takes), View.AskedLoops]</p>
-        }
-        else
-        {
-            <p>@Text["GymOriginNote"]</p>
+            <p class="gym-home-first">@Text["GymOriginNote"]</p>
         }
         @if (View.State.CablesMoved != GymMapDoubt.None)
         {
@@ -37,7 +41,7 @@
         {
             <p class="gym-warning" role="note">@GymText.Of(Text, warning)</p>
         }
-        <p><strong>@Text["GymRisksTitle"]</strong> @Text["GymRisks"]</p>
+        <p>@Text["GymRisks"]</p>
         <p>@Text["GymAgreement"]</p>
         <div class="row">
             <button type="button" class="go gym-agree" title="@Text["HintGymAgree"]" @onclick="() => Act(View.Agree)">@Text["GymAgree"]</button>

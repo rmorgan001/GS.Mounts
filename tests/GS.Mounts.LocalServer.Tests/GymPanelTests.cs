@@ -70,6 +70,8 @@ public sealed class GymPanelTests : IDisposable
         .Where(r => r is { Device: MonitorDevice.Ui, Category: MonitorCategory.Interface, Type: MonitorType.Information })
         .Select(r => r.Message)];
 
+    private static readonly GymSpot Spot = new(Axis.Axis1, 5, 1, DateTime.UnixEpoch, null);
+
     [Fact]
     public void Each_gym_action_is_in_the_log_as_a_ui_action()
     {
@@ -82,6 +84,7 @@ public sealed class GymPanelTests : IDisposable
         panel.AnswerGym(true);
         Ends(GymEnd.Finished);
         panel.StartNewGymMap();
+        panel.RemoveGymSpot(Spot);
         panel.GymClutchReleased();
         panel.GymLeft(Page);
         panel.StopGym();
@@ -90,7 +93,7 @@ public sealed class GymPanelTests : IDisposable
 
         // And not that the page is there, which is said once a second.
         Logged().ShouldBe(["SaveGymRange|5|5|5|4", "StartGym|HomeMark Gentle|1", "MarkGymSpot", "AnswerGym|Yes",
-            "StartNewGymMap", "GymClutchReleased", "GymLeft", "StopGym", "StartGym|HomeMark Gentle|1"]);
+            "StartNewGymMap", "RemoveGymSpot", "GymClutchReleased", "GymLeft", "StopGym", "StartGym|HomeMark Gentle|1"]);
     }
 
     [Fact]
@@ -150,6 +153,7 @@ public sealed class GymPanelTests : IDisposable
         Should.Throw<NotSupportedException>(() => phone.AnswerGym(true));
         Should.Throw<NotSupportedException>(() => phone.SaveGymRange(GymRange.Start));
         Should.Throw<NotSupportedException>(() => phone.StartNewGymMap());
+        Should.Throw<NotSupportedException>(() => phone.RemoveGymSpot(Spot));
         Panel().ReadGym().Question.ShouldBe(GymQuestion.HomeMark);
 
         phone.StopGym();
@@ -185,6 +189,7 @@ public sealed class GymPanelTests : IDisposable
         files.Save(used);
         Asking();
         Should.Throw<InvalidOperationException>(() => Panel().StartNewGymMap()).Message.ShouldBe("Gym is running");
+        Should.Throw<InvalidOperationException>(() => Panel().RemoveGymSpot(Spot)).Message.ShouldBe("Gym is running");
         Panel().AnswerGym(true);
         Ends(GymEnd.Finished);
         new GymFiles(_h.GymFolder, 1).Map().Times(Axis.Axis1, 15).ShouldBe(1);

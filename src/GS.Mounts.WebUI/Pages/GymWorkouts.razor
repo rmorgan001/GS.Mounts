@@ -1,5 +1,6 @@
 @* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
 @inject IStringLocalizer<Strings> Text
+@using System.Globalization
 @using GS.Mounts.Abstractions.Ui
 @using GS.Mounts.Core.Domain
 @using GS.Mounts.Core.Gym
@@ -12,17 +13,34 @@
         @foreach (var workout in Enum.GetValues<GymWorkout>())
         {
             <FieldHelp About="@(Text["GymWorkout" + workout])" Note="@Text["GymWorkout" + workout + "Note", GymText.AxisName(Text, Axis.Axis1, Mode), GymRange.Gentle.Total(Axis.Axis1), GymText.AxisName(Text, Axis.Axis2, Mode), GymRange.Gentle.Total(Axis.Axis2)]">
-                <label class="check"><input type="radio" name="gym-workout" checked="@(View.Workout == workout)" @onchange="() => Choose(workout)" />
+                <label class="check"><input type="radio" name="gym-workout" checked="@(View.Workout == workout)" disabled="@(workout == GymWorkout.Stiff && View.Spots.Count == 0)" @onchange="() => Choose(workout)" />
                     <span>@Text["GymWorkout" + workout]</span></label>
             </FieldHelp>
+            @if (workout == GymWorkout.Stiff && View.Spots.Count == 0)
+            {
+                <small class="gym-unmarked">@Text["GymStiffNoMarks"]</small>
+            }
         }
         @if (View.Workout == GymWorkout.Stiff)
         {
             <div class="gym-values">
-                <GymValuesEdit Name="stiff" Values="@View.Stiff" Used="GymValueKinds.Axis | GymValueKinds.Section" Mode="Mode" Chosen="values => Set(() => View.Stiff = values)" />
-                @if (View.Cannot.GetValueOrDefault(GymTest.SlowCrawl) is { } amiss)
+                <label class="gym-place">@Text["GymStiffPlace"]
+                    <select name="gym-stiff-place" @onchange="e => Set(() => View.ChooseStiff(e.Value?.ToString()))">
+                        <option value="" selected="@(View.StiffPlace.Length == 0)">@Text["GymStiffChoose"]</option>
+                        @foreach (var spot in View.Spots)
+                        {
+                            <option value="@GymTabViewModel.KeyOf(spot)" selected="@(View.StiffPlace == GymTabViewModel.KeyOf(spot))">@Spot(spot)</option>
+                        }
+                        <option value="@GymTabViewModel.OwnPlace" selected="@(View.StiffPlace == GymTabViewModel.OwnPlace)">@Text["GymStiffOwn"]</option>
+                    </select></label>
+                <button type="button" class="gym-unmark" disabled="@(View.StiffSpot is null)" title="@Text["HintGymStiffRemove"]" @onclick="() => Act(View.RemoveStiff)">@Text["GymStiffRemove"]</button>
+                @if (!View.StiffMissing)
                 {
-                    <small>@GymText.Of(Text, amiss)</small>
+                    <GymValuesEdit Name="stiff" Values="@View.Stiff" Used="GymValueKinds.Axis | GymValueKinds.Section" Mode="Mode" Chosen="values => Set(() => View.Stiff = values)" />
+                    @if (View.Cannot.GetValueOrDefault(GymTest.SlowCrawl) is { } amiss)
+                    {
+                        <small>@GymText.Of(Text, amiss)</small>
+                    }
                 }
             </div>
         }
@@ -76,6 +94,9 @@
     [Parameter]
     public AlignmentMode? Mode { get; set; }
 
+    [Parameter, EditorRequired]
+    public Func<Action, Task> Act { get; set; } = default!;
+
     private static string Help(GymTest test) =>
         test switch
         {
@@ -98,6 +119,14 @@
     /// <summary>Told that something else was chosen: Start is in another part of the card.</summary>
     [Parameter]
     public EventCallback Changed { get; set; }
+
+    // In which place, how often it was marked and when last, and whether it can be worked at all.
+    private string Spot(GymSpot spot)
+    {
+        var said = Text["GymStiffSpot", GymText.AxisName(Text, spot.Axis, Mode), spot.Degrees.ToString("+0;-0;0", CultureInfo.CurrentCulture),
+            spot.Times, spot.Utc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)].Value;
+        return spot.Section is null ? Text["GymStiffOut", said] : said;
+    }
 
     private Task Set(Action set)
     {

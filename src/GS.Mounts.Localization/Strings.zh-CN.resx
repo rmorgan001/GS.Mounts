@@ -3498,10 +3498,11 @@
   <data name="GymStopNote" xml:space="preserve"><value>停止数据包含指令到达赤道仪所需的时间。</value></data>
   <data name="GymVolts" xml:space="preserve"><value>最低供电电压：{0} V</value></data>
   <data name="GymAxisUsed" xml:space="preserve"><value>{0}：可达 {2}° 中至今已用 {1}°</value></data>
-  <data name="GymLiveTurned" xml:space="preserve"><value>已转动</value></data>
+  <data name="GymLiveTurned" xml:space="preserve"><value>本次测试累计转动（往返）</value></data>
   <data name="GymLiveFastest" xml:space="preserve"><value>最高速度</value></data>
-  <data name="GymLiveUsed" xml:space="preserve"><value>主齿轮已覆盖</value></data>
-  <data name="GymAxisDone" xml:space="preserve"><value>{0}：转动 {1}°，最高 {2}°/s，主齿轮已覆盖 {3}%</value></data>
+  <data name="GymLiveOfReach" xml:space="preserve"><value>可达 {1}° 中的 {0}°</value></data>
+  <data name="GymLiveUsed" xml:space="preserve"><value>主齿轮已覆盖（所有运行）</value></data>
+  <data name="GymAxisDone" xml:space="preserve"><value>{0}：转动 {1}°，最高 {2}°/s。所有运行中主齿轮已覆盖：可达 {4}° 中的 {3}°</value></data>
   <data name="GymTook" xml:space="preserve"><value>用时</value></data>
   <data name="GymEncoderLine" xml:space="preserve"><value>{0}：编码器与电机计数之差</value></data>
   <data name="GymLeast" xml:space="preserve"><value>最小</value></data>
@@ -3523,7 +3524,7 @@
   <data name="GymWorkoutFull" xml:space="preserve"><value>完整齿轮训练</value></data>
   <data name="GymWorkoutFullNote" xml:space="preserve"><value>先检查线缆，然后在安全范围内尽量转动每个轴。用时约 10 分钟，范围较大时更长。</value></data>
   <data name="GymWorkoutStiff" xml:space="preserve"><value>卡滞点</value></data>
-  <data name="GymWorkoutStiffNote" xml:space="preserve"><value>先检查线缆，然后活动一个区段：先慢速移动以便听声音，再来回移动。如果您在上次运行中两次标记了同一位置，该区段会自动填入。</value></data>
+  <data name="GymWorkoutStiffNote" xml:space="preserve"><value>用于您听到或感觉到异常、并在其他运行中用“标记位置”标记过的地方。先检查线缆，然后在其两侧各约 10° 内活动：先慢速移动以便听声音，再来回移动。它不会查找或测量发紧的位置，是否好转由您判断。</value></data>
   <data name="GymWorkoutMotors" xml:space="preserve"><value>电机</value></data>
   <data name="GymWorkoutMotorsNote" xml:space="preserve"><value>先检查线缆，然后测量赤道仪的速度，以及它反向、启动、停止和承重的表现。</value></data>
   <data name="GymWorkoutOwn" xml:space="preserve"><value>从所有测试中挑选</value></data>
@@ -3546,6 +3547,15 @@
   <data name="GymTestEndurance" xml:space="preserve"><value>耐久</value></data>
   <data name="GymTestHeavyLoad" xml:space="preserve"><value>最大负载</value></data>
   <data name="GymFast" xml:space="preserve"><value>以全速转动，而不是缓慢的小步</value></data>
+  <data name="GymStiffPlace" xml:space="preserve"><value>位置</value></data>
+  <data name="GymStiffChoose" xml:space="preserve"><value>选择位置</value></data>
+  <data name="GymStiffOwn" xml:space="preserve"><value>自行输入角度</value></data>
+  <data name="GymStiffSpot" xml:space="preserve"><value>{0}，距原点 {1}°，已标记 {2} 次，{3}</value></data>
+  <data name="GymStiffOut" xml:space="preserve"><value>{0}（超出您的范围）</value></data>
+  <data name="GymStiffNoMarks" xml:space="preserve"><value>尚未标记任何位置。请在其他运行期间，当某处声音或手感异常时按“标记位置”。</value></data>
+  <data name="GymStiffMissing" xml:space="preserve"><value>请先选择一个在您范围内的位置。</value></data>
+  <data name="GymStiffRemove" xml:space="preserve"><value>移除</value></data>
+  <data name="HintGymStiffRemove" xml:space="preserve"><value>永久移除所选标记。</value></data>
   <data name="GymValues" xml:space="preserve"><value>数值</value></data>
   <data name="GymValueAxis" xml:space="preserve"><value>轴</value></data>
   <data name="GymValueBoth" xml:space="preserve"><value>两轴</value></data>
@@ -3557,6 +3567,8 @@
   <data name="GymValueTeeth" xml:space="preserve"><value>蜗轮齿数（赤道仪未提供时填写）</value></data>
   <data name="GymLoops" xml:space="preserve"><value>循环次数</value></data>
   <data name="GymChecks" xml:space="preserve"><value>检查赤道仪</value></data>
+  <data name="GymTakeOffPier" xml:space="preserve"><value>建议先取下望远镜、配重和附件，以免赤道仪撞到立柱时损坏设备。</value></data>
+  <data name="GymTakeOffBase" xml:space="preserve"><value>建议先取下望远镜和附件，以免赤道仪撞到底座或三脚架时损坏设备。</value></data>
   <data name="GymTickCables" xml:space="preserve"><value>线缆在整个运动中不受阻碍。</value></data>
   <data name="GymTickPier" xml:space="preserve"><value>望远镜不会碰到立柱和三脚架。</value></data>
   <data name="GymTickBase" xml:space="preserve"><value>望远镜不会碰到底座和三脚架。</value></data>
@@ -3587,8 +3599,9 @@
   <data name="GymRangeNote" xml:space="preserve"><value>请在赤道仪处于原点时开始。此轴向两侧各转动一半：90° 表示从原点向每侧转动 45°。{0}° 适合大多数赤道仪。“温和开始”最多使用 {1}°。</value></data>
   <data name="GymRangeTotal" xml:space="preserve"><value>{0}，总计</value></data>
   <data name="GymCannotStart" xml:space="preserve"><value>Gym 未启动：</value></data>
-  <data name="GymToStart" xml:space="preserve"><value>先移到原点</value></data>
-  <data name="GymOriginNote" xml:space="preserve"><value>仅以小步移到原点，不运行测试。然后请再次按“开始”。</value></data>
+  <data name="GymToStart" xml:space="preserve"><value>先移到原点，然后开始</value></data>
+  <data name="GymOnWayHome" xml:space="preserve"><value>正在移到原点</value></data>
+  <data name="GymOriginNote" xml:space="preserve"><value>赤道仪先以小步移到原点，上面的时间不包括这一段。然后训练会自动开始。</value></data>
   <data name="GymProgress" xml:space="preserve"><value>测试 {0}/{1}，循环 {2}/{3}</value></data>
   <data name="GymMoveOf" xml:space="preserve"><value>动作 {0}/{1}</value></data>
   <data name="GymLeftTime" xml:space="preserve"><value>此测试剩余时间：{0}</value></data>
@@ -3609,7 +3622,7 @@
   <data name="GymCablesMoved" xml:space="preserve"><value>此时限制可能位置有误。开始前请将赤道仪与 3D 模型对照。</value></data>
   <data name="GymLeftOut" xml:space="preserve"><value>跳过：</value></data>
   <data name="GymTakes" xml:space="preserve"><value>用时约 {0}。循环次数：{1}。</value></data>
-  <data name="GymRisksTitle" xml:space="preserve"><value>电机与机械风险。</value></data>
+  <data name="GymRisksTitle" xml:space="preserve"><value>电机与机械风险</value></data>
   <data name="GymRisks" xml:space="preserve"><value>此训练会进行许多动作。请始终守在赤道仪旁并看着它。远程运行时，必须有能看到整台赤道仪及其线缆的实时摄像头，以及不依赖这台电脑的电源开关。</value></data>
   <data name="GymAgreement" xml:space="preserve"><value>我了解电动赤道仪、配重和三脚架有运动部件、夹伤点和倾倒风险。继续即表示我同意让手、宽松衣物和线缆远离运动的电机和齿轮，并在出现问题时关闭电源以保护设备。</value></data>
   <data name="GymAgree" xml:space="preserve"><value>我同意，开始</value></data>
@@ -3642,7 +3655,7 @@
   <data name="HintGymAgree" xml:space="preserve"><value>立即开始移动赤道仪。</value></data>
   <data name="HintGymCancel" xml:space="preserve"><value>不启动任何操作。按 Esc 效果相同。</value></data>
   <data name="HintGymLostRead" xml:space="preserve"><value>关闭此消息，对赤道仪没有任何作用。</value></data>
-  <data name="HintGymToStart" xml:space="preserve"><value>先询问风险，然后以小步将赤道仪移到原点。请先勾选赤道仪检查。</value></data>
+  <data name="HintGymToStart" xml:space="preserve"><value>先询问风险，然后以小步将赤道仪移到原点，并继续进行训练。请先勾选赤道仪检查。</value></data>
   <data name="HintGymYes" xml:space="preserve"><value>运行继续。</value></data>
   <data name="HintGymNo" xml:space="preserve"><value>此后不再移动，除非询问您是否继续并且您回答“是”。</value></data>
   <data name="WatchdogStateHeldGym" xml:space="preserve"><value>看门狗：等待 Gym</value></data>

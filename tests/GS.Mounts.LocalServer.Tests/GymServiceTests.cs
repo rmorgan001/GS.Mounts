@@ -1090,27 +1090,32 @@ public sealed class GymServiceTests : IDisposable
     }
 
     [Fact]
-    public void A_place_marked_in_two_passes_of_the_last_run_is_offered_as_a_section()
+    public void Each_marked_place_is_listed_once_with_the_section_around_it_and_the_newest_first()
     {
         Range(30);
+        _gym.Spots().ShouldBeEmpty();
         var began = _time.GetUtcNow().UtcDateTime;
-        GymMark At(double degrees, int pass, int minutes = 1) => new(Axis.Axis2, degrees, 1, true, 1, 1, began.AddMinutes(minutes), began.AddMinutes(pass));
-        GymValues? Marked(params GymMark[] marks)
-        {
-            var map = new GearMap();
-            foreach (var mark in marks) map.Mark(mark);
-            _files.Save(map);
-            return _gym.StiffSpot();
-        }
-        Marked(At(95, 1), At(95.5, 2)).ShouldBeNull("there was no run");
-        _files.Add(new GymRunRecord(began, began.AddMinutes(9), GymEnd.Finished,
-            [new GymTestRecord(new GymChoice(GymTest.Axis2Sweep), 1, GymOutcome.Completed, null, new Dictionary<string, double>())], _mount.Print()));
+        GymMark At(Axis axis, double degrees, int minute) => new(axis, degrees, 1, true, 1, 1, began.AddMinutes(minute));
+        var map = new GearMap();
+        // The middle of what is marked is half a degree behind. The last is further out than the range goes.
+        foreach (var mark in (GymMark[])[At(Axis.Axis2, 95, 1), At(Axis.Axis1, 80.5, 3), At(Axis.Axis2, 99, 3), At(Axis.Axis2, 96, 4), At(Axis.Axis1, 150.5, 5)])
+            map.Mark(mark);
+        _files.Save(map);
 
-        // The middle of what is marked is half a degree behind.
-        Marked(At(95, 1), At(96, 2)).ShouldBe(new GymValues { Axis = Axis.Axis2, From = -5, To = 15 });
-        Marked(At(95, 1), At(95.5, 1)).ShouldBeNull("both are of one pass");
-        Marked(At(95, 1), At(99, 2)).ShouldBeNull("they are too far apart");
-        Marked(At(95, 1, -5), At(95.5, 2, -4)).ShouldBeNull("they are of an earlier run");
+        _gym.Spots().ShouldBe(
+        [
+            new(Axis.Axis1, 60, 1, began.AddMinutes(5), null),
+            new(Axis.Axis2, 5, 2, began.AddMinutes(4), new GymValues { Axis = Axis.Axis2, From = -5, To = 15 }),
+            new(Axis.Axis2, 8.5, 1, began.AddMinutes(3), new GymValues { Axis = Axis.Axis2, From = -2, To = 18 }),
+            new(Axis.Axis1, -10, 1, began.AddMinutes(3), new GymValues { Axis = Axis.Axis1, From = -20, To = 0 })
+        ], ignoreOrder: true);
+        _gym.Spots().Select(s => s.Utc).ShouldBeInOrder(SortDirection.Descending);
+
+        // All the marks of that place, and not the one of the other axis that was made at the same moment.
+        _gym.Remove(_gym.Spots().Single(s => s.Times == 2));
+        _gym.Remove(_gym.Spots().Single(s => s.Degrees == 8.5));
+        _gym.Spots().Select(s => (s.Axis, s.Degrees)).ShouldBe([(Axis.Axis1, 60), (Axis.Axis1, -10)]);
+        _files.Map().Marks.Count.ShouldBe(2);
     }
 
     // ---- Settings ----------------------------------------------------------------------------------------
@@ -1529,21 +1534,36 @@ public sealed class GymServiceTests : IDisposable
     // ---- To the starting place ---------------------------------------------------------------------------
 
     [Fact]
-    public void The_trip_to_the_starting_place_asks_nothing_and_does_no_test()
+    public void A_run_from_elsewhere_goes_to_the_starting_place_and_then_does_its_tests_and_ends_there()
     {
+        Checked();
+        // Near enough that it could go back there.
+        _mount.Stand = new(90, 94);
+
+        Started(Want(GymTest.Axis1Sweep) with { ToOriginFirst = true });
+        Ends(GymEnd.Finished);
+
+        _mount.Stand.ShouldBe(Home);
+        _gym.Read().Results.ShouldHaveSingleItem().Outcome.ShouldBe(GymOutcome.Completed);
+        _files.Runs().ShouldHaveSingleItem().Tests.ShouldHaveSingleItem().Choice.Test.ShouldBe(GymTest.Axis1Sweep);
+    }
+
+    [Fact]
+    public void A_stop_on_the_way_to_the_starting_place_begins_no_test_and_leaves_no_run()
+    {
+        Checked();
         _mount.Stand = new(90, 110);
 
-        Started(Want() with { OnlyToOrigin = true });
-        Until(() =>
-        {
-            _gym.Read().Question.ShouldBe(GymQuestion.None);
-            return _gym.Finished.IsCompleted;
-        }, "the trip to end");
+        Started(Want(GymTest.Axis1Sweep) with { ToOriginFirst = true });
+        Moved();
+        var test = _gym.Read().Test;
+        _gym.Stop();
+        Ends(GymEnd.Stopped);
 
-        _gym.Read().End.ShouldBe(GymEnd.Finished);
-        _mount.Stand.ShouldBe(Home);
+        test.ShouldBeNull();
+        _mount.Stand.ShouldNotBe(Home);
         _gym.Read().Results.ShouldBeEmpty();
-        _files.Runs().ShouldBeEmpty("a trip home is no run of tests");
+        _files.Runs().ShouldBeEmpty("no test was begun");
     }
 
     // ---- Marks -------------------------------------------------------------------------------------------

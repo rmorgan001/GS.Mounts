@@ -34,7 +34,7 @@
                     {
                         <button type="button" class="gym-to-back" @ref="_toBack" title="@Text["HintGymToBack"]" @onclick="() => TurnOver(true)">@Text["GymResults"]</button>
                     }
-                    <GymWorkouts View="_view" Mode="State.Mode" Changed="StateHasChanged" />
+                    <GymWorkouts View="_view" Mode="State.Mode" Act="Do" Changed="StateHasChanged" />
                     <GymRangeCard View="_view" Mode="State.Mode" Act="Do" />
                     <GymChecks View="_view" Mode="State.Mode" Ticked="StateHasChanged" />
                     <GymGo View="_view" Act="Do" />
@@ -44,13 +44,14 @@
                 <section class="gym-run" aria-live="polite">
                     @if (_view.Running)
                     {
-                        <h3>@(run.Test is { } test ? GymText.Test(Text, test.Test, State.Mode) : Text["GymToStart"].Value)</h3>
-                        @if (run.Tests > 0)
+                        <h3>@(run.Test is { } test ? GymText.Test(Text, test.Test, State.Mode) : Text["GymOnWayHome"].Value)</h3>
+                        @* None has begun on the way home. *@
+                        @if (run.Test is not null)
                         {
                             <p>@Text["GymProgress", run.TestNumber, run.Tests, run.Loop, run.Loops]</p>
                         }
                         <progress value="@run.Move" max="@Math.Max(1, run.Moves)" aria-label="@Text["GymMoveOf", run.Move, run.Moves]"></progress>
-                        <p>@Text["GymMoveOf", run.Move, run.Moves] · @Text["GymLeftTime", GymText.Time(run.Left)]</p>
+                        <p>@Text["GymMoveOf", run.Move, run.Moves]@if (run.Test is not null) {<text> · @Text["GymLeftTime", GymText.Time(run.Left)]</text>}</p>
                         @if (run.Live is { } live)
                         {
                             @* It changes several times a second, which is not to be read aloud. *@
@@ -59,7 +60,7 @@
                                 <tbody>
                                     <tr><th scope="row">@Text["GymLiveTurned"]</th><td>@live.Axis1.Turned.ToString("0")°</td><td>@live.Axis2.Turned.ToString("0")°</td></tr>
                                     <tr><th scope="row">@Text["GymLiveFastest"]</th><td>@live.Axis1.Fastest.ToString("0.0")°/s</td><td>@live.Axis2.Fastest.ToString("0.0")°/s</td></tr>
-                                    <tr><th scope="row">@Text["GymLiveUsed"]</th><td>@live.Axis1.Percent%</td><td>@live.Axis2.Percent%</td></tr>
+                                    <tr><th scope="row">@Text["GymLiveUsed"]</th><td>@Text["GymLiveOfReach", live.Axis1.Used, live.Axis1.InReach]</td><td>@Text["GymLiveOfReach", live.Axis2.Used, live.Axis2.InReach]</td></tr>
                                 </tbody>
                             </table>
                         }
@@ -224,11 +225,12 @@
         if (_lookedFor == now && System.Diagnostics.Stopwatch.GetElapsedTime(_looked) < LookEvery) return;
         if (Interlocked.Exchange(ref _looking, 1) == 1) return;
         (_lookedFor, _looked) = (now, System.Diagnostics.Stopwatch.GetTimestamp());
-        _ = Task.Run(() =>
+        _ = Task.Run(async () =>
         {
             try
             {
                 _view.Look();
+                await InvokeAsync(StateHasChanged);
             }
             catch (Exception)
             {
@@ -265,6 +267,7 @@
         }
         if (!firstRender) return;
         _open = true;
+        LookAgain();
         ReadAgain();
         _self = DotNetObjectReference.Create(this);
         try
