@@ -1175,6 +1175,7 @@ public sealed class PointingLayer : IDisposable
         {
             if (!Enum.IsDefined(value))
                 throw new ArgumentOutOfRangeException(nameof(TrackingRate), value, "Unknown tracking rate");
+            RequireNotHeld();
             ChangeRates(() =>
             {
                 _rate = value;
@@ -1973,6 +1974,8 @@ public sealed class PointingLayer : IDisposable
             }
             var index = (int)axis;
             if (degreesPerSecond == _moveRates[index]) return;
+            // To whoever holds the mount it is a stop, and not their own.
+            if (degreesPerSecond == 0 && HeldByAnother is not null) Interlocked.Increment(ref _stopCount);
             // Before anything is cleared or ended: a refused move changes nothing.
             if (degreesPerSecond != 0 && _options.LimitsOn
                 && FurtherPast(axis, degreesPerSecond, _position()) is { } passed)
@@ -2611,6 +2614,7 @@ public sealed class PointingLayer : IDisposable
     private double GuideRate(double value, string name)
     {
         Require(Can.CanSetGuideRates, name);
+        RequireNotHeld();
         return value > 0 && value <= _options.MaximumAxisRate
             ? value
             : throw new ArgumentOutOfRangeException(name, value,

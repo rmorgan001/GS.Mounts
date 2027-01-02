@@ -26,6 +26,10 @@ public enum GymWorkout
     Gentle,
     /// <summary>Everything there is for the main gears.</summary>
     Full,
+    /// <summary>One section of an axis, slowly and over and over.</summary>
+    Stiff,
+    /// <summary>The motors and the small gears.</summary>
+    Motors,
     /// <summary>What the user picks from all the tests.</summary>
     Own
 }
@@ -35,7 +39,7 @@ public enum GymAim
 {
     /// <summary>The chosen workout.</summary>
     Workout,
-    /// <summary>The trip to where a run starts.</summary>
+    /// <summary>The trip to where a run starts, and then the chosen workout.</summary>
     Origin
 }
 
@@ -54,9 +58,18 @@ public enum GymDialog
 /// <param name="time">The time, for the preview; null for the computer's.</param>
 public sealed class GymTabViewModel(IMountPanel panel, GymKeeper keeper, TimeProvider? time = null)
 {
-    /// <summary>The tests there are so far, in the order of the design.</summary>
-    public static IReadOnlyList<GymTest> Tests { get; } =
-        [GymTest.CableCheck, GymTest.HomeMark, GymTest.Axis1Sweep, GymTest.Axis2Sweep, GymTest.BothSweep, GymTest.FillGaps];
+    /// <summary>The tests there are so far, in the groups of the design, each with the name of its text.</summary>
+    public static IReadOnlyList<(string Name, IReadOnlyList<GymTest> Tests)> Groups { get; } =
+    [
+        ("GymGroupCheck", [GymTest.CableCheck, GymTest.HomeMark]),
+        ("GymGroupGears", [GymTest.Axis1Sweep, GymTest.Axis2Sweep, GymTest.BothSweep, GymTest.FillGaps, GymTest.SlowCrawl,
+            GymTest.OneSection, GymTest.WormTurns]),
+        ("GymGroupMotors", [GymTest.SpeedLadder, GymTest.Reversals, GymTest.StartsAndStops, GymTest.StoppingDistance,
+            GymTest.Endurance, GymTest.HeavyLoad])
+    ];
+
+    /// <summary>All of them, in that order.</summary>
+    public static IReadOnlyList<GymTest> Tests { get; } = [.. Groups.SelectMany(g => g.Tests)];
 
     /// <summary>The most loops.</summary>
     public const int MostLoops = 100;
@@ -100,6 +113,77 @@ public sealed class GymTabViewModel(IMountPanel panel, GymKeeper keeper, TimePro
     /// <summary>The tests picked for a workout of the user's own.</summary>
     public HashSet<GymTest> Picked { get; } = [];
 
+    private readonly Dictionary<GymTest, GymValues> _values = [];
+
+    private GymValues _stiff = GymValues.For(GymTest.SlowCrawl);
+
+    /// <summary>What is chosen for a test picked by the user.</summary>
+    /// <param name="test">Which.</param>
+    public GymValues ValuesOf(GymTest test) => _values.GetValueOrDefault(test) ?? GymValues.For(test);
+
+    /// <summary>Chooses it.</summary>
+    /// <param name="test">Which.</param>
+    /// <param name="values">What; a number that makes no sense is brought to the nearest that does.</param>
+    public void Set(GymTest test, GymValues values) => (_values[test], Changes) = (values.Sane(), Changes + 1);
+
+    /// <summary>The axis and the section of <see cref="GymWorkout.Stiff"/>.</summary>
+    public GymValues Stiff
+    {
+        get => _stiff;
+        // It is no longer the one around a mark.
+        set => (_stiff, StiffPlace, Changes) = (value.Sane(), OwnPlace, Changes + 1);
+    }
+
+    /// <summary>In <see cref="StiffPlace"/>: the user gives the section.</summary>
+    public const string OwnPlace = "own";
+
+    /// <summary>The places that were marked, the newest first.</summary>
+    public IReadOnlyList<GymSpot> Spots { get; private set; } = [];
+
+    /// <summary>
+    /// Where <see cref="GymWorkout.Stiff"/> is to work: <see cref="KeyOf"/> a marked place, <see cref="OwnPlace"/>, or
+    /// empty while nothing is chosen. It works nowhere by itself.
+    /// </summary>
+    public string StiffPlace { get; private set; } = "";
+
+    /// <summary>What a marked place is called in <see cref="StiffPlace"/>.</summary>
+    /// <param name="spot">The place.</param>
+    public static string KeyOf(GymSpot spot) => FormattableString.Invariant($"{spot.Axis} {spot.Utc.Ticks}");
+
+    /// <summary>Chooses where <see cref="GymWorkout.Stiff"/> is to work.</summary>
+    /// <param name="place">As <see cref="StiffPlace"/>.</param>
+    public void ChooseStiff(string? place)
+    {
+        StiffPlace = place ?? "";
+        if (StiffSpot is { } spot) _stiff = spot.Section ?? _stiff;
+        else if (StiffPlace != OwnPlace) StiffPlace = "";
+        Changes++;
+    }
+
+    /// <summary>The marked place chosen for <see cref="GymWorkout.Stiff"/>, if it is one.</summary>
+    public GymSpot? StiffSpot => Spots.FirstOrDefault(s => KeyOf(s) == StiffPlace);
+
+    /// <summary><see cref="GymWorkout.Stiff"/> has nowhere to work: nothing is marked or chosen, or it is out of reach.</summary>
+    public bool StiffMissing => Workout == GymWorkout.Stiff
+        && (Spots.Count == 0 || StiffPlace.Length == 0 || StiffSpot is { Section: null });
+
+    /// <summary>Takes away the marks of the place chosen. With none left there is no such workout to choose.</summary>
+    public void RemoveStiff() => Try("Gym", () =>
+    {
+        if (StiffSpot is not { } spot) return;
+        panel.RemoveGymSpot(spot);
+        Spots = panel.ReadGymSpots();
+        if (Spots.Count == 0) Workout = GymWorkout.Gentle;
+        ChooseStiff("");
+    });
+
+    /// <summary>Grows with each change of a value: what can run has to be looked at again.</summary>
+    public int Changes { get; private set; }
+
+    /// <summary>A test that cannot run with the values chosen for it, and could with others.</summary>
+    /// <param name="why">Why it cannot.</param>
+    public static bool ValuesAmiss(GymReason? why) => why?.Key is "GymValueSection" or "GymWormUnknown";
+
     /// <summary>Sweeps go at full speed. Only for a workout of the user's own.</summary>
     public bool Fast { get; set; }
 
@@ -124,6 +208,15 @@ public sealed class GymTabViewModel(IMountPanel panel, GymKeeper keeper, TimePro
     /// <summary>What the start that is asked about would do.</summary>
     public IReadOnlyList<GymPlan> Plans { get; private set; } = [];
 
+    /// <summary>What the user is told of before the start that is asked about.</summary>
+    public IReadOnlyList<GymReason> Warnings => With(State.Warnings, Plans);
+
+    /// <summary>Adds what a steady move calls for. It comes last, next to the risks.</summary>
+    /// <param name="said">What is told of already.</param>
+    /// <param name="plans">What is to be done.</param>
+    public static IReadOnlyList<GymReason> With(IReadOnlyList<GymReason> said, IReadOnlyList<GymPlan> plans) =>
+        plans.Any(p => p.Moves.Any(m => m.Rate is not null)) ? [.. said, new GymReason("GymWarnSteady")] : said;
+
     /// <summary>Why a test cannot run.</summary>
     public IReadOnlyDictionary<GymTest, GymReason> Cannot { get; private set; } = new Dictionary<GymTest, GymReason>();
 
@@ -134,10 +227,10 @@ public sealed class GymTabViewModel(IMountPanel panel, GymKeeper keeper, TimePro
     public bool Lost => _seen && !LostRead && !Running && State.End == GymEnd.LinkLost;
 
     private bool _seen;
-    private bool _turned, _trip;
+    private bool _turned;
 
     /// <summary>Something can be started.</summary>
-    public bool CanStart => !Running && Ready && !CablesNotTicked;
+    public bool CanStart => !Running && Ready && !CablesNotTicked && !StiffMissing;
 
     /// <summary>In a workout of the user's own the cable check is ticked anew for every start, and was not yet.</summary>
     public bool CablesNotTicked => Workout == GymWorkout.Own && !Picked.Contains(GymTest.CableCheck);
@@ -168,6 +261,9 @@ public sealed class GymTabViewModel(IMountPanel panel, GymKeeper keeper, TimePro
         GymWorkout.Gentle => [GymTest.CableCheck, GymTest.Axis1Sweep, GymTest.Axis2Sweep],
         GymWorkout.Full =>
             [GymTest.CableCheck, GymTest.Axis1Sweep, GymTest.Axis2Sweep, GymTest.BothSweep, GymTest.FillGaps],
+        GymWorkout.Stiff => [GymTest.CableCheck, GymTest.SlowCrawl, GymTest.OneSection],
+        GymWorkout.Motors => [GymTest.CableCheck, GymTest.SpeedLadder, GymTest.Reversals, GymTest.StartsAndStops,
+            GymTest.StoppingDistance, GymTest.HeavyLoad],
         _ when Picked.Count == 0 => [],
         // The cables are checked at every start, ticked yet or not.
         _ => [.. Tests.Where(t => t == GymTest.CableCheck || Picked.Contains(t))]
@@ -184,6 +280,9 @@ public sealed class GymTabViewModel(IMountPanel panel, GymKeeper keeper, TimePro
             return check + (all - check) * AskedLoops;
         }
     }
+
+    /// <summary>What is asked about begins with the trip to where a run starts.</summary>
+    public bool HomeFirst => _asked is { ToOriginFirst: true };
 
     /// <summary>The loops of what is asked about.</summary>
     public int AskedLoops => _asked?.Loops ?? 1;
@@ -203,12 +302,6 @@ public sealed class GymTabViewModel(IMountPanel panel, GymKeeper keeper, TimePro
         {
             if (!_mine) return;
             _mine = false;
-        }
-        // At home now, as asked for: what was chosen and ticked stands, and the next press is Start.
-        if (_trip && State.End == GymEnd.Finished)
-        {
-            _turned = false;
-            return;
         }
         Ready = false;
         Picked.Remove(GymTest.CableCheck);
@@ -233,6 +326,11 @@ public sealed class GymTabViewModel(IMountPanel panel, GymKeeper keeper, TimePro
         if (Moves(mount))
         {
             Refusals = [new GymReason("GymMoving")];
+            return;
+        }
+        if (StiffMissing)
+        {
+            Refusals = [new GymReason("GymStiffMissing")];
             return;
         }
         var request = Wish(GymAim.Workout);
@@ -270,6 +368,11 @@ public sealed class GymTabViewModel(IMountPanel panel, GymKeeper keeper, TimePro
     /// <summary>Works out which tests cannot run as things stand. It may take a moment, and asks nothing of the mount.</summary>
     public void Look()
     {
+        // Each time: a run may have ended since.
+        Spots = panel.ReadGymSpots();
+        // The range may have changed, or the place was marked again or taken away.
+        if (StiffSpot is { } spot) _stiff = spot.Section ?? _stiff;
+        else if (StiffPlace != OwnPlace) StiffPlace = "";
         var plans = panel.PreviewGym(new GymRequest(Page, [.. Tests.Select(t => Choice(t))], 1, Ready, false));
         Cannot = plans.Where(p => p.CannotRun is not null).ToDictionary(p => p.Choice.Test, p => p.CannotRun!);
     }
@@ -295,7 +398,6 @@ public sealed class GymTabViewModel(IMountPanel panel, GymKeeper keeper, TimePro
             if (_gone) return;
             _mine = true;
         }
-        _trip = asked.OnlyToOrigin;
         Refusals = panel.StartGym(asked with { Agreed = true });
         if (Refusals.Count == 0)
         {
@@ -366,7 +468,19 @@ public sealed class GymTabViewModel(IMountPanel panel, GymKeeper keeper, TimePro
     public void ErrorRead() => Error = null;
 
     private GymChoice Choice(GymTest test) => new(test,
-        Fast && Workout == GymWorkout.Own && test > GymTest.HomeMark ? GymWay.Fast : GymWay.Gentle);
+        Fast && Workout == GymWorkout.Own && Sweeps(test) ? GymWay.Fast : GymWay.Gentle, Values: OwnValues(test));
+
+    // Those that go at a speed of their own are not hurried.
+    private static bool Sweeps(GymTest test) =>
+        test is > GymTest.HomeMark and <= GymTest.FillGaps or GymTest.OneSection or GymTest.WormTurns;
+
+    private GymValues? OwnValues(GymTest test) => Workout switch
+    {
+        GymWorkout.Own => _values.GetValueOrDefault(test),
+        GymWorkout.Stiff when test is GymTest.SlowCrawl or GymTest.OneSection =>
+            GymValues.For(test) with { Axis = _stiff.Axis, From = _stiff.From, To = _stiff.To },
+        _ => null
+    };
 
     private void Prepare()
     {
@@ -374,7 +488,13 @@ public sealed class GymTabViewModel(IMountPanel panel, GymKeeper keeper, TimePro
         var request = Wish(_aim);
         Refusals = panel.WhyNotGym(request);
         if (Refusals.Count > 0) return;
-        Plans = _aim == GymAim.Origin ? [] : panel.PreviewGym(request);
+        Plans = panel.PreviewGym(request);
+        // The user can put a value right, and would not want the run without it.
+        if (Plans.Where(p => ValuesAmiss(p.CannotRun)).ToList() is { Count: > 0 } amiss)
+        {
+            Refusals = Hindrances(amiss);
+            return;
+        }
         // With nothing that can run there is nothing to agree to.
         if (Plans.Count > 0 && Plans.All(p => p.CannotRun is not null))
         {
@@ -384,17 +504,10 @@ public sealed class GymTabViewModel(IMountPanel panel, GymKeeper keeper, TimePro
         (_asked, Dialog) = (request, GymDialog.Start);
     }
 
-    private GymRequest Wish(GymAim aim)
-    {
-        var request = new GymRequest(Page, [], 1, Ready, false);
-        if (aim == GymAim.Origin) return request with { OnlyToOrigin = true };
-        return request with
-        {
-            // From the beginning at every start, and not only where it has not been.
-            Tests = [.. Chosen.Select(Choice)], Loops = Math.Clamp(Loops, 1, MostLoops), Afresh = true,
-            Within = Workout == GymWorkout.Gentle ? GymRange.Gentle : null
-        };
-    }
+    // Afresh: from the beginning at every start, and not only where it has not been.
+    private GymRequest Wish(GymAim aim) =>
+        new(Page, [.. Chosen.Select(Choice)], Math.Clamp(Loops, 1, MostLoops), Ready, false,
+            ToOriginFirst: aim == GymAim.Origin, Within: Workout == GymWorkout.Gentle ? GymRange.Gentle : null, Afresh: true);
 
     private void Try(string what, Action act)
     {

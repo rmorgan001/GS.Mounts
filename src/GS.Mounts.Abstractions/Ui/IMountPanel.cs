@@ -546,6 +546,13 @@ public interface IMountPanel
     /// <summary>The gear map as it is now. The mount is asked nothing.</summary>
     GymMapView ReadGymMap() => GymMapView.Empty;
 
+    /// <summary>The places that were marked in Gym since its map was begun, the newest first.</summary>
+    IReadOnlyList<GymSpot> ReadGymSpots() => [];
+
+    /// <summary>Takes away every mark of a place. Refused while a run is on.</summary>
+    /// <param name="spot">The place, as <see cref="ReadGymSpots"/> gave it.</param>
+    void RemoveGymSpot(GymSpot spot) => throw new NotSupportedException("This mount has no Gym");
+
     /// <summary>The last minutes of the run that is on, or of the last one, oldest first.</summary>
     IReadOnlyList<GymSample> ReadGymTrace() => [];
 

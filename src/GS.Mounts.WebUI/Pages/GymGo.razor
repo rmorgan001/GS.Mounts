@@ -20,6 +20,10 @@
     {
         <p class="gym-note">@Text["GymTickCableCheck"]</p>
     }
+    else if (View.StiffMissing)
+    {
+        <p class="gym-note">@Text["GymStiffMissing"]</p>
+    }
     @if (View.Refusals.Count > 0)
     {
         <div class="gym-refused" role="alert">

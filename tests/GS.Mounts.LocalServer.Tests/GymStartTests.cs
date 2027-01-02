@@ -118,11 +118,8 @@ public sealed class GymStartTests
         Testing(GymTest.Axis2Sweep, o => o with { MeridianAction = LimitAction.Park }),
         With(m => m with { At = new(91, 89) }),
         With(m => m with { Tracking = true }),
-        // The trip back is for a mount outside the range. It looks at the path as it goes, and runs no test.
-        Good with
-        {
-            OnlyToOrigin = true, Tests = [], CablesChecked = false, Mount = Mount with { At = new(150, 90) }
-        }
+        // The trip to the origin is for a mount that stands anywhere. It looks at the path as it goes.
+        Good with { ToOriginFirst = true, Mount = Mount with { At = new(150, 90) } }
     ];
 
     [Theory, MemberData(nameof(Allowed))]
@@ -151,7 +148,8 @@ public sealed class GymStartTests
     {
         var texts = new ResourceManager(typeof(Strings));
         foreach (var key in Refused.Select(row => (string)((object?[])row)[0]!)
-                     .Concat(["GymWarnHorizon", "GymWarnNoHorizon", "GymWarnSupply"]))
+                     .Concat(["GymWarnHorizon", "GymWarnNoHorizon", "GymWarnSupply", "GymWarnSteady", "GymNoRoomToRunOn", "GymValueSection",
+                         "GymWormUnknown", "GymHeavyGermanOnly", "GymHeavyNoRoom", "GymSpeedOff", "GymUneven", "GymSlower", "GymNotMeasured"]))
         {
             texts.GetString(key, CultureInfo.InvariantCulture).ShouldNotBeNullOrEmpty(key);
         }

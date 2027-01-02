@@ -28,8 +28,9 @@
 - The Stop button flashes "Stay with the mount and watch it the whole time." and "Compare the model’s position to your
   mount. If it’s different, stop the test and figure out why." from the start of a run to its end.
   They stand nowhere else.
-- Nothing is said about taking off the telescope, counterweights and cables on a wide range: it is
-  not realistic.
+- **Check the mount** recommends, at any range, to take off the telescope, counterweights and accessories first, so that
+  nothing is damaged if the mount hits the pier **(owner, 2027-01-02; before that nothing was said of it)**. It is advice
+  and holds nothing back.
 
 Marks used below: **(owner)** is what the owner asked for or chose. **(call)** is a choice made while writing this, for
 the owner to check. Everything else follows from those or from how the program works today.
@@ -71,7 +72,7 @@ it or updating it.
 | A move at a rate is watched by the limits; a slew in progress is not | `PointingLayer.UpdateAt` | Watches every move itself |
 | Limits can be off, and -90 means no horizon limit | `LimitActionSettings.On`, `LimitSettings` | Refuses, or warns |
 | A German mount has no travel limit on Dec | `LimitExcess.Measure` | Has a range of its own |
-| A move at a rate goes on until told to stop. If USB or the computer fails it does not stop by itself. A move to an angle ends at that angle | `PointingLayer.MoveAxis`, `SlewPlanner.GoTo` | Uses moves to an angle for anything fast |
+| A move at a rate goes on until told to stop. If USB or the computer fails it does not stop by itself: seen on an EQ6, 2027-01-02. A move to an angle ends at that angle | `PointingLayer.MoveAxis`, `SlewPlanner.GoTo` | Uses moves to an angle for anything fast |
 | Limits trust the position counters. A mount switched on away from home has every limit in the wrong place | `MountSession.StartsAtHome`; `AxisGeometry` | Asks the user to compare the mount with the model |
 | A move to an angle has no speed. A Sky-Watcher speeds up until halfway and then slows down, so a short move stays slow: seen on an NEQ6 Pro with both command sets, 2027-01-01 | `SkyWatcherDriver.GoToSteps`, `AdvancedGoTo` | Goes slowly in short hops |
 | `MountSession.Stops` misses an ASCOM abort, `StopAxis`, limit and watchdog stops, and sleep | `MountSession`, `PointingLayer._halts` | Uses the layer's own count of stops |
@@ -113,7 +114,7 @@ The owner has seen and approved this layout as a clickable mockup:
 |---|---|---|
 | Gentle start (selected first) | 1, 3, 4, all Gentle | ±30°, or the user's range if smaller |
 | Full gear workout | 1, 3, 4, 5, 6 | The user's range |
-| Stiff spot | 7, 8 | A section the user gives |
+| Stiff spot | 7, 8 | About 10° on each side of a place the user marked and picks from a list, or a section the user gives. It cannot be chosen until something is marked, and finds nothing by itself. A mark stays until the user removes it **(owner, 2027-01-02)** |
 
 Users can save, rename and delete their own workouts. Each is a list of tests with their values, in order, with loops.
 
@@ -183,8 +184,9 @@ Start is refused, with the reason, when:
 - any other client is connected;
 - a tracking or GoTo test (16 to 20) is chosen and a limit's action is **Park**: the mount would park by itself;
 - a PEC capture or training, drift alignment, spiral search, snap sequence or auto home is running;
-- the mount is more than 1° from home. **Move to home first** is offered **(owner)**, in hops of 2.5° and after the risks
-  are agreed to. What was chosen and ticked stands, and Start is pressed again there.
+- the mount is more than 1° from home. **Move to home, then start** is offered **(owner)**: after the risks are
+  agreed to, once for both, the mount goes to home in hops of 2.5° and the workout goes on by itself **(owner,
+  2027-01-02)**. Its cable check still comes first. A run that ends on the way home leaves no results.
 
 It warns, and goes on if the user agrees, when no horizon limit is set or the supply voltage is low.
 With a horizon limit it says that the tests stay above it and may cover less of the gears **(owner)**.
@@ -198,12 +200,14 @@ allowed though it starts within 1° of it.
 1. Cables are free through the whole movement.
 2. The telescope clears the pier and tripod.
 3. Clutches are tight and the mount is balanced.
-4. I can reach the power switch.
+4. I can turn off the mount’s power at any time.
 5. The mount looks the same as the model. (Every limit depends on this.)
 
 **Then, on Start**, a dialog with the tests, the time they should take and the number of loops, and:
 
 > **Motorized and mechanical risks.** This workout makes many movements. Stay with the mount and watch it the whole time.
+> From a distance, run it only with a live camera on the whole mount and its cables, and a power switch that works without
+> this computer. **(owner, 2027-01-02)**
 >
 > I understand that motorized mounts, counterweights and tripods have moving parts, pinch points and tip-over hazards. By
 > continuing I agree to keep hands, loose clothing and cables clear of moving motors and gears, and to protect the
@@ -283,7 +287,8 @@ Three ways to sweep. The first is the default everywhere.
   goes where nobody has looked yet, so there has to be time to see and to press Stop. So does anything else that clears a
   path in the same way. Every other test that says Gentle has the 2.5° hops.
 - **Steady** always needs a tick that says so, at any speed. It is for listening to a smooth, unbroken movement.
-- Only tests 7, 10, 13 and 14 must use Steady. Tests 10 and 13 do so in runs of 10° or less.
+- Only tests 7, 10, 13 and 14 must use Steady. Test 10 does so in runs of 20° or less **(owner)**:
+  10° is too short to measure 3 and 4°/s. Test 13 does so in runs of 10° or less.
 - The speeds are those of an NEQ6 Pro, measured on 2027-01-01. Both hops must be tried with both command sets before
   release; 0.45° has still to be tried with the advanced one. A mount that makes them faster is a matter for the owner and
   not for a quiet change to Steady.
@@ -327,7 +332,7 @@ slip, and a difference that grows is a **Warn**. Without them the tape marks of 
 | 15 | Heavy-load positions | Passes (3) | Lowest voltage if reported, user's marks |
 | | **Fine motion** | | |
 | 16 | Tracking | Rate (sidereal), minutes (2) | Rate within 1% |
-| 17 | Guide pulses N, S, E, W | Length (1000 ms), count (5) | Total of all pulses within 15% of expected |
+| 17 | Guide pulses N, S, E, W | Lengths from 5 to 5000 ms **(owner)**, more of the short ones | Total of each length within 15% of expected |
 | | **GoTos** | | |
 | 18 | GoTos across the least-used gear | Count (5) | Completed: error, time, gear used |
 | 19 | Same target from both directions | Count (5) | Completed: spread |
@@ -344,7 +349,8 @@ Notes:
 - **9** needs the steps of a worm turn. Where the driver does not know them, the user gives the number of teeth on the main
   gear, or the test is greyed out.
 - **15** is for German mounts only: RA with the counterweight bar level. It is greyed out if the range does not reach that far.
-- **16 and 17** take the sky's own motion out of the figure. A pulse shorter than the mount's minimum is not offered.
+- **16 and 17** take the sky's own motion out of the figure. A length under the mount's
+  own shortest pulse is not sent, and the result says so.
 - **18 to 20** are slews to coordinates, so tracking is turned on for them. An alt-az mount uses them the same way.
 - **Tracking** is as it was before the run when a run finishes by itself. After a stop it is off.
 
@@ -418,8 +424,8 @@ with the words "the same place each time: look at the gear here" **(call)**.
 - Each test ends as **Completed**, **Pass**, **Warn**, **Fail**, **Skipped**, **Stopped** or **You confirmed**, with its figures and the
   pass mark. Warn is within twice the pass mark.
 - With loops: the least, most and average of each figure, and whether it grows from loop to loop.
-- While a test runs: its time so far and, for each axis, the degrees turned, the top speed and how much of the main gear in
-  reach is covered, in this run and before. They stay in sight for each test that is done.
+- While a test runs: its time so far and, for each axis, the total turned both ways, the top speed and how much of the main
+  gear is covered in all runs, as "150° of 150° in reach" and not in percent, which reads as the whole gear **(owner)**. They stay in sight for each test that is done.
 - A test that was stopped keeps its figures up to then and the move it was stopped in. It is not compared with others.
   A run that went to its end with tests left out says how many **(owner)**.
 - The last 50 runs are kept for each mount. A trip home is not one of them. Any can be saved as CSV.

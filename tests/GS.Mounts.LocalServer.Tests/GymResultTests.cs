@@ -101,12 +101,14 @@ public sealed class GymResultTests
         {
             (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture) = (new(language), new(language));
             var run = new GymPastRun(Began, Began.AddMinutes(2), GymEnd.Finished,
-                [Took(1, 12.5, -0.25, GymOutcome.Warn, new GymReason("GymEncoderOffAxis1", 0.25)), Took(2, 1234.5)]);
+                [Took(1, 12.5, -0.25, GymOutcome.Warn, new GymReason("GymEncoderOffAxis1", 0.25)),
+                    Took(2, 1234.5) with { Figures = new Dictionary<string, double> { ["Seconds"] = 1234.5, ["Axis1Used"] = 10, ["Axis1InReach"] = 20,
+                        ["Axis1Stop+0.5"] = 0.25, ["Volts"] = 12.5 } }]);
 
             GymResult.Csv(run).ShouldBe(
-                "StartedUtc,EndedUtc,End,Loop,Test,Speed,Outcome,Why,WhyFigures,Seconds,Axis1Used,Axis1InReach,Axis2Used,Axis2InReach,Axis1EncoderOff,Axis2EncoderOff,Axis1Turned,Axis2Turned,Axis1Fastest,Axis2Fastest\r\n"
-                + "2027-01-01T20:00:00.000Z,2027-01-01T20:02:00.000Z,Finished,1,Axis1Sweep,Gentle,Warn,GymEncoderOffAxis1,\"0.25\",12.5,10,20,,,-0.25,,,,,\r\n"
-                + "2027-01-01T20:00:00.000Z,2027-01-01T20:02:00.000Z,Finished,2,Axis1Sweep,Gentle,Completed,,,1234.5,10,20,,,,,,,,\r\n");
+                "StartedUtc,EndedUtc,End,Loop,Test,Speed,Outcome,Why,WhyFigures,Seconds,Axis1Used,Axis1InReach,Axis2Used,Axis2InReach,Axis1EncoderOff,Axis2EncoderOff,Axis1Turned,Axis2Turned,Axis1Fastest,Axis2Fastest,Other\r\n"
+                + "2027-01-01T20:00:00.000Z,2027-01-01T20:02:00.000Z,Finished,1,Axis1Sweep,Gentle,Warn,GymEncoderOffAxis1,\"0.25\",12.5,10,20,,,-0.25,,,,,,\r\n"
+                + "2027-01-01T20:00:00.000Z,2027-01-01T20:02:00.000Z,Finished,2,Axis1Sweep,Gentle,Completed,,,1234.5,10,20,,,,,,,,,\"Axis1Stop+0.5 0.25; Volts 12.5\"\r\n");
         }
         finally
         {

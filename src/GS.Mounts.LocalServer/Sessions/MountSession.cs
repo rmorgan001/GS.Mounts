@@ -971,23 +971,29 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
             _pending[client] = _pending.GetValueOrDefault(client) + 1;
-            var task = _last.ContinueWith(_ =>
+            var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            _last = _last.ContinueWith(_ =>
             {
+                // Handed over and not thrown on: a debugger stops the whole server at one that leaves our own code, as
+                // if it had crashed.
+                Exception? failed = null;
                 try
                 {
                     work();
                 }
-                finally
+                catch (Exception e)
                 {
-                    // Before the task completes, so that whoever waited for it no longer sees it pending.
-                    lock (_gate)
-                    {
-                        if (--_pending[client] == 0) _pending.Remove(client);
-                    }
+                    failed = e;
                 }
+                // Before the task completes, so that whoever waited for it no longer sees it pending.
+                lock (_gate)
+                {
+                    if (--_pending[client] == 0) _pending.Remove(client);
+                }
+                if (failed is null) done.SetResult();
+                else done.SetException(failed);
             }, CancellationToken.None, TaskContinuationOptions.LongRunning, TaskScheduler.Default);
-            _last = task;
-            return task;
+            return done.Task;
         }
     }
 

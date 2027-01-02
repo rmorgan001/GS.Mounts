@@ -29,10 +29,10 @@ namespace GS.Mounts.LocalServer.Sessions;
 /// <param name="Agreed">The user agreed to the risks, for this start.</param>
 /// <param name="Tests">The tests chosen.</param>
 /// <param name="CablesChecked">A cable check was made of the mount as it is, or a part of one.</param>
-/// <param name="OnlyToOrigin">It is the one trip back to the origin, in short hops.</param>
+/// <param name="ToOriginFirst">The run begins with the trip to the origin, so that the mount may stand elsewhere.</param>
 public sealed record GymStartFacts(
     GymMountInfo? Mount, PointingOptions? InForce, GymRange Range, AxisPosition? Origin, bool Ready, bool Agreed,
-    IReadOnlyList<GymChoice> Tests, bool CablesChecked, bool OnlyToOrigin = false);
+    IReadOnlyList<GymChoice> Tests, bool CablesChecked, bool ToOriginFirst = false);
 
 /// <summary>Whether a run of Gym may start.</summary>
 public static class GymStart
@@ -66,14 +66,12 @@ public static class GymStart
            && facts.Tests.Any(t => Tracks(t.Test)), "GymLimitParks");
 
         If(facts.Origin is null, "GymNoPlaceToStart");
-        if (!facts.OnlyToOrigin)
-        {
-            If(known && facts.Origin is { } origin && (Math.Abs(mount.At.Axis1Degrees - origin.Axis1Degrees) > AtOrigin
-                || Math.Abs(mount.At.Axis2Degrees - origin.Axis2Degrees) > AtOrigin), "GymNotHome");
-            If(facts.Tests.Count == 0, "GymNothingChosen");
-            // The cable check answers it, if it comes first: the tests after it keep to what it cleared.
-            If(!facts.CablesChecked && facts.Tests is [{ Test: not GymTest.CableCheck }, ..], "GymCablesNotChecked");
-        }
+        If(!facts.ToOriginFirst && known && facts.Origin is { } origin
+           && (Math.Abs(mount.At.Axis1Degrees - origin.Axis1Degrees) > AtOrigin
+               || Math.Abs(mount.At.Axis2Degrees - origin.Axis2Degrees) > AtOrigin), "GymNotHome");
+        If(facts.Tests.Count == 0, "GymNothingChosen");
+        // The cable check answers it, if it comes first: the tests after it keep to what it cleared.
+        If(!facts.CablesChecked && facts.Tests is [{ Test: not GymTest.CableCheck }, ..], "GymCablesNotChecked");
         If(!facts.Ready, "GymTickMissing");
         If(!facts.Agreed, "GymNotAgreed");
         return reasons;

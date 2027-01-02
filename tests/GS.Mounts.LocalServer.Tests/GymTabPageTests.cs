@@ -24,6 +24,7 @@ using GS.Mounts.LocalServer.Web;
 using GS.Mounts.Localization;
 using GS.Mounts.WebUI;
 using GS.Mounts.WebUI.Pages;
+using GS.Mounts.WebUI.ViewModels;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
@@ -44,6 +45,7 @@ public sealed class GymTabPageTests
         public IReadOnlyList<GymSample> Trace { get; set; } = [];
         public IReadOnlyList<GymPastRun> Runs { get; set; } = [];
         public IReadOnlyList<GymMark> Marks { get; set; } = [];
+        public IReadOnlyList<GymSpot> Spots { get; set; } = [];
 
         protected override object? Invoke(MethodInfo? method, object?[]? with)
         {
@@ -60,6 +62,7 @@ public sealed class GymTabPageTests
                     return Array.Empty<GymReason>();
                 case nameof(IMountPanel.ReadGymTrace): return Trace;
                 case nameof(IMountPanel.ReadGymRuns): return Runs;
+                case nameof(IMountPanel.ReadGymSpots): return Spots;
                 case nameof(IMountPanel.MarkGymSpot): return Marks;
                 case nameof(IMountPanel.SaveGymRange):
                 case nameof(IMountPanel.NoteView):
@@ -121,7 +124,10 @@ public sealed class GymTabPageTests
 
     // To pick from all tests.
     private static Task Own(TestRenderer pages) =>
-        pages.Press(all => all.Where(e => e["name"] == "gym-workout").ElementAt(2), "onchange",
+        Choose(pages, GymWorkout.Own);
+
+    private static Task Choose(TestRenderer pages, GymWorkout workout) =>
+        pages.Press(all => all.Where(e => e["name"] == "gym-workout").ElementAt((int)workout), "onchange",
             new ChangeEventArgs { Value = "on" });
 
     public static TheoryData<GymPhase> Phases => [.. Enum.GetValues<GymPhase>()];
@@ -277,9 +283,9 @@ public sealed class GymTabPageTests
         var html = await Html(pages);
         var table = html[html.IndexOf("gym-figures", StringComparison.Ordinal)..];
         table = table[..table.IndexOf("</table>", StringComparison.Ordinal)];
-        foreach (var figure in (string[])["1:23", "123°", "3.4°/s", "28%", "56°", "2.9°/s", "100%"]) table.ShouldContain(figure);
+        foreach (var figure in (string[])["1:23", "Total turned in this test, both ways", "123°", "3.4°/s", "42° of 150° in reach", "56°", "2.9°/s", "240° of 240° in reach", "all runs"]) table.ShouldContain(figure);
         // How it came out is in the list, and its figures only behind the button beside it.
-        const string said = "turned 355°, top speed 3.4°/s, 99% of the main gear covered";
+        const string said = "turned 355°, top speed 3.4°/s. Main gear covered in all runs: 149° of 150° in reach";
         var read = (await pages.Read()).Elements;
         var list = read.Single(e => e.Is("gym-results")).Inner;
         list.ShouldContain("Cable check (1): <strong>Completed</strong>, 4:25");
@@ -321,10 +327,10 @@ public sealed class GymTabPageTests
     }
 
     [Theory]
-    [InlineData(AlignmentMode.GermanPolar, "clears the pier", "Right ascension: full sweep")]
-    [InlineData(AlignmentMode.Polar, "clears the base", "Declination: full sweep")]
-    [InlineData(AlignmentMode.AltAz, "clears the base", "Azimuth: full sweep")]
-    public async Task The_words_are_those_of_the_type_of_mount(AlignmentMode mode, string tick, string test)
+    [InlineData(AlignmentMode.GermanPolar, "clears the pier", "counterweights and accessories first", "Right ascension: full sweep")]
+    [InlineData(AlignmentMode.Polar, "clears the base", "the telescope and accessories first", "Declination: full sweep")]
+    [InlineData(AlignmentMode.AltAz, "clears the base", "the telescope and accessories first", "Azimuth: full sweep")]
+    public async Task The_words_are_those_of_the_type_of_mount(AlignmentMode mode, string tick, string takeOff, string test)
     {
         await using var pages = Pages();
         await Show(pages, mode);
@@ -333,6 +339,7 @@ public sealed class GymTabPageTests
         var html = await Html(pages);
 
         html.ShouldContain(tick);
+        html.ShouldContain(takeOff);
         html.ShouldContain(test);
     }
 
@@ -390,13 +397,13 @@ public sealed class GymTabPageTests
     private static GymMark Heard(int pass) =>
         new(Axis.Axis1, 91, 2, true, 2, 1, Began.AddMinutes(pass), Began.AddMinutes(pass));
 
-    private static async Task<string> Once(TestRenderer pages, string what)
+    private static async Task<string> Once(TestRenderer pages, string what, bool gone = false)
     {
         var given = System.Diagnostics.Stopwatch.StartNew();
         while (true)
         {
             var html = await Html(pages);
-            if (html.Contains(what, StringComparison.Ordinal)) return html;
+            if (html.Contains(what, StringComparison.Ordinal) != gone) return html;
             if (given.Elapsed > TimeSpan.FromSeconds(30)) throw new TimeoutException($"Waited for {what}");
             await Task.Delay(20);
         }
@@ -415,8 +422,10 @@ public sealed class GymTabPageTests
 
         await pages.Press(Button("gym-start"));
         var html = await Once(pages, "gym-agree");
+        html.ShouldContain("a power switch that works without this computer");
 
         html.ShouldContain("tip-over hazards");
+        html.ShouldContain("gym-danger");
         html.ShouldNotContain("Has anything on the mount changed");
         html.Contains("moved the position by more than 1°").ShouldBe(said);
         html.Contains("The limits may then be in the wrong place").ShouldBe(said);
@@ -429,12 +438,91 @@ public sealed class GymTabPageTests
         await using var pages = Pages();
         await Show(pages);
         async Task<bool> Shown(string name) => (await pages.Read()).Elements.Any(e => e["name"] == name);
-        foreach (var workout in (int[])[0, 1, 2])
+        foreach (var workout in Enum.GetValues<GymWorkout>())
         {
-            await pages.Press(all => all.Where(e => e["name"] == "gym-workout").ElementAt(workout), "onchange",
-                new ChangeEventArgs { Value = "on" });
-            (await Shown("gym-Axis1Sweep"), await Shown("gym-fast")).ShouldBe((workout == 2, workout == 2), $"{workout}");
+            await Choose(pages, workout);
+            (await Shown("gym-Axis1Sweep"), await Shown("gym-fast")).ShouldBe((workout == GymWorkout.Own, workout == GymWorkout.Own), $"{workout}");
+            (await Shown("gym-stiff-place"), await Shown("gym-stiff-from")).ShouldBe((workout == GymWorkout.Stiff, false), $"{workout}");
         }
+    }
+
+    [Fact]
+    public async Task Stiff_spot_lists_the_marked_places_and_shows_the_section_of_the_one_chosen()
+    {
+        var spot = new GymSpot(Axis.Axis2, 13.7, 2, new DateTime(2027, 1, 2, 12, 0, 0, DateTimeKind.Utc), new GymValues { Axis = Axis.Axis2, From = 4, To = 24 });
+        Panel.Spots = [spot, new GymSpot(Axis.Axis1, -80, 1, spot.Utc.AddDays(-1), null)];
+        await using var pages = Pages();
+        await Show(pages);
+        await Choose(pages, GymWorkout.Stiff);
+        await Tick(pages);
+        var html = await Once(pages, "Declination, +14° from home, marked 2×");
+        html.ShouldContain("Right ascension, -80° from home, marked 1×");
+        html.ShouldContain("(outside your range)");
+        html.ShouldContain("Choose a place within your range");
+
+        await pages.Press(e => e.Single(x => x["name"] == "gym-stiff-place"), "onchange", new ChangeEventArgs { Value = GymTabViewModel.KeyOf(spot) });
+
+        var read = (await pages.Read()).Elements;
+        (read.Single(e => e["name"] == "gym-stiff-from")["value"], read.Single(e => e["name"] == "gym-stiff-to")["value"]).ShouldBe(("4", "24"));
+        (await Html(pages)).ShouldNotContain("Choose a place within your range");
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Stiff_spot_can_be_chosen_only_once_a_place_is_marked(bool marked)
+    {
+        if (marked) Panel.Spots = [new GymSpot(Axis.Axis1, 5, 1, DateTime.UnixEpoch, null)];
+        await using var pages = Pages();
+        await Show(pages);
+        // It is known once the page has looked at the marks. The words are as dim as the button.
+        if (marked) await Once(pages, "check off", gone: true);
+
+        var read = (await pages.Read()).Elements;
+        read.Where(e => e["name"] == "gym-workout").ElementAt((int)GymWorkout.Stiff).Attributes.ContainsKey("disabled").ShouldBe(!marked);
+        read.Count(e => e.Name == "label" && e.Is("off")).ShouldBe(marked ? 0 : 1);
+    }
+
+    [Fact]
+    public async Task A_picked_test_has_its_values_and_a_changed_one_is_kept()
+    {
+        await using var pages = Pages();
+        await Show(pages);
+        await Own(pages);
+        async Task<string?> Value(string name) => (await pages.Read()).Elements.FirstOrDefault(e => e["name"] == name)?["value"]?.ToString();
+        (await Value("gym-Endurance-minutes")).ShouldBeNull("it is not picked");
+
+        await pages.Press(e => e.Single(x => x["name"] == "gym-Endurance"), "onchange", new ChangeEventArgs { Value = true });
+        ((await Value("gym-Endurance-minutes")), (await Value("gym-Endurance-speed"))).ShouldBe(("10", "1"));
+        await pages.Press(e => e.Single(x => x["name"] == "gym-Endurance-minutes"), "onchange", new ChangeEventArgs { Value = "25" });
+        await pages.Press(e => e.Single(x => x["name"] == "gym-Endurance-speed"), "onchange", new ChangeEventArgs { Value = "0.5" });
+        await pages.Press(e => e.Single(x => x["name"] == "gym-Endurance-minutes"), "onchange", new ChangeEventArgs { Value = "x" });
+
+        ((await Value("gym-Endurance-minutes")), (await Value("gym-Endurance-speed"))).ShouldBe(("25", "0.5"));
+        pages.Failures.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task What_the_motor_tests_measured_is_told_in_words()
+    {
+        var figures = new Dictionary<string, double>
+        {
+            ["Axis1Speed+0.5"] = 0.505, ["Axis1Missed-0.5"] = 1, ["Axis1NoRoom+4"] = 1, ["Axis2Stop+3"] = 2, ["Axis2Stop-3"] = 4,
+            ["Axis2StopTime+3"] = 1, ["Axis2StopTime-3"] = 2, ["Axis2StopBefore+3"] = 2.5, ["Axis1WormTurns"] = 20, ["Axis1Mean"] = 1.01,
+            ["Axis1Uneven"] = 1.2, ["Volts"] = 11.9, ["Times"] = 7, ["BarOut"] = 75
+        };
+        Panel.Runs = [new(Began, Began.AddMinutes(1), GymEnd.Finished,
+            [new(new GymChoice(GymTest.SpeedLadder), 1, GymOutcome.Pass, null, figures)])];
+        await using var pages = Pages();
+        await Show(pages);
+        await Once(pages, "gym-result");
+
+        var html = await Html(pages);
+        foreach (var line in (string[])["Right ascension at 0.5°/s: off by +1.0% one way, – the other", "Right ascension at 4°/s: left out",
+                     "Declination from 3°/s: stopped in 3.00° and 1.5 s. Last time: 2.50°.", "20 whole turns", "1.01°/s on average, steady within 1.2%",
+                     "Lowest supply voltage: 11.9 V", "Done 7 times", "bar went out 75°", "not measured", "The stopping figures include"])
+            WebUtility.HtmlDecode(html).ShouldContain(line);
+        pages.Failures.ShouldBeEmpty();
     }
 
     // From the top down: what to do, how far, whether the mount is ready, and Start.
@@ -541,10 +629,10 @@ public sealed class GymTabPageTests
         await using var pages = Pages();
         await Show(pages);
 
-        // Three workouts, the loops, the tick, two ranges and two buttons.
+        // Five workouts, the loops, the tick, two ranges and two buttons.
         var html = await Html(pages);
-        System.Text.RegularExpressions.Regex.Count(html, "class=\"help-button\"").ShouldBe(9);
-        html.ShouldContain("I can reach the power switch.");
+        System.Text.RegularExpressions.Regex.Count(html, "class=\"help-button\"").ShouldBe(11);
+        html.ShouldContain("power at any time.");
     }
 
     [Fact]

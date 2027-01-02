@@ -34,6 +34,14 @@ public sealed record GymMark(
     public double Middle => Degrees - (Positive ? Width : -Width) / 2;
 }
 
+/// <summary>A place that the user marked, once or more.</summary>
+/// <param name="Axis">The axis.</param>
+/// <param name="Degrees">How far it is from where a run starts.</param>
+/// <param name="Times">How many marks there are of it.</param>
+/// <param name="Utc">When the newest was made. No two places of an axis have the same.</param>
+/// <param name="Section">The section around it, for the tests of one section; null if the limits and the range leave none.</param>
+public sealed record GymSpot(Axis Axis, double Degrees, int Times, DateTime Utc, GymValues? Section);
+
 /// <summary>How much of a main gear has been used.</summary>
 /// <param name="DegreesUsed">The degrees in reach that have been used at least once.</param>
 /// <param name="DegreesInReach">The degrees that the limits and the range leave, of 360.</param>
@@ -117,6 +125,9 @@ public sealed class GearMap
 
     /// <summary>Notes a spot.</summary>
     public void Mark(GymMark mark) => _marks.Add(mark);
+
+    /// <summary>Takes marks away.</summary>
+    public void Unmark(IReadOnlyCollection<GymMark> marks) => _marks.RemoveAll(marks.Contains);
 
     /// <summary>
     /// How much of a gear has been used, of what the limits and the range leave to a full sweep: see

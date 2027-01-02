@@ -168,6 +168,87 @@ public sealed class GymSessionTests : IDisposable
         }
     }
 
+    private static GymRequest Crawl(double speed, Axis? axis = Axis.Axis2) => Want() with
+    {
+        Tests = [new GymChoice(GymTest.SlowCrawl, Values: new GymValues { Axis = axis, From = -1, To = 1, Speed = speed })]
+    };
+
+    // Each way round that an axis may be counted, with both axes.
+    [Theory]
+    [InlineData(AlignmentMode.GermanPolar, 51.5)]
+    [InlineData(AlignmentMode.GermanPolar, -35)]
+    [InlineData(AlignmentMode.Polar, 51.5)]
+    [InlineData(AlignmentMode.Polar, -35)]
+    [InlineData(AlignmentMode.AltAz, 51.5)]
+    public void A_steady_move_runs_on_the_simulator_and_comes_back(AlignmentMode mode, double latitude)
+    {
+        Configure(s => s with
+        {
+            Site = new ObservingSite(latitude, 0, 0), Gym = new GymSettings { Range = new GymRange(8, 8, 8, 8) },
+            DriverSettings = new System.Text.Json.Nodes.JsonObject { ["mountType"] = mode.ToString() }
+        });
+        // As above: a computer that stalls is let off twice.
+        for (var attempt = 1;; attempt++)
+        {
+            var origin = Connect(8);
+            Started(Crawl(1, null));
+            SessionHarness.Until(() => Session.Gym.Finished.IsCompleted, "the run to end", 120);
+            var state = Session.Gym.Read();
+            if (attempt < 3 && state.End is GymEnd.Stale or GymEnd.NotMoving or GymEnd.TooLong or GymEnd.LeftPath) continue;
+
+            state.End.ShouldBe(GymEnd.Finished, state.Why?.ToString());
+            var result = state.Results.ShouldHaveSingleItem();
+            result.Outcome.ShouldBe(GymOutcome.Completed, result.Why?.ToString());
+            _h.Monitor.Entries.Count(e => e.Message.StartsWith("Gym|Move|Steady", StringComparison.Ordinal)).ShouldBeGreaterThanOrEqualTo(4);
+            IsStill();
+            Far(Stand, origin).ShouldBeLessThan(0.05);
+            return;
+        }
+    }
+
+    [Fact]
+    public void The_simulator_keeps_the_speed_it_is_told()
+    {
+        Configure(s => s with
+        {
+            Gym = new GymSettings { Range = new GymRange(12, 12, 12, 12) }, MoveRates = [.. Enumerable.Repeat(0.004, 9), 1]
+        });
+        // As above. A speed that could not be measured for it is no fault either.
+        for (var attempt = 1;; attempt++)
+        {
+            var origin = Connect(12);
+            Started(Want(GymTest.SpeedLadder));
+            SessionHarness.Until(() => Session.Gym.Finished.IsCompleted, "the run to end", 240);
+            var state = Session.Gym.Read();
+            var result = state.Results.ShouldHaveSingleItem();
+            if (attempt < 3 && (state.End is GymEnd.Stale or GymEnd.NotMoving or GymEnd.TooLong or GymEnd.LeftPath
+                || (state.End == GymEnd.Finished && result.Outcome != GymOutcome.Pass))) continue;
+
+            state.End.ShouldBe(GymEnd.Finished, state.Why?.ToString());
+            result.Outcome.ShouldBe(GymOutcome.Pass, $"{result.Why} {string.Join(", ", result.Figures)}");
+            Far(Stand, origin).ShouldBeLessThan(0.05);
+            return;
+        }
+    }
+
+    [Fact]
+    public void Another_program_that_sets_an_axis_to_rest_ends_a_steady_move()
+    {
+        Configure(s => s with { Gym = new GymSettings { Range = new GymRange(8, 8, 8, 8) } });
+        Connect(8);
+        HoldUpAt("Gym|Move|Steady");
+        Started(Crawl(0.1));
+        Reached();
+        _goOn.Set();
+        Wait(() => Session.Mount.Layer.MoveRate(Axis.Axis2) != 0, "the steady move");
+
+        Session.Command(layer => { layer.MoveAxis(Axis.Axis2, 0); return true; });
+
+        Ends(GymEnd.Stopped);
+        IsStill();
+        Session.Mount.Layer.MoveRate(Axis.Axis2).ShouldBe(0);
+    }
+
     // Turning tracking off is the run's own, and must not be taken for a stop.
     [Fact]
     public void A_run_that_starts_while_tracking_finishes_and_tracks_again()

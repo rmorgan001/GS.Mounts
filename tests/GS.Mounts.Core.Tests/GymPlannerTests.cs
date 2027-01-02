@@ -468,6 +468,24 @@ public sealed class GymPlannerTests
         }
     }
 
+    [Theory]
+    [InlineData(AlignmentMode.GermanPolar, 40)]
+    [InlineData(AlignmentMode.GermanPolar, -35)]
+    [InlineData(AlignmentMode.Polar, 40)]
+    public void A_slow_crawl_goes_there_and_back_over_its_section_on_each_axis(AlignmentMode mode, double latitude)
+    {
+        var world = GymWorlds.Of(mode, latitude, GymRange.Gentle, null).Checked();
+
+        var plan = Plan(world, GymTest.SlowCrawl);
+
+        plan.CannotRun.ShouldBeNull();
+        var steady = GymWorlds.Steps(plan.Moves, world.Origin).Where(s => s.Move.Rate is not null).ToList();
+        steady.Select(s => (GymSteady.AxisOf(s.From, s.Move.To), Math.Round(GymWorlds.Turn(s.From, s.Move.To)), s.Move.Rate))
+            .ShouldBe([(Axis.Axis1, 30, 0.25), (Axis.Axis1, 30, 0.25), (Axis.Axis2, 30, 0.25), (Axis.Axis2, 30, 0.25)]);
+        plan.Moves[^1].To.ShouldBe(world.Origin);
+        plan.Expected.ShouldBeInRange(TimeSpan.FromMinutes(8), TimeSpan.FromMinutes(10));
+    }
+
     [Theory, MemberData(nameof(Timed))]
     public void A_loop_keeps_to_10_minutes_where_it_can_and_leaves_no_test_out(AlignmentMode mode, int range, double? lowest)
     {

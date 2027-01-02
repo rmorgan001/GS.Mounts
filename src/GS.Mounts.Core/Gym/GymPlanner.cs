@@ -30,7 +30,10 @@ public enum GymAsk
 /// <param name="To">Where to, in mount angles.</param>
 /// <param name="Way">The way of sweeping it is part of.</param>
 /// <param name="AskThere">What is asked on arriving.</param>
-public sealed record GymMove(AxisPosition To, GymWay Way, GymAsk AskThere = GymAsk.None);
+/// <param name="Rate">
+/// How fast, in degrees a second, for one that goes on until it is braked at its end; null for one that ends by itself.
+/// </param>
+public sealed record GymMove(AxisPosition To, GymWay Way, GymAsk AskThere = GymAsk.None, double? Rate = null);
 
 /// <summary>A hop as it was measured.</summary>
 /// <param name="Degrees">The longest it may be.</param>
@@ -59,21 +62,27 @@ public sealed record GymSpeeds(GymHop Gentle, GymHop CableCheck, double Fast, do
 /// <param name="Origin">Where the range is counted from, in mount angles.</param>
 /// <param name="Speeds">How fast moves are.</param>
 public sealed record GymWorld(
-    GymLimits Limits, GymRange Range, GymArea Cleared, GearMap Map, AxisPosition Origin, GymSpeeds Speeds);
+    GymLimits Limits, GymRange Range, GymArea Cleared, GearMap Map, AxisPosition Origin, GymSpeeds Speeds)
+{
+    /// <summary>What the tests of the motors need to know.</summary>
+    public GymMotors Motors { get; init; } = GymMotors.Usual;
+}
 
 /// <summary>Every move of a test.</summary>
 /// <param name="Choice">The test.</param>
 /// <param name="Moves">Its moves, in order. None if there is nothing to do, or it cannot run.</param>
 /// <param name="Expected">About how long they take, without the questions.</param>
 /// <param name="CannotRun">Why it cannot run, or null.</param>
-public sealed record GymPlan(
-    GymChoice Choice, IReadOnlyList<GymMove> Moves, TimeSpan Expected, GymReason? CannotRun);
+/// <param name="LeftOut">The speeds of each axis that there is no room for; null for none.</param>
+/// <param name="Turns">The whole turns that it makes of the worm of each axis; null if that is not what it does.</param>
+public sealed record GymPlan(GymChoice Choice, IReadOnlyList<GymMove> Moves, TimeSpan Expected, GymReason? CannotRun,
+    IReadOnlyList<(Axis Axis, double Rate)>? LeftOut = null, IReadOnlyList<(Axis Axis, int Turns)>? Turns = null);
 
 /// <summary>
 /// Works out the moves. Every test goes to the origin first and back to where it began at the end. Every hop is looked
 /// at by <see cref="GymPath"/>, and a test with one that is refused does not run at all.
 /// </summary>
-public static class GymPlanner
+public static partial class GymPlanner
 {
     /// <summary>How long the cable check may be planned to take. The rest of 5 minutes is for a mount that is slower.</summary>
     public static readonly TimeSpan LongestCheck = TimeSpan.FromMinutes(4.5);
@@ -106,7 +115,7 @@ public static class GymPlanner
     {
         GymPlan Refused(GymReason reason) => new(choice, [], TimeSpan.Zero, reason);
 
-        if (choice.Way == GymWay.Steady || choice.Test > GymTest.FillGaps) return Refused(new("GymNotYet"));
+        if (choice.Way == GymWay.Steady || choice.Test > GymTest.HeavyLoad) return Refused(new("GymNotYet"));
         if (!world.Range.Holds(world.Origin, from)) return Refused(new("GymOutsideRange"));
         if (world.Limits.Margin(from) < GymLimits.ToSpare - GymLimits.Tolerance) return Refused(new("GymTooNearLimit"));
         if (choice.Test != GymTest.CableCheck && !world.Cleared.IsClear(Offset(world, from)))
@@ -122,13 +131,17 @@ public static class GymPlanner
                 GymTest.Axis1Sweep => Sweep(route, Axis.Axis1, choice.Passes, style > 0),
                 GymTest.Axis2Sweep => Sweep(route, Axis.Axis2, choice.Passes, style > 0),
                 GymTest.BothSweep => BothSweep(route, choice.Passes, style > 0),
-                _ => FillGaps(route, choice.TargetPercent)
+                GymTest.FillGaps => FillGaps(route, choice.TargetPercent),
+                _ => Motors(route, choice)
             };
             return ((reason ?? route.Blocked) is { } why
                 ? Refused(why)
-                : new(choice, route.Moves, Time(world.Speeds, from, route.Moves), null), route);
+                : new(choice, route.Moves, Time(world.Speeds, from, route.Moves), null,
+                    route.LeftOut.Count > 0 ? route.LeftOut : null, route.Turns.Count > 0 ? route.Turns : null), route);
         }
 
+        // Those of the motors are as long as they have to be.
+        if (!SharesTime(choice.Test)) return Make(0, choice.Test == GymTest.HeavyLoad ? HeavyHop : null).Plan;
         if (within is not { } most) return Make(0, null).Plan;
 
         var fastest = Legs[0];
@@ -174,6 +187,10 @@ public static class GymPlanner
         return quick[^1]!;
     }
 
+    /// <summary>A test goes faster, or to fewer places, to keep a loop within <see cref="MeantLoop"/>.</summary>
+    /// <param name="test">Which.</param>
+    public static bool SharesTime(GymTest test) => test <= GymTest.FillGaps;
+
     /// <summary>
     /// Works out a test as one of several that together are meant to take no longer than <see cref="MeantLoop"/>: each
     /// has an equal share of what is left, or as much more as it needs.
@@ -182,7 +199,7 @@ public static class GymPlanner
     /// <param name="world">What it is planned in.</param>
     /// <param name="from">Where the mount stands, in mount angles.</param>
     /// <param name="used">How long the tests before it in the loop are expected to take.</param>
-    /// <param name="left">How many tests there are still, with this one.</param>
+    /// <param name="left">How many tests that share the time there are still, with this one.</param>
     public static GymPlan PlanNext(GymChoice choice, GymWorld world, AxisPosition from, TimeSpan used, int left)
     {
         if (choice.Test == GymTest.CableCheck) return Plan(choice, world, from, LongestCheck);
@@ -202,6 +219,12 @@ public static class GymPlanner
         var (sum, at) = (TimeSpan.Zero, from);
         foreach (var move in moves)
         {
+            if (move.Rate is not null)
+            {
+                sum += TimeOf(speeds, move, at);
+                at = move.To;
+                continue;
+            }
             var parts = hop is { } longest ? Math.Max(1, (int)Math.Ceiling(Turn(at, move.To) / longest - 1e-9)) : 1;
             var way = hop is { } length ? WayOf(speeds, length) : move.Way;
             sum += parts * TimeOf(speeds, way, at, parts == 1 ? move.To : Between(at, move.To, 1, parts));
@@ -234,6 +257,11 @@ public static class GymPlanner
         return route.Travel(to) || (route.Travel(world.Origin) && route.Travel(to)) ? route.Moves : null;
     }
 
+    /// <summary>What to say of a steady move that has no room to run on.</summary>
+    /// <param name="rate">How fast it was to be.</param>
+    public static GymReason NoRoomToRunOn(double rate) =>
+        new("GymNoRoomToRunOn", rate, Math.Round(GymSteady.Room(rate), 1));
+
     /// <summary>What to say of a move that was refused.</summary>
     /// <param name="answer">What the check of its path found.</param>
     /// <param name="from">Where it was to begin.</param>
@@ -246,6 +274,11 @@ public static class GymPlanner
     }
 
     /// <summary>About how long a move takes, with the pause after it.</summary>
+    public static TimeSpan TimeOf(GymSpeeds speeds, GymMove move, AxisPosition from) => move.Rate is { } rate
+        ? TimeSpan.FromSeconds(Turn(from, move.To) / rate + rate / speeds.Acceleration) + speeds.Gentle.Pause
+        : TimeOf(speeds, move.Way, from, move.To);
+
+    /// <summary>About how long a move that ends by itself takes, with the pause after it.</summary>
     public static TimeSpan TimeOf(GymSpeeds speeds, GymWay way, AxisPosition from, AxisPosition to)
     {
         var degrees = Turn(from, to);
@@ -660,6 +693,12 @@ public static class GymPlanner
 
         public AxisPosition At { get; private set; } = from;
 
+        /// <summary>The speeds that there is no room for.</summary>
+        public List<(Axis Axis, double Rate)> LeftOut { get; } = [];
+
+        /// <summary>The whole turns of the worm of each axis.</summary>
+        public List<(Axis Axis, int Turns)> Turns { get; } = [];
+
         /// <summary>Why a move that had to be made was refused, or null.</summary>
         public GymReason? Blocked { get; private set; }
 
@@ -672,6 +711,20 @@ public static class GymPlanner
                 Blocked = Why(GymPath.Check(world.Limits, world.Range, _cleared, world.Origin, At, to), At.Axis1Degrees);
                 return;
             }
+        }
+
+        /// <summary>Turns one axis to a place at a rate, if there is room to run on past it.</summary>
+        public void Steady(AxisPosition to, double rate)
+        {
+            if (Blocked is not null) return;
+            var furthest = GymSteady.Furthest(At, to, rate);
+            if (GymPath.Check(world.Limits, world.Range, _cleared, world.Origin, At, furthest).Why != GymRefusal.None)
+            {
+                Blocked = NoRoomToRunOn(rate);
+                return;
+            }
+            Moves.Add(new GymMove(to, GymWay.Steady, Rate: rate));
+            At = to;
         }
 
         /// <summary>

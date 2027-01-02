@@ -93,19 +93,20 @@ public sealed class GymServiceTests : IDisposable
         public bool Held { get; private set; }
         /// <summary>A move ends at once, as one that failed.</summary>
         public bool Fails { get; set; }
+        /// <summary>Its positions are older and older, by 0.05 seconds each second, and up to date again every ten.</summary>
+        public bool Later { get; set; }
         public long Looks => Interlocked.Read(ref _looks);
         public int Moves => Told.Count(t => t.StartsWith("move", StringComparison.Ordinal));
 
-        private AxisPosition At
+        private AxisPosition At => AtTime(time.GetUtcNow());
+
+        private AxisPosition AtTime(DateTimeOffset now)
         {
-            get
-            {
-                var now = time.GetUtcNow();
-                if (now >= _ends) return _to;
-                var part = (now - _begun) / (_ends - _begun);
-                return new(_from.Axis1Degrees + (_to.Axis1Degrees - _from.Axis1Degrees) * part,
-                    _from.Axis2Degrees + (_to.Axis2Degrees - _from.Axis2Degrees) * part);
-            }
+            if (now >= _ends) return _to;
+            if (now <= _begun) return _from;
+            var part = (now - _begun) / (_ends - _begun);
+            return new(_from.Axis1Degrees + (_to.Axis1Degrees - _from.Axis1Degrees) * part,
+                _from.Axis2Degrees + (_to.Axis2Degrees - _from.Axis2Degrees) * part);
         }
 
         public AxisPosition Stand
@@ -124,10 +125,19 @@ public sealed class GymServiceTests : IDisposable
         {
             Interlocked.Increment(ref _looks);
             lock (_gate)
-                return Lost ? null : Base with { At = At, Moving = time.GetUtcNow() < _ends, Stops = _stops };
+            {
+                // All of one moment, however the clock goes on meanwhile: a timestamp of this clock is its time in ticks.
+                var ticks = time.GetTimestamp();
+                var now = new DateTimeOffset(ticks, TimeSpan.Zero);
+                if (Later) ticks -= ticks % TimeSpan.FromSeconds(10).Ticks / 20;
+                return Lost ? null : Base with { At = AtTime(new DateTimeOffset(ticks, TimeSpan.Zero)), Moving = now < _ends, Stops = _stops, ReadAt = ticks };
+            }
         }
 
         public PointingOptions? InForce() => Options;
+
+        public GymMotors Speeds { get; set; } = GymMotors.Usual;
+        public GymMotors Motors() => Speeds;
 
         public GymPrint Print()
         {
@@ -178,6 +188,29 @@ public sealed class GymServiceTests : IDisposable
                 (_from, _to, _ends) = (At, At, default);
             }
             Told.Enqueue(how);
+        }
+
+        /// <summary>How much of a rate that it is told the mount keeps to.</summary>
+        public double Holds { get; set; } = 1;
+        public int Rates => Told.Count(t => t.StartsWith("rate", StringComparison.Ordinal));
+        public int Rests => Told.Count(t => t.StartsWith("rest", StringComparison.Ordinal));
+        /// <summary>The furthest from home that an axis was when it was stopped.</summary>
+        public double Furthest { get; private set; }
+
+        public void MoveAt(Axis axis, double degreesPerSecond)
+        {
+            Told.Enqueue(degreesPerSecond == 0 ? $"rest {axis}" : $"rate {axis} {degreesPerSecond:0.###}");
+            lock (_gate)
+            {
+                _from = At;
+                Furthest = Math.Max(Furthest, Far(_from, Home));
+                // It goes on until it is told otherwise.
+                var turns = degreesPerSecond * Holds * 1000;
+                (_to, _begun, _ends) = degreesPerSecond == 0 ? (_from, default, default)
+                    : (axis == Axis.Axis1 ? _from with { Axis1Degrees = _from.Axis1Degrees + turns }
+                        : _from with { Axis2Degrees = _from.Axis2Degrees + turns },
+                        time.GetUtcNow(), time.GetUtcNow() + TimeSpan.FromSeconds(1000));
+            }
         }
 
         /// <summary>A stop from somewhere else.</summary>
@@ -808,6 +841,283 @@ public sealed class GymServiceTests : IDisposable
         Ends(GymEnd.Stopped);
     }
 
+    // ---- Steady moves ------------------------------------------------------------------------------------
+
+    private void Crawl(double speed, int range = 30)
+    {
+        Range(range);
+        Checked(range);
+        Started(Want() with
+        {
+            Tests = [new GymChoice(GymTest.SlowCrawl, Values: new GymValues { Axis = Axis.Axis1, From = -5, To = 5, Speed = speed })]
+        });
+    }
+
+    private void Crawling() => Until(() => _mount.Rates > 0 && Far(_mount.Stand, Home) < 3, "the middle of a steady move");
+
+    [Fact]
+    public void A_steady_move_is_braked_at_its_end_and_goes_back()
+    {
+        Crawl(0.5);
+        Ends(GymEnd.Finished);
+
+        _mount.Told.Where(t => t.StartsWith('r')).ShouldBe(["rate Axis1 0.5", "rest Axis1", "rate Axis1 -0.5", "rest Axis1"]);
+        _mount.Furthest.ShouldBeInRange(5, 7.5);
+        var result = _gym.Read().Results.ShouldHaveSingleItem();
+        result.Outcome.ShouldBe(GymOutcome.Completed);
+        result.Figures["Axis1Turned"].ShouldBeGreaterThan(28);
+        Far(_mount.Stand, Home).ShouldBe(0, 0.01);
+    }
+
+    [Fact]
+    public void A_steady_move_without_room_to_run_on_is_not_made()
+    {
+        // 5 degrees, and 16.5 more.
+        Crawl(3.3, range: 20);
+        Ends(GymEnd.Finished);
+
+        _mount.Rates.ShouldBe(0);
+        var result = _gym.Read().Results.ShouldHaveSingleItem();
+        result.Outcome.ShouldBe(GymOutcome.Skipped);
+        var why = result.Why.ShouldNotBeNull();
+        (why.Key, why.Figures[0], why.Figures[1]).ShouldBe(("GymValueSection", -3, 3));
+    }
+
+    [Fact]
+    public void A_range_made_smaller_since_it_was_planned_stops_a_steady_move_before_it_begins()
+    {
+        Crawl(0.5);
+        Until(() => _mount.Moves > 0, "the way to where it begins");
+        _mount.Options = Options with { MinimumAltitudeDegrees = 89 };
+
+        Ends(GymEnd.PastLimit);
+        _mount.Rates.ShouldBe(0);
+    }
+
+    [Fact]
+    public void A_computer_held_up_for_two_seconds_keeps_a_steady_move_within_its_room()
+    {
+        Crawl(3.3);
+        // The run has looked, and is waiting for the clock, when two seconds pass at once.
+        Until(() => _mount.Rates == 1 && _mount.Stand.Axis1Degrees - Home.Axis1Degrees > 3.5, "near the end of a steady move");
+        _time.Advance(TimeSpan.FromSeconds(2));
+        Ends(GymEnd.Finished);
+
+        _mount.Furthest.ShouldBeInRange(9, 5 + 16.5);
+    }
+
+    private void Late()
+    {
+        var (rates, rests) = (_mount.Rates, _mount.Rests);
+        _mount.Base = _mount.Base with { Stale = true };
+        Until(() => _mount.Rests > rests, "the brake");
+        _mount.Rates.ShouldBe(rates);
+        _mount.Base = _mount.Base with { Stale = false };
+    }
+
+    [Fact]
+    public void A_late_position_brakes_a_steady_move_at_once_and_it_goes_on_with_the_rest()
+    {
+        Crawl(0.5);
+        Crawling();
+        Late();
+        Ends(GymEnd.Finished);
+
+        _mount.Told.ShouldNotContain("stop");
+        _mount.Rates.ShouldBe(3);
+        _gym.Read().Results.ShouldHaveSingleItem().Outcome.ShouldBe(GymOutcome.Completed);
+    }
+
+    [Fact]
+    public void A_steady_move_braked_three_times_ends_the_run()
+    {
+        Crawl(0.25);
+        Crawling();
+        for (var time = 1; time <= 3; time++)
+        {
+            Until(() => _mount.Rates == time, "the move to go on");
+            Late();
+        }
+        Ends(GymEnd.Stale);
+
+        _mount.Rates.ShouldBe(3);
+        _mount.Told.Last().ShouldBe("stop");
+    }
+
+    [Theory]
+    [InlineData("stop", GymEnd.Stopped)]
+    [InlineData("other stop", GymEnd.Stopped)]
+    [InlineData("other client", GymEnd.OtherClient)]
+    [InlineData("page closed", GymEnd.PageLeft)]
+    [InlineData("page lost", GymEnd.PageLost)]
+    [InlineData("sleep", GymEnd.Slept)]
+    [InlineData("tab off", GymEnd.TabOff)]
+    [InlineData("closing", GymEnd.Closing)]
+    [InlineData("setting", GymEnd.SettingChanged)]
+    [InlineData("limit", GymEnd.PastLimit)]
+    [InlineData("fault", GymEnd.Fault)]
+    public void Whatever_ends_a_run_stops_a_steady_move(string what, GymEnd how)
+    {
+        Crawl(0.5);
+        Crawling();
+        switch (what)
+        {
+            case "stop": _gym.Stop(); break;
+            case "other stop": _mount.StopElsewhere(); break;
+            case "other client": _mount.Base = _mount.Base with { OtherClient = true }; break;
+            case "page closed": _gym.Left(Page); break;
+            case "page lost": _pageThere = false; break;
+            case "sleep": _gym.End(GymEnd.Slept); break;
+            case "tab off": _gym.End(GymEnd.TabOff); break;
+            case "closing": _gym.End(GymEnd.Closing); break;
+            case "setting": _mount.Save("Limits", "b"); _gym.SettingsSaved(); break;
+            case "limit": _mount.Options = Options with { MinimumAltitudeDegrees = 89 }; break;
+            case "fault": _mount.Base = _mount.Base with { Fault = "Blocked" }; break;
+            default: throw new ArgumentOutOfRangeException(nameof(what), what, null);
+        }
+        // It is seen to on a thread of its own, which the clock of the test is not to outrun.
+        if (what == "setting") SpinWait.SpinUntil(() => _mount.Told.Contains("stop"), TimeSpan.FromSeconds(30)).ShouldBeTrue();
+
+        Ends(how);
+
+        _mount.Rates.ShouldBe(1);
+        _mount.Told.Last().ShouldBe(GymWatch.IsMild(how) ? "brake" : "stop");
+        _mount.Info()!.Moving.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void A_steady_move_at_less_than_half_its_speed_ends_the_run()
+    {
+        _mount.Holds = 0.4;
+        Crawl(0.5);
+
+        Ends(GymEnd.NotMoving);
+        _mount.Told.Last().ShouldBe("stop");
+    }
+
+    // ---- The motors --------------------------------------------------------------------------------------
+
+    private GymTestRecord Done(GymTest test, GymValues? values = null, int range = 40)
+    {
+        Range(range);
+        Checked(range);
+        Started(Want() with { Tests = [new GymChoice(test, Values: values)] });
+        Ends(GymEnd.Finished);
+        Far(_mount.Stand, Home).ShouldBe(0, 0.01);
+        return _gym.Read().Results.ShouldHaveSingleItem();
+    }
+
+    [Theory]
+    [InlineData(1, GymOutcome.Pass)]
+    [InlineData(0.95, GymOutcome.Warn)]
+    [InlineData(0.9, GymOutcome.Fail)]
+    public void The_ladder_measures_what_the_mount_does(double holds, GymOutcome outcome)
+    {
+        _mount.Holds = holds;
+        _mount.Speeds = new([0.1, 1, 3], 4);
+        _mount.Base = _mount.Base with { Volts = 12.3 };
+
+        var result = Done(GymTest.SpeedLadder, new GymValues { Axis = Axis.Axis2 });
+
+        result.Outcome.ShouldBe(outcome, result.Why?.ToString());
+        foreach (var rate in (double[])[0.1, 1, 3])
+        {
+            result.Figures[GymFigure.At(Axis.Axis2, GymFigure.Speed, rate)].ShouldBe(rate * holds, rate * 0.01);
+            result.Figures[GymFigure.At(Axis.Axis2, GymFigure.Speed, -rate)].ShouldBe(rate * holds, rate * 0.01);
+        }
+        result.Figures[GymFigure.Volts].ShouldBe(12.3);
+    }
+
+    [Fact]
+    public void A_position_counts_from_when_it_was_read_and_not_from_when_it_came()
+    {
+        _mount.Later = true;
+        _mount.Speeds = new([1, 2], 4);
+
+        // By when they came, it would seem to be 5% slow.
+        var result = Done(GymTest.SpeedLadder, new GymValues { Axis = Axis.Axis2 });
+
+        result.Outcome.ShouldBe(GymOutcome.Pass, result.Why?.ToString());
+        result.Figures[GymFigure.At(Axis.Axis2, GymFigure.Speed, 1)].ShouldBe(1, 0.01);
+    }
+
+    [Fact]
+    public void Stopping_is_set_beside_the_last_run_with_the_same_settings()
+    {
+        var values = new GymValues { Axis = Axis.Axis1 };
+        // This mount stands at once: what is measured is that nothing is added to it. If the clock goes on just as it is
+        // told to stop, it does turn on, so one go that shows it will do.
+        var stop = GymFigure.At(Axis.Axis1, GymFigure.Stop, 1);
+        var first = Done(GymTest.StoppingDistance, values);
+        var least = first.Figures[stop];
+        for (var attempt = 1; attempt < 5 && least > 0.02; attempt++)
+        {
+            // Another setting, so that it is not set beside the one before.
+            _mount.Save("Pec", $"go {attempt}");
+            first = Done(GymTest.StoppingDistance, values);
+            least = Math.Min(least, first.Figures[stop]);
+        }
+        least.ShouldBeLessThanOrEqualTo(0.02);
+        first.Figures.ShouldNotContainKey(GymFigure.At(Axis.Axis1, GymFigure.StopBefore, 1));
+
+        Done(GymTest.StoppingDistance, values).Figures.ShouldContainKey(GymFigure.At(Axis.Axis1, GymFigure.StopBefore, 1));
+
+        _mount.Save("Pec", "b");
+        Done(GymTest.StoppingDistance, values).Figures.ShouldNotContainKey(GymFigure.At(Axis.Axis1, GymFigure.StopBefore, 1));
+    }
+
+    [Theory]
+    [InlineData(GymTest.OneSection, GymFigure.Times, 5)]
+    [InlineData(GymTest.Reversals, GymFigure.Times, 10)]
+    [InlineData(GymTest.StartsAndStops, GymFigure.Times, 10)]
+    [InlineData(GymTest.WormTurns, "Axis1WormTurns", 20)]
+    public void The_others_are_completed_and_say_what_was_done(GymTest test, string figure, double count)
+    {
+        _mount.Speeds = GymMotors.Usual with { Worm1Degrees = 2 };
+
+        var result = Done(test, GymValues.For(test) with { Axis = Axis.Axis1 });
+
+        (result.Outcome, result.Figures[figure]).ShouldBe((GymOutcome.Completed, count));
+    }
+
+    [Fact]
+    public void A_long_run_that_keeps_its_speed_passes()
+    {
+        var result = Done(GymTest.Endurance, new GymValues { Axis = Axis.Axis1, Speed = 2, Minutes = 1 });
+
+        result.Outcome.ShouldBe(GymOutcome.Pass, result.Why?.ToString());
+        result.Figures["Axis1Mean"].ShouldBe(2, 0.02);
+    }
+
+    [Fact]
+    public void Each_marked_place_is_listed_once_with_the_section_around_it_and_the_newest_first()
+    {
+        Range(30);
+        _gym.Spots().ShouldBeEmpty();
+        var began = _time.GetUtcNow().UtcDateTime;
+        GymMark At(Axis axis, double degrees, int minute) => new(axis, degrees, 1, true, 1, 1, began.AddMinutes(minute));
+        var map = new GearMap();
+        // The middle of what is marked is half a degree behind. The last is further out than the range goes.
+        foreach (var mark in (GymMark[])[At(Axis.Axis2, 95, 1), At(Axis.Axis1, 80.5, 3), At(Axis.Axis2, 99, 3), At(Axis.Axis2, 96, 4), At(Axis.Axis1, 150.5, 5)])
+            map.Mark(mark);
+        _files.Save(map);
+
+        _gym.Spots().ShouldBe(
+        [
+            new(Axis.Axis1, 60, 1, began.AddMinutes(5), null),
+            new(Axis.Axis2, 5, 2, began.AddMinutes(4), new GymValues { Axis = Axis.Axis2, From = -5, To = 15 }),
+            new(Axis.Axis2, 8.5, 1, began.AddMinutes(3), new GymValues { Axis = Axis.Axis2, From = -2, To = 18 }),
+            new(Axis.Axis1, -10, 1, began.AddMinutes(3), new GymValues { Axis = Axis.Axis1, From = -20, To = 0 })
+        ], ignoreOrder: true);
+        _gym.Spots().Select(s => s.Utc).ShouldBeInOrder(SortDirection.Descending);
+
+        // All the marks of that place, and not the one of the other axis that was made at the same moment.
+        _gym.Remove(_gym.Spots().Single(s => s.Times == 2));
+        _gym.Remove(_gym.Spots().Single(s => s.Degrees == 8.5));
+        _gym.Spots().Select(s => (s.Axis, s.Degrees)).ShouldBe([(Axis.Axis1, 60), (Axis.Axis1, -10)]);
+        _files.Map().Marks.Count.ShouldBe(2);
+    }
+
     // ---- Settings ----------------------------------------------------------------------------------------
 
     [Fact]
@@ -1021,6 +1331,61 @@ public sealed class GymServiceTests : IDisposable
         _mount.Told.Last().ShouldBe("stop");
     }
 
+    private string Said(string what) =>
+        _monitor.Entries.Last(e => e.Message.StartsWith("Gym|" + what, StringComparison.Ordinal)).Message;
+
+    [Fact]
+    public void A_run_says_how_well_the_computer_kept_up()
+    {
+        NearlyMoved();
+        _mount.Base = _mount.Base with { Age = TimeSpan.FromSeconds(0.7), Stale = true };
+        var looks = _mount.Looks;
+        Until(() => _mount.Looks >= looks + 2, "a look");
+        _mount.Base = _mount.Base with { Age = TimeSpan.FromSeconds(0.1), Stale = false };
+        Ends(GymEnd.Finished);
+
+        Said("Pace").ShouldContain("oldest position 700 ms");
+        Said("Pace").ShouldContain("waited 1");
+    }
+
+    [Fact]
+    public void A_run_says_how_long_it_was_held_up()
+    {
+        Checked();
+        Started(Want(GymTest.HomeMark));
+        Asked(GymQuestion.HomeMark);
+        // Two seconds at once, again if the run was not waiting for the clock just then. Any wait that ends was held up.
+        var looks = _mount.Looks;
+        for (var go = 0; go < 25 && _mount.Looks == looks; go++)
+        {
+            _gym.Here(Page, true);
+            _time.Advance(TimeSpan.FromSeconds(2));
+            SpinWait.SpinUntil(() => _mount.Looks != looks, TimeSpan.FromSeconds(1));
+        }
+        _gym.Answer(true);
+        Ends(GymEnd.Finished);
+
+        var longest = int.Parse(Said("Pace").Split("longest beat ")[1].Split(' ')[0], System.Globalization.CultureInfo.InvariantCulture);
+        longest.ShouldBeGreaterThanOrEqualTo(2000);
+    }
+
+    [Fact]
+    public async Task A_stop_says_how_long_it_took()
+    {
+        Checked();
+        Started(Want(GymTest.HomeMark));
+        Asked(GymQuestion.HomeMark);
+        _mount.LetStop.Reset();
+        var stop = Task.Run(_gym.Stop);
+        _mount.InStop.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue();
+        _time.Advance(TimeSpan.FromSeconds(1.5));
+        _mount.LetStop.Set();
+        await stop.WaitAsync(TimeSpan.FromSeconds(30));
+
+        Ends(GymEnd.Stopped);
+        Said("Stop").ShouldBe("Gym|Stop|told after 1500 ms");
+    }
+
     [Fact]
     public void A_move_that_ends_short_of_its_target_ends_the_run()
     {
@@ -1169,21 +1534,36 @@ public sealed class GymServiceTests : IDisposable
     // ---- To the starting place ---------------------------------------------------------------------------
 
     [Fact]
-    public void The_trip_to_the_starting_place_asks_nothing_and_does_no_test()
+    public void A_run_from_elsewhere_goes_to_the_starting_place_and_then_does_its_tests_and_ends_there()
     {
+        Checked();
+        // Near enough that it could go back there.
+        _mount.Stand = new(90, 94);
+
+        Started(Want(GymTest.Axis1Sweep) with { ToOriginFirst = true });
+        Ends(GymEnd.Finished);
+
+        _mount.Stand.ShouldBe(Home);
+        _gym.Read().Results.ShouldHaveSingleItem().Outcome.ShouldBe(GymOutcome.Completed);
+        _files.Runs().ShouldHaveSingleItem().Tests.ShouldHaveSingleItem().Choice.Test.ShouldBe(GymTest.Axis1Sweep);
+    }
+
+    [Fact]
+    public void A_stop_on_the_way_to_the_starting_place_begins_no_test_and_leaves_no_run()
+    {
+        Checked();
         _mount.Stand = new(90, 110);
 
-        Started(Want() with { OnlyToOrigin = true });
-        Until(() =>
-        {
-            _gym.Read().Question.ShouldBe(GymQuestion.None);
-            return _gym.Finished.IsCompleted;
-        }, "the trip to end");
+        Started(Want(GymTest.Axis1Sweep) with { ToOriginFirst = true });
+        Moved();
+        var test = _gym.Read().Test;
+        _gym.Stop();
+        Ends(GymEnd.Stopped);
 
-        _gym.Read().End.ShouldBe(GymEnd.Finished);
-        _mount.Stand.ShouldBe(Home);
+        test.ShouldBeNull();
+        _mount.Stand.ShouldNotBe(Home);
         _gym.Read().Results.ShouldBeEmpty();
-        _files.Runs().ShouldBeEmpty("a trip home is no run of tests");
+        _files.Runs().ShouldBeEmpty("no test was begun");
     }
 
     // ---- Marks -------------------------------------------------------------------------------------------
