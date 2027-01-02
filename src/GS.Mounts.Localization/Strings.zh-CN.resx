@@ -3561,7 +3561,7 @@
   <data name="GymTickPier" xml:space="preserve"><value>望远镜不会碰到立柱和三脚架。</value></data>
   <data name="GymTickBase" xml:space="preserve"><value>望远镜不会碰到底座和三脚架。</value></data>
   <data name="GymTickTight" xml:space="preserve"><value>离合器已锁紧，赤道仪已平衡。</value></data>
-  <data name="GymTickPower" xml:space="preserve"><value>我能够到电源开关。</value></data>
+  <data name="GymTickPower" xml:space="preserve"><value>我可以随时切断赤道仪的电源。</value></data>
   <data name="GymTickModel" xml:space="preserve"><value>赤道仪的姿态与 3D 模型一致。所有限制都以此为准。</value></data>
   <data name="GymTickReady" xml:space="preserve"><value>线缆不受阻碍，赤道仪已准备就绪。</value></data>
   <data name="GymTickMissing" xml:space="preserve"><value>请先勾选赤道仪检查。</value></data>
@@ -3610,7 +3610,7 @@
   <data name="GymLeftOut" xml:space="preserve"><value>跳过：</value></data>
   <data name="GymTakes" xml:space="preserve"><value>用时约 {0}。循环次数：{1}。</value></data>
   <data name="GymRisksTitle" xml:space="preserve"><value>电机与机械风险。</value></data>
-  <data name="GymRisks" xml:space="preserve"><value>此训练会进行许多动作。请始终守在赤道仪旁并看着它。</value></data>
+  <data name="GymRisks" xml:space="preserve"><value>此训练会进行许多动作。请始终守在赤道仪旁并看着它。远程运行时，必须有能看到整台赤道仪及其线缆的实时摄像头，以及不依赖这台电脑的电源开关。</value></data>
   <data name="GymAgreement" xml:space="preserve"><value>我了解电动赤道仪、配重和三脚架有运动部件、夹伤点和倾倒风险。继续即表示我同意让手、宽松衣物和线缆远离运动的电机和齿轮，并在出现问题时关闭电源以保护设备。</value></data>
   <data name="GymAgree" xml:space="preserve"><value>我同意，开始</value></data>
   <data name="GymFinishedShort" xml:space="preserve"><value>已完成，但 {1} 项测试中有 {0} 项未能做完</value></data>

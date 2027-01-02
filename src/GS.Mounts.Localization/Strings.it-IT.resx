@@ -3561,7 +3561,7 @@ Fermare le montature e uscire?</value></data>
   <data name="GymTickPier" xml:space="preserve"><value>Il telescopio non tocca la colonna né il treppiede.</value></data>
   <data name="GymTickBase" xml:space="preserve"><value>Il telescopio non tocca la base né il treppiede.</value></data>
   <data name="GymTickTight" xml:space="preserve"><value>Le frizioni sono strette e la montatura è bilanciata.</value></data>
-  <data name="GymTickPower" xml:space="preserve"><value>Posso raggiungere l’interruttore di alimentazione.</value></data>
+  <data name="GymTickPower" xml:space="preserve"><value>Posso togliere l’alimentazione alla montatura in qualsiasi momento.</value></data>
   <data name="GymTickModel" xml:space="preserve"><value>La montatura appare come il modello 3D. Ogni limite dipende da questo.</value></data>
   <data name="GymTickReady" xml:space="preserve"><value>I cavi sono liberi e la montatura è pronta.</value></data>
   <data name="GymTickMissing" xml:space="preserve"><value>Prima spunta il controllo della montatura.</value></data>
@@ -3610,7 +3610,7 @@ Fermare le montature e uscire?</value></data>
   <data name="GymLeftOut" xml:space="preserve"><value>Saltata:</value></data>
   <data name="GymTakes" xml:space="preserve"><value>Durata: circa {0}. Ripetizioni: {1}.</value></data>
   <data name="GymRisksTitle" xml:space="preserve"><value>Rischi meccanici e dei motori.</value></data>
-  <data name="GymRisks" xml:space="preserve"><value>Questo allenamento fa molti movimenti. Resta accanto alla montatura e guardala per tutto il tempo.</value></data>
+  <data name="GymRisks" xml:space="preserve"><value>Questo allenamento fa molti movimenti. Resta accanto alla montatura e guardala per tutto il tempo. A distanza, avvialo solo con una telecamera in diretta su tutta la montatura e i suoi cavi e con un interruttore di alimentazione che funzioni senza questo computer.</value></data>
   <data name="GymAgreement" xml:space="preserve"><value>Comprendo che montature motorizzate, contrappesi e treppiedi hanno parti in movimento e punti di schiacciamento e possono ribaltarsi. Continuando accetto di tenere mani, abiti larghi e cavi lontani da motori e ingranaggi in movimento, e di proteggere l’attrezzatura togliendo l’alimentazione se qualcosa va storto.</value></data>
   <data name="GymAgree" xml:space="preserve"><value>Accetto, avvia</value></data>
   <data name="GymFinishedShort" xml:space="preserve"><value>Finito, ma {0} prove su {1} non sono state completate</value></data>

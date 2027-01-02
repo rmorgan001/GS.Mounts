@@ -3561,7 +3561,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="GymTickPier" xml:space="preserve"><value>Das Teleskop kommt an Säule und Stativ vorbei.</value></data>
   <data name="GymTickBase" xml:space="preserve"><value>Das Teleskop kommt an Basis und Stativ vorbei.</value></data>
   <data name="GymTickTight" xml:space="preserve"><value>Die Kupplungen sind fest und die Montierung ist ausbalanciert.</value></data>
-  <data name="GymTickPower" xml:space="preserve"><value>Ich erreiche den Netzschalter.</value></data>
+  <data name="GymTickPower" xml:space="preserve"><value>Ich kann den Strom der Montierung jederzeit abschalten.</value></data>
   <data name="GymTickModel" xml:space="preserve"><value>Die Montierung sieht aus wie das 3D-Modell. Davon hängt jede Grenze ab.</value></data>
   <data name="GymTickReady" xml:space="preserve"><value>Die Kabel sind frei und die Montierung ist bereit.</value></data>
   <data name="GymTickMissing" xml:space="preserve"><value>Haken Sie zuerst die Prüfung der Montierung ab.</value></data>
@@ -3610,7 +3610,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="GymLeftOut" xml:space="preserve"><value>Entfällt:</value></data>
   <data name="GymTakes" xml:space="preserve"><value>Dauer: etwa {0}. Durchgänge: {1}.</value></data>
   <data name="GymRisksTitle" xml:space="preserve"><value>Risiken durch Motoren und Mechanik.</value></data>
-  <data name="GymRisks" xml:space="preserve"><value>Dieses Training macht viele Bewegungen. Bleiben Sie bei der Montierung und behalten Sie sie die ganze Zeit im Auge.</value></data>
+  <data name="GymRisks" xml:space="preserve"><value>Dieses Training macht viele Bewegungen. Bleiben Sie bei der Montierung und behalten Sie sie die ganze Zeit im Auge. Aus der Ferne nur mit einer Live-Kamera, die die ganze Montierung und ihre Kabel zeigt, und mit einem Netzschalter, der ohne diesen Computer funktioniert.</value></data>
   <data name="GymAgreement" xml:space="preserve"><value>Mir ist bewusst, dass motorisierte Montierungen, Gegengewichte und Stative bewegliche Teile und Quetschstellen haben und umkippen können. Wenn ich fortfahre, halte ich Hände, lose Kleidung und Kabel von laufenden Motoren und Getrieben fern und schütze die Ausrüstung, indem ich den Strom abschalte, wenn etwas schiefgeht.</value></data>
   <data name="GymAgree" xml:space="preserve"><value>Einverstanden, starten</value></data>
   <data name="GymFinishedShort" xml:space="preserve"><value>Fertig, aber {0} von {1} Tests konnten nicht abgeschlossen werden</value></data>

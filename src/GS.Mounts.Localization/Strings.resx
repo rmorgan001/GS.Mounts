@@ -3561,7 +3561,7 @@ Stop the mounts and exit?</value></data>
   <data name="GymTickPier" xml:space="preserve"><value>The telescope clears the pier and the tripod.</value></data>
   <data name="GymTickBase" xml:space="preserve"><value>The telescope clears the base and the tripod.</value></data>
   <data name="GymTickTight" xml:space="preserve"><value>The clutches are tight and the mount is balanced.</value></data>
-  <data name="GymTickPower" xml:space="preserve"><value>I can reach the power switch.</value></data>
+  <data name="GymTickPower" xml:space="preserve"><value>I can turn off the mount’s power at any time.</value></data>
   <data name="GymTickModel" xml:space="preserve"><value>The mount looks the same as the 3D model. Every limit depends on this.</value></data>
   <data name="GymTickReady" xml:space="preserve"><value>The cables are free and the mount is ready.</value></data>
   <data name="GymTickMissing" xml:space="preserve"><value>Tick the check of the mount first.</value></data>
@@ -3610,7 +3610,7 @@ Stop the mounts and exit?</value></data>
   <data name="GymLeftOut" xml:space="preserve"><value>Left out:</value></data>
   <data name="GymTakes" xml:space="preserve"><value>This takes about {0}. Loops: {1}.</value></data>
   <data name="GymRisksTitle" xml:space="preserve"><value>Motorized and mechanical risks.</value></data>
-  <data name="GymRisks" xml:space="preserve"><value>This workout makes many movements. Stay with the mount and watch it the whole time.</value></data>
+  <data name="GymRisks" xml:space="preserve"><value>This workout makes many movements. Stay with the mount and watch it the whole time. From a distance, run it only with a live camera on the whole mount and its cables, and a power switch that works without this computer.</value></data>
   <data name="GymAgreement" xml:space="preserve"><value>I understand that motorized mounts, counterweights and tripods have moving parts, pinch points and tip-over hazards. By continuing I agree to keep hands, loose clothing and cables clear of moving motors and gears, and to protect the equipment by turning off its power if something goes wrong.</value></data>
   <data name="GymAgree" xml:space="preserve"><value>I agree, start</value></data>
   <data name="GymFinishedShort" xml:space="preserve"><value>Finished, but {0} of {1} tests could not be completed</value></data>

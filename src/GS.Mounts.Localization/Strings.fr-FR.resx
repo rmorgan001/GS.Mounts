@@ -3561,7 +3561,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="GymTickPier" xml:space="preserve"><value>Le télescope ne touche ni la colonne ni le trépied.</value></data>
   <data name="GymTickBase" xml:space="preserve"><value>Le télescope ne touche ni la base ni le trépied.</value></data>
   <data name="GymTickTight" xml:space="preserve"><value>Les embrayages sont serrés et la monture est équilibrée.</value></data>
-  <data name="GymTickPower" xml:space="preserve"><value>Je peux atteindre l’interrupteur d’alimentation.</value></data>
+  <data name="GymTickPower" xml:space="preserve"><value>Je peux couper l’alimentation de la monture à tout moment.</value></data>
   <data name="GymTickModel" xml:space="preserve"><value>La monture a la même position que le modèle 3D. Toutes les limites en dépendent.</value></data>
   <data name="GymTickReady" xml:space="preserve"><value>Les câbles sont libres et la monture est prête.</value></data>
   <data name="GymTickMissing" xml:space="preserve"><value>Cochez d’abord la vérification de la monture.</value></data>
@@ -3610,7 +3610,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="GymLeftOut" xml:space="preserve"><value>Laissé de côté :</value></data>
   <data name="GymTakes" xml:space="preserve"><value>Durée : environ {0}. Répétitions : {1}.</value></data>
   <data name="GymRisksTitle" xml:space="preserve"><value>Risques mécaniques et liés aux moteurs.</value></data>
-  <data name="GymRisks" xml:space="preserve"><value>Cette séance fait de nombreux mouvements. Restez près de la monture et surveillez-la tout le temps.</value></data>
+  <data name="GymRisks" xml:space="preserve"><value>Cette séance fait de nombreux mouvements. Restez près de la monture et surveillez-la tout le temps. À distance, ne la lancez qu’avec une caméra en direct montrant toute la monture et ses câbles, et un interrupteur d’alimentation qui fonctionne sans cet ordinateur.</value></data>
   <data name="GymAgreement" xml:space="preserve"><value>Je comprends que les montures motorisées, les contrepoids et les trépieds ont des pièces mobiles et des points de pincement, et peuvent basculer. En continuant, j’accepte de tenir les mains, les vêtements amples et les câbles à l’écart des moteurs et engrenages en mouvement, et de protéger le matériel en coupant son alimentation en cas de problème.</value></data>
   <data name="GymAgree" xml:space="preserve"><value>J’accepte, démarrer</value></data>
   <data name="GymFinishedShort" xml:space="preserve"><value>Terminé, mais {0} tests sur {1} n’ont pas pu être achevés</value></data>

@@ -198,12 +198,14 @@ allowed though it starts within 1° of it.
 1. Cables are free through the whole movement.
 2. The telescope clears the pier and tripod.
 3. Clutches are tight and the mount is balanced.
-4. I can reach the power switch.
+4. I can turn off the mount’s power at any time.
 5. The mount looks the same as the model. (Every limit depends on this.)
 
 **Then, on Start**, a dialog with the tests, the time they should take and the number of loops, and:
 
 > **Motorized and mechanical risks.** This workout makes many movements. Stay with the mount and watch it the whole time.
+> From a distance, run it only with a live camera on the whole mount and its cables, and a power switch that works without
+> this computer. **(owner, 2027-01-02)**
 >
 > I understand that motorized mounts, counterweights and tripods have moving parts, pinch points and tip-over hazards. By
 > continuing I agree to keep hands, loose clothing and cables clear of moving motors and gears, and to protect the

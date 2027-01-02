@@ -419,6 +419,7 @@ public sealed class GymTabPageTests
 
         await pages.Press(Button("gym-start"));
         var html = await Once(pages, "gym-agree");
+        html.ShouldContain("a power switch that works without this computer");
 
         html.ShouldContain("tip-over hazards");
         html.ShouldNotContain("Has anything on the mount changed");
@@ -590,7 +591,7 @@ public sealed class GymTabPageTests
         // Five workouts, the loops, the tick, two ranges and two buttons.
         var html = await Html(pages);
         System.Text.RegularExpressions.Regex.Count(html, "class=\"help-button\"").ShouldBe(11);
-        html.ShouldContain("I can reach the power switch.");
+        html.ShouldContain("power at any time.");
     }
 
     [Fact]
