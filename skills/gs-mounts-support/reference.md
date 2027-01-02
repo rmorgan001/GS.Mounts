@@ -84,7 +84,7 @@ In the **Advanced** section:
 | **Shorten the wait for reads to suit the mount** | Finds a dead line sooner. On unless changed |
 | **ST-4 guide rate (× sidereal)** | **Mount's own** leaves the mount as it is; chosen rates are sent at connect |
 | **Switch PPEC off during RA pulses** | So the mount's own error correction does not fight a guide pulse |
-| **Full current at low speed** | More torque, on mounts that can |
+| **Full current at low speed** | More torque, on mounts that can. `This mount does not support this setting.` below it, while connected, means it does nothing there: switch it off |
 | **Dec pulses as gotos** | A declination guide pulse as a short GoTo of the steps it covers |
 | **Steps per turn, axis 1** / **axis 2** | 0 takes the mount's own figure. Set only if the mount's figure is wrong, as with custom gearing |
 | **Custom RA tracking offset** | Leave at 0 unless correcting a known drift with custom gearing |

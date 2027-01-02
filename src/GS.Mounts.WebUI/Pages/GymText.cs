@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.Globalization;
+using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Gym;
 using GS.Mounts.Localization;
@@ -31,6 +32,23 @@ internal static class GymText
     public static string AxisName(IStringLocalizer<Strings> text, Axis axis, AlignmentMode? mode) => mode == AlignmentMode.AltAz
         ? text[axis == Axis.Axis1 ? "Azimuth" : "Altitude"]
         : text[axis == Axis.Axis1 ? "RightAscension" : "Declination"];
+
+    /// <summary>What an axis did in a test that is done, or null for a run kept by a version that did not count it.</summary>
+    public static string? Done(IStringLocalizer<Strings> text, IReadOnlyDictionary<string, double> figures, Axis axis, AlignmentMode? mode) =>
+        figures.TryGetValue(axis + "Turned", out var turned) && figures.TryGetValue(axis + "Fastest", out var fastest)
+            && figures.TryGetValue(axis + "Used", out var used) && figures.TryGetValue(axis + "InReach", out var reach)
+            ? text["GymAxisDone", AxisName(text, axis, mode), turned.ToString("0", CultureInfo.CurrentCulture),
+                fastest.ToString("0.0", CultureInfo.CurrentCulture), GymState.PercentOf(used, reach)].Value
+            : null;
+
+    /// <summary>How a run ended. One that went to its end says how many of its tests could not be done.</summary>
+    public static string End(IStringLocalizer<Strings> text, GymEnd end, IReadOnlyList<GymTestRecord> tests)
+    {
+        var skipped = tests.Where(t => t.Outcome == GymOutcome.Skipped).ToList();
+        if (end != GymEnd.Finished || skipped.Count == 0) return text["GymEnd" + end];
+        // One that was stopped for a changed setting was made again.
+        return text["GymFinishedShort", skipped.Count, tests.Count(t => t.Outcome != GymOutcome.Stopped)];
+    }
 
     /// <summary>A test's name.</summary>
     public static string Test(IStringLocalizer<Strings> text, GymTest test, AlignmentMode? mode) => test switch

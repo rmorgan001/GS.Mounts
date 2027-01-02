@@ -39,6 +39,9 @@ public sealed class SlotSetup(
 
     public MountFirmware? Firmware(int slot) => (slots[slot].ActiveOrNull?.Driver as IFirmwareReport)?.Firmware;
 
+    public IReadOnlyList<string> UnsupportedSettings(int slot) =>
+        (slots[slot].ActiveOrNull?.Driver as IUnsupportedSettings)?.UnsupportedSettings ?? [];
+
     public void Announce(int slot, MountAnnouncement what) => slots[slot].Announce(what);
 
     public bool SavesAreKept => !settings.IsReadOnly;

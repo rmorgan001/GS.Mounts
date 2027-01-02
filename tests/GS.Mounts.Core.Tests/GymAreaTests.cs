@@ -151,39 +151,14 @@ public sealed class GymAreaTests
         Clear(area, 0, 8).ShouldBeFalse();
     }
 
-    // North of the equator, tracking turns the axis of an equatorial mount up, to the west. A declination axis that
-    // leaves the pole with its angle falling points at hour angle 6 h, which is west.
-    [Theory]
-    [InlineData(AlignmentMode.GermanPolar, 40, false, GymSide.West, GymSide.East)]
-    [InlineData(AlignmentMode.GermanPolar, 40, true, GymSide.West, GymSide.West)]
-    [InlineData(AlignmentMode.GermanPolar, -40, false, GymSide.East, GymSide.East)]
-    [InlineData(AlignmentMode.GermanPolar, -40, true, GymSide.East, GymSide.East)]
-    [InlineData(AlignmentMode.Polar, 40, false, GymSide.West, GymSide.North)]
-    [InlineData(AlignmentMode.Polar, -40, false, GymSide.East, GymSide.South)]
-    [InlineData(AlignmentMode.AltAz, 40, false, GymSide.Clockwise, GymSide.Up)]
-    [InlineData(AlignmentMode.AltAz, -40, false, GymSide.Clockwise, GymSide.Up)]
-    public void Each_way_an_axis_turns_has_the_word_for_where_the_telescope_goes(
-        AlignmentMode mode, double latitude, bool mirrored, GymSide axis1Plus, GymSide axis2Plus)
+    [Fact]
+    public void A_finished_check_counts_for_all_of_its_range_and_no_more()
     {
-        var options = new GeometryOptions(mode, latitude) { NorthernDeclinationMirrored = mirrored };
+        var area = new GymArea();
 
-        GymSides.Of(options, Axis.Axis1, plus: true).ShouldBe(axis1Plus);
-        GymSides.Of(options, Axis.Axis2, plus: true).ShouldBe(axis2Plus);
-        GymSides.Of(options, Axis.Axis1, plus: false).ShouldNotBe(axis1Plus);
-        GymSides.Of(options, Axis.Axis2, plus: false).ShouldNotBe(axis2Plus);
+        area.Finished(new GymRange(3, 100, 0, 2));
 
-        if (mode == AlignmentMode.AltAz) return;
-        // And where it really points, by the geometry the mount is driven with.
-        var geometry = new AxisGeometry(options);
-        EquatorialCoordinates At(double axis1, double axis2) =>
-            geometry.ToEquatorial(geometry.MountToApp(new(axis1, axis2)), 12);
-        var home = DefaultPositions.Home(geometry);
-        var (x, y) = (home.Axis1Degrees, home.Axis2Degrees);
-        // Away from the pole. Right ascension falls to the west.
-        (At(x + 10, 45).RightAscensionHours < At(x, 45).RightAscensionHours).ShouldBe(axis1Plus == GymSide.West);
-        if (mode == AlignmentMode.Polar)
-            (At(x, y + 10).DeclinationDegrees > At(x, y).DeclinationDegrees).ShouldBe(axis2Plus == GymSide.North);
-        else
-            (At(x, y + 10).RightAscensionHours < 12).ShouldBe(axis2Plus == GymSide.West);
+        foreach (var (axis1, axis2) in ((int, int)[])[(-3, 0), (100, 2), (90, 1)]) area.IsClear(new(axis1, axis2)).ShouldBeTrue();
+        foreach (var (axis1, axis2) in ((int, int)[])[(-4, 0), (101, 0), (0, -1), (90, 3)]) area.IsClear(new(axis1, axis2)).ShouldBeFalse();
     }
 }

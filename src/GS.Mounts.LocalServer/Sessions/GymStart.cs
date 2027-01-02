@@ -25,20 +25,21 @@ namespace GS.Mounts.LocalServer.Sessions;
 /// <param name="InForce">The options in force, or null while what is saved is not what is in force.</param>
 /// <param name="Range">The user's range.</param>
 /// <param name="Origin">Where the range is counted from, or null if no place near home will do.</param>
-/// <param name="Ticks">The five ticks.</param>
+/// <param name="Ready">The user says that the cables are free and the mount is ready.</param>
 /// <param name="Agreed">The user agreed to the risks, for this start.</param>
 /// <param name="Tests">The tests chosen.</param>
-/// <param name="CablesAnswered">
-/// The user has said, since the mount was connected, that nothing has changed, or the cable check was done since.
-/// </param>
-/// <param name="OnlyToOrigin">It is the one trip back to the origin, in short hops that ask as they go.</param>
+/// <param name="CablesChecked">A cable check was made of the mount as it is, or a part of one.</param>
+/// <param name="OnlyToOrigin">It is the one trip back to the origin, in short hops.</param>
 public sealed record GymStartFacts(
-    GymMountInfo? Mount, PointingOptions? InForce, GymRange Range, AxisPosition? Origin, GymTicks Ticks, bool Agreed,
-    IReadOnlyList<GymChoice> Tests, bool CablesAnswered, bool OnlyToOrigin = false);
+    GymMountInfo? Mount, PointingOptions? InForce, GymRange Range, AxisPosition? Origin, bool Ready, bool Agreed,
+    IReadOnlyList<GymChoice> Tests, bool CablesChecked, bool OnlyToOrigin = false);
 
 /// <summary>Whether a run of Gym may start.</summary>
 public static class GymStart
 {
+    /// <summary>How far from the origin still is at it, in degrees: a mount that tracks is soon a little way off.</summary>
+    public const double AtOrigin = 1;
+
     /// <summary>Every reason why not; none if it may. A mount that is not connected is the only reason given.</summary>
     public static IReadOnlyList<GymReason> Refusals(GymStartFacts facts)
     {
@@ -67,12 +68,13 @@ public static class GymStart
         If(facts.Origin is null, "GymNoPlaceToStart");
         if (!facts.OnlyToOrigin)
         {
-            If(known && facts.Origin is { } origin && !facts.Range.Holds(origin, mount.At), "GymOutsideRange");
+            If(known && facts.Origin is { } origin && (Math.Abs(mount.At.Axis1Degrees - origin.Axis1Degrees) > AtOrigin
+                || Math.Abs(mount.At.Axis2Degrees - origin.Axis2Degrees) > AtOrigin), "GymNotHome");
             If(facts.Tests.Count == 0, "GymNothingChosen");
             // The cable check answers it, if it comes first: the tests after it keep to what it cleared.
-            If(!facts.CablesAnswered && facts.Tests is [{ Test: not GymTest.CableCheck }, ..], "GymCablesNotAnswered");
+            If(!facts.CablesChecked && facts.Tests is [{ Test: not GymTest.CableCheck }, ..], "GymCablesNotChecked");
         }
-        If(!facts.Ticks.All, "GymTicksMissing");
+        If(!facts.Ready, "GymTickMissing");
         If(!facts.Agreed, "GymNotAgreed");
         return reasons;
     }
@@ -85,6 +87,8 @@ public static class GymStart
     {
         var reasons = new List<GymReason>();
         if (inForce is { MinimumAltitudeDegrees: null }) reasons.Add(new GymReason("GymWarnNoHorizon"));
+        // No danger, but why a run may turn the axes less than the range says.
+        if (inForce is { LimitsOn: true, MinimumAltitudeDegrees: { } lowest }) reasons.Add(new GymReason("GymWarnHorizon", lowest));
         if (mount is { SupplyLow: true }) reasons.Add(new GymReason("GymWarnSupply"));
         return reasons;
     }

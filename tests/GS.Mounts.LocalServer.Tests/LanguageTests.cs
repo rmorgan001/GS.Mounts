@@ -54,7 +54,7 @@ public sealed class LanguageTests : IDisposable
         // PEC: an acronym, a unit, file formats, and words German or French spell as English does.
         // Tab names: "3D" everywhere, "Points" is French too, and German says "Plots".
         "TabModel3D", "TabPoints", "TabChart",
-        "TabGym", "GymNo", "GymSideWest", "TabPec", "PecSeconds", "PecExportJson", "PecExportPemPro", "PecPhase", "PecDrift", "PecName", "PecSource",
+        "TabGym", "GymNo", "GymDemo", "TabPec", "PecSeconds", "PecExportJson", "PecExportPemPro", "PecPhase", "PecDrift", "PecName", "PecSource",
         "PecCorrection", "PecGain",
         // The pole-star clock: star names and a maker's name.
         "PoleStarPolaris", "PoleStarSigmaOctantis", "PoleClockSkyWatcher",

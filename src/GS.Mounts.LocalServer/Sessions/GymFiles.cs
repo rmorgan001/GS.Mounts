@@ -30,8 +30,9 @@ namespace GS.Mounts.LocalServer.Sessions;
 /// <param name="South">The mount was set up south of the equator, where it turns the other way.</param>
 /// <param name="Origin">Where its range was counted from, in mount angles.</param>
 /// <param name="Cleared">What is clear: <see cref="GymArea.Lines"/>.</param>
+/// <param name="Doubt">What has since moved the mount's position, and with it the places that were checked.</param>
 public sealed record GymCableRecord(DateTime CheckedUtc, AxisPosition Home, AlignmentMode Mode, bool South,
-    AxisPosition Origin, IReadOnlyList<string> Cleared)
+    AxisPosition Origin, IReadOnlyList<string> Cleared, GymMapDoubt Doubt = GymMapDoubt.None)
 {
     /// <summary>
     /// What is clear, counted from the origin of now; null if the check was of another home, type of mount or
@@ -116,6 +117,15 @@ internal sealed class GymFiles(string? folder, int slot, IMonitor? monitor = nul
         {
             (_cable, _cableRead) = (record, true);
             Write("cable", record);
+        }
+    }
+
+    /// <summary>The places that were checked may have moved with the mount's position. Nothing if there are none.</summary>
+    public void CableMayBeOff(GymMapDoubt why)
+    {
+        lock (_gate)
+        {
+            if (Cable() is { } record && record.Doubt != why) Save(record with { Doubt = why });
         }
     }
 

@@ -68,7 +68,8 @@ public sealed class CardOrderTests : IDisposable
     {
         var page = await Get("/mount/1/setup");
 
-        page.ShouldContain("data-cards=\"setup\" data-shut-default");
+        // The cards of a row open and close together.
+        page.ShouldContain("data-cards=\"setup\" data-shut-default data-fold-rows");
         page.ShouldContain("_content/GS.Mounts.WebUI/cards.js");
         Regex.IsMatch(page, "<button [^>]*onclick=\"gsmCards.reset\\('setup'\\)\"[^>]*>Reset card order</button>")
             .ShouldBeTrue();
@@ -108,5 +109,6 @@ public sealed class CardOrderTests : IDisposable
         var script = await Get("/_content/GS.Mounts.WebUI/cards.js");
 
         script.ShouldContain("window.gsmCards");
+        script.ShouldContain("hasAttribute('data-fold-rows')");
     }
 }

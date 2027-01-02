@@ -2,6 +2,35 @@
 
 2027-01-01. Design, approved by the owner on 2027-01-01. Nothing is built. Changed the same day after two AI reviews against the code.
 
+**Changed by the owner on trying it, 2027-01-01.** Where the text below says something else, this holds:
+
+- **The page** is one card read from the top down: choose a workout, the range, one tick that the mount is ready, then
+  **Show me first** and **Start**. During a run the run takes its place, with **Mark position** among its figures, and the
+  results come after. Explanations are behind the `?` of each choice. The rings of the gear map are gone from the page.
+- **One tick** in place of five. Its help holds the five sentences.
+- **Nothing is asked about the cables**: not after a connection, not every 15° of a cable check. The tick before each
+  start covers them. What may have moved since the last check is said where the risks are agreed to.
+- **The range** is one figure for each axis: the total, half of it each way from where a run starts. On a new
+  mount it is 150° for axis 1 and 240° for axis 2, and 360° at the most. Gentle start uses no more than 90° and 180° of
+  it. At 150° and 240° every test of the full workout takes about 11 minutes on an equatorial mount with no horizon
+  limit. It is saved as it is typed.
+- **A cable check takes no more than 5 minutes. A whole loop is meant to take less than 10**, and longer where the range
+  needs it **(owner)**. So hops are as short as the time allows,
+  up to 90° at full speed on a wide range, and a wide check goes round the corners of the range instead of every 15°. A
+  finished check clears the whole range. No test is left out for want of time; it goes as fast as it can instead.
+- **Every start begins with the whole cable check**, in every workout. Loops after the first do not repeat it.
+  Under **Pick from all tests** the user has to tick it anew for each start.
+- **The model is as tall as the window allows, with Stop above it**, always in sight. What to set up and
+  the run are two sides of one card on the left: a start turns it over to the run's status and live figures, and when the
+  run ends it stays there with the results until the user turns it back. The chart is below them, during a run
+  and after it. On a phone Stop is at the foot of the screen.
+- **Declination goes further than right ascension**, as its cables wind up less.
+- The Stop button flashes "Stay with the mount and watch it the whole time." and "Compare the model’s position to your
+  mount. If it’s different, stop the test and figure out why." from the start of a run to its end.
+  They stand nowhere else.
+- Nothing is said about taking off the telescope, counterweights and cables on a wide range: it is
+  not realistic.
+
 Marks used below: **(owner)** is what the owner asked for or chose. **(call)** is a choice made while writing this, for
 the owner to check. Everything else follows from those or from how the program works today.
 
@@ -66,7 +95,7 @@ The owner has seen and approved this layout as a clickable mockup:
 | 2. Check the mount   |  RA gear ring       |  Dec gear ring    |
 |  [ ] five checks     +---------------------+-------------------+
 |                      |  ################ STOP ################ |
-|                      |  Show me first | Start | Mark this spot |
+|                      |  Show me first | Start | Mark position  |
 +----------------------+-----------------------------------------+
 |  Tests and values  |  Axis chart  |  Results                   |
 +----------------------------------------------------------------+
@@ -103,12 +132,11 @@ changes and at Start.
 
 - The existing `Model3DCard`, with the user's mount, telescope, colours and saved view. It follows the reported axes.
 - The page keeps one viewer for the tabs that show it. Gym joins Main and 3D model in that arrangement.
-- **Show me first** plays the workout on the model while the mount stays still. The card says "Preview: the mount is not
-  moving" for as long as it lasts, and the coordinates on it are hidden. The path comes from the same planning code that
+- **Show me first** plays the workout on the model while the mount stays still. The card shows a large
+  see-through DEMO in blue (red in Night) at its top for as long as it lasts **(owner)**, and the coordinates on it are
+  hidden. The path comes from the same planning code that
   a run uses, so what is shown is what would be done. It is shortened to about a minute **(call)**.
 - Start, Stop, a mount that begins to move, or leaving the tab ends a preview and returns the model to the live position.
-- A line beside the model says: "The model shows where the mount says it is. It can't show a snagged cable or a slipping
-  clutch. Watch the mount."
 
 ## Safety
 
@@ -155,9 +183,11 @@ Start is refused, with the reason, when:
 - any other client is connected;
 - a tracking or GoTo test (16 to 20) is chosen and a limit's action is **Park**: the mount would park by itself;
 - a PEC capture or training, drift alignment, spiral search, snap sequence or auto home is running;
-- the mount stands outside the user's range. **Find home** is offered, in hops, with a question at each 15°.
+- the mount is more than 1° from home. **Move to home first** is offered **(owner)**, in hops of 2.5° and after the risks
+  are agreed to. What was chosen and ticked stands, and Start is pressed again there.
 
 It warns, and goes on if the user agrees, when no horizon limit is set or the supply voltage is low.
+With a horizon limit it says that the tests stay above it and may cover less of the gears **(owner)**.
 
 If home itself is below the horizon limit, or within 1° of any limit, Gym says so and offers a starting place inside the
 limits near home, reached in hops. The user's range is then counted from there. A move that only goes away from a limit is
@@ -171,7 +201,7 @@ allowed though it starts within 1° of it.
 4. I can reach the power switch.
 5. The mount looks the same as the model. (Every limit depends on this.)
 
-**Then, on Start**, a dialog with the degrees each axis will turn, the time it should take and the number of loops, and:
+**Then, on Start**, a dialog with the tests, the time they should take and the number of loops, and:
 
 > **Motorized and mechanical risks.** This workout makes many movements. Stay with the mount and watch it the whole time.
 >
@@ -211,23 +241,26 @@ The run ends, with both axes stopped, when:
 - anything stops the mount: Stop, STOP ALL, a phone, an abort, `StopAxis`, the watchdog or a limit;
 - the computer goes to sleep, or the server shuts down. The run does not go on after waking;
 - the position is more than 1° outside the checked path, or past a limit as the limits are saved at that moment;
-- an axis told to move reports no movement for 3 seconds;
-- the position goes stale, the mount faults, or the connection is lost;
+- an axis told to move reports no movement for 3 seconds, counted from when the command has gone out;
+- the position goes stale and no new one comes within another second, the mount faults, or the connection is lost. The
+  second counts only while the run itself goes on, so that a computer that is held up does not end a run **(owner)**.
+  Nothing is sent meanwhile, a move ends at its own target, and the layer stops a mount that does not answer after 2 s;
 - another client connects;
-- the page is closed, reloaded, left for another tab, or not heard from for 5 seconds;
+- the program is closed or reloaded in the browser, the connection to it is lost, or a page that can be seen is not heard
+  from for 5 seconds;
 - the move takes longer than twice its expected time plus 10 seconds.
 
 While a run is on, commands to move, Sync, ReSync, Set Park and site changes from anywhere else are refused with "Gym is
 running". This belongs at the layer's own move and sync entry points, since stops also go through `MountSession.Command`.
-Stops are never refused. A hidden browser window pauses the run after the current move **(call)**. Hidden pages slow their timers,
-so this must not be mistaken for a lost page.
+Stops are never refused. The run goes on while the user is on another tab or page of the program or has another browser tab in front **(owner)**.
+Hidden pages slow their timers, so their silence must not be mistaken for a lost page.
 
 ### Stop
 
 - The Stop button, a limit, leaving the path and a fault use `MountSession.EmergencyStop`: both axes and tracking stop at
   once, with no ramp.
-- Mild endings brake in the usual way and then turn tracking off **(call)**: no answer to "Are you still watching?", another
-  client connecting, the page left for another tab.
+- Mild endings brake in the usual way and then turn tracking off **(call)**: no answer to a question, another
+  client connecting, the browser gone.
 - Nothing moves by itself afterwards: no return to home, no tracking, no next test.
 - The Stop path does not wait for the run to answer.
 - A stop can arrive just after the run has looked for one. So the run looks, sends the command, and looks again; if a stop
@@ -257,8 +290,8 @@ Three ways to sweep. The first is the default everywhere.
 
 ### Staying with it
 
-Every 15 minutes (5 to 30 can be set) the run pauses after the current move and asks "Are you still watching?" With no
-answer in 60 seconds it stops. There is a rest between loops, 10 seconds unless changed **(call)**.
+A run does not ask whether anyone is still watching **(owner)**: the Stop button says to stay with the mount. A question
+of a test, such as whether the marks at home line up, waits 15 minutes, and then the run ends. There is a rest between loops, 10 seconds unless changed **(call)**.
 
 ## The tests
 
@@ -375,19 +408,25 @@ today; another driver needs nothing new here.
   After a connection with the mount not parked, an auto home, a position jump, a sync or ReSync of more than 1°, or when the user says a clutch was released, the map says that it may no longer
   line up and offers **Start a new map**. It is never cleared without being asked.
 
-**Mark this spot** records the axis, angle, direction, speed, loop and time. The mark is as wide as the axis travels in a
+**Mark position** records the axis, angle, direction, speed, loop and time. The mark is as wide as the axis travels in a
 second, for the time it takes to react. Marks within 3° of each other on separate passes are shown as one repeated spot,
 with the words "the same place each time: look at the gear here" **(call)**.
 
 ## Results
 
-- While running: the test, its step, the loop, time left, and a chart of both axes' angle and speed.
+- While running: the test, its step, the loop, time left, and a chart of both axes' angle.
 - Each test ends as **Completed**, **Pass**, **Warn**, **Fail**, **Skipped**, **Stopped** or **You confirmed**, with its figures and the
   pass mark. Warn is within twice the pass mark.
 - With loops: the least, most and average of each figure, and whether it grows from loop to loop.
-- The last 50 runs are kept for each mount. Any can be saved as CSV.
-- A fixed line under the table: "These figures come from the mount's own motor counts."
+- While a test runs: its time so far and, for each axis, the degrees turned, the top speed and how much of the main gear in
+  reach is covered, in this run and before. They stay in sight for each test that is done.
+- A test that was stopped keeps its figures up to then and the move it was stopped in. It is not compared with others.
+  A run that went to its end with tests left out says how many **(owner)**.
+- The last 50 runs are kept for each mount. A trip home is not one of them. Any can be saved as CSV.
+- Each test shows how it came out and how long it took. Its figures, why it came out so, what the figures mean, and
+  "These figures come from the mount's own motor counts." are behind one `?` beside it **(owner)**. The list of tests done on the card of a run is the same.
 - Starts, moves, results, stops and their reasons are written to the session log.
+- A support package holds the kept runs, cable checks and gear maps, in its `Gym` folder.
 
 ## Approaches
 
@@ -423,7 +462,7 @@ each behaviour that matters. At least these:
 - after a connection nothing but test 1 runs until the question about changes is answered;
 - sleep ends a run, and waking does not start it again;
 - a limit action of Park refuses tests 16 to 20;
-- a lost page ends the run, and a hidden one only pauses it;
+- a lost browser ends the run, and a page that is hidden or left does not;
 - a rehearsal never leaves the range; a full flip or park needs its tick;
 - the chosen park position and tracking are as they were after a finished run;
 - **Show me first** sends nothing to the mount;

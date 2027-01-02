@@ -70,6 +70,16 @@ public sealed class GymArea
     }
 
     /// <summary>
+    /// The cable check has got to its end, so that all of its range counts. Where a limit is in the way no test goes,
+    /// whatever this says.
+    /// </summary>
+    public void Finished(GymRange range)
+    {
+        for (var axis1 = -Math.Min(range.Axis1Minus, GymRange.Widest); axis1 <= Math.Min(range.Axis1Plus, GymRange.Widest); axis1++)
+            Swept(axis1, -Math.Min(range.Axis2Minus, GymRange.Widest), Math.Min(range.Axis2Plus, GymRange.Widest));
+    }
+
+    /// <summary>
     /// The offset is on a sweep, or between two that are near enough together and both passed its axis 2 degree.
     /// </summary>
     public bool IsClear(AxisPosition offset)

@@ -15,6 +15,7 @@
  */
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
@@ -34,7 +35,6 @@ public sealed class GymServiceTests : IDisposable
 {
     private static readonly AxisPosition Home = new(90, 90);
     private static readonly Guid Page = Guid.NewGuid();
-    private static readonly GymTicks Ticks = new(true, true, true, true, true);
 
     private static readonly PointingOptions Options = new()
     {
@@ -51,6 +51,8 @@ public sealed class GymServiceTests : IDisposable
     private readonly FakeGymMount _mount;
     private GymService _gym;
     private SlotSettings _slot = new() { Slot = 1, Gym = new GymSettings { Range = new GymRange(5, 5, 5, 5) } };
+    // How long a question waits here.
+    private static readonly TimeSpan Waits = TimeSpan.FromMinutes(1);
     private bool _pageThere = true;
     private bool _pageSeen = true;
 
@@ -58,7 +60,7 @@ public sealed class GymServiceTests : IDisposable
     {
         _mount = new FakeGymMount(_time) { Options = Options };
         _gym = new GymService(1, () => _slot, _mount, _files,
-            range => _slot = _slot with { Gym = _slot.Gym with { Range = range } }, _monitor, _time);
+            range => _slot = _slot with { Gym = _slot.Gym with { Range = range } }, _monitor, _time, new GymOptions { Answer = Waits });
     }
 
     public void Dispose()
@@ -137,8 +139,11 @@ public sealed class GymServiceTests : IDisposable
             lock (Settings) Settings[name] = value;
         }
 
+        /// <summary>Called as a run that is being started takes hold of the mount.</summary>
+        public Action? OnHold { get; set; }
         public IDisposable Hold()
         {
+            OnHold?.Invoke();
             Held = true;
             return new Release(() => Held = false);
         }
@@ -197,7 +202,13 @@ public sealed class GymServiceTests : IDisposable
                 return (read(At), At);
             }
         }
-        public void SetTracking(bool on) => Told.Enqueue(on ? "tracking on" : "tracking off");
+        /// <summary>Called as tracking is switched on, before the mount knows of it.</summary>
+        public Action? OnTracking { get; set; }
+        public void SetTracking(bool on)
+        {
+            if (on) OnTracking?.Invoke();
+            Told.Enqueue(on ? "tracking on" : "tracking off");
+        }
     }
 
     // Lets the clock go on, a tenth of a second each time the run has looked, until something is so.
@@ -232,17 +243,16 @@ public sealed class GymServiceTests : IDisposable
     private void Asked(GymQuestion question) => Until(() => _gym.Read().Question == question, $"the question {question}");
 
     private static GymRequest Want(params GymTest[] tests) =>
-        new(Page, [.. tests.Select(t => new GymChoice(t))], 1, Ticks, Agreed: true);
+        new(Page, [.. tests.Select(t => new GymChoice(t))], 1, Ready: true, Agreed: true);
 
     private void Started(GymRequest request) => _gym.Start(request).Select(r => r.Key).ShouldBeEmpty();
 
-    // As after a cable check of an earlier session, and the user's word that nothing has changed.
+    // As after a cable check of an earlier session.
     private void Checked(int degrees = 5)
     {
         var area = new GymArea();
         for (var axis1 = -degrees; axis1 <= degrees; axis1++) area.Swept(axis1, -degrees, degrees);
         _files.Save(new GymCableRecord(_time.GetUtcNow().UtcDateTime, Home, AlignmentMode.GermanPolar, false, Home, area.Lines()));
-        _gym.CablesUnchanged();
     }
 
     private void Range(int degrees) =>
@@ -300,6 +310,55 @@ public sealed class GymServiceTests : IDisposable
     }
 
     [Fact]
+    public void The_figures_of_a_test_grow_as_it_is_made_and_begin_again_with_the_next()
+    {
+        Checked();
+        // What is told of the gear as each move of the first test begins.
+        var used = new ConcurrentQueue<int>();
+        _mount.OnMove = () =>
+        {
+            if (_gym.Read() is { TestNumber: 1, Loop: 1, Live: { } at }) used.Enqueue(at.Axis1.Used);
+        };
+        Started(Want(GymTest.Axis1Sweep, GymTest.Axis2Sweep) with { Loops = 2 });
+
+        Until(() => _gym.Read().Live is { Axis1: { Turned: > 1, Fastest: > 0, Used: > 0 } }, "the first figures");
+        var live = _gym.Read();
+        if (live is { TestNumber: 1, Loop: 1, Live: { } first })
+        {
+            first.Axis2.Turned.ShouldBe(0, 0.01);
+            first.Axis1.InReach.ShouldBe(10);
+            first.Took.ShouldBeGreaterThan(TimeSpan.Zero);
+        }
+        Ends(GymEnd.Finished);
+
+        _gym.Read().Live.ShouldBeNull();
+        used.First().ShouldBe(0);
+        used.Last().ShouldBeGreaterThan(0);
+        var results = _gym.Read().Results;
+        // From home to one end, to the other at least, and back.
+        results[0].Figures["Axis1Turned"].ShouldBeGreaterThanOrEqualTo(19.5);
+        results[0].Figures["Axis2Turned"].ShouldBe(0, 0.1);
+        results[0].Figures["Axis1Fastest"].ShouldBeGreaterThan(0);
+        results[1].Figures["Axis1Turned"].ShouldBe(0, 0.1);
+        results[1].Figures["Axis1Fastest"].ShouldBe(0, 0.01);
+        results[2].Figures["Axis1Turned"].ShouldBe(results[0].Figures["Axis1Turned"], 0.5);
+    }
+
+    [Fact]
+    public void Every_move_is_told_to_the_session_log()
+    {
+        Checked();
+
+        Started(Want(GymTest.Axis1Sweep));
+        Ends(GymEnd.Finished);
+
+        var moves = _monitor.Entries.Where(e => e.Message.StartsWith("Gym|Move|", StringComparison.Ordinal)).ToList();
+        moves.Count.ShouldBe(_mount.Moves);
+        // The session log takes no data.
+        moves.ShouldAllBe(e => e.Type == MonitorType.Information);
+    }
+
+    [Fact]
     public void Tracking_is_as_it_was_after_a_finished_run_and_off_after_a_stop()
     {
         Checked();
@@ -353,64 +412,6 @@ public sealed class GymServiceTests : IDisposable
     }
 
     [Fact]
-    public void After_a_connection_only_the_cable_check_runs_until_the_question_is_answered()
-    {
-        Checked();
-        _mount.Base = _mount.Base with { Connection = new object() };
-        _gym.Read().CablesAnswered.ShouldBeFalse();
-        _gym.Start(Want(GymTest.Axis1Sweep)).ShouldHaveSingleItem().Key.ShouldBe("GymCablesNotAnswered");
-
-        Started(Want(GymTest.CableCheck));
-        Ends(GymEnd.Finished);
-
-        // The check is an answer too.
-        _gym.Read().CablesAnswered.ShouldBeTrue();
-        Started(Want(GymTest.Axis1Sweep));
-        Ends(GymEnd.Finished);
-
-        _mount.Base = _mount.Base with { Connection = new object() };
-        _gym.CablesUnchanged();
-        Started(Want(GymTest.Axis1Sweep));
-        Ends(GymEnd.Finished);
-    }
-
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void A_cable_check_made_because_something_changed_goes_everywhere_again(bool sameConnection)
-    {
-        Checked();
-        // Nothing is left to look at: that is how a check ends that nobody had a reason for.
-        Started(Want(GymTest.CableCheck));
-        Ends(GymEnd.Finished);
-        _mount.Moves.ShouldBe(0);
-
-        if (!sameConnection) _mount.Base = _mount.Base with { Connection = new object() };
-        var check = Want(GymTest.CableCheck) with { Afresh = sameConnection };
-        _gym.Preview(check).ShouldHaveSingleItem().Moves.ShouldNotBeEmpty();
-        Started(check);
-        Moved();
-        _gym.Read().CablesAnswered.ShouldBeFalse("nobody knows yet whether the cables are clear");
-        Ends(GymEnd.Finished);
-
-        _gym.Read().CablesAnswered.ShouldBeTrue();
-        Cleared().IsClear(new(5, 5)).ShouldBeTrue();
-    }
-
-    [Fact]
-    public void A_check_made_afresh_that_is_stopped_leaves_only_what_it_cleared()
-    {
-        Checked();
-        Started(Want(GymTest.CableCheck) with { Afresh = true });
-        Moved();
-        _gym.Stop();
-        Ends(GymEnd.Stopped);
-
-        Cleared().IsClear(new(-5, -5)).ShouldBeFalse();
-        _gym.Start(Want(GymTest.Axis1Sweep)).ShouldHaveSingleItem().Key.ShouldBe("GymCablesNotAnswered");
-    }
-
-    [Fact]
     public void A_workout_smaller_than_the_range_keeps_within_it_and_the_range_stays_as_it_is()
     {
         Checked();
@@ -430,8 +431,8 @@ public sealed class GymServiceTests : IDisposable
     {
         Checked();
         _gym.WhyNot(Want(GymTest.Axis1Sweep) with { Agreed = false }).ShouldBeEmpty();
-        _gym.WhyNot(Want(GymTest.Axis1Sweep) with { Ticks = Ticks with { CablesFree = false } })
-            .ShouldHaveSingleItem().Key.ShouldBe("GymTicksMissing");
+        _gym.WhyNot(Want(GymTest.Axis1Sweep) with { Ready = false })
+            .ShouldHaveSingleItem().Key.ShouldBe("GymTickMissing");
         (_gym.Running, _mount.Told.Count, _mount.Held).ShouldBe((false, 0, false));
 
         Started(Want(GymTest.HomeMark));
@@ -440,15 +441,13 @@ public sealed class GymServiceTests : IDisposable
     }
 
     [Fact]
-    public void The_page_is_told_the_range_its_ways_and_the_warnings()
+    public void The_page_is_told_the_range_and_the_warnings()
     {
         _mount.Options = Options with { MinimumAltitudeDegrees = null };
 
         var state = _gym.Read();
 
         state.Range.ShouldBe(new GymRange(5, 5, 5, 5));
-        state.Sides.ShouldBe([GymSide.East, GymSide.West, GymSides.Of(Options.Geometry, Axis.Axis2, false),
-            GymSides.Of(Options.Geometry, Axis.Axis2, true)]);
         state.Warnings.ShouldHaveSingleItem().Key.ShouldBe("GymWarnNoHorizon");
     }
 
@@ -478,6 +477,55 @@ public sealed class GymServiceTests : IDisposable
         Cleared().IsClear(new(5, 5)).ShouldBeFalse();
     }
 
+    [Fact]
+    public void Until_the_cables_are_checked_only_their_check_can_come_first_and_then_nothing_asks_about_them()
+    {
+        _gym.Start(Want(GymTest.Axis1Sweep)).ShouldHaveSingleItem().Key.ShouldBe("GymCablesNotChecked");
+
+        Started(Want(GymTest.CableCheck));
+        Ends(GymEnd.Finished);
+
+        // Nor after the next connection.
+        _mount.Base = _mount.Base with { Connection = new object() };
+        Started(Want(GymTest.Axis1Sweep));
+        Ends(GymEnd.Finished);
+    }
+
+    [Fact]
+    public void A_run_over_a_wide_range_goes_through_without_a_question_and_clears_all_of_it()
+    {
+        Range(150);
+        Started(Want(GymTest.CableCheck, GymTest.Axis1Sweep));
+
+        Until(() =>
+        {
+            _gym.Read().Question.ShouldBe(GymQuestion.None);
+            return _gym.Finished.IsCompleted;
+        }, "the run to end");
+
+        _gym.Read().End.ShouldBe(GymEnd.Finished);
+        // Though the check went only round its corners.
+        _gym.Preview(Want(GymTest.CableCheck)).ShouldHaveSingleItem().Moves.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_check_that_is_made_again_goes_everywhere_again()
+    {
+        Checked();
+        // Nothing is left to look at otherwise.
+        _gym.Preview(Want(GymTest.CableCheck)).ShouldHaveSingleItem().Moves.ShouldBeEmpty();
+        var check = Want(GymTest.CableCheck) with { Afresh = true };
+        _gym.Preview(check).ShouldHaveSingleItem().Moves.ShouldNotBeEmpty();
+
+        Started(check);
+        Moved();
+        _gym.Stop();
+        Ends(GymEnd.Stopped);
+
+        Cleared().Lines().ShouldBeEmpty("what was known before does not hold any more");
+        _gym.Read().CablesCheckedUtc.ShouldBeNull();
+    }
+
     // ---- Stops -------------------------------------------------------------------------------------------
 
     [Fact]
@@ -491,7 +539,12 @@ public sealed class GymServiceTests : IDisposable
         Ends(GymEnd.Stopped);
 
         _mount.Told.SkipWhile(t => t != "stop").ShouldAllBe(t => t == "stop");
-        _gym.Read().Results.ShouldHaveSingleItem().Outcome.ShouldBe(GymOutcome.Stopped);
+        var stopped = _gym.Read().Results.ShouldHaveSingleItem();
+        stopped.Outcome.ShouldBe(GymOutcome.Stopped);
+        // And it says how far it came.
+        stopped.Figures[GymFigure.Move].ShouldBeInRange(2, stopped.Figures[GymFigure.Moves]);
+        stopped.Figures["Axis1Turned"].ShouldBeGreaterThan(0);
+        stopped.Figures[GymFigure.Seconds].ShouldBeGreaterThan(0);
     }
 
     [Fact]
@@ -621,6 +674,23 @@ public sealed class GymServiceTests : IDisposable
         _mount.Told.ShouldNotContain("stop");
     }
 
+    [Fact]
+    public void The_time_left_in_a_test_falls_with_every_move()
+    {
+        Checked();
+        var left = new SortedDictionary<int, TimeSpan>();
+        Started(Want(GymTest.Axis1Sweep));
+        Until(() =>
+        {
+            var run = _gym.Read();
+            if (run.Move > 0 && run.Phase != GymPhase.Idle) left[run.Move] = run.Left;
+            return _gym.Finished.IsCompleted;
+        }, "the run to end");
+
+        left.Count.ShouldBeGreaterThan(1);
+        left.Values.Zip(left.Values.Skip(1)).ShouldAllBe(pair => pair.Second < pair.First);
+    }
+
     // ---- The page ----------------------------------------------------------------------------------------
 
     [Fact]
@@ -658,29 +728,26 @@ public sealed class GymServiceTests : IDisposable
     }
 
     [Fact]
-    public void A_hidden_page_only_pauses_it()
+    public void A_hidden_page_may_be_silent_and_the_run_goes_on()
     {
         Checked();
-        Started(Want(GymTest.Axis1Sweep));
+        Started(Want(GymTest.Axis1Sweep) with { Loops = 100 });
         Moved();
 
-        _pageSeen = false;
-        Until(() => _gym.Read().Phase == GymPhase.Paused, "the pause");
-        var moves = _mount.Moves;
-        // Silent as well, as a page that nobody sees may be, for far longer than a page that is seen may.
+        _gym.Here(Page, visible: false);
         _pageThere = false;
-        var began = _time.GetUtcNow();
+        var (began, moves) = (_time.GetUtcNow(), _mount.Moves);
         Until(() => _time.GetUtcNow() - began > TimeSpan.FromMinutes(2), "two minutes");
-        _mount.Moves.ShouldBe(moves);
         _gym.Running.ShouldBeTrue();
-
-        (_pageThere, _pageSeen) = (true, true);
-        Ends(GymEnd.Finished);
         _mount.Moves.ShouldBeGreaterThan(moves);
+
+        // Seen again, it has to be heard from again.
+        _gym.Here(Page, visible: true);
+        Ends(GymEnd.PageLost);
     }
 
     [Fact]
-    public void Leaving_the_tab_brakes_gently()
+    public void A_browser_that_goes_away_brakes_gently()
     {
         Checked();
         Started(Want(GymTest.Axis1Sweep));
@@ -699,80 +766,18 @@ public sealed class GymServiceTests : IDisposable
     // ---- Questions ---------------------------------------------------------------------------------------
 
     [Fact]
-    public void Still_watching_is_asked_and_the_run_goes_on_with_a_yes()
+    public void A_question_that_nobody_answers_ends_the_run()
     {
         Checked();
-        _slot = _slot with { Gym = _slot.Gym with { WatchMinutes = 5 } };
-        Started(Want(GymTest.Axis1Sweep) with { Loops = 1000 });
-        var began = _time.GetUtcNow();
-
-        Asked(GymQuestion.StillWatching);
-        (_time.GetUtcNow() - began).ShouldBeGreaterThanOrEqualTo(TimeSpan.FromMinutes(5));
-        var moves = _mount.Moves;
-        _gym.Answer(true);
-
-        Moved(moves + 1);
-        _gym.Stop();
-        Ends(GymEnd.Stopped);
-    }
-
-    [Fact]
-    public void No_answer_to_still_watching_ends_the_run()
-    {
-        Checked();
-        _slot = _slot with { Gym = _slot.Gym with { WatchMinutes = 5 } };
-        Started(Want(GymTest.Axis1Sweep) with { Loops = 1000 });
-        Asked(GymQuestion.StillWatching);
+        Started(Want(GymTest.HomeMark, GymTest.Axis1Sweep));
+        Asked(GymQuestion.HomeMark);
         var (moves, began) = (_mount.Moves, _time.GetUtcNow());
 
         Ends(GymEnd.NotWatching);
 
-        (_time.GetUtcNow() - began).ShouldBeGreaterThan(TimeSpan.FromSeconds(58));
+        (_time.GetUtcNow() - began).ShouldBeGreaterThan(Waits - TimeSpan.FromSeconds(2));
         _mount.Moves.ShouldBe(moves);
         _mount.Told.Last().ShouldBe("brake");
-    }
-
-    [Fact]
-    public void A_cable_question_nobody_answers_ends_it_too()
-    {
-        Range(46);
-        _slot = _slot with { Gym = _slot.Gym with { WatchMinutes = 5 } };
-        Checked(44);
-        Started(Want(GymTest.CableCheck));
-        Asked(GymQuestion.StillClear);
-        var (moves, began) = (_mount.Moves, _time.GetUtcNow());
-
-        Ends(GymEnd.NotWatching);
-
-        (_time.GetUtcNow() - began).ShouldBeGreaterThan(TimeSpan.FromMinutes(4.9));
-        _mount.Moves.ShouldBe(moves);
-    }
-
-    [Fact]
-    public void A_question_answered_no_goes_back_the_way_it_came_and_keeps_what_was_cleared()
-    {
-        Range(46);
-        Checked(44);
-        Started(Want(GymTest.CableCheck, GymTest.Axis1Sweep));
-        Asked(GymQuestion.StillClear);
-        var there = _mount.Stand;
-        GymServiceTests.Far(there, Home).ShouldBe(45, 0.01);
-        var told = _mount.Told.Count;
-
-        _gym.Answer(false);
-        Ends(GymEnd.NotClear);
-
-        _mount.Stand.ShouldBe(Home);
-        // Over the very places it had just passed, with the other axis still.
-        _mount.Told.Skip(told).Where(t => t.StartsWith("move")).ShouldAllBe(t => t.StartsWith("move 90 "));
-        var cleared = Cleared();
-        cleared.IsClear(new(44, 44)).ShouldBeTrue();
-        for (var degree = -46; degree <= 46; degree++)
-        {
-            cleared.IsClear(new(45, degree)).ShouldBeFalse($"45, {degree}");
-            cleared.IsClear(new(degree, 45)).ShouldBeFalse($"{degree}, 45");
-        }
-        _gym.Read().Results.ShouldHaveSingleItem().Outcome.ShouldBe(GymOutcome.Stopped);
     }
 
     private static double Far(AxisPosition a, AxisPosition b) =>
@@ -791,6 +796,8 @@ public sealed class GymServiceTests : IDisposable
         Ends(GymEnd.Finished);
         _gym.Read().Results.Select(r => r.Outcome).ShouldBe([GymOutcome.Warn, GymOutcome.Completed]);
 
+        // Said at the next start, as the limits and what was checked may be in the wrong place.
+        _gym.Read().CablesMoved.ShouldBe(GymMapDoubt.Clutch);
         Started(Want(GymTest.HomeMark, GymTest.Axis1Sweep));
         Asked(GymQuestion.HomeMark);
         _gym.Answer(false);
@@ -952,6 +959,63 @@ public sealed class GymServiceTests : IDisposable
     }
 
     [Fact]
+    public void The_time_a_busy_computer_takes_to_send_a_move_is_not_taken_for_an_axis_that_stands_still()
+    {
+        Checked();
+        // Longer than an axis told to move may stand still.
+        var late = false;
+        _mount.OnMove = () =>
+        {
+            if (late) return;
+            late = true;
+            _time.Advance(GymWatch.StandsStill + TimeSpan.FromSeconds(1));
+        };
+
+        Started(Want(GymTest.Axis1Sweep));
+        Ends(GymEnd.Finished);
+
+        late.ShouldBeTrue();
+    }
+
+    // Near the end of the first move, with the clock at a stand.
+    private int NearlyMoved()
+    {
+        Checked();
+        Started(Want(GymTest.Axis1Sweep));
+        Until(() => Far(_mount.Stand, Home) > 2, "the end of a move");
+        return _mount.Moves;
+    }
+
+    [Fact]
+    public void A_position_that_comes_late_is_waited_for_and_nothing_is_sent_meanwhile()
+    {
+        var moves = NearlyMoved();
+
+        // For less than the run waits, whatever the clock has done between two looks, and until the move is over.
+        _mount.Base = _mount.Base with { Stale = true };
+        var looks = _mount.Looks;
+        Until(() => _mount.Looks >= looks + 4, "a few looks");
+        _gym.Running.ShouldBeTrue();
+        _mount.Moves.ShouldBe(moves);
+
+        _mount.Base = _mount.Base with { Stale = false };
+        Ends(GymEnd.Finished);
+        _mount.Told.ShouldNotContain("stop");
+    }
+
+    [Fact]
+    public void A_position_that_stays_too_old_ends_the_run()
+    {
+        var moves = NearlyMoved();
+
+        _mount.Base = _mount.Base with { Stale = true };
+        Ends(GymEnd.Stale);
+
+        _mount.Moves.ShouldBe(moves);
+        _mount.Told.Last().ShouldBe("stop");
+    }
+
+    [Fact]
     public void A_move_that_ends_short_of_its_target_ends_the_run()
     {
         Checked();
@@ -969,7 +1033,10 @@ public sealed class GymServiceTests : IDisposable
     [Fact]
     public void A_test_that_cannot_run_is_skipped()
     {
-        _gym.CablesUnchanged();
+        // A cable check that was stopped early on: no room was cleared but where the mount stands.
+        var area = new GymArea();
+        area.Swept(0, 0, 0);
+        _files.Save(new GymCableRecord(DateTime.UtcNow, Home, AlignmentMode.GermanPolar, false, Home, area.Lines()));
 
         Started(Want(GymTest.Axis1Sweep));
         Ends(GymEnd.Finished);
@@ -980,85 +1047,137 @@ public sealed class GymServiceTests : IDisposable
         _mount.Moves.ShouldBe(0);
     }
 
+    // ---- At the very start and the very end --------------------------------------------------------------
+
+    [Theory]
+    [InlineData(GymEnd.TabOff)]
+    [InlineData(GymEnd.Stopped)]
+    public void An_end_that_comes_while_a_run_is_started_is_not_lost(GymEnd how)
+    {
+        Checked();
+        _mount.OnHold = () => _gym.End(how);
+
+        Started(Want(GymTest.Axis1Sweep));
+        Ends(how);
+
+        _mount.Moves.ShouldBe(0);
+        // And it is not kept for the next one.
+        _mount.OnHold = null;
+        Started(Want(GymTest.Axis1Sweep));
+        Ends(GymEnd.Finished);
+    }
+
+    [Fact]
+    public void A_stop_while_the_last_result_is_worked_out_leaves_tracking_off()
+    {
+        Checked();
+        _mount.Base = _mount.Base with { Tracking = true };
+        _mount.Encoders = at =>
+        {
+            // At the start of the run nothing has moved yet.
+            if (_mount.Moves > 0) _mount.StopElsewhere();
+            return at;
+        };
+
+        Started(Want(GymTest.Axis1Sweep));
+        Ends(GymEnd.Stopped);
+
+        _mount.Told.ShouldNotContain("tracking on");
+    }
+
+    [Fact]
+    public void A_stop_just_before_tracking_goes_on_again_stops_the_mount_after_it()
+    {
+        Checked();
+        _mount.Base = _mount.Base with { Tracking = true };
+        _mount.OnTracking = _mount.StopElsewhere;
+
+        Started(Want(GymTest.Axis1Sweep));
+        Ends(GymEnd.Stopped);
+
+        _mount.Told.SkipWhile(t => t != "tracking on").ShouldContain("stop");
+    }
+
     // ---- The cable check ---------------------------------------------------------------------------------
 
+    // The stop may have been for a cable that was caught on the last sweep, and have come a moment late.
     [Fact]
-    public void A_cable_check_that_is_stopped_keeps_what_it_has()
+    public void A_cable_check_that_is_stopped_keeps_all_but_its_last_sweeps()
     {
         Started(Want(GymTest.CableCheck));
-        Until(() => _mount.Stand.Axis2Degrees > 94, "the first sweep to be near its end");
+        Until(() => _mount.Stand.Axis1Degrees > Home.Axis1Degrees + 2, "the first sweep to be over");
+        Cleared().Lines().ShouldBeEmpty();
+        Until(() => _mount.Stand.Axis1Degrees < Home.Axis1Degrees - 2, "the second to be over");
 
         _gym.Stop();
         Ends(GymEnd.Stopped);
 
-        Cleared().IsClear(new(0, 3)).ShouldBeTrue();
-        Cleared().IsClear(new(0, -3)).ShouldBeFalse();
+        Cleared().IsClear(new(0, 5)).ShouldBeTrue();
+        Cleared().IsClear(new(5, 0)).ShouldBeFalse();
+        Cleared().IsClear(new(-5, 0)).ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData(GymMapDoubt.Synced)]
+    [InlineData(GymMapDoubt.Jumped)]
+    [InlineData(GymMapDoubt.AutoHome)]
+    [InlineData(GymMapDoubt.Clutch)]
+    public void A_shifted_position_is_said_until_the_cables_are_checked_again_and_stops_nobody(GymMapDoubt why)
+    {
+        Checked();
+        _gym.Read().CablesMoved.ShouldBe(GymMapDoubt.None);
+
+        _gym.MapMayBeOff(why);
+
+        _gym.Read().CablesMoved.ShouldBe(why);
+        Started(Want(GymTest.Axis1Sweep));
+        Ends(GymEnd.Finished);
+        _gym.Read().CablesMoved.ShouldBe(why);
+        Started(Want(GymTest.CableCheck) with { Afresh = true });
+        Ends(GymEnd.Finished);
+        _gym.Read().CablesMoved.ShouldBe(GymMapDoubt.None);
     }
 
     [Fact]
-    public void A_wider_range_is_saved_only_when_its_check_is_finished()
+    public void That_a_mount_was_not_parked_is_not_said_of_the_cables()
     {
-        var wider = new GymRange(7, 7, 7, 7);
-        Started(Want(GymTest.CableCheck) with { Wider = wider });
-        Until(() => _mount.Stand.Axis2Degrees > 96.5, "the wider part");
-        _gym.Stop();
-        Ends(GymEnd.Stopped);
-        _slot.Gym.Range.ShouldBe(new GymRange(5, 5, 5, 5));
+        Checked();
 
-        _mount.Stand = Home;
-        Started(Want(GymTest.CableCheck) with { Wider = wider });
-        Ends(GymEnd.Finished);
+        _gym.MapMayBeOff(GymMapDoubt.NotParked);
 
-        _slot.Gym.Range.ShouldBe(wider);
-        Cleared().IsClear(new(7, 7)).ShouldBeTrue();
+        _gym.Read().CablesMoved.ShouldBe(GymMapDoubt.None);
     }
 
     [Fact]
-    public void Saving_the_range_it_cleared_does_not_end_the_run()
+    public void A_shift_during_the_check_is_said_after_it()
     {
-        _gym = new GymService(1, () => _slot, _mount, _files, range =>
-        {
-            _slot = _slot with { Gym = _slot.Gym with { Range = range } };
-            _mount.Save("Gym.Range.Axis1Plus", "7");
-            _gym.SettingsSaved();
-        }, _monitor, _time);
+        Started(Want(GymTest.CableCheck));
+        Moved(3);
 
-        _gym.CablesUnchanged();
-        Started(Want(GymTest.CableCheck, GymTest.Axis1Sweep) with { Wider = new GymRange(7, 7, 7, 7) });
+        _gym.MapMayBeOff(GymMapDoubt.Clutch);
         Ends(GymEnd.Finished);
 
-        _gym.Read().Results.Select(r => r.Outcome).ShouldBe([GymOutcome.Completed, GymOutcome.Completed]);
+        _gym.Read().CablesMoved.ShouldBe(GymMapDoubt.Clutch);
     }
 
     // ---- To the starting place ---------------------------------------------------------------------------
 
     [Fact]
-    public void The_trip_to_the_starting_place_asks_on_the_way_and_does_no_test()
+    public void The_trip_to_the_starting_place_asks_nothing_and_does_no_test()
     {
         _mount.Stand = new(90, 110);
 
-        Started(Want(GymTest.Axis1Sweep) with { OnlyToOrigin = true });
-        Asked(GymQuestion.StillClear);
-        _gym.Answer(true);
-        Ends(GymEnd.Finished);
+        Started(Want() with { OnlyToOrigin = true });
+        Until(() =>
+        {
+            _gym.Read().Question.ShouldBe(GymQuestion.None);
+            return _gym.Finished.IsCompleted;
+        }, "the trip to end");
 
+        _gym.Read().End.ShouldBe(GymEnd.Finished);
         _mount.Stand.ShouldBe(Home);
         _gym.Read().Results.ShouldBeEmpty();
-    }
-
-    [Fact]
-    public void A_no_on_the_trip_to_the_starting_place_ends_it_there()
-    {
-        _mount.Stand = new(90, 110);
-        Started(Want() with { OnlyToOrigin = true });
-        Asked(GymQuestion.StillClear);
-        var moves = _mount.Moves;
-
-        _gym.Answer(false);
-
-        Ends(GymEnd.NotClear);
-        // The way back is out of the range again, so it is not taken.
-        _mount.Moves.ShouldBe(moves);
+        _files.Runs().ShouldBeEmpty("a trip home is no run of tests");
     }
 
     // ---- Marks -------------------------------------------------------------------------------------------
@@ -1267,5 +1386,29 @@ public sealed class GymServiceTests : IDisposable
         Started(Want(GymTest.Axis1Sweep));
         Ends(GymEnd.Finished);
         _gym.Read().Results[0].Outcome.ShouldBe(GymOutcome.Completed);
+    }
+
+    // ---- What is kept ------------------------------------------------------------------------------------
+
+    [Fact]
+    public void A_doubt_is_kept_with_the_map_and_goes_only_with_a_new_one()
+    {
+        // Nothing is on it, so there is nothing to line up.
+        _files.MapMayBeOff(GymMapDoubt.Jumped);
+        _files.Map().Doubt.ShouldBe(GymMapDoubt.None);
+        var map = new GearMap();
+        map.Turned(Axis.Axis1, 90, 95);
+        _files.Save(map);
+
+        _files.MapMayBeOff(GymMapDoubt.Jumped);
+
+        _files.Map().Doubt.ShouldBe(GymMapDoubt.Jumped);
+        _files.Map().Times(Axis.Axis1, 92).ShouldBe(1);
+        // A run that began before it saves its map.
+        _files.Save(map);
+        _files.Map().Doubt.ShouldBe(GymMapDoubt.Jumped);
+        _files.Save(new GearMap());
+        _files.Save(map);
+        _files.Map().Doubt.ShouldBe(GymMapDoubt.None);
     }
 }

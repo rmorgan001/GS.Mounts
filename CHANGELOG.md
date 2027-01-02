@@ -12,6 +12,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 - **A Watchdog button on the Actions card:** it turns the client watchdog on and off without going to Setup. It is the
   same setting as **Watch the clients of this mount**, and the rest of the watchdog's settings stay as they are.
+- **A setting the mount does not support says so:** some Sky-Watcher mounts refuse **Full current at low speed**, and the
+  setting then did nothing without a word. While such a mount is connected, **Setup** now says so below it.
 
 ### Fixed
 

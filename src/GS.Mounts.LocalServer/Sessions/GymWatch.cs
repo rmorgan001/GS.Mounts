@@ -53,7 +53,7 @@ public sealed class GymWatch(GymLeg leg)
     /// <summary>Looks at a reading.</summary>
     /// <param name="now">The mount, or null if it is no longer connected.</param>
     /// <param name="limits">The limits as they are saved at this moment.</param>
-    /// <param name="since">The time since the move was sent.</param>
+    /// <param name="since">The time since the axes were told to move.</param>
     /// <returns>Why the run must end, or <see cref="GymEnd.None"/>.</returns>
     public GymEnd Look(GymMountInfo? now, GymLimits limits, TimeSpan since)
     {

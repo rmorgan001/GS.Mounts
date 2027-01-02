@@ -8,6 +8,10 @@
         <summary class="help-button" title="@Text["Help"]" aria-label="@Text["Help"]: @About">?</summary>
         <p>
             @Note
+            @foreach (var line in Lines)
+            {
+                <span class="help-line">• @line</span>
+            }
             @if (Link is not null)
             {
                 @(" ")
@@ -24,6 +28,10 @@
 
     [Parameter, EditorRequired]
     public string Note { get; set; } = "";
+
+    /// <summary>What is said point by point, under the note.</summary>
+    [Parameter]
+    public IReadOnlyList<string> Lines { get; set; } = [];
 
     /// <summary>The help section that says more, by its id, or null for a note without a link.</summary>
     [Parameter]

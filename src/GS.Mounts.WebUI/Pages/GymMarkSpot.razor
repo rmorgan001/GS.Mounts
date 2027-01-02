@@ -1,0 +1,30 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Core.Domain
+@using GS.Mounts.Core.Gym
+@using GS.Mounts.WebUI.ViewModels
+
+@* During a run: notes where the axes are, for a noise or a stiff place, and says what it noted. *@
+<div class="row gym-marking">
+    <FieldHelp About="@(Text["GymMarkSpot"])" Note="@Text["GymMarkHint"]">
+        <button type="button" class="gym-mark" title="@Text["GymMarkHint"]" @onclick="() => Act(View.Mark)">@Text["GymMarkSpot"]</button>
+    </FieldHelp>
+</div>
+@if (View.Marked is { } marked)
+{
+    <p class="gym-marked" role="status">@(marked.Count == 0 ? Text["GymNothingToMark"]
+        : Text["GymMarked", string.Join(", ", marked.Select(Mark))])</p>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public GymTabViewModel View { get; set; } = default!;
+
+    [Parameter]
+    public AlignmentMode? Mode { get; set; }
+
+    [Parameter, EditorRequired]
+    public Func<Action, Task> Act { get; set; } = default!;
+
+    private string Mark(GymMark mark) => $"{GymText.AxisName(Text, mark.Axis, Mode)} {((mark.Middle % 360) + 360) % 360:0}° ({mark.Utc.ToLocalTime():T})";
+}

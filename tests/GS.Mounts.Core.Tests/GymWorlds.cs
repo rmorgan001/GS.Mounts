@@ -25,6 +25,9 @@ internal static class GymWorlds
 {
     public static readonly GymRange Widest = new(180, 180, 180, 180);
 
+    /// <summary>30 degrees each way.</summary>
+    public static readonly GymRange Narrow = new(30, 30, 30, 30);
+
     public static GymWorld Of(AlignmentMode mode, double latitude = 40, GymRange? range = null, double? lowest = null,
         AxisPosition? home = null)
     {
@@ -40,7 +43,7 @@ internal static class GymWorlds
             Geometry = geometry, Site = new ObservingSite(latitude, 0, 0), HomePosition = at, ParkPosition = at,
             MinimumAltitudeDegrees = lowest
         });
-        return new GymWorld(limits, range ?? GymRange.Start, new GymArea(), new GearMap(), limits.Origin()!.Value,
+        return new GymWorld(limits, range ?? Narrow, new GymArea(), new GearMap(), limits.Origin()!.Value,
             GymSpeeds.Measured(4, 4));
     }
 

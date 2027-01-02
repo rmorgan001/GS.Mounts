@@ -30,6 +30,29 @@ alignment fixes, Default as a park position, the Menu Items card, the limit noti
 the Developer card: see the sections dated 2026-12-30 below. None of its new hand tests has been run yet;
 `mount-tests-to-run.md` lists them as "new in 0.1.16".
 
+## Gym, stage 1, 2027-01-01
+
+In `main` since #154, not released and not yet tried on a mount. The plan is `plans/2027-01-01-gym-tab.md`; the trial is in
+`mount-tests-to-run.md`, sections 1 and 5.
+
+- A cable check of a wide range is quick and coarse, as it has to fit in 5 minutes: it counts the whole range as clear
+  though it went only round its corners. A cable that catches in between is found only by watching the sweeps.
+- How long a run takes is planned from the speeds of an NEQ6 Pro. A slower mount takes longer than the 5 and 10 minutes.
+- The server still has what the gear rings needed (`ReadGymMap`, `StartNewGymMap`, `GymClutchReleased`), which no page
+  uses now. To be taken out, or used again in a later stage.
+- Both axes sweeping at full speed: one that is done first but ends more than 0.05° short would be taken as not moving
+  after 3 seconds. To be seen on a real mount.
+- The count of a Sky-Watcher's encoders is taken to be in motor steps. No mount with encoders has been tried.
+- The German, French, Italian and Chinese texts of the tab have not been read by a native speaker.
+- "A setting that matters to safety was changed" names the setting as the code does, not as Setup does.
+- A PEC playback counts the standstill during a sync as movement of the worm. It is small, and was so before Gym.
+- On a fork with a horizon limit, the sweep of the RA axis covers little of the gear: the limit holds for the whole
+  sweep.
+- The progress bars of other pages (auto home, snap port, PEC, the setup wizard) are coloured by the browser, and are
+  likely to have the bright white track in the Night theme that Gym's had.
+- Not Gym's, but seen while testing it: ConformU 4.6.0 gives a simulated alt-az mount 11 to 14 issues, with Gym and
+  without it. They are the smallest offset rates, and up to 0.09 seconds of right ascension during a pulse north.
+
 ## The help on the GoTo side, 2026-12-30
 
 - The note "What changed" at the head of the help's section "GoTo side near the meridian" comes out two releases

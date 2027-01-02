@@ -196,6 +196,34 @@ public sealed class CommandSetTests : IDisposable
     }
 
     [Fact]
+    public async Task The_page_says_which_setting_the_connected_mount_does_not_support()
+    {
+        const string said = "This mount does not support this setting.";
+        _mount.FullCurrentUnknown = true;
+        var view = View();
+        view.Fields["fullCurrent"] = "True";
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+        var field = view.AdvancedFields.Single(f => f.Key == "fullCurrent");
+        view.Unsupported(field).ShouldBeFalse();
+        (await Served()).Page.ShouldNotContain(said);
+
+        _slots[6].Connect(1);
+        view.RefreshConnected().ShouldBeTrue();
+
+        view.AdvancedFields.Where(view.Unsupported).ShouldBe([field]);
+        var page = (await Served()).Page;
+        Regex.Matches(page, Regex.Escape(said)).Count.ShouldBe(1);
+        // Dimmed with its name, and no other is.
+        Regex.Matches(page, "<label class=\"unsupported\"[^>]*>([^<]*)").ShouldHaveSingleItem().Groups[1].Value.Trim().ShouldBe("Full current at low speed");
+        page.IndexOf(said, StringComparison.Ordinal).ShouldBeGreaterThan(page.IndexOf("name=\"fullCurrent\"", StringComparison.Ordinal));
+
+        _slots[6].Disconnect(1);
+        view.RefreshConnected().ShouldBeTrue();
+
+        view.Unsupported(field).ShouldBeFalse();
+    }
+
+    [Fact]
     public void Resetting_the_driver_s_dialog_leaves_the_command_set_alone()
     {
         var view = View();

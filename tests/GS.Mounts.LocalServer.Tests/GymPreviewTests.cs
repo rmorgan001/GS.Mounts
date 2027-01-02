@@ -85,7 +85,7 @@ public sealed class GymPreviewTests : IDisposable
         _panel = new MountPanel(_h.Session(1), _h.Settings, new PulseHistory(), monitor: _h.Monitor);
         _h.Session(1).Connect(MountPanel.Client);
         SessionHarness.Until(() => Mount is { Slew: SlewState.None, Link: LinkState.Connected }, "the mount to stand still");
-        _view = new GymTabViewModel(_panel, _clock);
+        _view = new GymTabViewModel(_panel, new GymKeeper(new ConnectionWatch()), _clock);
     }
 
     public void Dispose() => _h.Dispose();
@@ -120,7 +120,7 @@ public sealed class GymPreviewTests : IDisposable
     {
         var from = At(Shown());
         var request = new GymRequest(_view.Page, [.. _view.Chosen.Select(t => new GymChoice(t, GymWay.Gentle))], 1,
-            new GymTicks(false, false, false, false, false), false, Within: GymRange.Start);
+            false, false, Within: GymRange.Gentle);
         var plans = _panel.PreviewGym(request);
         plans.ShouldAllBe(p => p.CannotRun == null);
         AxisPosition[] path = [from, .. plans.SelectMany(p => p.Moves).Select(m => m.To)];
@@ -222,7 +222,7 @@ public sealed class GymPreviewTests : IDisposable
     private ServiceProvider Services(Pages? pages = null)
     {
         var services = new ServiceCollection().AddLogging().AddLocalization()
-            .AddSingleton<IJSRuntime>(_script).AddSingleton(new ConnectionWatch())
+            .AddSingleton<IJSRuntime>(_script).AddSingleton<ConnectionWatch>().AddSingleton<GymKeeper>()
             .AddSingleton<ISlotDirectory>(new SlotDirectory(_h.Slots, _h.Settings))
             .AddSingleton<ISlotSetup>(new LocalServer.Web.SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers))
             .AddSingleton<NavigationManager>(pages ?? new Pages("mount/1"));
@@ -252,7 +252,7 @@ public sealed class GymPreviewTests : IDisposable
         });
         async Task<string> Front() => WebUtility.HtmlDecode(
             (await pages.Read()).Elements.Single(e => e.Is("face") && e.Is("front")).Inner);
-        const string said = "Preview: the mount is not moving";
+        const string said = ">DEMO<";
 
         await Show(null);
         (await Front()).ShouldContain(">Dec<");
@@ -303,9 +303,9 @@ public sealed class GymPreviewTests : IDisposable
                 await Task.Delay(20);
             }
         }
-        const string said = "Preview: the mount is not moving";
+        const string said = ">DEMO<";
         await Until(h => h.Contains("gym-stop-bar") && h.Contains("model3d-canvas"), "the tab with its model");
-        (await pages.Read()).Html.ShouldContain("gym-model-note");
+        (await pages.Read()).Html.ShouldContain("gym-live");
         SessionHarness.Until(() => Pose() is not null, "the model");
 
         await pages.Press(e => e.Single(x => x.Name == "button" && x.Is("gym-show")));

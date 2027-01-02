@@ -36,20 +36,20 @@ public sealed class GymSettingsTests : IDisposable
     }
 
     [Fact]
-    public void An_older_file_loads_with_the_tab_off_and_30_degrees_each_way()
+    public void An_older_file_loads_with_the_tab_off_and_the_range_of_a_new_mount()
     {
         var settings = Load();
 
         settings.LoadMessages.ShouldBeEmpty();
         var slot = settings.GetSlot(1);
         slot.ShowGymTab.ShouldBeFalse();
-        slot.Gym.ShouldBe(new GymSettings { Range = new GymRange(30, 30, 30, 30), WatchMinutes = 15, RestSeconds = 10 });
+        slot.Gym.ShouldBe(new GymSettings { Range = new GymRange(75, 75, 120, 120), RestSeconds = 10 });
     }
 
     [Fact]
     public void What_is_saved_is_there_after_a_restart()
     {
-        var gym = new GymSettings { Range = new GymRange(0, 180, 45, 60), WatchMinutes = 5, RestSeconds = 0 };
+        var gym = new GymSettings { Range = new GymRange(0, 180, 45, 60), RestSeconds = 0 };
         Load().UpdateSlot(1, s => s with { ShowGymTab = true, Gym = gym });
 
         var read = new SettingsService(_folder.Path, []).GetSlot(1);
@@ -66,15 +66,13 @@ public sealed class GymSettingsTests : IDisposable
         new GymSettings { Range = new GymRange(30, 30, 30, 181) },
         new GymSettings { Range = new GymRange(-1, 30, 30, 30) },
         new GymSettings { Range = null! },
-        new GymSettings { WatchMinutes = 4 },
-        new GymSettings { WatchMinutes = 31 },
         new GymSettings { RestSeconds = -1 },
         new GymSettings { RestSeconds = 601 },
         null!
     ];
 
     [Theory, MemberData(nameof(Bad))]
-    public void A_range_past_180_degrees_or_a_wait_outside_5_to_30_minutes_is_refused(GymSettings gym)
+    public void A_range_past_180_degrees_or_a_rest_past_10_minutes_is_refused(GymSettings gym)
     {
         var settings = Load();
 
@@ -84,14 +82,14 @@ public sealed class GymSettingsTests : IDisposable
     }
 
     [Fact]
-    public void A_bad_value_in_the_file_is_reset_alone()
+    public void A_bad_value_in_the_file_is_reset_alone_and_one_no_longer_used_is_passed_over()
     {
         var settings = Load("""
-            , "gym": { "range": { "axis1Minus": 400, "axis1Plus": 90, "axis2Minus": 90, "axis2Plus": 90 }, "watchMinutes": 20 }
+            , "gym": { "range": { "axis1Minus": 400, "axis1Plus": 90, "axis2Minus": 90, "axis2Plus": 90 }, "restSeconds": 20, "watchMinutes": 15 }
             """);
 
         settings.LoadMessages.ShouldHaveSingleItem().ShouldContain("gym.range");
-        settings.GetSlot(1).Gym.ShouldBe(new GymSettings { WatchMinutes = 20 });
+        settings.GetSlot(1).Gym.ShouldBe(new GymSettings { RestSeconds = 20 });
         settings.GetSlot(1).DisplayName.ShouldBe("Shed");
     }
 }

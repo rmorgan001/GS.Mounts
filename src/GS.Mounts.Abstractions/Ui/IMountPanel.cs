@@ -528,13 +528,13 @@ public interface IMountPanel
     /// <summary>Answers the question that a run of Gym asks.</summary>
     void AnswerGym(bool yes) => throw new NotSupportedException("This mount has no Gym");
 
-    /// <summary>The user says that nothing on the mount has changed since the cables were checked.</summary>
-    void GymCablesUnchanged() => throw new NotSupportedException("This mount has no Gym");
+    /// <summary>Saves how far each axis may turn in Gym. Refused during a run.</summary>
+    void SaveGymRange(GymRange range) => throw new NotSupportedException("This mount has no Gym");
 
-    /// <summary>The page that started a run is there, and can be seen or not. Said once a second, and not logged.</summary>
+    /// <summary>The browser tab that a run was started in is there, and can be seen or not. Said once a second, and not logged.</summary>
     void GymHere(Guid page, bool visible) { }
 
-    /// <summary>A page was closed or left: a run that it started ends.</summary>
+    /// <summary>A browser tab has gone: a run that was started in it ends.</summary>
     void GymLeft(Guid page) { }
 
     /// <summary>

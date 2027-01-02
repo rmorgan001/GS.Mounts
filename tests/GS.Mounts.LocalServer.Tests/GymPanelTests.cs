@@ -51,12 +51,11 @@ public sealed class GymPanelTests : IDisposable
 
     // Asks at home whether the marks line up, and waits there.
     private static GymRequest Want(bool agreed = true) => new(Page, [new GymChoice(GymTest.HomeMark)], 1,
-        new GymTicks(true, true, true, true, true), agreed);
+        true, agreed);
 
     private void Asking()
     {
         Session.Connect(MountPanel.Client);
-        Session.Gym.CablesUnchanged();
         Panel().StartGym(Want()).Select(r => $"{r}").ShouldBeEmpty();
         SessionHarness.Until(() => Panel().ReadGym().Question == GymQuestion.HomeMark, "the question");
     }
@@ -74,10 +73,10 @@ public sealed class GymPanelTests : IDisposable
     [Fact]
     public void Each_gym_action_is_in_the_log_as_a_ui_action()
     {
-        Asking();
         var panel = Panel();
+        panel.SaveGymRange(new GymRange(5, 5, 5, 4));
+        Asking();
 
-        panel.GymCablesUnchanged();
         panel.MarkGymSpot();
         panel.GymHere(Page, true);
         panel.AnswerGym(true);
@@ -90,7 +89,7 @@ public sealed class GymPanelTests : IDisposable
         panel.StartGym(Want(agreed: false)).ShouldNotBeEmpty();
 
         // And not that the page is there, which is said once a second.
-        Logged().ShouldBe(["StartGym|HomeMark Gentle|1", "GymCablesUnchanged", "MarkGymSpot", "AnswerGym|Yes",
+        Logged().ShouldBe(["SaveGymRange|5|5|5|4", "StartGym|HomeMark Gentle|1", "MarkGymSpot", "AnswerGym|Yes",
             "StartNewGymMap", "GymClutchReleased", "GymLeft", "StopGym", "StartGym|HomeMark Gentle|1"]);
     }
 
@@ -107,21 +106,18 @@ public sealed class GymPanelTests : IDisposable
     }
 
     [Fact]
-    public void A_page_that_says_it_is_hidden_pauses_its_run_until_it_is_seen_again()
+    public void A_page_that_says_it_is_hidden_does_not_hold_up_its_run()
     {
         _h.Configure(1, s => s with { ShowGymTab = true, Gym = new GymSettings { RestSeconds = 0 } });
         Session.Connect(MountPanel.Client);
-        Session.Gym.CablesUnchanged();
         var panel = Panel();
         panel.StartGym(Want() with { Loops = 2 }).ShouldBeEmpty();
         SessionHarness.Until(() => panel.ReadGym().Question == GymQuestion.HomeMark, "the question");
 
         panel.GymHere(Page, false);
         panel.AnswerGym(true);
-        SessionHarness.Until(() => panel.ReadGym().Phase == GymPhase.Paused, "the pause");
-        panel.GymHere(Page, true);
 
-        SessionHarness.Until(() => panel.ReadGym().Question == GymQuestion.HomeMark, "the question again");
+        SessionHarness.Until(() => panel.ReadGym() is { Loop: 2, Question: GymQuestion.HomeMark }, "the question again");
         panel.AnswerGym(true);
         Ends(GymEnd.Finished);
     }
@@ -130,7 +126,6 @@ public sealed class GymPanelTests : IDisposable
     public void A_spot_marked_while_an_axis_turns_is_on_the_map()
     {
         Session.Connect(MountPanel.Client);
-        Session.Gym.CablesUnchanged();
         var panel = Panel();
         // Marked again and again until the run has seen an axis turn, and done once more if it was over before that.
         SessionHarness.Until(() =>
@@ -148,13 +143,12 @@ public sealed class GymPanelTests : IDisposable
     {
         var phone = Panel(MountPanel.PhoneClient);
         Session.Connect(MountPanel.Client);
-        Session.Gym.CablesUnchanged();
         Should.Throw<NotSupportedException>(() => phone.StartGym(Want()));
         Session.GymRunning.ShouldBeFalse();
 
         Asking();
         Should.Throw<NotSupportedException>(() => phone.AnswerGym(true));
-        Should.Throw<NotSupportedException>(() => phone.GymCablesUnchanged());
+        Should.Throw<NotSupportedException>(() => phone.SaveGymRange(GymRange.Start));
         Should.Throw<NotSupportedException>(() => phone.StartNewGymMap());
         Panel().ReadGym().Question.ShouldBe(GymQuestion.HomeMark);
 
@@ -214,7 +208,6 @@ public sealed class GymPanelTests : IDisposable
         Session.Connect(MountPanel.Client);
         SessionHarness.Until(() => Doubt == GymMapDoubt.NotParked, "the connection to put it in doubt");
         Session.Gym.NewMap();
-        Panel().GymCablesUnchanged();
         Panel().StartGym(Want() with { Tests = [new GymChoice(GymTest.Axis1Sweep)], Within = new GymRange(3, 3, 0, 0) })
             .Select(r => $"{r}").ShouldBeEmpty();
         Ends(GymEnd.Finished);
@@ -253,8 +246,9 @@ public sealed class GymPanelTests : IDisposable
         Session.Command(layer => layer.Tracking = true);
         Sync(0.6);
         Sync(0.6);
-
         SessionHarness.Until(() => Doubt == GymMapDoubt.Synced, "the syncs to put it in doubt");
+        // Said where the risks are agreed to, and not asked about.
+        SessionHarness.Until(() => Panel().ReadGym().CablesMoved == GymMapDoubt.Synced, "it to be said of the cables too");
         // They are told of in order, so that the first would have been told of by now as well.
         _h.Monitor.Records.Count(r => r.Message.EndsWith("line up|Synced", StringComparison.Ordinal)).ShouldBe(1);
     }

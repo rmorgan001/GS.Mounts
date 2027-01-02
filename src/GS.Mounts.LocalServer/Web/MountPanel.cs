@@ -310,11 +310,11 @@ public sealed class MountPanel(
         session.Gym.Answer(yes);
     }
 
-    public void GymCablesUnchanged()
+    public void SaveGymRange(GymRange range)
     {
-        Ui("GymCablesUnchanged");
+        Ui("SaveGymRange", Invariant($"{range.Axis1Minus}|{range.Axis1Plus}|{range.Axis2Minus}|{range.Axis2Plus}"));
         RequireNotPhone();
-        session.Gym.CablesUnchanged();
+        session.Gym.SaveRange(range);
     }
 
     public void GymHere(Guid page, bool visible) => session.Gym.Here(page, visible);

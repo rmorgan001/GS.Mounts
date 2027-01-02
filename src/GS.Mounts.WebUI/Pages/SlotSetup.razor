@@ -130,7 +130,7 @@ else
             <button type="button" class="expand-all" title="@Text["ExpandAll"]" aria-label="@Text["ExpandAll"]" onclick="gsmCards.setAll('setup', false)"><MenuIcon Name="expand-all" /></button>
             <button type="button" class="collapse-all" title="@Text["CollapseAll"]" aria-label="@Text["CollapseAll"]" onclick="gsmCards.setAll('setup', true)"><MenuIcon Name="collapse-all" /></button>
         </div>
-        <div class="cards settings" data-cards="setup" data-shut-default>
+        <div class="cards settings" data-cards="setup" data-shut-default data-fold-rows>
             <section data-card="mount">
                 <h3>@Text["Mount", Slot]</h3>
                 <FieldHelp About="@(Text["Name"])" Note="@Text["TipName"]">
@@ -284,6 +284,10 @@ else
                     <FieldHelp @key="field.Key" About="@(Text[field.LabelResourceKey])" Note="@Text["Tip" + field.LabelResourceKey]">
                         @Editor(field)
                     </FieldHelp>
+                    @if (_view.Unsupported(field))
+                    {
+                        <p role="status">@Text["SettingUnsupported"]</p>
+                    }
                 }
                 <div class="row"><button type="button" @onclick="_view.ResetAdvanced" title="@Text["HintDefaults"]">@Text["ResetToDefaults"]</button></div>
                 @if (_view.DialogFields.Count > 0)
@@ -949,7 +953,7 @@ else
     private RenderFragment Editor(DriverSettingField field) => __builder =>
     {
         var view = _view!;
-            <label>@Text[field.LabelResourceKey]
+            <label class="@(view.Unsupported(field) ? "unsupported" : null)">@Text[field.LabelResourceKey]
                 @if (field.Type is SettingFieldType.Boolean or SettingFieldType.Choice)
                 {
                     <select name="@field.Key" disabled="@(view.Connected && field.LockedWhileConnected)"

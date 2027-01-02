@@ -202,6 +202,23 @@ meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**.
   to set a dew heater (it says that is not covered and what to send the forum, without asking for logs). Claude should
   use the skill without being told to.
 
+**Gym, stage 1 (in `main` since #154, in no release yet)**
+
+A simulator slot, connected and unparked, with **Gym** ticked on its Setup page. All of it before the Gym tests in
+section 5.
+
+- [ ] **Gentle start** from beginning to end, with ranges of 90° and 180° or more. The model moves with it. Under 10 minutes.
+- [ ] **Full gear workout** with ranges of 150° and 240°, and its cable check: no question comes, under 5 minutes for the check and under 10
+  for it all.
+- [ ] Stop by the **STOP** button, by Escape, by **STOP ALL MOUNTS** and from the phone. Nothing moves afterwards.
+- [ ] The tab closed, reloaded, left for another tab, and hidden for two minutes. Only the last goes on again.
+- [ ] A limit changed on Setup in another window during a move. The card says what changed.
+- [ ] The laptop's lid closed during a run, and opened again: the run has ended and says why.
+- [ ] Sync the mount more than 1° away after a finished cable check: the next start says so, above the risks.
+- [ ] **Save as CSV** opens in your spreadsheet program with its columns right.
+- [ ] Every theme, and a window 375 wide.
+  *Seen by Claude, 2027-01-01: Day, Dark and Night, and 375 wide. Still to do: Dusk and Custom.*
+
 ## 2. At the desk, with PHD2 and the simulator
 
 Nothing left to run here: its eleven tests passed on 2026-12-30.
@@ -315,6 +332,23 @@ Every hop ended where it was sent, the tape marks lined up again, and the short 
 
 - [ ] The 0.45° hops with the **Advanced** command set: `-HopDegrees 0.45 -Hops 10`. How fast, and any knock.
 - [ ] Two tape marks on an axis. Pull the USB cable in the middle of a hop: the axis stops by itself within that hop.
+
+**Gym, stage 1 (in `main` since #154, in no release yet)**
+
+After those of section 1. A bare mount, a hand on the power switch, in this order:
+
+- [ ] The model and the mount look the same at home and 30° away on each axis, each way.
+- [ ] **Gentle start**. Note the time it said and the time it took.
+- [ ] Stop during a Gentle sweep, then during a Fast one. About how far each axis ran on.
+- [ ] The USB cable pulled during a Gentle sweep: it ends within the hop. Then during a Fast one: it ends at its
+  angle.
+- [ ] The browser closed during a Gentle sweep: the mount stops.
+- [ ] A cable check with both ranges at 180°, stopped halfway. The next start goes through it from the beginning.
+- [ ] **Full gear workout** with ranges of 150° and 240°. Look at your marks at home before and after.
+- [ ] A mount with encoders, if there is one: the results show how far the encoders and the motor counts are apart, and
+  it stays near 0. Item 20 of `SKYWATCHER-REAL-MOUNT-TESTS.md`.
+- [ ] ConformU with the Gym tab shown and idle, as before a release.
+- [ ] Only then, with the telescope and cables on: the cable check with both ranges at 60°.
 
 ## 6. At the mount, under the sky
 

@@ -40,12 +40,10 @@ public sealed class GymStartTests
 
     // One that may start.
     private static readonly GymStartFacts Good = new(
-        Mount, Options, GymRange.Start, new AxisPosition(90, 90), new GymTicks(true, true, true, true, true), Agreed: true,
-        [new GymChoice(GymTest.Axis1Sweep)], CablesAnswered: true);
+        Mount, Options, new GymRange(30, 30, 30, 30), new AxisPosition(90, 90), Ready: true, Agreed: true,
+        [new GymChoice(GymTest.Axis1Sweep)], CablesChecked: true);
 
     private static GymStartFacts With(Func<GymMountInfo, GymMountInfo> mount) => Good with { Mount = mount(Mount) };
-
-    private static GymStartFacts Ticked(Func<GymTicks, GymTicks> ticks) => Good with { Ticks = ticks(Good.Ticks) };
 
     private static GymStartFacts Testing(GymTest test, Func<PointingOptions, PointingOptions> options) =>
         Good with { Tests = [new GymChoice(GymTest.Axis1Sweep), new GymChoice(test)], InForce = options(Options) };
@@ -54,7 +52,8 @@ public sealed class GymStartTests
     public void A_run_with_nothing_against_it_may_start()
     {
         GymStart.Refusals(Good).ShouldBeEmpty();
-        GymStart.Warnings(Good.Mount, Good.InForce).ShouldBeEmpty();
+        // Only what it is told of any mount with a horizon limit.
+        GymStart.Warnings(Good.Mount, Good.InForce).Select(w => w.Key).ShouldBe(["GymWarnHorizon"]);
     }
 
     public static TheoryData<string, GymStartFacts> Refused => new()
@@ -72,22 +71,18 @@ public sealed class GymStartTests
         { "GymBusySpiral", With(m => m with { Busy = GymBusy.Spiral }) },
         { "GymBusySnap", With(m => m with { Busy = GymBusy.Snap }) },
         { "GymBusyAutoHome", With(m => m with { Busy = GymBusy.AutoHome }) },
-        { "GymOutsideRange", With(m => m with { At = new(121, 90) }) },
-        { "GymOutsideRange", With(m => m with { At = new(90, 59) }) },
+        { "GymNotHome", With(m => m with { At = new(91.1, 90) }) },
+        { "GymNotHome", With(m => m with { At = new(90, 88.9) }) },
         { "GymNoPlaceToStart", Good with { Origin = null } },
         { "GymSettingsWaiting", Good with { InForce = null } },
         { "GymLimitsOff", Good with { InForce = Options with { LimitsOn = false } } },
         { "GymNothingChosen", Good with { Tests = [] } },
-        { "GymTicksMissing", Ticked(t => t with { CablesFree = false }) },
-        { "GymTicksMissing", Ticked(t => t with { ClearsPier = false }) },
-        { "GymTicksMissing", Ticked(t => t with { TightAndBalanced = false }) },
-        { "GymTicksMissing", Ticked(t => t with { PowerInReach = false }) },
-        { "GymTicksMissing", Ticked(t => t with { LikeTheModel = false }) },
+        { "GymTickMissing", Good with { Ready = false } },
         { "GymNotAgreed", Good with { Agreed = false } },
-        { "GymCablesNotAnswered", Good with { CablesAnswered = false } },
+        { "GymCablesNotChecked", Good with { CablesChecked = false } },
         {
-            "GymCablesNotAnswered",
-            Good with { CablesAnswered = false, Tests = [new GymChoice(GymTest.Axis1Sweep), new GymChoice(GymTest.CableCheck)] }
+            "GymCablesNotChecked",
+            Good with { CablesChecked = false, Tests = [new GymChoice(GymTest.Axis1Sweep), new GymChoice(GymTest.CableCheck)] }
         },
         { "GymLimitParks", Testing(GymTest.Tracking, o => o with { MeridianAction = LimitAction.Park }) },
         { "GymLimitParks", Testing(GymTest.StarPattern, o => o with { HorizonAction = LimitAction.Park }) }
@@ -116,17 +111,17 @@ public sealed class GymStartTests
     public static TheoryData<GymStartFacts> Allowed =>
     [
         // The cable check is what answers the question.
-        Good with { CablesAnswered = false, Tests = [new GymChoice(GymTest.CableCheck)] },
+        Good with { CablesChecked = false, Tests = [new GymChoice(GymTest.CableCheck)] },
         // And the tests after it keep to what it cleared.
-        Good with { CablesAnswered = false, Tests = [new GymChoice(GymTest.CableCheck), new GymChoice(GymTest.Axis1Sweep)] },
+        Good with { CablesChecked = false, Tests = [new GymChoice(GymTest.CableCheck), new GymChoice(GymTest.Axis1Sweep)] },
         // A limit that parks matters only to the tests that track.
         Testing(GymTest.Axis2Sweep, o => o with { MeridianAction = LimitAction.Park }),
-        With(m => m with { At = new(120.005, 60) }),
+        With(m => m with { At = new(91, 89) }),
         With(m => m with { Tracking = true }),
         // The trip back is for a mount outside the range. It looks at the path as it goes, and runs no test.
         Good with
         {
-            OnlyToOrigin = true, Tests = [], CablesAnswered = false, Mount = Mount with { At = new(150, 90) }
+            OnlyToOrigin = true, Tests = [], CablesChecked = false, Mount = Mount with { At = new(150, 90) }
         }
     ];
 
@@ -140,7 +135,11 @@ public sealed class GymStartTests
         var supply = With(m => m with { SupplyLow = true });
 
         GymStart.Warnings(horizon.Mount, horizon.InForce).ShouldHaveSingleItem().Key.ShouldBe("GymWarnNoHorizon");
-        GymStart.Warnings(supply.Mount, supply.InForce).ShouldHaveSingleItem().Key.ShouldBe("GymWarnSupply");
+        GymStart.Warnings(supply.Mount, supply.InForce).Select(w => w.Key).ShouldBe(["GymWarnHorizon", "GymWarnSupply"]);
+        var limited = GymStart.Warnings(Good.Mount, Options with { MinimumAltitudeDegrees = 15 }).ShouldHaveSingleItem();
+        (limited.Key, limited.Figures.ShouldHaveSingleItem()).ShouldBe(("GymWarnHorizon", 15d));
+        // Without limits there is no run.
+        GymStart.Warnings(Good.Mount, Options with { LimitsOn = false }).ShouldBeEmpty();
         GymStart.Refusals(horizon).ShouldBeEmpty();
         GymStart.Refusals(supply).ShouldBeEmpty();
         GymStart.Warnings(null, null).ShouldBeEmpty();
@@ -152,7 +151,7 @@ public sealed class GymStartTests
     {
         var texts = new ResourceManager(typeof(Strings));
         foreach (var key in Refused.Select(row => (string)((object?[])row)[0]!)
-                     .Concat(["GymWarnNoHorizon", "GymWarnSupply"]))
+                     .Concat(["GymWarnHorizon", "GymWarnNoHorizon", "GymWarnSupply"]))
         {
             texts.GetString(key, CultureInfo.InvariantCulture).ShouldNotBeNullOrEmpty(key);
         }

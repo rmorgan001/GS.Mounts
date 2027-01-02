@@ -19,6 +19,7 @@ using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Gym;
 using GS.Mounts.LocalServer.Sessions;
 using GS.Mounts.LocalServer.Web;
+using GS.Mounts.WebUI;
 using GS.Mounts.WebUI.ViewModels;
 using Shouldly;
 
@@ -30,13 +31,16 @@ public sealed class GymTabTests : IDisposable
     private readonly SessionHarness _h = new();
     private readonly IMountPanel _panel;
     private readonly GymTabViewModel _view;
+    private readonly ConnectionWatch _browser = new();
+    private readonly GymKeeper _keeper;
 
     public GymTabTests()
     {
         _h.Configure(1, s => s with { ShowGymTab = true, Gym = new GymSettings { Range = new GymRange(5, 5, 5, 5) } });
         _panel = new MountPanel(Session, _h.Settings, new PulseHistory(), monitor: _h.Monitor);
         Session.Connect(MountPanel.Client);
-        _view = new GymTabViewModel(_panel);
+        _keeper = new GymKeeper(_browser);
+        _view = new GymTabViewModel(_panel, _keeper);
     }
 
     private void Range(GymRange range) => _h.Settings.UpdateSlot(1, s => s with { Gym = s.Gym with { Range = range } });
@@ -45,7 +49,7 @@ public sealed class GymTabTests : IDisposable
 
     private MountSession Session => _h.Session(1);
 
-    private void Tick() => Array.Fill(_view.Ticked, true);
+    private void Tick() => _view.Ready = true;
 
     // The cables were checked in an earlier session, as far as 5 degrees each way. What was kept is read once, so this
     // comes before anything that reads it.
@@ -61,20 +65,21 @@ public sealed class GymTabTests : IDisposable
     {
         _view.Workout = GymWorkout.Own;
         _view.Picked.UnionWith(tests);
+        _view.Picked.Add(GymTest.CableCheck);
     }
 
     private IEnumerable<GymTest> Asked => _view.Plans.Select(p => p.Choice.Test);
 
     private void Asking()
     {
-        if (_view.State.CablesCheckedUtc is null) Checked();
+        // So that the check of the cables before it is over in a moment.
+        Range(new GymRange(1, 0, 0, 0));
         Pick(GymTest.HomeMark);
         Tick();
         _view.Press(GymAim.Workout);
-        _view.NothingChanged();
         _view.Agree();
         _view.Refusals.Select(r => r.ToString()).ShouldBeEmpty();
-        SessionHarness.Until(() => _panel.ReadGym().Question == GymQuestion.HomeMark, "the question");
+        SessionHarness.Until(() => _panel.ReadGym().Question == GymQuestion.HomeMark, "the question", 120);
         _view.Refresh();
     }
 
@@ -86,25 +91,80 @@ public sealed class GymTabTests : IDisposable
     }
 
     [Fact]
-    public void Start_stays_off_until_the_five_ticks_are_made_and_they_are_cleared_after_a_run()
+    public void Start_stays_off_until_the_one_tick_is_made_and_it_is_cleared_after_a_run()
     {
         Checked();
-        for (var i = 0; i < 5; i++)
-        {
-            _view.CanStart.ShouldBeFalse($"{i} ticks");
-            _view.Press(GymAim.Workout);
-            _view.Dialog.ShouldBe(GymDialog.None);
-            _view.Ticked[i] = true;
-        }
-        _view.CanStart.ShouldBeTrue();
+        _view.CanStart.ShouldBeFalse();
+        _view.Press(GymAim.Workout);
+        _view.Dialog.ShouldBe(GymDialog.None);
 
         Asking();
         _view.CanStart.ShouldBeFalse();
         _view.Answer(true);
         Ends(GymEnd.Finished);
 
-        _view.Ticked.ShouldAllBe(t => !t);
+        (_view.Ready, _view.CanStart).ShouldBe((false, false));
+    }
+
+    [Theory]
+    [InlineData(GymWorkout.Gentle)]
+    [InlineData(GymWorkout.Full)]
+    [InlineData(GymWorkout.Own)]
+    public void Every_start_begins_with_the_whole_cable_check_though_it_was_done_before(GymWorkout workout)
+    {
+        Checked();
+        Pick(GymTest.HomeMark);
+        _view.Workout = workout;
+        Tick();
+
+        _view.Press(GymAim.Workout);
+
+        _view.Dialog.ShouldBe(GymDialog.Start, "the risks are all that is asked");
+        Asked.First().ShouldBe(GymTest.CableCheck);
+        Asked.Count(t => t == GymTest.CableCheck).ShouldBe(1);
+        var check = _view.Plans[0].Moves;
+        check.Min(m => m.To.Axis1Degrees).ShouldBe(85, 0.01);
+        check.Max(m => m.To.Axis1Degrees).ShouldBe(95, 0.01);
+    }
+
+    [Fact]
+    public void Among_the_users_own_tests_the_cable_check_is_ticked_again_for_every_start()
+    {
+        _view.Workout = GymWorkout.Own;
+        _view.Picked.Add(GymTest.HomeMark);
+        Tick();
+        (_view.CablesNotTicked, _view.CanStart).ShouldBe((true, false));
+        _view.Press(GymAim.Workout);
+        _view.Dialog.ShouldBe(GymDialog.None);
+
+        Asking();
+        _view.Answer(true);
+        Ends(GymEnd.Finished);
+        Tick();
+
+        _view.Picked.ShouldBe([GymTest.HomeMark], "the others stay picked");
         _view.CanStart.ShouldBeFalse();
+        // The ready-made ones have it in them.
+        _view.Workout = GymWorkout.Gentle;
+        _view.CanStart.ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData(Axis.Axis1, 400, 180)]
+    [InlineData(Axis.Axis1, 90, 45)]
+    [InlineData(Axis.Axis2, -3, 0)]
+    [InlineData(Axis.Axis2, 91, 45)]
+    public void The_total_that_is_typed_for_an_axis_is_saved_as_half_each_way(Axis axis, int typed, int each)
+    {
+        _view.Refresh();
+
+        _view.Turn(axis, typed);
+
+        _view.Error.ShouldBeNull();
+        _h.Settings.GetSlot(1).Gym.Range.ShouldBe(
+            axis == Axis.Axis1 ? new GymRange(each, each, 5, 5) : new GymRange(5, 5, each, each));
+        _view.Total(axis).ShouldBe(2 * each);
+        _view.Total(axis == Axis.Axis1 ? Axis.Axis2 : Axis.Axis1).ShouldBe(10);
     }
 
     [Fact]
@@ -114,6 +174,7 @@ public sealed class GymTabTests : IDisposable
         _view.Answer(true);
         Ends(GymEnd.Finished);
         Tick();
+        Pick(GymTest.HomeMark);
 
         _view.Press(GymAim.Workout);
         _view.Dialog.ShouldBe(GymDialog.Start);
@@ -145,82 +206,19 @@ public sealed class GymTabTests : IDisposable
     }
 
     [Fact]
-    public void After_a_connection_it_is_asked_whether_anything_changed_and_no_change_goes_on()
+    public void The_gentle_workout_stays_within_45_and_90_degrees_of_a_wide_range()
     {
-        Checked();
-        Pick(GymTest.Axis1Sweep);
-        Tick();
-        _view.Press(GymAim.Workout);
-        _view.Dialog.ShouldBe(GymDialog.Changed);
-
-        _view.NothingChanged();
-
-        _view.Dialog.ShouldBe(GymDialog.Start);
-        Asked.ShouldBe([GymTest.Axis1Sweep]);
-        _view.Close();
-        // It is asked once for a connection.
-        _view.Press(GymAim.Workout);
-        _view.Dialog.ShouldBe(GymDialog.Start);
-    }
-
-    [Fact]
-    public void Check_again_goes_over_all_of_it_though_it_was_clear()
-    {
-        Checked();
-        Pick(GymTest.Axis1Sweep);
-        Tick();
-        _view.Press(GymAim.Workout);
-
-        _view.CheckAgain();
-
-        Asked.ShouldBe([GymTest.CableCheck, GymTest.Axis1Sweep]);
-        _view.Plans[0].Moves.ShouldNotBeEmpty();
-        // And so does the button for it, when the question was answered long ago.
-        _view.Close();
-        _panel.GymCablesUnchanged();
-        _view.Press(GymAim.Cables);
-        Asked.ShouldBe([GymTest.CableCheck]);
-        _view.Plans[0].Moves.ShouldNotBeEmpty();
-    }
-
-    [Fact]
-    public void Another_range_is_saved_once_its_cables_are_checked()
-    {
-        // A narrow one, which takes a few hops.
-        Range(new GymRange(5, 5, 0, 0));
-        Checked();
-        _panel.GymCablesUnchanged();
-        _view.Refresh();
-        _view.RangeChanged.ShouldBeFalse();
-        _view.Wanted[0] = 6;
-        _view.RangeChanged.ShouldBeTrue();
-        Tick();
-        _view.Press(GymAim.Range);
-        _view.Agree();
-        _view.Refusals.ShouldBeEmpty();
-        _h.Settings.GetSlot(1).Gym.Range.Axis1Minus.ShouldBe(5, "not before it is checked");
-
-        SessionHarness.Until(() => Session.Gym.Finished.IsCompleted, "the check to end", 120);
-
-        _view.Refresh();
-        _view.State.End.ShouldBe(GymEnd.Finished);
-        _h.Settings.GetSlot(1).Gym.Range.ShouldBe(new GymRange(6, 5, 0, 0));
-        (_view.Wanted[0], _view.RangeChanged).ShouldBe((6, false));
-    }
-
-    [Fact]
-    public void The_gentle_workout_stays_within_30_degrees_of_a_wide_range()
-    {
-        Range(new GymRange(60, 60, 60, 60));
+        Range(new GymRange(120, 120, 120, 120));
         Tick();
 
         _view.Press(GymAim.Workout);
 
         _view.Dialog.ShouldBe(GymDialog.Start);
         Asked.ShouldBe([GymTest.CableCheck, GymTest.Axis1Sweep, GymTest.Axis2Sweep]);
-        _view.Plans.SelectMany(p => p.Moves).ShouldAllBe(m => Math.Abs(m.To.Axis1Degrees - 90) <= 30.001
-                                                            && Math.Abs(m.To.Axis2Degrees - 90) <= 30.001);
-        _view.Plans.SelectMany(p => p.Moves).ShouldAllBe(m => m.Way == GymWay.Gentle);
+        _view.Plans.SelectMany(p => p.Moves).ShouldAllBe(m => Math.Abs(m.To.Axis1Degrees - 90) <= 45.001
+                                                            && Math.Abs(m.To.Axis2Degrees - 90) <= 90.001);
+        _view.Plans.SelectMany(p => p.Moves).ShouldContain(m => Math.Abs(m.To.Axis2Degrees - 90) > 80);
+        _view.Takes.ShouldBeLessThan(TimeSpan.FromMinutes(10));
     }
 
     [Fact]
@@ -233,24 +231,19 @@ public sealed class GymTabTests : IDisposable
         _view.Press(GymAim.Workout);
 
         _view.Takes.ShouldBe(_view.Plans[0].Expected + 3 * _view.Plans[1].Expected);
-        var (axis1, axis2) = _view.Turns;
-        axis1.ShouldBeGreaterThan(0);
-        axis2.ShouldBeGreaterThan(0);
     }
 
     [Fact]
-    public void A_mount_outside_the_range_is_offered_the_way_to_where_a_run_starts()
+    public void A_mount_that_is_not_at_home_is_offered_the_way_there_and_then_start_is_next()
     {
-        Range(new GymRange(5, 1, 5, 5));
         Checked();
         Pick(GymTest.Axis1Sweep);
         Tick();
         Session.Command(layer => layer.MoveAxisTo(Axis.Axis1, 92));
         SessionHarness.Until(() => !Session.Mount.Layer.Slewing && Session.Mount.State.Read().Slew == SlewState.None
-                                     && _panel.WhyNotGym(new GymRequest(_view.Page, [], 1, new(true, true, true, true, true), true)).All(r => r.Key != "GymMoving"), "the move to end");
+                                     && _panel.WhyNotGym(new GymRequest(_view.Page, [], 1, true, true)).All(r => r.Key != "GymMoving"), "the move to end");
         _view.Press(GymAim.Workout);
-        _view.NothingChanged();
-        _view.Refusals.ShouldHaveSingleItem().Key.ShouldBe("GymOutsideRange");
+        _view.Refusals.ShouldHaveSingleItem().Key.ShouldBe("GymNotHome");
         (_view.Dialog, _view.CanGoToOrigin).ShouldBe((GymDialog.None, true));
 
         _view.Press(GymAim.Origin);
@@ -260,6 +253,10 @@ public sealed class GymTabTests : IDisposable
 
         Ends(GymEnd.Finished);
         Session.Mount.State.Read().Axis1.Degrees.ShouldBe(90, 0.1);
+        // The card is as it was, for Start to be pressed again.
+        (_view.Ready, _view.Turned, _view.CanStart).ShouldBe((true, false, true));
+        _view.Press(GymAim.Workout);
+        (_view.Dialog, _view.Refusals.Count).ShouldBe((GymDialog.Start, 0));
     }
 
     [Fact]
@@ -274,11 +271,43 @@ public sealed class GymTabTests : IDisposable
     }
 
     [Fact]
-    public void The_page_going_away_ends_its_run()
+    public void A_run_goes_on_when_the_tab_is_left_and_is_the_users_own_when_they_come_back()
     {
         Asking();
 
         _view.Gone();
+
+        _keeper.Here(true).ShouldBeTrue("the browser still speaks for the run");
+        var back = new GymTabViewModel(_panel, _keeper);
+        back.Refresh();
+        (back.Running, back.Mine, back.Turned).ShouldBe((true, true, true));
+        // Not ended by the leaving: it does what is answered.
+        back.Answer(true);
+        Ends(GymEnd.Finished);
+        _keeper.Here(true).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task The_browser_going_away_ends_a_run_whose_tab_was_left()
+    {
+        Asking();
+        _view.Gone();
+
+        await _browser.OnConnectionDownAsync(null!, CancellationToken.None);
+
+        Ends(GymEnd.PageLeft);
+    }
+
+    [Fact]
+    public async Task A_run_started_as_the_browser_goes_ends()
+    {
+        Checked();
+        Pick(GymTest.HomeMark);
+        Tick();
+        _view.Press(GymAim.Workout);
+        await _browser.OnConnectionDownAsync(null!, CancellationToken.None);
+
+        _view.Agree();
 
         Ends(GymEnd.PageLeft);
     }
@@ -287,11 +316,13 @@ public sealed class GymTabTests : IDisposable
     public void Another_page_going_away_does_not()
     {
         Asking();
-        var other = new GymTabViewModel(_panel);
+        var keeper = new GymKeeper(new ConnectionWatch());
+        var other = new GymTabViewModel(_panel, keeper);
         other.Refresh();
         (other.Running, other.Mine).ShouldBe((true, false));
 
         other.Gone();
+        keeper.Dispose();
 
         _panel.ReadGym().Question.ShouldBe(GymQuestion.HomeMark);
         other.Escape();
@@ -305,7 +336,6 @@ public sealed class GymTabTests : IDisposable
         Pick(GymTest.HomeMark);
         Tick();
         _view.Press(GymAim.Workout);
-        _view.NothingChanged();
 
         _view.Gone();
         _view.Agree();

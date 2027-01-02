@@ -35,10 +35,6 @@ public enum GymAim
 {
     /// <summary>The chosen workout.</summary>
     Workout,
-    /// <summary>The cable check, from the beginning.</summary>
-    Cables,
-    /// <summary>The cable check of another range, which is then saved.</summary>
-    Range,
     /// <summary>The trip to where a run starts.</summary>
     Origin
 }
@@ -48,16 +44,15 @@ public enum GymDialog
 {
     /// <summary>None.</summary>
     None,
-    /// <summary>Whether anything has changed since the cables were checked.</summary>
-    Changed,
     /// <summary>The risks.</summary>
     Start
 }
 
-/// <summary>What the Gym tab shows and does for one page. It is that page to the server: a run ends with it.</summary>
+/// <summary>What the Gym tab shows and does for one page. A run goes on without it.</summary>
 /// <param name="panel">The mount.</param>
+/// <param name="keeper">The browser tab, which a run ends with.</param>
 /// <param name="time">The time, for the preview; null for the computer's.</param>
-public sealed class GymTabViewModel(IMountPanel panel, TimeProvider? time = null)
+public sealed class GymTabViewModel(IMountPanel panel, GymKeeper keeper, TimeProvider? time = null)
 {
     /// <summary>The tests there are so far, in the order of the design.</summary>
     public static IReadOnlyList<GymTest> Tests { get; } =
@@ -74,10 +69,10 @@ public sealed class GymTabViewModel(IMountPanel panel, TimeProvider? time = null
     private int _asking;
     private GymRequest? _asked;
     private GymAim _aim;
-    private bool _afresh, _mine, _gone;
+    private bool _mine, _gone;
 
-    /// <summary>The page.</summary>
-    public Guid Page { get; } = Guid.NewGuid();
+    /// <summary>The browser tab.</summary>
+    public Guid Page => keeper.Page;
 
     /// <summary>The run, as last read.</summary>
     public GymState State { get; private set; } = new();
@@ -85,7 +80,18 @@ public sealed class GymTabViewModel(IMountPanel panel, TimeProvider? time = null
     /// <summary>A run is on, this page's or another's.</summary>
     public bool Running => State.Phase != GymPhase.Idle;
 
-    /// <summary>It is this page's.</summary>
+    /// <summary>
+    /// The card shows its back: the run, and after it what came of it. A run turns it, and only the user turns it back.
+    /// </summary>
+    public bool Turned => Running || _turned;
+
+    /// <summary>There is something to turn the card for.</summary>
+    public bool HasBack => State.End != GymEnd.None || Shown is not null;
+
+    /// <summary>Turns the card. It stays as it is during a run.</summary>
+    public void TurnOver(bool toBack) => _turned = toBack;
+
+    /// <summary>It was started in this browser tab.</summary>
     public bool Mine => Running && State.Page == Page;
 
     /// <summary>The workout chosen.</summary>
@@ -94,17 +100,14 @@ public sealed class GymTabViewModel(IMountPanel panel, TimeProvider? time = null
     /// <summary>The tests picked for a workout of the user's own.</summary>
     public HashSet<GymTest> Picked { get; } = [];
 
-    /// <summary>Sweeps go at full speed.</summary>
+    /// <summary>Sweeps go at full speed. Only for a workout of the user's own.</summary>
     public bool Fast { get; set; }
 
     /// <summary>How many times the workout is done.</summary>
     public int Loops { get; set; } = 1;
 
-    /// <summary>The five ticks, in their order.</summary>
-    public bool[] Ticked { get; } = new bool[5];
-
-    /// <summary>The range as it stands in the boxes, in the order of <see cref="GymRange"/>.</summary>
-    public int[] Wanted { get; } = [30, 30, 30, 30];
+    /// <summary>The user says that the cables are free and the mount is ready. It is asked before every run.</summary>
+    public bool Ready { get; set; }
 
     /// <summary>The question that is open.</summary>
     public GymDialog Dialog { get; private set; }
@@ -130,23 +133,34 @@ public sealed class GymTabViewModel(IMountPanel panel, TimeProvider? time = null
     /// <summary>A run that this page saw ended with the mount out of reach.</summary>
     public bool Lost => _seen && !LostRead && !Running && State.End == GymEnd.LinkLost;
 
-    private bool _seen, _ranged;
-
-    private GymTicks Ticks => new(Ticked[0], Ticked[1], Ticked[2], Ticked[3], Ticked[4]);
+    private bool _seen;
+    private bool _turned, _trip;
 
     /// <summary>Something can be started.</summary>
-    public bool CanStart => !Running && Ticks.All;
+    public bool CanStart => !Running && Ready && !CablesNotTicked;
+
+    /// <summary>In a workout of the user's own the cable check is ticked anew for every start, and was not yet.</summary>
+    public bool CablesNotTicked => Workout == GymWorkout.Own && !Picked.Contains(GymTest.CableCheck);
 
     /// <summary>The refusal is for where the mount stands, and it can be taken to where a run starts.</summary>
-    public bool CanGoToOrigin => !Running && Refusals.Any(r => r.Key is "GymOutsideRange" or "GymTooNearLimit");
+    public bool CanGoToOrigin => !Running && Refusals.Any(r => r.Key is "GymNotHome" or "GymOutsideRange" or "GymTooNearLimit");
 
-    /// <summary>The range in the boxes is not the one that is saved.</summary>
-    public bool RangeChanged => WantedRange != State.Range;
+    /// <summary>Saves how far one axis may turn in all, half of it each way from where a run starts.</summary>
+    /// <param name="axis">Which.</param>
+    /// <param name="total">How far, in degrees.</param>
+    public void Turn(Axis axis, int total) => Try("SaveGymRange", () =>
+    {
+        var each = Math.Clamp(total / 2, 0, GymRange.Widest);
+        var range = panel.ReadGym().Range;
+        panel.SaveGymRange(axis == Axis.Axis1
+            ? range with { Axis1Minus = each, Axis1Plus = each }
+            : range with { Axis2Minus = each, Axis2Plus = each });
+        State = panel.ReadGym();
+    });
 
-    /// <summary>It lets cables wind up.</summary>
-    public bool RangeWide => Wanted.Any(degrees => degrees > 90);
-
-    private GymRange WantedRange => new(Wanted[0], Wanted[1], Wanted[2], Wanted[3]);
+    /// <summary>How far one axis may turn in all, as it is saved.</summary>
+    /// <param name="axis">Which.</param>
+    public int Total(Axis axis) => State.Range.Total(axis);
 
     /// <summary>The tests of the chosen workout, in order.</summary>
     public IReadOnlyList<GymTest> Chosen => Workout switch
@@ -154,26 +168,10 @@ public sealed class GymTabViewModel(IMountPanel panel, TimeProvider? time = null
         GymWorkout.Gentle => [GymTest.CableCheck, GymTest.Axis1Sweep, GymTest.Axis2Sweep],
         GymWorkout.Full =>
             [GymTest.CableCheck, GymTest.Axis1Sweep, GymTest.Axis2Sweep, GymTest.BothSweep, GymTest.FillGaps],
-        _ => [.. Tests.Where(Picked.Contains)]
+        _ when Picked.Count == 0 => [],
+        // The cables are checked at every start, ticked yet or not.
+        _ => [.. Tests.Where(t => t == GymTest.CableCheck || Picked.Contains(t))]
     };
-
-    /// <summary>The degrees that each axis turns in one loop of what is asked about.</summary>
-    public (double Axis1, double Axis2) Turns
-    {
-        get
-        {
-            var (axis1, axis2) = (0.0, 0.0);
-            foreach (var moves in Plans.Select(p => p.Moves))
-            {
-                for (var i = 1; i < moves.Count; i++)
-                {
-                    axis1 += Math.Abs(moves[i].To.Axis1Degrees - moves[i - 1].To.Axis1Degrees);
-                    axis2 += Math.Abs(moves[i].To.Axis2Degrees - moves[i - 1].To.Axis2Degrees);
-                }
-            }
-            return (axis1, axis2);
-        }
-    }
 
     /// <summary>About how long all the loops take. Cables that were checked in the first are not checked again.</summary>
     public TimeSpan Takes
@@ -197,25 +195,23 @@ public sealed class GymTabViewModel(IMountPanel panel, TimeProvider? time = null
         if (Running || Preview is { Over: true }) EndPreview();
         if (Running)
         {
-            (_seen, LostRead) = (true, false);
-            (_ranged, Clearing) = (false, false);
+            (_seen, LostRead, _turned) = (true, false, true);
             lock (_gate) _mine |= Mine;
             return;
-        }
-        // The boxes follow what is saved when the tab opens, and again after each run.
-        if (!_ranged)
-        {
-            _ranged = true;
-            var range = State.Range;
-            (Wanted[0], Wanted[1], Wanted[2], Wanted[3]) =
-                (range.Axis1Minus, range.Axis1Plus, range.Axis2Minus, range.Axis2Plus);
         }
         lock (_gate)
         {
             if (!_mine) return;
             _mine = false;
         }
-        Array.Clear(Ticked);
+        // At home now, as asked for: what was chosen and ticked stands, and the next press is Start.
+        if (_trip && State.End == GymEnd.Finished)
+        {
+            _turned = false;
+            return;
+        }
+        Ready = false;
+        Picked.Remove(GymTest.CableCheck);
     }
 
     /// <summary>Tells it how the mount stands. One that moves, or is no longer there, ends a preview.</summary>
@@ -239,7 +235,7 @@ public sealed class GymTabViewModel(IMountPanel panel, TimeProvider? time = null
             Refusals = [new GymReason("GymMoving")];
             return;
         }
-        var request = Wish(GymAim.Workout, false);
+        var request = Wish(GymAim.Workout);
         if (request.Tests.Count == 0)
         {
             Refusals = [new GymReason("GymNothingChosen")];
@@ -274,7 +270,7 @@ public sealed class GymTabViewModel(IMountPanel panel, TimeProvider? time = null
     /// <summary>Works out which tests cannot run as things stand. It may take a moment, and asks nothing of the mount.</summary>
     public void Look()
     {
-        var plans = panel.PreviewGym(new GymRequest(Page, [.. Tests.Select(t => Choice(t))], 1, Ticks, false));
+        var plans = panel.PreviewGym(new GymRequest(Page, [.. Tests.Select(t => Choice(t))], 1, Ready, false));
         Cannot = plans.Where(p => p.CannotRun is not null).ToDictionary(p => p.Choice.Test, p => p.CannotRun!);
     }
 
@@ -282,28 +278,9 @@ public sealed class GymTabViewModel(IMountPanel panel, TimeProvider? time = null
     public void Press(GymAim aim) => Try("Gym", () =>
     {
         EndPreview();
-        (Refusals, _aim, _afresh) = ([], aim, aim == GymAim.Cables);
+        (Refusals, _aim) = ([], aim);
         State = panel.ReadGym();
         if (!CanStart) return;
-        if (aim is not (GymAim.Cables or GymAim.Origin) && State is { CablesCheckedUtc: not null, CablesAnswered: false })
-        {
-            Dialog = GymDialog.Changed;
-            return;
-        }
-        Prepare();
-    });
-
-    /// <summary>Nothing has changed on the mount since the cables were checked.</summary>
-    public void NothingChanged() => Try("GymCablesUnchanged", () =>
-    {
-        panel.GymCablesUnchanged();
-        Prepare();
-    });
-
-    /// <summary>Something has, or may have: the cable check comes first, and from the beginning.</summary>
-    public void CheckAgain() => Try("Gym", () =>
-    {
-        _afresh = true;
         Prepare();
     });
 
@@ -318,15 +295,14 @@ public sealed class GymTabViewModel(IMountPanel panel, TimeProvider? time = null
             if (_gone) return;
             _mine = true;
         }
+        _trip = asked.OnlyToOrigin;
         Refusals = panel.StartGym(asked with { Agreed = true });
-        bool gone;
-        lock (_gate)
+        if (Refusals.Count == 0)
         {
-            if (Refusals.Count > 0) _mine = false;
-            gone = _gone;
+            keeper.Started(panel);
+            return;
         }
-        // It went while the start was being made.
-        if (gone) panel.GymLeft(Page);
+        lock (_gate) _mine = false;
     });
 
     /// <summary>Closes a question without doing anything.</summary>
@@ -353,11 +329,8 @@ public sealed class GymTabViewModel(IMountPanel panel, TimeProvider? time = null
     /// <summary>Marks where the axes are now.</summary>
     public void Mark() => Try("MarkGymSpot", () => Marked = panel.MarkGymSpot());
 
-    /// <summary>What the last press of Mark this spot marked; none if nothing had moved. Null before it in this run.</summary>
+    /// <summary>What the last press of Mark position marked; none if nothing had moved. Null before it in this run.</summary>
     public IReadOnlyList<GymMark>? Marked { get; private set; }
-
-    /// <summary>The gear map, as last read.</summary>
-    public GymMapView Map { get; private set; } = GymMapView.Empty;
 
     /// <summary>The last minutes of the run that is on, or of the last one.</summary>
     public IReadOnlyList<GymSample> Trace { get; private set; } = [];
@@ -371,65 +344,34 @@ public sealed class GymTabViewModel(IMountPanel panel, TimeProvider? time = null
     /// <summary>The run whose results are shown, or null if there is none.</summary>
     public GymPastRun? Shown => Runs.FirstOrDefault(r => r.StartedUtc == Picking) ?? Runs.FirstOrDefault();
 
-    /// <summary>It is asked whether to clear the gear map.</summary>
-    public bool Clearing { get; set; }
-
-    /// <summary>Reads the gear map, the chart and the results again. It may take a moment the first time.</summary>
+    /// <summary>Reads the chart and the results again. It may take a moment the first time.</summary>
     public void ReadGears()
     {
-        Map = panel.ReadGymMap();
         Trace = panel.ReadGymTrace();
         Runs = panel.ReadGymRuns();
     }
-
-    /// <summary>Starts a new gear map: the old one and its marks are gone.</summary>
-    public void NewMap() => Try("StartNewGymMap", () =>
-    {
-        Clearing = false;
-        panel.StartNewGymMap();
-        ReadGears();
-    });
-
-    /// <summary>The user says that a clutch was released.</summary>
-    public void ClutchReleased() => Try("GymClutchReleased", () =>
-    {
-        panel.GymClutchReleased();
-        ReadGears();
-    });
 
     /// <summary>The results of a run were saved as a file by the browser.</summary>
     public void Saved(GymPastRun run) => panel.NoteView("SaveGymResults",
         run.StartedUtc.ToString("u", System.Globalization.CultureInfo.InvariantCulture));
 
-    /// <summary>The browser says that the page is there.</summary>
-    public void Here(bool visible) => panel.GymHere(Page, visible);
-
-    /// <summary>The browser was lost. A run that this page started ends.</summary>
-    public void Left()
-    {
-        bool mine;
-        lock (_gate) mine = _mine;
-        if (mine) Try("GymLeft", () => panel.GymLeft(Page));
-    }
-
-    /// <summary>The tab is taken away, for good.</summary>
+    /// <summary>The tab is left. A run goes on.</summary>
     public void Gone()
     {
         lock (_gate) _gone = true;
         EndPreview();
-        Left();
     }
 
     /// <summary>The user has read what went wrong.</summary>
     public void ErrorRead() => Error = null;
 
     private GymChoice Choice(GymTest test) => new(test,
-        Fast && Workout != GymWorkout.Gentle && test > GymTest.HomeMark ? GymWay.Fast : GymWay.Gentle);
+        Fast && Workout == GymWorkout.Own && test > GymTest.HomeMark ? GymWay.Fast : GymWay.Gentle);
 
     private void Prepare()
     {
         Dialog = GymDialog.None;
-        var request = Wish(_aim, _afresh);
+        var request = Wish(_aim);
         Refusals = panel.WhyNotGym(request);
         if (Refusals.Count > 0) return;
         Plans = _aim == GymAim.Origin ? [] : panel.PreviewGym(request);
@@ -442,26 +384,15 @@ public sealed class GymTabViewModel(IMountPanel panel, TimeProvider? time = null
         (_asked, Dialog) = (request, GymDialog.Start);
     }
 
-    private GymRequest Wish(GymAim aim, bool afresh)
+    private GymRequest Wish(GymAim aim)
     {
-        var request = new GymRequest(Page, [Choice(GymTest.CableCheck)], 1, Ticks, false, Afresh: afresh);
-        switch (aim)
-        {
-            case GymAim.Cables:
-                return request;
-            case GymAim.Range:
-                return request with { Wider = WantedRange };
-            case GymAim.Origin:
-                return request with { Tests = [], OnlyToOrigin = true, Afresh = false };
-        }
-        var tests = Chosen.Select(Choice).ToList();
-        // Without one the run would have nowhere to go.
-        if (tests.Count > 0 && tests[0].Test != GymTest.CableCheck && (afresh || State.CablesCheckedUtc is null))
-            tests.Insert(0, Choice(GymTest.CableCheck));
+        var request = new GymRequest(Page, [], 1, Ready, false);
+        if (aim == GymAim.Origin) return request with { OnlyToOrigin = true };
         return request with
         {
-            Tests = tests, Loops = Math.Clamp(Loops, 1, MostLoops),
-            Within = Workout == GymWorkout.Gentle ? GymRange.Start : null
+            // From the beginning at every start, and not only where it has not been.
+            Tests = [.. Chosen.Select(Choice)], Loops = Math.Clamp(Loops, 1, MostLoops), Afresh = true,
+            Within = Workout == GymWorkout.Gentle ? GymRange.Gentle : null
         };
     }
 

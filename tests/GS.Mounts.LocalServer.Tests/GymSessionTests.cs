@@ -81,7 +81,6 @@ public sealed class GymSessionTests : IDisposable
         for (var axis1 = -range; axis1 <= range; axis1++) area.Swept(axis1, -range, range);
         new GymFiles(_h.GymFolder, 1).Save(new GymCableRecord(DateTime.UtcNow, mount.Options.HomePosition,
             mount.Options.Geometry.Mode, mount.Options.Geometry.LatitudeDegrees < 0, origin, area.Lines()));
-        Session.Gym.CablesUnchanged();
         return origin;
     }
 
@@ -100,7 +99,7 @@ public sealed class GymSessionTests : IDisposable
     private static void Wait(Func<bool> condition, string what) => SessionHarness.Until(condition, what);
 
     private static GymRequest Want(params GymTest[] tests) => new(Page, [.. tests.Select(t => new GymChoice(t))], 1,
-        new GymTicks(true, true, true, true, true), Agreed: true);
+        Ready: true, Agreed: true);
 
     private void Started(GymRequest request) => Session.Gym.Start(request).Select(r => $"{r}").ShouldBeEmpty();
 
@@ -246,18 +245,18 @@ public sealed class GymSessionTests : IDisposable
     }
 
     [Fact]
-    public void A_wider_range_that_was_cleared_is_saved_with_the_slot()
+    public void The_range_is_saved_with_the_slot_but_not_during_a_run()
     {
-        Configure(s => s with { Gym = new GymSettings { Range = new GymRange(1, 1, 1, 1) } });
-        Connect(1);
-        var wider = new GymRange(2, 1, 1, 1);
+        Connect();
+        Session.Gym.SaveRange(new GymRange(2, 1, 1, 1));
+        _h.Settings.GetSlot(1).Gym.Range.ShouldBe(new GymRange(2, 1, 1, 1));
 
-        Started(Want(GymTest.CableCheck) with { Wider = wider });
-        SessionHarness.Until(() => Session.Gym.Finished.IsCompleted, "the check to end", 120);
+        Started(Want(GymTest.Axis1Sweep) with { Loops = 50 });
+        Should.Throw<InvalidOperationException>(() => Session.Gym.SaveRange(new GymRange(9, 9, 9, 9)));
 
-        // Ended early by a computer that stalled, it is not saved.
-        var finished = Session.Gym.Read().End == GymEnd.Finished;
-        _h.Settings.GetSlot(1).Gym.Range.ShouldBe(finished ? wider : new GymRange(1, 1, 1, 1));
+        _h.Settings.GetSlot(1).Gym.Range.ShouldBe(new GymRange(2, 1, 1, 1));
+        Session.Gym.Stop();
+        Ends(GymEnd.Stopped);
     }
 
     // ---- The session -------------------------------------------------------------------------------------
@@ -279,8 +278,6 @@ public sealed class GymSessionTests : IDisposable
         Session.Mount.Layer.Slewing.ShouldBeFalse();
         Session.Mount.Layer.Tracking.ShouldBeFalse();
         Moves.ShouldBe(moves);
-        // The cables may have been touched meanwhile.
-        Session.Gym.Read().CablesAnswered.ShouldBeFalse();
     }
 
     [Fact]
