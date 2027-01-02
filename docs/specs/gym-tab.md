@@ -72,7 +72,7 @@ it or updating it.
 | A move at a rate is watched by the limits; a slew in progress is not | `PointingLayer.UpdateAt` | Watches every move itself |
 | Limits can be off, and -90 means no horizon limit | `LimitActionSettings.On`, `LimitSettings` | Refuses, or warns |
 | A German mount has no travel limit on Dec | `LimitExcess.Measure` | Has a range of its own |
-| A move at a rate goes on until told to stop. If USB or the computer fails it does not stop by itself. A move to an angle ends at that angle | `PointingLayer.MoveAxis`, `SlewPlanner.GoTo` | Uses moves to an angle for anything fast |
+| A move at a rate goes on until told to stop. If USB or the computer fails it does not stop by itself: seen on an EQ6, 2027-01-02. A move to an angle ends at that angle | `PointingLayer.MoveAxis`, `SlewPlanner.GoTo` | Uses moves to an angle for anything fast |
 | Limits trust the position counters. A mount switched on away from home has every limit in the wrong place | `MountSession.StartsAtHome`; `AxisGeometry` | Asks the user to compare the mount with the model |
 | A move to an angle has no speed. A Sky-Watcher speeds up until halfway and then slows down, so a short move stays slow: seen on an NEQ6 Pro with both command sets, 2027-01-01 | `SkyWatcherDriver.GoToSteps`, `AdvancedGoTo` | Goes slowly in short hops |
 | `MountSession.Stops` misses an ASCOM abort, `StopAxis`, limit and watchdog stops, and sleep | `MountSession`, `PointingLayer._halts` | Uses the layer's own count of stops |
