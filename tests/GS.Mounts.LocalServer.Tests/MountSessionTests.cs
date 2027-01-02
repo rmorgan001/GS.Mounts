@@ -22,6 +22,8 @@ using GS.Mounts.Drivers.Simulator;
 using GS.Mounts.Infrastructure.Link;
 using GS.Mounts.Infrastructure.Settings;
 using GS.Mounts.LocalServer.Sessions;
+using GS.Mounts.LocalServer.Web;
+using GS.Mounts.WebUI.ViewModels;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -190,6 +192,37 @@ public sealed class MountSessionTests : IDisposable
         _h.Configure(1);
         session.Connect(1);
         session.IsConnected(1).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_mount_whose_cable_is_out_is_said_on_its_page_and_connects_once_it_is_back()
+    {
+        var factory = new Unplugged(_h) { Gone = true };
+        using var slots = new SlotManager(_h.Services with { Drivers = [factory] });
+        var view = new MountDashboardViewModel(new SlotDirectory(slots, _h.Settings).Panel(1));
+
+        view.ConnectCommand.Execute(null);
+
+        view.ErrorMessage.ShouldBe("The port is not there");
+        (slots[1].IsOpen, slots[1].IsConnecting(MountPanel.Client)).ShouldBe((false, false));
+
+        factory.Gone = false;
+        view.ConnectCommand.Execute(null);
+
+        view.ErrorMessage.ShouldBeNull();
+        slots[1].IsConnected(MountPanel.Client).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_connection_that_fails_is_caught_by_our_own_code()
+    {
+        using var slots = new SlotManager(_h.Services with { Drivers = [new Unplugged(_h) { Gone = true }] });
+
+        var failed = Should.Throw<IOException>(() => slots[1].Connect(1));
+
+        // One that gets as far as the thread pool has a debugger stop the whole server, as if it had crashed.
+        failed.StackTrace.ShouldNotBeNull().ShouldNotContain("System.Threading.ExecutionContext");
+        failed.StackTrace.ShouldNotContain("InnerInvoke");
     }
 
     [Fact]
